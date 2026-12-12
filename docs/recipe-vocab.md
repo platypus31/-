@@ -1,0 +1,30 @@
+# 鞋款打樣台「模組參數語言」（recipe）
+
+每個元素可以附一個 recipe，工具會把它套到目前這雙鞋。只能用下列鍵與值；表達不了就填 needs_new_module 說明需要什麼新模組。
+
+## p（比例數值）
+sh 後跟鞋底厚度(14-70)｜sf 前掌鞋底厚度(12-60)｜ts 鞋頭翹度(0-34)｜H 鞋口高度(60-230；低筒約 70-110、中筒 130-170、靴 170-230)｜dip 鞋口弧度(0-40)｜ot 大底厚度(0-20)｜lug 大底齒深(0-12)｜toeH 鞋頭高度(28-66)｜vampH 鞋背高度(44-100)｜hr 搖椅後跟(0-24)
+
+## f（造型開關與樣式）
+toe: cap|wing|bumper|none ｜ heel: low|high|none ｜ heelTab: tab|loop|fin
+side: stripe|bands|swoop|wave|dwave|bolt|chevron|fan|arc|shard|lattice|window|wing|split|dots|heelwrap|none
+lacing: std|speed|dial|zip|none ｜ tread: flex|chevron|block|waffle|herring|hex ｜ mudR: full|front|rear
+last（楦頭形狀）: std|round|square|point ｜ closure（鞋耳結構）: none|derby|oxford
+sideGrad: none|fade|two|dark
+布林：gillie(吉利式無鞋眼), laceFlat(扁平鞋帶), jute(繩編大底), stack(層疊皮革後跟), brogue(雕花沖孔), moc(莫卡辛縫線), penny(便士帶), kiltie(流蘇鞋舌), monk(孟克扣帶), dring(D 環鞋眼), boat360(360° 環繞綁帶), welt(沿條車線), crash(分段後跟大底), mud, saddle, clip, sock, perf, plate, airWin, cables, pods, swallow, wavePlate, saw, foxing, reflect, pocket, crash, foldTongue, strap, tabi, wideToe, split(雙色中底), cup(杯底車線), facet(大底幾何紋), rocker, halftone, stripes(點綴織帶)
+數值：cage(支撐條數 0-6), flow(面板線 0-5), sideLayers(0-4), sockH(8-40), eyelets(3-11)
+
+## tex（部位材質）
+格式 {"部位":["紋理","材料名稱"]}
+部位：upper, tongue, toe, side, heel, mud, midsole, outsole, lining, collar, eyestay, laces, tab, accent, strap, gore, cage, saddle, clip
+紋理：knit, mesh, suede, nylon, leather, tpu, eva, rubber, metal, pellet, wool, jute
+
+## colors（部位顏色）
+格式 {"部位":{"code":"Pantone 色號或空字串","cname":"色名","hex":"#RRGGBB"}}
+只能用：官方可查證的 Pantone 色號＋色值，或中性色（白 #F2F1EC、黑 #232323、灰 #8B8D8F、米白 #E6DFD0、生膠 #B8864B）。不可自己估色值。
+
+## 範例
+{"p":{"sh":18,"sf":16,"ts":4},"f":{"toe":"cap","side":"none"},"tex":{"toe":["suede","反毛皮 T 字鞋頭"],"outsole":["rubber","生膠"]},"colors":{"outsole":{"code":"","cname":"生膠","hex":"#B8864B"}}}
+
+## 元素資料格式（data/elements.json 每筆）
+{"id":"elNNN","name":"通用名稱","kind":"sole|upper|heel|toe|lacing|material|color|silhouette","desc":"說明","era":"classic｜brand｜西元年（如 2026）","recipe":{…}或省略}

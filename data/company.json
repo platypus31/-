@@ -1,0 +1,761 @@
+{
+ "ver": "sample-2026-12a",
+ "mats": [
+  {
+   "name": "反毛皮",
+   "vendor": "",
+   "code": "17-1105 TPG",
+   "cname": "Roasted Cashew",
+   "hex": "#988C80",
+   "tex": "suede"
+  },
+  {
+   "name": "水洗尼龍布",
+   "vendor": "",
+   "code": "",
+   "cname": "綠色",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "毛巾布(內裡)",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存白",
+   "hex": "#F2F1EC",
+   "tex": "knit"
+  },
+  {
+   "name": "mini nappa",
+   "vendor": "",
+   "code": "",
+   "cname": "白",
+   "hex": "#F2F1EC",
+   "tex": "leather"
+  },
+  {
+   "name": "橡膠片",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存生膠色",
+   "hex": "#B8864B",
+   "tex": "rubber"
+  },
+  {
+   "name": "防水皮革",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "單絲織布鞋面",
+   "vendor": "",
+   "code": "",
+   "cname": "黑+灰",
+   "hex": "#8B8D8F",
+   "tex": "mesh"
+  },
+  {
+   "name": "22粗尼龍布(鞋舌)",
+   "vendor": "",
+   "code": "",
+   "cname": "黑",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "高分子細線織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "亮黃",
+   "hex": "#F0E332",
+   "tex": "nylon"
+  },
+  {
+   "name": "吸濕排汗內裡(防水透濕膜)",
+   "vendor": "",
+   "code": "",
+   "cname": "黑",
+   "hex": "#232323",
+   "tex": "mesh"
+  },
+  {
+   "name": "霧面磨砂TPU 0.5",
+   "vendor": "",
+   "code": "",
+   "cname": "黑半透",
+   "hex": "#232323",
+   "tex": "tpu"
+  },
+  {
+   "name": "大底(庫存生膠)",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存",
+   "hex": "#CCCCCC",
+   "tex": "rubber"
+  },
+  {
+   "name": "Action Leather",
+   "vendor": "",
+   "code": "",
+   "cname": "咖啡/灰紫(依款)",
+   "hex": "#8B8D8F",
+   "tex": "leather"
+  },
+  {
+   "name": "Suede",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "suede"
+  },
+  {
+   "name": "Fine Nylon",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "Sandwich Mesh",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "mesh"
+  },
+  {
+   "name": "半透明TPU(Injection Logo/Arch Stabilizer)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "記憶泡棉(Memory Foam)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "eva"
+  },
+  {
+   "name": "rPVB",
+   "vendor": "",
+   "code": "",
+   "cname": "白色",
+   "hex": "#F2F1EC",
+   "tex": "tpu"
+  },
+  {
+   "name": "三明治網布(鞋舌)",
+   "vendor": "",
+   "code": "",
+   "cname": "白色",
+   "hex": "#F2F1EC",
+   "tex": "mesh"
+  },
+  {
+   "name": "庫存雙層賈卡",
+   "vendor": "",
+   "code": "",
+   "cname": "白色",
+   "hex": "#F2F1EC",
+   "tex": "knit"
+  },
+  {
+   "name": "TPU0.3",
+   "vendor": "",
+   "code": "",
+   "cname": "霧淺藍",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "TPU0.3 90%",
+   "vendor": "",
+   "code": "",
+   "cname": "半透霧深藍",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "快乾內里",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "mesh"
+  },
+  {
+   "name": "細佳積布",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "knit"
+  },
+  {
+   "name": "超纖1.0",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "leather"
+  },
+  {
+   "name": "大底(回收料)",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存白色+回收料",
+   "hex": "#F2F1EC",
+   "tex": "rubber"
+  },
+  {
+   "name": "半透TPU",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "飛織鞋面(局部透氣mono)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "knit"
+  },
+  {
+   "name": "半透mono織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "超纖+TPU複合(熱切模)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "彈性襪套材料",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "knit"
+  },
+  {
+   "name": "包覆材料(TPU覆膜)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "超纖反毛1.2",
+   "vendor": "",
+   "code": "18-4726 TPG",
+   "cname": "Biscay Bay",
+   "hex": "#287A88",
+   "tex": "suede"
+  },
+  {
+   "name": "霧黑半透TPU 0.5",
+   "vendor": "",
+   "code": "",
+   "cname": "黑半透",
+   "hex": "#232323",
+   "tex": "tpu"
+  },
+  {
+   "name": "rPET飛織鞋面",
+   "vendor": "",
+   "code": "18-4726 TPG",
+   "cname": "Biscay Bay",
+   "hex": "#287A88",
+   "tex": "knit"
+  },
+  {
+   "name": "高分子耐磨圓織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "亮黃",
+   "hex": "#F0E332",
+   "tex": "nylon"
+  },
+  {
+   "name": "10MM織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色+膠印LOGO",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "反毛皮",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "suede"
+  },
+  {
+   "name": "顆粒尼龍布",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "內裡rPET毛巾布",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存黑",
+   "hex": "#232323",
+   "tex": "knit"
+  },
+  {
+   "name": "20mm後跟織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "50MM鬆緊帶",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存黑",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "橡膠底片5mm",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "rubber"
+  },
+  {
+   "name": "鞋舌尼龍布",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "防水皮",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存黑",
+   "hex": "#232323",
+   "tex": "leather"
+  },
+  {
+   "name": "素食毯布",
+   "vendor": "",
+   "code": "",
+   "cname": "深灰",
+   "hex": "#8B8D8F",
+   "tex": "knit"
+  },
+  {
+   "name": "吸濕排汗內裡(單方案)",
+   "vendor": "",
+   "code": "",
+   "cname": "黑色",
+   "hex": "#232323",
+   "tex": "mesh"
+  },
+  {
+   "name": "防水透濕內裡",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "mesh"
+  },
+  {
+   "name": "反毛皮",
+   "vendor": "",
+   "code": "13-1018 TPG",
+   "cname": "Desert Dust",
+   "hex": "#E3BD8E",
+   "tex": "suede"
+  },
+  {
+   "name": "粗尼龍布(酒精擦拭)",
+   "vendor": "",
+   "code": "19-1119 TPG",
+   "cname": "Cocoa",
+   "hex": "#665549",
+   "tex": "nylon"
+  },
+  {
+   "name": "輕量泡棉1.5",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "eva"
+  },
+  {
+   "name": "防水內裡",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "mesh"
+  },
+  {
+   "name": "細格ripstop+600g保溫棉",
+   "vendor": "",
+   "code": "17-1325 TPG",
+   "cname": "Cartouche",
+   "hex": "#AD8E6F",
+   "tex": "nylon"
+  },
+  {
+   "name": "反毛皮",
+   "vendor": "",
+   "code": "18-1027 TPG",
+   "cname": "Bison",
+   "hex": "#6B5446",
+   "tex": "suede"
+  },
+  {
+   "name": "KPU",
+   "vendor": "",
+   "code": "18-1027 TPG",
+   "cname": "Bison",
+   "hex": "#6B5446",
+   "tex": "leather"
+  },
+  {
+   "name": "15mm後跟反毛提帶",
+   "vendor": "",
+   "code": "18-1027 TPG",
+   "cname": "Bison",
+   "hex": "#6B5446",
+   "tex": "suede"
+  },
+  {
+   "name": "隱藏式鞋眼織帶",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存黑色",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "鬆緊鞋帶(雙色)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "nylon"
+  },
+  {
+   "name": "鞋眼織帶10mm",
+   "vendor": "",
+   "code": "",
+   "cname": "庫存黑色",
+   "hex": "#232323",
+   "tex": "nylon"
+  },
+  {
+   "name": "Sandwich mesh",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "mesh"
+  },
+  {
+   "name": "Semi-transparent TPU stabilizer",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "Lambskin",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Two-tone sandwich mesh(retro look)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "mesh"
+  },
+  {
+   "name": "Washed-effect Leather",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Cracked PU",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "Fleece lining",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "knit"
+  },
+  {
+   "name": "Tumbled Nubuck",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "suede"
+  },
+  {
+   "name": "Iridescent PU",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "Two Tone Cracked Leather",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Python-embossed leather",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Hairy Suede",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "suede"
+  },
+  {
+   "name": "Vegetable-tanned leather",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Engineered Knit(雙色壓紋)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "knit"
+  },
+  {
+   "name": "Textured Metallic PU",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "Nappa Leather(Embossed)",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "leather"
+  },
+  {
+   "name": "Mirror PU",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "tpu"
+  },
+  {
+   "name": "Molded EVA",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "eva"
+  },
+  {
+   "name": "Rubber Outsole",
+   "vendor": "",
+   "code": "",
+   "cname": "",
+   "hex": "#CCCCCC",
+   "tex": "rubber"
+  }
+ ],
+ "pantone": [
+  {
+   "code": "17-1105",
+   "sfx": "TPG",
+   "name": "Roasted Cashew",
+   "hex": "#988C80"
+  },
+  {
+   "code": "18-4726",
+   "sfx": "TPG",
+   "name": "Biscay Bay",
+   "hex": "#287A88"
+  },
+  {
+   "code": "13-1018",
+   "sfx": "TPG",
+   "name": "Desert Dust",
+   "hex": "#E3BD8E"
+  },
+  {
+   "code": "19-1119",
+   "sfx": "TPG",
+   "name": "Cocoa",
+   "hex": "#665549"
+  },
+  {
+   "code": "18-1027",
+   "sfx": "TPG",
+   "name": "Bison",
+   "hex": "#6B5446"
+  },
+  {
+   "code": "17-1325",
+   "sfx": "TPG",
+   "name": "Cartouche",
+   "hex": "#AD8E6F"
+  },
+  {
+   "code": "12-0650",
+   "sfx": "TPG",
+   "name": "Summer Sun",
+   "hex": "#F0E332"
+  },
+  {
+   "code": "17-1361",
+   "sfx": "TPG",
+   "name": "Scarlet Ibis",
+   "hex": "#F66139"
+  }
+ ],
+ "details": [
+  {
+   "name": "單邊翻",
+   "desc": "鞋面拼接邊緣單側車翻處理，呈現立體滾邊效果"
+  },
+  {
+   "name": "logo印+高週波",
+   "desc": "logo以膠印/亮油方式呈現並施以高週波壓合定形"
+  },
+  {
+   "name": "8MM EVA*2",
+   "desc": "中底以8mm EVA雙層疊加增加緩震厚度"
+  },
+  {
+   "name": "六角眼扣",
+   "desc": "鞋帶孔採六角形金屬眼扣造型"
+  },
+  {
+   "name": "logo電繡",
+   "desc": "品牌logo以電腦刺繡方式呈現於鞋面"
+  },
+  {
+   "name": "飛織收納口袋",
+   "desc": "鞋舌處以飛織工法做出可收納小口袋結構"
+  },
+  {
+   "name": "削斜邊",
+   "desc": "橡膠片/大底邊緣削出斜角，減少厚重感"
+  },
+  {
+   "name": "雷雕logo",
+   "desc": "大底以雷射雕刻方式刻印品牌標誌"
+  },
+  {
+   "name": "后跟油边+粗縫線",
+   "desc": "後跟皮革邊緣上油處理並以20番粗線車縫"
+  },
+  {
+   "name": "打霧蠟",
+   "desc": "皮面表層施以霧感蠟處理，呈現做舊霧面質感"
+  },
+  {
+   "name": "內腰紅標/綠標",
+   "desc": "鞋身內腰處縫製紅色或綠色小標籤作生產/尺寸辨識"
+  },
+  {
+   "name": "漸進噴漆",
+   "desc": "中大底以噴槍做出顏色漸層噴塗效果"
+  },
+  {
+   "name": "隱藏式織帶/鞋帶扣",
+   "desc": "鞋帶或織帶穿入鞋身內部形成隱藏式收納結構"
+  },
+  {
+   "name": "快速釦+反光細繩",
+   "desc": "鞋帶末端搭配快速調節釦，並使用反光細繩提升夜間辨識度"
+  },
+  {
+   "name": "彈性襪套結構+喇叭滾邊",
+   "desc": "仿襪套彈性材料包覆楦型，開口處以喇叭狀滾邊收邊"
+  },
+  {
+   "name": "復古做舊蠟感處理(Vintage waxed treatment)",
+   "desc": "皮革表面做舊上蠟，呈現使用感做舊效果"
+  },
+  {
+   "name": "刷色做舊處理(Brushed-off leather)",
+   "desc": "皮面局部刷除塗層呈現斑駁做舊色感"
+  },
+  {
+   "name": "金屬盾牌logo牌/銀箔燙印logo",
+   "desc": "以金屬盾牌吊牌或銀箔燙印兩種方式做品牌識別"
+  }
+ ]
+}

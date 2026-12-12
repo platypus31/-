@@ -1,0 +1,189 @@
+[
+ {
+  "id": "max-cushion-super-shoe",
+  "name": "高疊層極致緩震跑鞋",
+  "type": "silhouette",
+  "group": "PERFORMANCE",
+  "desc": "中底疊層堆得又高又厚，搭配碳板與火箭狀翹度（rocker），主打長距離跑步的極致緩震與推進力，是這兩年競速/訓練跑鞋外型改變最大的方向，甚至比一般厚底鞋更誇張。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "zero-drop-barefoot",
+  "name": "零落差赤足訓練鞋",
+  "type": "silhouette",
+  "group": "PERFORMANCE",
+  "desc": "鞋跟與前掌幾乎等高、鞋底極薄，模擬赤足觸地的感覺，用來訓練足部本體感覺與自然步態，2026 年從小眾利基快速滲透進主流訓練市場，跟前一項的極致緩震形成兩個極端。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "foot-shaped-toebox",
+  "name": "解剖學寬楦頭",
+  "type": "detail",
+  "group": "PERFORMANCE",
+  "desc": "前楦大幅放寬呈自然腳掌形狀，讓五趾能在跑步時自然展開（toe splay），修正傳統跑鞋窄頭楦造成的擠壓，是極簡/赤足系跑鞋共同的設計語言，也開始出現在一般訓練鞋上。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "carbon-plate-race",
+  "name": "碳纖維推進板",
+  "type": "detail",
+  "group": "PERFORMANCE",
+  "desc": "中底內嵌一片硬質碳纖維板，搭配超臨界發泡材料，兼顧回彈力與剛性，是馬拉松「super shoe」等級競速鞋的標準配備，實測約可提升 2-3% 的完賽時間。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "pullcord-toggle",
+  "name": "一拉式束帶鞋帶系統",
+  "type": "detail",
+  "group": "PERFORMANCE",
+  "desc": "用圓形彈性鞋帶取代傳統綁帶，靠單一拉繩束緊、線扣收在鞋舌小口袋，原本是越野跑鞋為求快速穿脫的設計，如今這條垂墜的束繩本身變成機能風穿搭的視覺標誌。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "lug-trail-outsole",
+  "name": "越野厚齒紋大底",
+  "type": "detail",
+  "group": "BOTH",
+  "desc": "大底刻上又深又密的多向齒紋（lug），原本是越野抓地用途，隨 gorpcore 風潮被直接穿進城市，厚齒紋輪廓成為鞋款「存在感」與話題性的主要來源。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "weatherproof-membrane-material",
+  "name": "防水透氣膜材",
+  "type": "material",
+  "group": "PERFORMANCE",
+  "desc": "鞋身內裡或外層加入防水透氣膜，兼顧雨天防水與運動排汗需求，是越野健行鞋能直接跨進日常通勤鞋款的關鍵材料升級。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "peba-super-foam",
+  "name": "PEBA 超臨界發泡中底",
+  "type": "material",
+  "group": "PERFORMANCE",
+  "desc": "用 PEBA（聚醚嵌段醯胺）取代傳統 EVA，透過超臨界發泡工藝在成型時打入氣體，讓泡棉更輕、回彈更好，是近幾年競速跑鞋緩震革命背後真正的材料核心。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "low-profile-racer",
+  "name": "低筒賽車鞋型",
+  "type": "silhouette",
+  "group": "LIFESTYLE",
+  "desc": "鞋身扁平、鞋頭窄長，靈感來自賽車鞋與復古足球鞋，是對前幾年厚底醜鞋（chunky sneaker）風潮的反向修正，強調俐落貼地、跟任何穿搭都好配。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "chunky-dad-shoe",
+  "name": "復古老爹鞋",
+  "type": "silhouette",
+  "group": "LIFESTYLE",
+  "desc": "厚底、多層次網布與麂皮拼接、誇張分色，重現 1990-2000 年代跑鞋「不酷之酷」的味道，跟低筒鞋型同時流行，形成 2026 街頭穿搭兩個相反方向的拉扯。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "mary-jane-sneaker",
+  "name": "瑪莉珍運動鞋",
+  "type": "silhouette",
+  "group": "LIFESTYLE",
+  "desc": "在經典運動鞋楦型上加一條橫跨腳背的扣帶，把芭蕾平底鞋的甜美感和運動鞋的機能性揉在一起，是 2026 春夏最受女性穿搭圈追捧的混血鞋型之一。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "ballet-sneaker",
+  "name": "芭蕾運動鞋",
+  "type": "silhouette",
+  "group": "LIFESTYLE",
+  "desc": "鞋面收窄、常見緞面材質或緞帶式繫帶，視覺上接近芭蕾軟鞋，但鞋底換成運動鞋大底以增加支撐，是「安靜奢華」風潮下對厚底鞋的一種柔性反擊，也稱 balletcore/sneakerina。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "tabi-split-toe",
+  "name": "分趾足袋鞋",
+  "type": "silhouette",
+  "group": "LIFESTYLE",
+  "desc": "鞋頭一分為二，模仿傳統足袋造型，源自前衛時尚設計師的作品，近年隨多個大型聯名系列正式跨入主流運動鞋市場，不再只是小眾實驗。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "gorpcore-trail-lifestyle",
+  "name": "機能戶外通勤鞋",
+  "type": "silhouette",
+  "group": "BOTH",
+  "desc": "原本是越野健行用的科技鞋款，被直接穿進城市日常，搭配剪裁俐落的褲裝製造反差感；2026 年的走向從誇張炫技的「重裝感」轉為低調融入的「安靜戶外」（Quiet Outdoors）。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "metallic-chrome",
+  "name": "金屬鍍鉻銀色",
+  "type": "color",
+  "group": "LIFESTYLE",
+  "desc": "鞋面大面積使用反光銀色鍍層或亮面漆皮，逐漸取代過去十幾年「小白鞋」的中性基本款地位，被多篇 2026 趨勢報導稱為「新百搭色」。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "mocha-chocolate-brown",
+  "name": "摩卡巧克力棕",
+  "type": "color",
+  "group": "LIFESTYLE",
+  "desc": "從淺褐麂皮到深可可色皮革，棕色系逐漸取代黑白成為 2026 秋季鞋款的「新基本色」，常搭配麂皮材質營造低調奢華（quiet luxury）的氛圍。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "jelly-translucent-pvc",
+  "name": "透明果凍 PVC",
+  "type": "material",
+  "group": "LIFESTYLE",
+  "desc": "用半透明或全透明 PVC 模造鞋身或鞋底，重現 2000 年代「果凍鞋」的復古質感，常見於運動涼鞋，也開始出現在復刻慢跑鞋的鞋面鏤空設計上，是 2026 夏季 Y2K 復興的代表材質之一。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "recycled-biomaterial",
+  "name": "回收與生物基材質",
+  "type": "material",
+  "group": "BOTH",
+  "desc": "中底混入甘蔗基泡棉、鞋面採回收聚酯與天然萊賽爾纖維，大底加入回收橡膠；品牌開始強調「可拆解回收」而不只是行銷式的環保口號，逐步朝真循環經濟邁進。",
+  "pantone": [],
+  "year": "2026"
+ },
+ {
+  "id": "pantone-cloud-dancer",
+  "name": "雲舞白 Cloud Dancer（Pantone 2026 年度色）",
+  "type": "color",
+  "group": "BOTH",
+  "desc": "Pantone 官方選出的 2026 年度代表色，是史上第一次由白色家族色調獲選，訴求極簡、純淨與留白美學；放進鞋款設計時適合當主色，襯托金屬或亮色的細節配件。",
+  "pantone": [
+   {
+    "code": "11-4201",
+    "sfx": "TCX",
+    "name": "Cloud Dancer",
+    "hex": "#F0EEE9"
+   }
+  ],
+  "year": "2026"
+ },
+ {
+  "id": "transformative-teal",
+  "name": "蜿蜒藍綠 Transformative Teal（WGSN×Coloro 2026 年度色）",
+  "type": "color",
+  "group": "BOTH",
+  "desc": "WGSN 與 Coloro 聯合發布的 2026 年度色，是深藍與森綠交融出的藍綠色調，訴求「地球優先」與生態復育意象，適合作機能/戶外風鞋款的主色，呼應永續材質趨勢。",
+  "pantone": [],
+  "year": "2026"
+ }
+]

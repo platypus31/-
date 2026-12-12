@@ -1,0 +1,774 @@
+[
+ {
+  "cat": "run",
+  "code": "路跑樣本R01",
+  "traits": [
+   "全掌超臨界發泡中底",
+   "全長碳纖維推進板",
+   "針織鞋面",
+   "凸面幾何前掌設計",
+   "超輕量馬拉松競速鞋"
+  ],
+  "hints": {
+   "tex": "knit",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "swoop",
+   "stack": "high",
+   "lug": "none",
+   "tread": "flex"
+  }
+ },
+ {
+  "cat": "run",
+  "code": "路跑樣本R02",
+  "traits": [
+   "碳纖維棒狀骨架推進系統",
+   "雙層高回彈發泡中底",
+   "寬楦頭前掌",
+   "透氣工程網布鞋面",
+   "競速馬拉松鞋"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "stripe",
+   "stack": "high",
+   "lug": "none",
+   "tread": "flex"
+  }
+ },
+ {
+  "cat": "run",
+  "code": "路跑樣本R03",
+  "traits": [
+   "PEBA超臨界發泡中底",
+   "扁平化碳纖維板",
+   "提花網布鞋面",
+   "大步幅跑者導向設計",
+   "競賽限定配色"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "high",
+   "lug": "none",
+   "tread": "flex"
+  }
+ },
+ {
+  "cat": "run",
+  "code": "路跑樣本R04",
+  "traits": [
+   "超臨界發泡混合中底",
+   "嵌入式碳纖維板",
+   "滾動幾何大底設計",
+   "一體式鞋舌設計",
+   "偏寬楦頭競速鞋"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "high",
+   "lug": "none",
+   "tread": "flex"
+  }
+ },
+ {
+  "cat": "run",
+  "code": "路跑樣本R05",
+  "traits": [
+   "PEBA材質中底",
+   "全長彎曲碳纖維板",
+   "透氣網布鞋面",
+   "加大楦頭趾盒",
+   "搖椅式滾動舒適取向"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "high",
+   "lug": "none",
+   "tread": "flex"
+  }
+ },
+ {
+  "cat": "trail",
+  "code": "越野跑樣本T01",
+  "traits": [
+   "高抓地力橡膠大底",
+   "5mm深齒紋抓地",
+   "高密度發泡緩震中底",
+   "耐磨編織鞋面",
+   "寬底盤穩定設計"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "bumper",
+   "mud": true,
+   "heel": "low",
+   "side": "none",
+   "stack": "high",
+   "lug": "deep",
+   "tread": "block"
+  }
+ },
+ {
+  "cat": "trail",
+  "code": "越野跑樣本T02",
+  "traits": [
+   "高回彈發泡中底",
+   "快速拉繩綁帶系統",
+   "防泥抗黏爪型大底",
+   "抗撕裂防刮鞋面",
+   "深齒紋泥地抓地"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "speed",
+   "toe": "bumper",
+   "mud": true,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "deep",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "trail",
+  "code": "越野跑樣本T03",
+  "traits": [
+   "雙密度高抓地橡膠大底",
+   "低足床競速取向",
+   "輕量透氣網布鞋面",
+   "窄楦包覆穩定（另有寬版）",
+   "技術地形精準抓地"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": true,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "mid",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "trail",
+  "code": "越野跑樣本T04",
+  "traits": [
+   "零落差設計",
+   "超寬楦趾盒利於分趾",
+   "多向齒紋大底",
+   "內置石板保護",
+   "耐磨防刮鞋面"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "bumper",
+   "mud": true,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "mid",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "trail",
+  "code": "越野跑樣本T05",
+  "traits": [
+   "超臨界發泡中底",
+   "高抓地力橡膠大底",
+   "窄楦精準包覆鞋面",
+   "防刮複合材質鞋面",
+   "技術性山徑抓地力"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": true,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "deep",
+   "tread": "block"
+  }
+ },
+ {
+  "cat": "hike",
+  "code": "登山樣本H01",
+  "traits": [
+   "防水透氣膜",
+   "高筒包覆足踝支撐",
+   "中足穩定骨架結構",
+   "抗刺穿耐磨鞋面",
+   "重裝負重長途健行取向"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "deep",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "hike",
+  "code": "登山樣本H02",
+  "traits": [
+   "環繞式透氣防水系統",
+   "努巴克皮革鞋面",
+   "高抓地力橡膠大底",
+   "加大楦頭趾盒",
+   "側邊網孔輔助排濕"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "mid",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "hike",
+  "code": "登山樣本H03",
+  "traits": [
+   "豬皮麂皮與網布混合鞋面",
+   "複合橡膠大底",
+   "氣墊式後跟緩震",
+   "防塵蛇腹鞋舌",
+   "入門登山鞋款"
+  ],
+  "hints": {
+   "tex": "suede",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "mid",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "hike",
+  "code": "登山樣本H04",
+  "traits": [
+   "厚麂皮鞋面",
+   "全包覆橡膠護邊",
+   "防水襯裡",
+   "內置中底鞋楦增加攀爬硬度",
+   "可搭配輕型冰爪的技術靴"
+  ],
+  "hints": {
+   "tex": "suede",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "deep",
+   "tread": "block"
+  }
+ },
+ {
+  "cat": "hike",
+  "code": "登山樣本H05",
+  "traits": [
+   "鋼索繫帶穩定系統",
+   "高山抓地大底",
+   "分區攀爬與制動抓地紋路",
+   "防水膜",
+   "輕量化高山健行取向"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "deep",
+   "tread": "block"
+  }
+ },
+ {
+  "cat": "train",
+  "code": "訓練樣本N01",
+  "traits": [
+   "2mm超薄大底",
+   "寬楦趾盒利於自然分趾",
+   "TPU側邊穩定片",
+   "回收材質鞋面",
+   "零落差赤足訓練設計"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "flex",
+   "split": false
+  }
+ },
+ {
+  "cat": "train",
+  "code": "訓練樣本N02",
+  "traits": [
+   "4mm極薄鞋底結構",
+   "環保橡膠大底",
+   "寬楦箱型趾盒",
+   "回收網布鞋面",
+   "極致地面感赤足鞋"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "flex",
+   "split": false
+  }
+ },
+ {
+  "cat": "train",
+  "code": "訓練樣本N03",
+  "traits": [
+   "零落差設計",
+   "輕薄防護層",
+   "胎紋抓地大底",
+   "腳型寬楦鞋面",
+   "長效耐磨大底保固"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "low",
+   "tread": "block",
+   "split": false
+  }
+ },
+ {
+  "cat": "train",
+  "code": "訓練樣本N04",
+  "traits": [
+   "五趾分趾設計",
+   "超輕透氣打孔鞋面",
+   "極薄大底最大化地面回饋",
+   "可機洗易保養",
+   "赤足訓練與跑步兩用"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "flex",
+   "split": true
+  }
+ },
+ {
+  "cat": "train",
+  "code": "訓練樣本N05",
+  "traits": [
+   "針織鞋面",
+   "舉重與跑步雙用緩震模組",
+   "TPU後跟穩定卡扣",
+   "中足透氣通風網眼",
+   "全能健身訓練鞋"
+  ],
+  "hints": {
+   "tex": "knit",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "flex",
+   "split": false
+  }
+ },
+ {
+  "cat": "retro",
+  "code": "復古跑樣本V01",
+  "traits": [
+   "麂皮與網布混合拼接鞋面",
+   "前掌緩震泡棉",
+   "後跟避震膠材",
+   "足弓支撐片",
+   "千禧年慢跑鞋復刻外型"
+  ],
+  "hints": {
+   "tex": "suede",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "retro",
+  "code": "復古跑樣本V02",
+  "traits": [
+   "復古網布拼接鞋面",
+   "中足穩定片",
+   "膠灌後跟緩震",
+   "金屬感反光細節",
+   "90年代慢跑鞋復刻輪廓"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "retro",
+  "code": "復古跑樣本V03",
+  "traits": [
+   "快速拉繩綁帶收納",
+   "抗滑橡膠大底",
+   "前掌包覆式防護鞋頭",
+   "機能山系美學輪廓",
+   "窄楦密實包覆"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "speed",
+   "toe": "cap",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "low",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "retro",
+  "code": "復古跑樣本V04",
+  "traits": [
+   "不對稱拼接鞋面結構",
+   "半透明TPU疊層裝飾",
+   "發泡緩震中底",
+   "千禧年跑鞋復刻設計語言",
+   "漸層網布配色細節"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "retro",
+  "code": "復古跑樣本V05",
+  "traits": [
+   "網格狀緩震支撐片",
+   "橡膠包覆側邊護片",
+   "開孔網布鞋面透氣",
+   "2000年代競速鞋復刻外型",
+   "輕量穩定日常鞋"
+  ],
+  "hints": {
+   "tex": "mesh",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "mid",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "court",
+  "code": "板鞋樣本C01",
+  "traits": [
+   "復古籬球鞋輪廓",
+   "全皮革分層拼接鞋面",
+   "EVA中底搭配硬式外底",
+   "中足打孔透氣孔",
+   "經典厚墊護踝設計"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "herring"
+  }
+ },
+ {
+  "cat": "court",
+  "code": "板鞋樣本C02",
+  "traits": [
+   "皮革搭配麂皮拼接鞋頭",
+   "側邊多條斜紋裝飾",
+   "膠底止滑人字紋大底",
+   "室內足球鞋起源輪廓",
+   "極簡復古配色"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "low",
+   "side": "stripe",
+   "stack": "low",
+   "lug": "none",
+   "tread": "herring"
+  }
+ },
+ {
+  "cat": "court",
+  "code": "板鞋樣本C03",
+  "traits": [
+   "全皮革光面鞋面",
+   "中底氣墊緩震",
+   "厚實杯底橡膠外底",
+   "經典籠球鞋輪廓",
+   "百搭純白配色"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "swoop",
+   "stack": "mid",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "court",
+  "code": "板鞋樣本C04",
+  "traits": [
+   "帆布鞋面",
+   "加厚硫化橡膠大底",
+   "復古金屬鞋眼",
+   "加高護趾鞋頭橡膠片",
+   "高筒經典帆布鞋輪廓"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "std",
+   "toe": "cap",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "court",
+  "code": "板鞋樣本C05",
+  "traits": [
+   "全皮革鞋面",
+   "網球鞋經典簡約輪廓",
+   "EVA中底緩震",
+   "低筒俐落線條",
+   "極簡白色配色"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "low",
+   "side": "none",
+   "stack": "low",
+   "lug": "none",
+   "tread": "herring"
+  }
+ },
+ {
+  "cat": "boot",
+  "code": "靴款樣本B01",
+  "traits": [
+   "經典8孔綁帶設計",
+   "氣墊式大底",
+   "黃色車縫線標誌細節",
+   "沿邊焊接工藝結構",
+   "硬挺光面皮革靴身"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "low",
+   "lug": "low",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "boot",
+  "code": "靴款樣本B02",
+  "traits": [
+   "彈性側邊鬆緊帶",
+   "氣墊式大底",
+   "無鞋帶一腳蹬設計",
+   "經典切爾西靴輪廓",
+   "黃色車縫線標誌"
+  ],
+  "hints": {
+   "tex": "leather",
+   "toe": "none",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "low",
+   "lug": "low",
+   "tread": "waffle"
+  }
+ },
+ {
+  "cat": "boot",
+  "code": "靴款樣本B03",
+  "traits": [
+   "雙層高密度泡棉後跟",
+   "可拆式緩震鞋墊",
+   "避震緩衝系統",
+   "拉環式一腳蹬切爾西靴",
+   "耐磨牛皮鞋面"
+  ],
+  "hints": {
+   "tex": "leather",
+   "toe": "none",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "low",
+   "lug": "low",
+   "tread": "chevron"
+  }
+ },
+ {
+  "cat": "boot",
+  "code": "靴款樣本B04",
+  "traits": [
+   "防水打蠟皮革鞋面",
+   "環保保暖填充材",
+   "經典四線車縫工藝",
+   "厚實橡膠大底",
+   "招牌小麥色靴身輪廓"
+  ],
+  "hints": {
+   "tex": "leather",
+   "lacing": "std",
+   "toe": "none",
+   "mud": true,
+   "heel": "high",
+   "side": "none",
+   "stack": "mid",
+   "lug": "mid",
+   "tread": "block"
+  }
+ },
+ {
+  "cat": "boot",
+  "code": "靴款樣本B05",
+  "traits": [
+   "帆布高筒鞋面",
+   "一體成型硫化橡膠大底",
+   "厚齒紋外底",
+   "EVA緩震鞋墊",
+   "法國軍靴改良復古輪廓"
+  ],
+  "hints": {
+   "tex": "nylon",
+   "lacing": "std",
+   "toe": "none",
+   "mud": false,
+   "heel": "high",
+   "side": "none",
+   "stack": "low",
+   "lug": "mid",
+   "tread": "waffle"
+  }
+ }
+]
