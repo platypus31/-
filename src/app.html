@@ -519,26 +519,32 @@ function colorway(st,seed){
 
 /* ---------- geometry ---------- */
 function cr(pts){let d='';for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=`C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`;}return d;}
+function okProf(o){const ok=(a,n)=>Array.isArray(a)&&a.length>=n&&a.length<=81&&a.every(v=>typeof v==='number'&&v>=0&&v<=300);return !!o&&typeof o.hx==='number'&&o.hx>=0&&o.hx<=56&&ok(o.st,5)&&ok(o.bt,5)&&ok(o.top,5);}
 function geo(st){
   const p=st.p,f=st.f,X0=58,X1=558;
-  const ST=x=>{const t=cl((x-X0)/(X1-X0),0,1);return G-(p.sh*(1-t)+p.sf*t)-p.ts*Math.pow(Math.max(0,(t-.68)/.32),2);};
-  const BT=x=>{const t=cl((x-X0)/(X1-X0),0,1);return G-p.ts*.92*Math.pow(Math.max(0,(t-.72)/.28),2)-(p.hr||0)*Math.pow(Math.max(0,(.18-t)/.18),2);};
+  // 描輪廓：st.prof＝照片描出來的三條線（離地高度），有的話取代用數值算出來的鞋底上緣／下緣／鞋面上緣；hx＝鞋底往後跟外伸出多少
+  const PF=st.prof&&f.useProf!==false&&okProf(st.prof)?st.prof:null,XS=X0-(PF?PF.hx:0);
+  const ipP=(a,x,x0)=>{const t=cl((x-x0)/(X1-x0),0,1)*(a.length-1),i=Math.min(a.length-2,Math.floor(t));return G-(a[i]+(a[i+1]-a[i])*(t-i));};
+  const PT=PF?x=>ipP(PF.top,x,X0):null;
+  const ST=PF?x=>ipP(PF.st,x,XS):x=>{const t=cl((x-X0)/(X1-X0),0,1);return G-(p.sh*(1-t)+p.sf*t)-p.ts*Math.pow(Math.max(0,(t-.68)/.32),2);};
+  const BT=PF?x=>ipP(PF.bt,x,XS):x=>{const t=cl((x-X0)/(X1-X0),0,1);return G-p.ts*.92*Math.pow(Math.max(0,(t-.72)/.28),2)-(p.hr||0)*Math.pow(Math.max(0,(.18-t)/.18),2);};
   const OT=x=>BT(x)-p.ot;
   const MS=x=>ST(x)+(OT(x)-ST(x))*.45;
   const xs=[];for(let x=X0;x<X1;x+=25)xs.push(x);xs.push(X1);
   const P=fn=>xs.map(x=>[x,fn(x)]);
   const RP=fn=>xs.slice().reverse().map(x=>[x,fn(x)]);
-  const soleD=`M${X0} ${f1(ST(X0))}`+cr(P(ST))+`Q${X1+14} ${f1((ST(X1)+BT(X1))/2)} ${X1} ${f1(BT(X1))}`+cr(RP(BT))+`Q${X0-12} ${f1((ST(X0)+BT(X0))/2)} ${X0} ${f1(ST(X0))}Z`;
-  const outD=`M${X0} ${f1(OT(X0))}`+cr(P(OT))+`Q${X1+10} ${f1((OT(X1)+BT(X1))/2)} ${X1} ${f1(BT(X1))}`+cr(RP(BT))+`Q${X0-10} ${f1((OT(X0)+BT(X0))/2)} ${X0} ${f1(OT(X0))}Z`;
-  const mid2D=f.split?`M${X0} ${f1(ST(X0))}`+cr(P(ST))+`Q${X1+11} ${f1((ST(X1)+MS(X1))/2)} ${X1} ${f1(MS(X1))}`+cr(RP(MS))+`Q${X0-10} ${f1((ST(X0)+MS(X0))/2)} ${X0} ${f1(ST(X0))}Z`:'';
+  const xsS=PF&&XS<X0-4?(()=>{const a=[];for(let x=XS;x<X0-4;x+=10)a.push(x);return a.concat(xs);})():xs,PS=fn=>xsS.map(x=>[x,fn(x)]),RPS=fn=>xsS.slice().reverse().map(x=>[x,fn(x)]);
+  const soleD=`M${f1(XS)} ${f1(ST(XS))}`+cr(PS(ST))+`Q${X1+14} ${f1((ST(X1)+BT(X1))/2)} ${X1} ${f1(BT(X1))}`+cr(RPS(BT))+`Q${f1(XS-12)} ${f1((ST(XS)+BT(XS))/2)} ${f1(XS)} ${f1(ST(XS))}Z`;
+  const outD=`M${f1(XS)} ${f1(OT(XS))}`+cr(PS(OT))+`Q${X1+10} ${f1((OT(X1)+BT(X1))/2)} ${X1} ${f1(BT(X1))}`+cr(RPS(BT))+`Q${f1(XS-10)} ${f1((OT(XS)+BT(XS))/2)} ${f1(XS)} ${f1(OT(XS))}Z`;
+  const mid2D=f.split?`M${f1(XS)} ${f1(ST(XS))}`+cr(PS(ST))+`Q${X1+11} ${f1((ST(X1)+MS(X1))/2)} ${X1} ${f1(MS(X1))}`+cr(RPS(MS))+`Q${f1(XS-10)} ${f1((ST(XS)+MS(XS))/2)} ${f1(XS)} ${f1(ST(XS))}Z`:'';
   const CU=x=>(ST(x)+OT(x))/2;
-  const cupD=f.cup?`M${X0} ${f1(CU(X0))}`+cr(P(CU)):'';
-  const toeProf=()=>{const LT=f.last==='square'?[[468,1.02],[522,.97],[552,.72],[X1+7,.3]]:f.last==='point'?[[468,.9],[518,.62],[548,.3],[X1+9,.08]]:f.last==='round'?[[468,1],[520,.93],[549,.66],[X1+5,.14]]:[[468,1],[518,.84],[546,.5],[X1+4,null]];return LT.map(([x,k])=>[x,k==null?ST(X1)-3:ST(Math.min(x,X1))-p.toeH*k]).concat([[X1,ST(X1)]]);};
-  const yTop=G-p.sh-p.H,tx=236,vx=400;
-  const ty=f.boot?yTop+6:yTop-2,vy=ST(vx)-p.vampH;
-  const collar=f.boot?[[66,yTop],[140,yTop+2],[200,yTop+4]]:[[66,yTop],[110,yTop+p.dip*.7],[160,yTop+p.dip],[205,yTop+p.dip*.55]];
-  const topPts=[...collar,[tx,ty],...(f.lacing==='none'?[[tx+56,ty+(vy-ty)*.32-7],[tx+112,ty+(vy-ty)*.66-6]]:[]),[vx,vy],...toeProf()];
-  const upperD=`M${X0} ${f1(ST(X0))}Q48 ${f1((ST(X0)+yTop)/2)} 66 ${f1(yTop)}`+cr(topPts)+cr(RP(ST))+'Z';
+  const cupD=f.cup?`M${f1(XS)} ${f1(CU(XS))}`+cr(PS(CU)):'';
+  const toeProf=()=>{if(PT)return [[468,PT(468)],[518,PT(518)],[546,PT(546)],[X1+3,Math.min(PT(X1),ST(X1)-3)],[X1,ST(X1)]];const LT=f.last==='square'?[[468,1.02],[522,.97],[552,.72],[X1+7,.3]]:f.last==='point'?[[468,.9],[518,.62],[548,.3],[X1+9,.08]]:f.last==='round'?[[468,1],[520,.93],[549,.66],[X1+5,.14]]:[[468,1],[518,.84],[546,.5],[X1+4,null]];return LT.map(([x,k])=>[x,k==null?ST(X1)-3:ST(Math.min(x,X1))-p.toeH*k]).concat([[X1,ST(X1)]]);};
+  const tx=236,vx=400,yTop=PT?PT(84):G-p.sh-p.H;
+  const ty=PT?PT(tx):f.boot?yTop+6:yTop-2,vy=PT?PT(vx):ST(vx)-p.vampH;
+  const collar=PT?[[72,PT(72)],[110,PT(110)],[160,PT(160)],[205,PT(205)]]:f.boot?[[66,yTop],[140,yTop+2],[200,yTop+4]]:[[66,yTop],[110,yTop+p.dip*.7],[160,yTop+p.dip],[205,yTop+p.dip*.55]];
+  const topPts=[...collar,[tx,ty],...(PT?[[tx+40,PT(tx+40)],[tx+82,PT(tx+82)],[tx+124,PT(tx+124)]]:f.lacing==='none'?[[tx+56,ty+(vy-ty)*.32-7],[tx+112,ty+(vy-ty)*.66-6]]:[]),[vx,vy],...toeProf()];
+  const upperD=(PT?`M${X0} ${f1(ST(X0))}`+cr([[X0,ST(X0)],[61,PT(61)],[65,PT(65)],...topPts]):`M${X0} ${f1(ST(X0))}Q48 ${f1((ST(X0)+yTop)/2)} 66 ${f1(yTop)}`+cr(topPts))+cr(RP(ST))+'Z';
   const tongueD=`M${tx-8} ${f1(ty+16)}C${tx-12} ${f1(ty-8)} ${tx-2} ${f1(ty-24)} ${tx+16} ${f1(ty-27)}C${tx+32} ${f1(ty-28)} ${tx+40} ${f1(ty-12)} ${tx+46} ${f1(ty+18)}Z`;
   const tabD=f.heelTab==='loop'?`M56 ${f1(yTop+12)}C42 ${f1(yTop-46)} 100 ${f1(yTop-46)} 88 ${f1(yTop+12)}L80 ${f1(yTop+12)}C88 ${f1(yTop-32)} 52 ${f1(yTop-32)} 64 ${f1(yTop+12)}Z`:f.heelTab==='fin'?`M56 ${f1(yTop+14)}L34 ${f1(yTop-30)}Q48 ${f1(yTop-36)} 92 ${f1(yTop+4)}L88 ${f1(yTop+14)}Z`:`M58 ${f1(yTop+12)}C50 ${f1(yTop-14)} 60 ${f1(yTop-28)} 72 ${f1(yTop-27)}C84 ${f1(yTop-26)} 86 ${f1(yTop-12)} 82 ${f1(yTop+12)}Z`;
   const far=[[66,yTop],[120,yTop+p.dip*.28],[170,yTop+p.dip*.42],[tx,ty]];
@@ -1048,7 +1054,7 @@ function normalize(s){
   s.views=s.views||{};for(const k in VIEWS)s.views[k]=Object.assign({show:true,img:'',block:false},s.views[k]||{});
   s.block=Object.assign({regions:[],tol:40,view:'lat',mode:'render'},s.block||{});s.blockMode=!!s.blockMode;
   if(!s.heelMM)s.heelMM=s.style.heelMM||80;
-  s.style.v=Object.assign({},VDEF,s.style.v||{});
+  s.style.v=Object.assign({},VDEF,s.style.v||{});if(s.style.prof&&!okProf(s.style.prof))delete s.style.prof;
   const gs=genStyle(s.style.cat,s.style.seed||1);for(const k in gs.f)if(s.style.f[k]===undefined)s.style.f[k]=gs.f[k];
   for(const m of s.mats)if(!m.tex)m.tex=guessTex(m.name);
   if(!s.assign.accent){const m={id:uid(),name:'織帶',vendor:'',code:'',cname:'亮黃',hex:'#F2C300',tex:'nylon'};s.mats.push(m);s.assign.accent=m.id;}
@@ -1371,6 +1377,7 @@ function applyRecipe(S,t){
   if(r.p)for(const k in r.p)st.p[k]=typeof r.p[k]==='function'?r.p[k](st.p[k],st):r.p[k];
   if(r.f)for(const k in r.f)st.f[k]=r.f[k];
   if(r.v)for(const k in r.v)st.v[k]=r.v[k];
+  if(r.prof&&okProf(r.prof)){st.prof=JSON.parse(JSON.stringify(r.prof));st.f.useProf=true;}
   syncParts(S);
   const matOf=part=>S.mats.find(m=>m.id===S.assign[part]);
   if(r.tex)for(const part in r.tex){const m=matOf(part);if(m){m.tex=r.tex[part][0];if(r.tex[part][1])m.name=r.tex[part][1];}}
@@ -1793,7 +1800,7 @@ const TUNE=[
   ['bool','saddle','中段飾片'],['f','sadX','中段飾片位置',230,370,1],['f','sadW','中段飾片寬度',30,110,1],
   ['bool','clip','後跟穩定片'],['f','clipH','穩定片高度',.15,.7,.01],['f','clipL','穩定片長度',40,170,1],
   ['bool','sock','襪套領口'],['f','sockH','領口高度',8,40,.5],['bool','perf','沖孔'],
-  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
+  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','useProf','使用描出的輪廓（關掉就回到數值鞋型）'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
   ['sel','mudR','圍條範圍',[['full','整圈'],['front','前段'],['rear','後段']]],['p','hr','搖椅後跟',0,24,.5]]],
  ['面板線與鞋帶',[
   ['f','flow','面板線條數',0,5,1],['f','flowT0','面板線起始高度',.05,.6,.01],['f','flowGap','面板線間距',.05,.3,.01],['f','flowA','面板線波浪',0,14,.5],['f','flowPh','面板波浪位置',0,6.28,.02],
@@ -2227,6 +2234,7 @@ function v3Ext(R,rows){ // rows=false：逐欄找上下緣；true：逐列找左
   const at=(v,x)=>{x=cl(x,i0,i1);const k=Math.min(i1-1,Math.floor(x)),t=x-k;return v[k]+(v[k+1]-v[k])*t;};
   return {i0,i1:i1+1,len:i1+1-i0,lo:x=>at(a,x),hi:x=>at(b,x),b,a};
 }
+const geoOf=st=>geo(st); // v3Build 裡有同名的區域變數 geo（BufferGeometry）
 function v3Build(T,S,R,RL){
   const L=v3Ext(R.lat,false),M=v3Ext(R.med,false),Tp=v3Ext(R.top,true),B=v3Ext(R.bot,true),H=v3Ext(R.heel,false);
   if(!L||!Tp)throw new Error('outline');
@@ -2295,7 +2303,8 @@ gl_FragColor=vec4(c*sh,1.0);}`});
     // yb＝不含齒紋的底面：側視圖底緣含大底齒，取鄰近斷面的最高點再平滑，免得每一層都跟著齒紋起伏
     {const n=secs.length,mx=secs.map((q,i)=>{let v=q.y0;if((P.lug||0)>.5)for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)v=Math.max(v,secs[j].y0);return v;});
      secs.forEach((q,i)=>{let t=0,c=0;for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){t+=mx[j];c++;}q.yb=Math.min(t/c,q.y1-.004);});}
-    for(const q of secs){const h=q.y1-q.yb;q.s=Math.min(h*.55,Math.max(.004,((P.sh||20)*(1-q.x)+(P.sf||P.sh||20)*q.x)*kS));q.o=Math.min(q.s*.6,Math.max(.003,(P.ot||5)*kS));}
+    const G3=geoOf(S.style);
+    for(const q of secs){const h=q.y1-q.yb,xu=(L.i0+q.x*(L.len-1))/2;q.s=Math.min(h*.72,Math.max(.004,(G3.BT(xu)-G3.ST(xu))*kS));q.o=Math.min(q.s*.6,Math.max(.003,(P.ot||5)*kS));}
     // 鞋跟、鞋尖最末端的斷面是圓弧收尾，底緣會翹起或下垂；底部各層在兩端沿用往內一點的斷面高度
     {const n=secs.length,j0=Math.round(n*.045),j1=Math.round(n*.975);secs.forEach((q,i)=>{const b=i<j0?secs[j0]:i>j1?secs[j1]:null;q.yL=q.y0;if(b){q.yb=b.yb;q.s=b.s;q.o=b.o;q.yL=Math.min(q.yb-.001,b.y0);}});}
     const top=q=>q.yb+q.s,wU=(q,y)=>{const u=cl((y-top(q))/Math.max(1e-6,q.y1-top(q)),0,1);return q.W*Math.pow(Math.max(0,1-Math.pow(u,2.6)),1/2.6);};

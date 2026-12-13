@@ -11,7 +11,7 @@ PKEYS={'sh':(14,70),'sf':(12,60),'ts':(0,34),'H':(60,230),'dip':(0,40),'ot':(0,2
 FENUM={'toe':{'cap','wing','bumper','none'},'heel':{'low','high','none'},'heelTab':{'tab','loop','fin'},
  'side':{'stripe','bands','swoop','wave','dwave','bolt','chevron','fan','arc','shard','lattice','window','wing','split','dots','heelwrap','none'},
  'lacing':{'std','speed','dial','zip','none'},'tread':{'flex','chevron','block','waffle','herring','hex'},'mudR':{'full','front','rear'},'last':{'std','round','square','point'},'closure':{'none','derby','oxford'},'sideGrad':{'none','fade','two','dark'},'midGrad':{'none','fade','two'}}
-FBOOL={'bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','halftone','stripes','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'}
+FBOOL={'tab','bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','halftone','stripes','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'}
 FNUM={'cage':(0,6),'flow':(0,5),'sideLayers':(0,4),'sockH':(8,40),'eyelets':(3,11)}
 PARTS={'upper','tongue','toe','side','heel','mud','midsole','midsole2','outsole','lining','collar','eyestay','laces','tab','accent','strap','gore','cage','saddle','clip'}
 TEX={'knit','mesh','suede','nylon','leather','tpu','eva','rubber','metal','pellet','wool','jute'}
@@ -29,8 +29,11 @@ def check_recipe(r):
         if part not in PARTS or not (isinstance(v,list) and v and v[0] in TEX): errs.append(f'tex.{part}')
     for part,v in (r.get('colors') or {}).items():
         if part not in PARTS or not re.fullmatch(r'#[0-9A-Fa-f]{6}',str((v or {}).get('hex',''))): errs.append(f'colors.{part}')
+    if 'prof' in r:
+        o=r['prof'];ok=lambda a:isinstance(a,list) and 5<=len(a)<=81 and all(isinstance(v,(int,float)) and not isinstance(v,bool) and 0<=v<=300 for v in a)
+        if not (isinstance(o,dict) and isinstance(o.get('hx'),(int,float)) and 0<=o['hx']<=56 and ok(o.get('st')) and ok(o.get('bt')) and ok(o.get('top'))): errs.append('prof')
     for k in r:
-        if k not in ('p','f','tex','colors'): errs.append(f'未知鍵 {k}')
+        if k not in ('p','f','tex','colors','prof'): errs.append(f'未知鍵 {k}')
     return errs
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('--era',required=True);ap.add_argument('--dry-run',action='store_true')
