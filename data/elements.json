@@ -3365,8 +3365,8 @@
   "ids": [
    "el196"
   ],
-  "name": "後跟楔形雙色越野中底",
-  "desc": "【中底層】中等疊層、低落差的越野中底，後跟下方多墊一塊淺色楔形發泡，前段是對比色主體，兩塊在足弓處斜接；側牆有順著前進方向的放射狀刻紋。",
+  "name": "白紅黑三段漸層越野中底",
+  "desc": "【中底層】中等疊層、低落差的越野中底，顏色由後跟的米白、中段的亮紅漸變到前掌的黑色，後跟下方另墊一塊淺色楔形發泡；側牆有順著前進方向的放射狀刻紋。",
   "kind": "sole",
   "era": "2027",
   "recipe": {
@@ -3376,8 +3376,9 @@
     "hr": 10
    },
    "f": {
-    "split": true,
-    "rocker": true
+    "split": false,
+    "rocker": true,
+    "midGrad": "tri"
    },
    "tex": {
     "midsole": [
@@ -3536,6 +3537,11 @@
      "code": "",
      "cname": "白",
      "hex": "#F2F1EC"
+    },
+    "accent": {
+     "code": "18-1750 TCX",
+     "cname": "Viva Magenta",
+     "hex": "#BB2649"
     }
    }
   }
@@ -3581,7 +3587,7 @@
     "plate": false,
     "facet": false,
     "sideGrad": "two",
-    "split": true,
+    "split": false,
     "tread": "chevron",
     "sock": true,
     "sockH": 34,
@@ -3591,7 +3597,8 @@
     "lacing": "std",
     "eyelets": 5,
     "mud": false,
-    "tab": false
+    "tab": false,
+    "midGrad": "tri"
    },
    "tex": {
     "upper": [

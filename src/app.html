@@ -410,6 +410,7 @@ function shade(h,k){const c=hx(h);return k<0?toHex(c[0]*(1+k),c[1]*(1+k),c[2]*(1
 const isHex=v=>/^#[0-9a-f]{6}$/i.test(v);
 const swOk=(S,m)=>!!(m&&typeof m.sw==='string'&&S.imgs&&S.imgs[m.sw]&&/^[A-Za-z0-9_-]{1,40}$/.test(m.id));
 function swDefs(S,o,sc){if(AIFLAT||S.blockMode)return '';return S.mats.filter(m=>swOk(S,m)).map(m=>`<pattern id="sw${sc?'bn':''}_${m.id}" patternUnits="userSpaceOnUse" width="48" height="48"${sc?` patternTransform="scale(${(1/sc).toFixed(4)})"`:''}><image href="${imgURL(S,m.sw,o&&o.embed)}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/></pattern>`).join('');}
+let V3DARK=false; // 點陣化給 3D 用時，中底鏤空先塗深色（組合狀態的貼圖）
 let AIFLAT=false; // 輸出 Illustrator 用 SVG 時暫時打開
 const BENCH_TEX=['','knit','mesh','suede','nylon','wool','eva','pellet','jute']; // 操作台可用紋理（normalize 開頁就用到，放前面）
 const SH={db:null,write:null,state:'off',prunedE:false,prunedY:false,prunedS:false,nStk:0,stkPend:0,mats:new Map()};
@@ -699,7 +700,8 @@ function sideFx(d,c,tex,pre,f,pop){
 }
 function midFx(d,c,pop,f,pre){ // 中底漸層與網點：後跟帶點綴色、往前掌淡出；網點疏密跟著漸層走
   if(AIFLAT)return '';const gm=f.midGrad||'none';let s='';
-  if(gm!=='none'){const gc=gm==='two'?pop:(lum(c)>.5?shade(c,-.28):shade(c,.4));s+=`<linearGradient id="${pre}mg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="${gm==='two'?400:470}" y2="0"><stop offset="0" stop-color="${gc}" stop-opacity=".95"/><stop offset=".45" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></linearGradient><path d="${d}" fill="url(#${pre}mg)"/>`;}
+  if(gm==='tri'){s+=`<linearGradient id="${pre}mg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="558" y2="0"><stop offset=".2" stop-color="${pop}" stop-opacity="0"/><stop offset=".4" stop-color="${pop}" stop-opacity=".95"/><stop offset=".62" stop-color="${pop}"/><stop offset=".86" stop-color="#232323"/><stop offset="1" stop-color="#232323"/></linearGradient><path d="${d}" fill="url(#${pre}mg)"/>`;}
+  else if(gm!=='none'){const gc=gm==='two'?pop:(lum(c)>.5?shade(c,-.28):shade(c,.4));s+=`<linearGradient id="${pre}mg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="${gm==='two'?400:470}" y2="0"><stop offset="0" stop-color="${gc}" stop-opacity=".95"/><stop offset=".45" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></linearGradient><path d="${d}" fill="url(#${pre}mg)"/>`;}
   if(f.midDots){const dc=gm==='two'?shade(pop,-.12):(lum(c)>.45?shade(c,-.4):shade(c,.5));s+=`<pattern id="${pre}md" width="6" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.25" r="1.05" fill="${dc}"/><circle cx="4.5" cy="3.75" r="1.05" fill="${dc}"/></pattern><linearGradient id="${pre}mdg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="470" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${pre}mdm"><path d="${d}" fill="url(#${pre}mdg)"/></mask><path d="${d}" fill="url(#${pre}md)" mask="url(#${pre}mdm)"/>`;}
   return s;}
 function laceStroke(d,lc,pop,w){if(SV.flat){const fw=w*1.55;return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${f1(fw+1.4)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lc}" stroke-width="${f1(fw)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${shade(lc,lum(lc)>.45?-.35:.35)}" stroke-opacity=".7" stroke-width=".5"/>`+(pop?`<path d="${d}" fill="none" stroke="${pop}" stroke-width="${f1(w*.5)}" stroke-dasharray="2.2 3.2"/>`:'');}return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${f1(w+1.6)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lc}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"/>`+(pop?`<path d="${d}" fill="none" stroke="${pop}" stroke-width="${f1(w*.5)}" stroke-dasharray="2.2 3.2" stroke-linecap="round"/>`:'');}
@@ -771,7 +773,7 @@ function sideSVG(st,col,pre,bow){
   if(g.wpD)L.push(`<path id="${pre}_waveplate" d="${g.wpD}" fill="${col('accent')}" ${O}/>`);
   if(g.foxD)L.push(`<path id="${pre}_foxing" d="${g.foxD}" fill="${col('accent')}"/>`);
   if(g.airD)L.push(`<g id="${pre}_air"><path d="${g.airD}" fill="#EAF4FA" fill-opacity=".92" ${O}/>${AIFLAT?'':`<path d="${g.airD}" fill="url(#${pre}gl)"/>`}<path d="${g.airBars}" stroke="#9DB3C2" stroke-width="2" stroke-linecap="round"/></g>`);
-  if(g.bridgeD){const mc=col('midsole');L.push(`<g id="${pre}_bridge"><path d="${g.bridgeD}" fill="#17191A"/><path d="${g.bridgeFar}" fill="${shade(mc,-.42)}"/><path d="${g.bridgeD}" fill="none" ${O}/></g>`);}
+  if(g.bridgeD){const mc=col('midsole');L.push(`<g id="${pre}_bridge"><path d="${g.bridgeD}" fill="${V3DARK?'#17191A':'#FFFFFF'}"/><path d="${g.bridgeFar}" fill="${shade(mc,-.42)}"${V3DARK?'':' fill-opacity=".55"'}/>${V3DARK?'':`<path d="${g.bridgeD}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="5" transform="translate(0 2.5)" clip-path="url(#${pre}bc)"/><clipPath id="${pre}bc"><path d="${g.bridgeD}"/></clipPath>`}<path d="${g.bridgeD}" fill="none" ${OO}/></g>`);}
   if(g.plateD)L.push(`<path id="${pre}_plate" d="${g.plateD}" fill="#1b1b1b"/>${AIFLAT?'':`<path d="${g.plateD}" fill="url(#${pre}gm)" fill-opacity=".6"/>`}`);
   if(g.sculptD&&CATS[st.cat].g==='PERFORMANCE'&&!g.plateD&&!g.airD&&!g.sawD&&!g.wpD&&!g.foxD)L.push(`<path d="${g.sculptD}" fill="none" ${O}/>`+(AIFLAT?'':`<path d="${g.sculptD}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" transform="translate(0 1.4)"/>`));
   if(g.cupD)L.push(`<path d="${g.cupD}" fill="none" stroke="#1d1d1d" stroke-opacity=".6" stroke-width="${f1(Math.max(.6,SV.stW*.8))}" stroke-dasharray="${SV.stDash} ${f1(SV.stDash*.8)}"/>`);
@@ -1635,7 +1637,7 @@ async function aiDraft(){
   finally{const b=$('#yr-ai');if(b){b.disabled=false;b.textContent='AI 看圖起稿';}}
 }
 const RV={p:{sh:[14,70],sf:[12,60],ts:[0,34],H:[60,230],dip:[0,40],ot:[0,20],lug:[0,12],toeH:[28,66],vampH:[44,100],hr:[0,24]},
- fe:{toe:['cap','wing','bumper','none'],heel:['low','high','none'],heelTab:['tab','loop','fin'],side:Object.keys(SIDEN),lacing:['std','speed','dial','zip','none'],tread:['flex','chevron','block','waffle','herring','hex'],mudR:['full','front','rear'],last:['std','round','square','point'],closure:['none','derby','oxford'],midGrad:['none','fade','two']},
+ fe:{toe:['cap','wing','bumper','none'],heel:['low','high','none'],heelTab:['tab','loop','fin'],side:Object.keys(SIDEN),lacing:['std','speed','dial','zip','none'],tread:['flex','chevron','block','waffle','herring','hex'],mudR:['full','front','rear'],last:['std','round','square','point'],closure:['none','derby','oxford'],midGrad:['none','fade','two','tri']},
  fb:['bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'],
  tex:['knit','mesh','suede','nylon','leather','tpu','eva','rubber','metal','pellet','wool','jute'],parts:['upper','toe','side','heel','midsole','outsole']};
 function cleanUserEl(x){if(!x||typeof x.id!=='string'||!/^u[\w-]{1,40}$/.test(x.id)||typeof x.name!=='string'||!Object.prototype.hasOwnProperty.call(KINDN,x.kind))return null;
@@ -1800,7 +1802,7 @@ const TUNE=[
   ['bool','saddle','中段飾片'],['f','sadX','中段飾片位置',230,370,1],['f','sadW','中段飾片寬度',30,110,1],
   ['bool','clip','後跟穩定片'],['f','clipH','穩定片高度',.15,.7,.01],['f','clipL','穩定片長度',40,170,1],
   ['bool','sock','襪套領口'],['f','sockH','領口高度',8,40,.5],['bool','perf','沖孔'],
-  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','useProf','使用描出的輪廓（關掉就回到數值鞋型）'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
+  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','useProf','使用描出的輪廓（關掉就回到數值鞋型）'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層'],['tri','三段漸層（淺→點綴色→深）']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
   ['sel','mudR','圍條範圍',[['full','整圈'],['front','前段'],['rear','後段']]],['p','hr','搖椅後跟',0,24,.5]]],
  ['面板線與鞋帶',[
   ['f','flow','面板線條數',0,5,1],['f','flowT0','面板線起始高度',.05,.6,.01],['f','flowGap','面板線間距',.05,.3,.01],['f','flowA','面板線波浪',0,14,.5],['f','flowPh','面板波浪位置',0,6.28,.02],
@@ -2211,11 +2213,15 @@ function v3Filter(inner,pre,keep){ // 只留 keep 那一層的部位；沒有 id
     if(s)cur=V3CLS[s]||'';
     if(cur!==keep)el.remove();
   }
+  if(keep==='mid'){const br=root.querySelector('[id="'+pre+'_bridge"]'),bp=br&&br.querySelector('path');if(bp){const NS='http://www.w3.org/2000/svg',mk=doc.createElementNS(NS,'mask'),rc=doc.createElementNS(NS,'rect'),hp=doc.createElementNS(NS,'path'),gw=doc.createElementNS(NS,'g');
+    mk.setAttribute('id',pre+'bm');mk.setAttribute('maskUnits','userSpaceOnUse');mk.setAttribute('x','-200');mk.setAttribute('y','-200');mk.setAttribute('width','1200');mk.setAttribute('height','900');
+    rc.setAttribute('x','-200');rc.setAttribute('y','-200');rc.setAttribute('width','1200');rc.setAttribute('height','900');rc.setAttribute('fill','#fff');hp.setAttribute('d',bp.getAttribute('d'));hp.setAttribute('fill','#000');mk.appendChild(rc);mk.appendChild(hp);
+    br.remove();gw.setAttribute('mask','url(#'+pre+'bm)');for(const el of Array.from(root.children))if(el.tagName!=='defs')gw.appendChild(el);root.appendChild(mk);root.appendChild(gw);}}
   const xs=new XMLSerializer();return Array.from(doc.documentElement.childNodes).map(n=>xs.serializeToString(n)).join('');
 }
 async function v3Raster(S,k,sc,keep){ // 單一視圖點陣化，透明底；A(x,y)＝該點有畫到；keep＝只畫某一層的部位（爆炸圖用）
   const st=S.style,[vx,vy,vw,vh]=vbOf(k,st),w=Math.round(vw*sc),h=Math.round(vh*sc),col=colorFn(S),sd=swDefs(S,{embed:true});
-  let inner=k==='heel'?heelSVG(st,col,'e3heel',false):viewInner(k,S,col,'e3'+k);
+  V3DARK=true;let inner;try{inner=k==='heel'?heelSVG(st,col,'e3heel',false):viewInner(k,S,col,'e3'+k);}finally{V3DARK=false;}
   if(keep)inner=v3Filter(inner,'e3'+k,keep);
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${w}" height="${h}">${sd?`<defs>${sd}</defs>`:''}${inner}</svg>`);
   await img.decode();
@@ -2316,21 +2322,22 @@ gl_FragColor=vec4(c*sh,1.0);}`});
         if(d.hard)put(a,1);for(let k=0;k<=K;k++)put(yk(k),1);if(d.hard){put(b,1);put(b,-1);}
         for(let k=K;k>=0;k--)put(yk(k),-1);if(d.hard)put(a,-1);
         if(d.ring){ring.length=0;for(const [y,z] of d.ring(q,a,b))ring.push([q.x,y,q.zc+z]);}
-        RM=ring.length;for(const r of ring){aw.push(q.zc,q.W);p0.push(r[0],r[1],r[2]);pos.push(.5+(r[0]-.5)*sx,r[1],q.zc+(r[2]-q.zc)*sz);}}
+        RM=ring.length;for(const r of ring){aw.push(q.zc,q.W,top(q));p0.push(r[0],r[1],r[2]);pos.push(.5+(r[0]-.5)*sx,r[1],q.zc+(r[2]-q.zc)*sz);}}
       for(let s=0;s<N;s++)for(let j=0;j<RM;j++){const a=s*RM+j,b=s*RM+(j+1)%RM,c=(s+1)*RM+j,e=(s+1)*RM+(j+1)%RM;idx.push(a,c,b,b,c,e);}
       for(const [s,flip] of [[0,true],[N,false]]){let cy=0,cz=0,py=0,pz=0;for(let j=0;j<RM;j++){cy+=pos[(s*RM+j)*3+1];cz+=pos[(s*RM+j)*3+2];py+=p0[(s*RM+j)*3+1];pz+=p0[(s*RM+j)*3+2];}
-        const ci=pos.length/3;pos.push(pos[s*RM*3],cy/RM,cz/RM);p0.push(p0[s*RM*3],py/RM,pz/RM);aw.push(secs[s].zc,secs[s].W);
+        const ci=pos.length/3;pos.push(pos[s*RM*3],cy/RM,cz/RM);p0.push(p0[s*RM*3],py/RM,pz/RM);aw.push(secs[s].zc,secs[s].W,top(secs[s]));
         for(let j=0;j<RM;j++){const a=s*RM+j,b=s*RM+(j+1)%RM;if(flip)idx.push(ci,b,a);else idx.push(ci,a,b);}}
-      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('p0',new T.Float32BufferAttribute(p0,3));ge.setAttribute('aw',new T.Float32BufferAttribute(aw,2));ge.setIndex(idx);ge.computeVertexNormals();
+      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('p0',new T.Float32BufferAttribute(p0,3));ge.setAttribute('aw',new T.Float32BufferAttribute(aw,3));ge.setIndex(idx);ge.computeVertexNormals();
       if(ge.attributes.normal.getZ(Math.round(N/2)*RM+(d.ni!=null?d.ni:(d.hard?1:0)+Math.round(K/2)))<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}ge.setIndex(idx);ge.computeVertexNormals();}
       return ge;};
     const ltex=c=>{const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.premultiplyAlpha=true;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t;};
-    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec2 vW;
+    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform float hole;uniform vec2 hr;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec3 vW;
 vec2 pj(vec4 u,vec4 v){float x=clamp(vP.x,.012,.988);return vec2((u.x+u.y*x+u.z*vP.z)/u.w,1.0-(v.x-v.y*vP.y-v.z*x)/v.w);}
 vec4 sm(sampler2D t,vec2 uv){if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)return vec4(0.0);return texture2D(t,uv);}
 void main(){vec3 nt=normalize(vN);vec3 n=gl_FrontFacing?nt:-nt;vec3 c=base;
 if(open>.5&&nt.y>.3){float u=(vP.x-oa.x)/(oa.y-oa.x);if(u>0.0&&u<1.0&&abs(vP.z-vW.x)<vW.y*oa.z*pow(max(0.0,1.0-pow(abs(2.0*u-1.0),2.4)),.42))discard;}
 if(plain<.5){vec4 a=sm(tLat,pj(uLat,vLat));vec4 b=hasMed>.5?sm(tMed,pj(uMed,vMed)):a;vec4 s=mix(b,a,smoothstep(-.15,.15,nt.z));
+ if(hole>.5&&abs(nt.y)<.7&&vP.x>hr.x&&vP.x<hr.y&&vP.y<vW.z-.004&&s.a<.5)discard;
  if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;}
  else{c=s.rgb+base*(1.0-s.a);c=mix(c,base,flatTop*smoothstep(.7,.95,abs(nt.y)));
   if(useBot>.5){float xc=clamp(vP.x,.012,.988);vec4 d=sm(tBot,vec2((uBot.x+uBot.z*vP.z)/uBot.w,1.0-(vBot.x-vBot.y*xc)/vBot.w));c=mix(c,d.rgb+base*(1.0-d.a),smoothstep(.6,.9,-nt.y));}}}
@@ -2338,6 +2345,7 @@ if(dots>.5&&dots<1.5&&nt.y>.6){vec2 g=fract(vec2(vP.x,vP.z)*46.0)-.5;c*=1.0-.26*
 if(dots>1.5&&dots<2.5&&abs(nt.y)<.8&&vP.x>.4&&vP.x<.92){vec2 g=fract(vec2(vP.x,vP.y)*58.0)-.5;c*=1.0-.34*step(length(g),.22);}
 if(dots>2.5&&nt.y>.6){float e=abs(vP.z-vW.x)/max(vW.y*.9,1e-4);if(e>.8&&e<.9)c*=.55+.45*step(.5,fract(vP.x*44.0));}
 if(useInner>.5&&!gl_FrontFacing)c=inner*.82;
+if(hole>.5&&!gl_FrontFacing)c=base*.5;
 float sh=.74+.26*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,normalize(vec3(-.5,.2,-.6))),0.0);
 gl_FragColor=vec4(c*sh,1.0);}`;
     const DEF=[ // up＝這一層往上到下一層要拉開多少（依這層的高度）
@@ -2355,9 +2363,9 @@ gl_FragColor=vec4(c*sh,1.0);}`;
     for(const d of DEF){
       if(d.cut&&!(RL[d.tex].lat.n>150))continue; // 這雙沒有這一層（例如懶人鞋沒有鞋帶）
       const u={tLat:{value:d.tex?ltex(RL[d.tex].lat.c):null},tMed:{value:d.tex?ltex(RL[d.tex].med.c):null},tBot:{value:d.bot?ltex(R.bot.c):null},
-        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
+        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:d.k==='mid'&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
         base:{value:new T.Color((d.part&&hexOf(d.part))||d.col||'#D9D9D9')}};
-      const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec2 aw;varying vec3 vP;varying vec3 vN;varying vec2 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
+      const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
       lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
     }
   }

@@ -10,7 +10,7 @@ KINDS={'sole','upper','heel','toe','lacing','material','color','silhouette'}
 PKEYS={'sh':(14,70),'sf':(12,60),'ts':(0,34),'H':(60,230),'dip':(0,40),'ot':(0,20),'lug':(0,12),'toeH':(28,66),'vampH':(44,100),'hr':(0,24)}
 FENUM={'toe':{'cap','wing','bumper','none'},'heel':{'low','high','none'},'heelTab':{'tab','loop','fin'},
  'side':{'stripe','bands','swoop','wave','dwave','bolt','chevron','fan','arc','shard','lattice','window','wing','split','dots','heelwrap','none'},
- 'lacing':{'std','speed','dial','zip','none'},'tread':{'flex','chevron','block','waffle','herring','hex'},'mudR':{'full','front','rear'},'last':{'std','round','square','point'},'closure':{'none','derby','oxford'},'sideGrad':{'none','fade','two','dark'},'midGrad':{'none','fade','two'}}
+ 'lacing':{'std','speed','dial','zip','none'},'tread':{'flex','chevron','block','waffle','herring','hex'},'mudR':{'full','front','rear'},'last':{'std','round','square','point'},'closure':{'none','derby','oxford'},'sideGrad':{'none','fade','two','dark'},'midGrad':{'none','fade','two','tri'}}
 FBOOL={'tab','bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','halftone','stripes','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'}
 FNUM={'cage':(0,6),'flow':(0,5),'sideLayers':(0,4),'sockH':(8,40),'eyelets':(3,11)}
 PARTS={'upper','tongue','toe','side','heel','mud','midsole','midsole2','outsole','lining','collar','eyestay','laces','tab','accent','strap','gore','cage','saddle','clip'}
