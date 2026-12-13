@@ -461,7 +461,7 @@ function genStyle(cat,seed){
     xc:rr(R,[430,468]),capH:rr(R,[.55,1.05]),xb:rr(R,[468,500]),bh:rr(R,[14,24]),m:rr(R,[10,20]),mA:rr(R,[0,6]),mPh:rr(R,[0,6.28]),xh:rr(R,[125,170]),sx:rr(R,[175,225]),ex:rr(R,[300,360]),sw:rr(R,[12,22]),sk:rr(R,[-25,25]),we:rr(R,[15,21]),
     lacing:pick(R,C.lacing),flow:ri(R,C.flow),flowT0:rr(R,[.16,.3]),flowGap:rr(R,[.12,.2]),flowA:rr(R,[0,6]),flowPh:rr(R,[0,6.28]),tonal:R()<.6,facet:pick(R,C.facet),stripes:pick(R,C.stripes),
     sideGrad:pick(R,['none','fade','two','dark','fade']),sideLayers:ri(R,[0,2]),layerDx:rr(R,[3,8]),layerDy:rr(R,[1,5]),halftone:R()<.35,
-    hooks:!!C.boot,cage:pick(R,C.cage),cageW:rr(R,[5,9]),cageSk:rr(R,[-20,20]),saddle:pick(R,C.saddle),sadX:rr(R,[270,330]),sadW:rr(R,[45,80]),clip:pick(R,C.clip),clipH:rr(R,[.25,.5]),clipL:rr(R,[70,120]),sock:pick(R,C.sock),sockH:rr(R,[16,30]),perf:pick(R,C.perf),mudR:pick(R,C.mudR),smA:R(),smB:R(),heelTab:pick(R,C.heelTab||['tab']),airWin:pick(R,C.airWin||[false]),cables:pick(R,C.cables||[false]),pods:pick(R,C.pods||[false]),swallow:pick(R,C.swallow||[false]),wavePlate:pick(R,C.wavePlate||[false]),saw:pick(R,C.saw||[false]),foxing:pick(R,C.foxing||[false]),reflect:pick(R,C.reflect||[false]),pocket:pick(R,C.pocket||[false]),foldTongue:pick(R,C.foldTongue||[false]),crash:pick(R,C.crash||[false]),welt:pick(R,C.welt||[false]),brogue:pick(R,C.brogue||[false]),moc:pick(R,C.moc||[false]),dring:pick(R,C.dring||[false]),kiltie:false,penny:false,monk:false,boat360:false,last:pick(R,C.last||['std']),closure:pick(R,C.closure||['none']),laceFlat:pick(R,C.laceFlat||[false]),jute:pick(R,C.jute||[false]),stack:pick(R,C.stack||[false]),gillie:false,bridge:false,midGrad:'none',midDots:false};
+    hooks:!!C.boot,cage:pick(R,C.cage),cageW:rr(R,[5,9]),cageSk:rr(R,[-20,20]),saddle:pick(R,C.saddle),sadX:rr(R,[270,330]),sadW:rr(R,[45,80]),clip:pick(R,C.clip),clipH:rr(R,[.25,.5]),clipL:rr(R,[70,120]),sock:pick(R,C.sock),sockH:rr(R,[16,30]),perf:pick(R,C.perf),mudR:pick(R,C.mudR),smA:R(),smB:R(),heelTab:pick(R,C.heelTab||['tab']),airWin:pick(R,C.airWin||[false]),cables:pick(R,C.cables||[false]),pods:pick(R,C.pods||[false]),swallow:pick(R,C.swallow||[false]),wavePlate:pick(R,C.wavePlate||[false]),saw:pick(R,C.saw||[false]),foxing:pick(R,C.foxing||[false]),reflect:pick(R,C.reflect||[false]),pocket:pick(R,C.pocket||[false]),foldTongue:pick(R,C.foldTongue||[false]),crash:pick(R,C.crash||[false]),welt:pick(R,C.welt||[false]),brogue:pick(R,C.brogue||[false]),moc:pick(R,C.moc||[false]),dring:pick(R,C.dring||[false]),kiltie:false,penny:false,monk:false,boat360:false,last:pick(R,C.last||['std']),closure:pick(R,C.closure||['none']),laceFlat:pick(R,C.laceFlat||[false]),jute:pick(R,C.jute||[false]),stack:pick(R,C.stack||[false]),gillie:false,bridge:false,midGrad:'none',midDots:false,shield:false};
   if(f.rocker=pick(R,C.rocker)){p.hr=rr(R,[8,16]);p.sh*=1.15;p.ts*=1.2;}else p.hr=0;
   if(C.hi&&R()<.35){f.boot=true;p.H=rr(R,[150,168]);p.dip=rr(R,[1,5]);f.eyelets=ri(R,[8,9]);}
   return {cat,seed,p,f,v:Object.assign({},VDEF),heelMM:ri(R,C.heelMM)};
@@ -1638,7 +1638,7 @@ async function aiDraft(){
 }
 const RV={p:{sh:[14,70],sf:[12,60],ts:[0,34],H:[60,230],dip:[0,40],ot:[0,20],lug:[0,12],toeH:[28,66],vampH:[44,100],hr:[0,24]},
  fe:{toe:['cap','wing','bumper','none'],heel:['low','high','none'],heelTab:['tab','loop','fin'],side:Object.keys(SIDEN),lacing:['std','speed','dial','zip','none'],tread:['flex','chevron','block','waffle','herring','hex'],mudR:['full','front','rear'],last:['std','round','square','point'],closure:['none','derby','oxford'],midGrad:['none','fade','two','tri']},
- fb:['bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'],
+ fb:['shield','bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'],
  tex:['knit','mesh','suede','nylon','leather','tpu','eva','rubber','metal','pellet','wool','jute'],parts:['upper','toe','side','heel','midsole','outsole']};
 function cleanUserEl(x){if(!x||typeof x.id!=='string'||!/^u[\w-]{1,40}$/.test(x.id)||typeof x.name!=='string'||!Object.prototype.hasOwnProperty.call(KINDN,x.kind))return null;
   const o={id:x.id,ids:[x.id],name:x.name.slice(0,60),desc:String(x.desc||'').slice(0,400),kind:x.kind,era:String(x.era||'brand').slice(0,12)};if(typeof x.shoe==='string')o.shoe=x.shoe.slice(0,20);
@@ -1802,7 +1802,7 @@ const TUNE=[
   ['bool','saddle','中段飾片'],['f','sadX','中段飾片位置',230,370,1],['f','sadW','中段飾片寬度',30,110,1],
   ['bool','clip','後跟穩定片'],['f','clipH','穩定片高度',.15,.7,.01],['f','clipL','穩定片長度',40,170,1],
   ['bool','sock','襪套領口'],['f','sockH','領口高度',8,40,.5],['bool','perf','沖孔'],
-  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','useProf','使用描出的輪廓（關掉就回到數值鞋型）'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層'],['tri','三段漸層（淺→點綴色→深）']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
+  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','useProf','使用描出的輪廓（關掉就回到數值鞋型）'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['bool','shield','前掌防石墊（爆炸圖才看得到）'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層'],['tri','三段漸層（淺→點綴色→深）']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
   ['sel','mudR','圍條範圍',[['full','整圈'],['front','前段'],['rear','後段']]],['p','hr','搖椅後跟',0,24,.5]]],
  ['面板線與鞋帶',[
   ['f','flow','面板線條數',0,5,1],['f','flowT0','面板線起始高度',.05,.6,.01],['f','flowGap','面板線間距',.05,.3,.01],['f','flowA','面板線波浪',0,14,.5],['f','flowPh','面板波浪位置',0,6.28,.02],
@@ -2333,10 +2333,11 @@ gl_FragColor=vec4(c*sh,1.0);}`});
       if(ge.attributes.normal.getZ(Math.round(N/2)*RM+(d.ni!=null?d.ni:(d.hard?1:0)+Math.round(K/2)))<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}ge.setIndex(idx);ge.computeVertexNormals();}
       return ge;};
     const ltex=c=>{const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.premultiplyAlpha=true;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t;};
-    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform float hole;uniform vec2 hr;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec3 vW;
+    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform float hole;uniform vec2 hr,rg;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec3 vW;
 vec2 pj(vec4 u,vec4 v){float x=clamp(vP.x,.012,.988);return vec2((u.x+u.y*x+u.z*vP.z)/u.w,1.0-(v.x-v.y*vP.y-v.z*x)/v.w);}
 vec4 sm(sampler2D t,vec2 uv){if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)return vec4(0.0);return texture2D(t,uv);}
 void main(){vec3 nt=normalize(vN);vec3 n=gl_FrontFacing?nt:-nt;vec3 c=base;
+if(vP.x<rg.x||vP.x>rg.y)discard;
 if(open>.5&&nt.y>.3){float u=(vP.x-oa.x)/(oa.y-oa.x);if(u>0.0&&u<1.0&&abs(vP.z-vW.x)<vW.y*oa.z*pow(max(0.0,1.0-pow(abs(2.0*u-1.0),2.4)),.42))discard;}
 if(plain<.5){vec4 a=sm(tLat,pj(uLat,vLat));vec4 b=hasMed>.5?sm(tMed,pj(uMed,vMed)):a;vec4 s=mix(b,a,smoothstep(-.15,.15,nt.z));
  if(hole>.5&&abs(nt.y)<.7&&vP.x>hr.x&&vP.x<hr.y&&vP.y<vW.z-.004&&s.a<.5)discard;
@@ -2352,22 +2353,27 @@ float sh=.74+.26*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,norma
 gl_FragColor=vec4(c*sh,1.0);}`;
     const DEF=[ // up＝這一層往上到下一層要拉開多少（依這層的高度）
       {k:'out',n:'大底',part:'outsole',lo:q=>q.yL,hi:q=>q.yb+q.o,w:(q,y)=>{const t=(y-q.yL)/Math.max(1e-6,q.yb+q.o-q.yL);return q.W*(t<.3?.95+.05*t/.3:1);},hard:1,K:4,tex:'out',bot:B?1:0,flat:1,col:'#3A3A3A',up:Ho+.1},
+      {k:'shield',n:'防石墊',skip:!S.style.f.shield,lo:q=>q.yb+q.o,hi:q=>q.yb+q.o+.004,w:q=>q.W*.9,sx:.985,hard:1,K:1,col:'#8E8F86',rg:[.4,.97],up:.075},
       {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,K:5,ni:1,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.11,
        // 杯狀中底：側牆往上包一圈，中間凹下去放鞋墊
        ring:(q,a,b)=>{const W=q.W,dp=Math.min((b-a)*.45,.026);return [[a,W],[a,W],[b,W],[b,W],[b,W*.9],[b-dp,W*.8],[b-dp,-W*.8],[b,-W*.9],[b,-W],[b,-W],[a,-W],[a,-W]];}},
       {k:'mid2',n:'中底上層',part:'midsole2',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,hard:1,K:5,tex:'mid2',cut:1,col:'#EDEDE8',up:Hs*.6+.09},
+      {k:'plate',n:'推進板',skip:!S.style.f.plate,lo:q=>q.yb+q.o+(q.s-q.o)*.55,hi:q=>q.yb+q.o+(q.s-q.o)*.55+.004,w:q=>q.W*.84,sx:.97,hard:1,K:1,col:'#1E1F21',rg:[.1,.95],up:.085},
       {k:'strobel',n:'中底布',lo:top,hi:q=>top(q)+.004,w:q=>q.W*.88,sx:.965,hard:1,K:1,col:'#C9C7BE',dots:3,up:.085},
       {k:'ins',n:'鞋墊',lo:top,hi:q=>top(q)+.012,w:q=>q.W*.86,sx:.955,hard:1,K:2,col:'#E4E3DD',dots:1,up:.1},
       {k:'lin',n:'內裡',part:'lining',lo:top,hi:q=>top(q)+(q.y1-top(q))*.95,w:(q,y)=>wU(q,top(q)+(y-top(q))/.95)*.92,sx:.975,K:14,pw:1.35,col:'#DCDAD2',open:1,dots:2,up:Hup*.6+.05},
+      {k:'counter',n:'後跟杯（內部補強）',lo:top,hi:q=>top(q)+(q.y1-top(q))*.52,w:(q,y)=>wU(q,y)*.97,sx:.99,K:8,col:'#B9B4A6',open:1,oa:[-1,2,2],rg:[-1,.25],up:.0},
+      {k:'puff',n:'鞋頭內襯',lo:top,hi:q=>top(q)+(q.y1-top(q))*.8,w:(q,y)=>wU(q,y)*.97,sx:.99,K:8,col:'#B9B4A6',open:1,oa:[-1,2,2],rg:[.8,2],up:Hup*.45+.05},
       {k:'base',n:'鞋面',part:'upper',lo:top,hi:q=>q.y1,w:wU,K:16,pw:1.35,tex:'base',flat:1,col:'#D9D9D9',open:1,up:Hup*.5+.05},
       // 鞋面上每個有名字的部位各自一片：沿同一個鞋殼切出來，一片比一片外擴一點、往上多拉開一點
       ...V3PCS.map((k,i)=>({k,n:k==='trim'?'點綴織帶・反光條':k==='strap'?'扣帶':partName(S.style,k),part:k==='trim'?'accent':k==='strap'?(S.assign.strap?'strap':'saddle'):k,lo:top,hi:q=>q.y1,w:wU,sz:1.018+.005*i,K:16,pw:1.35,tex:k,cut:1,
         up:k==='tab'?Hup*.12+.05:k==='eyestay'||k==='tongue'?.075:.055,ay:RL[k].lat.n?(gnd-RL[k].lat.cy)/L.len:ym(.5)}))];
     const qe=secs[secs.length-1];let off=0;
     for(const d of DEF){
+      if(d.skip)continue;
       if(d.cut&&!(RL[d.tex].lat.n>150))continue; // 這雙沒有這一層（例如懶人鞋沒有鞋帶）
       const u={tLat:{value:d.tex?ltex(RL[d.tex].lat.c):null},tMed:{value:d.tex?ltex(RL[d.tex].med.c):null},tBot:{value:d.bot?ltex(R.bot.c):null},
-        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:(d.k==='mid'||d.k==='mid2')&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
+        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:(d.k==='mid'||d.k==='mid2')&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:d.oa?new T.Vector3(d.oa[0],d.oa[1],d.oa[2]):new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},rg:{value:new T.Vector2(d.rg?d.rg[0]:-1,d.rg?d.rg[1]:2)},
         base:{value:new T.Color((d.part&&hexOf(d.part))||d.col||'#D9D9D9')}};
       const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
       lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
@@ -2381,7 +2387,7 @@ async function open3D(autoEx){
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
 <div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
-<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
+<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
   $('#modal .sheet-m').classList.add('wide');
   const cv=$('#v3-cv'),msg=$('#v3-msg'),wrap=cv.parentNode;
   const fail=t=>{if(run===v3run&&msg&&msg.isConnected)msg.textContent=t;},gone=()=>run!==v3run||!cv.isConnected||$('#modal').hidden;
@@ -2450,7 +2456,7 @@ async function open3D(autoEx){
 }
 $('#b-3d').addEventListener('click',()=>open3D());
 /* 2027 參考鞋型快捷：開新稿→套整雙組合＋配色→開 3D 爆炸圖；網址結尾加 #p01／#p02／#p03 也會自動叫出 */
-const QUICK27=[['p01','襪領越野競速鞋','襪領等高線越野競速鞋','白身亮紅漸入黑鞋頭配色'],['p02','鏤空中底公路競速鞋','鏤空雙層中底公路競速鞋','白身正紅下層中底配色'],['p03','厚底漸層日常慢跑鞋','厚底網點漸層日常慢跑鞋','白身薄荷綠中底配色']];
+const QUICK27=[['p01','襪領越野競速鞋','襪領等高線越野競速鞋','白身亮紅漸入黑鞋頭配色'],['p02','鏤空中底長距離訓練鞋','鏤空雙層中底長距離訓練鞋','白身正紅下層中底配色'],['p03','厚底漸層日常慢跑鞋','厚底網點漸層日常慢跑鞋','白身薄荷綠中底配色']];
 function quick27(key){const q=QUICK27.find(x=>x[0]===key);if(!q)return;const ids=[q[2],q[3]].map(n=>(BRANDS.find(b=>b.name===n)||{}).id).filter(Boolean);if(ids.length<2){toast('找不到這個鞋型的元素');return;}
   S=newSheet('run');curMatId=S.mats[0].id;applyTrends(ids,true);renderAll();persist();toast('已叫出「'+q[1]+'」');open3D(true);}
 $('#q27').innerHTML=QUICK27.map(q=>`<button class="btn small" data-q27="${q[0]}">${esc(q[1])}</button>`).join('');
