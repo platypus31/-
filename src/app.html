@@ -459,7 +459,7 @@ function genStyle(cat,seed){
     xc:rr(R,[430,468]),capH:rr(R,[.55,1.05]),xb:rr(R,[468,500]),bh:rr(R,[14,24]),m:rr(R,[10,20]),mA:rr(R,[0,6]),mPh:rr(R,[0,6.28]),xh:rr(R,[125,170]),sx:rr(R,[175,225]),ex:rr(R,[300,360]),sw:rr(R,[12,22]),sk:rr(R,[-25,25]),we:rr(R,[15,21]),
     lacing:pick(R,C.lacing),flow:ri(R,C.flow),flowT0:rr(R,[.16,.3]),flowGap:rr(R,[.12,.2]),flowA:rr(R,[0,6]),flowPh:rr(R,[0,6.28]),tonal:R()<.6,facet:pick(R,C.facet),stripes:pick(R,C.stripes),
     sideGrad:pick(R,['none','fade','two','dark','fade']),sideLayers:ri(R,[0,2]),layerDx:rr(R,[3,8]),layerDy:rr(R,[1,5]),halftone:R()<.35,
-    hooks:!!C.boot,cage:pick(R,C.cage),cageW:rr(R,[5,9]),cageSk:rr(R,[-20,20]),saddle:pick(R,C.saddle),sadX:rr(R,[270,330]),sadW:rr(R,[45,80]),clip:pick(R,C.clip),clipH:rr(R,[.25,.5]),clipL:rr(R,[70,120]),sock:pick(R,C.sock),sockH:rr(R,[16,30]),perf:pick(R,C.perf),mudR:pick(R,C.mudR),smA:R(),smB:R(),heelTab:pick(R,C.heelTab||['tab']),airWin:pick(R,C.airWin||[false]),cables:pick(R,C.cables||[false]),pods:pick(R,C.pods||[false]),swallow:pick(R,C.swallow||[false]),wavePlate:pick(R,C.wavePlate||[false]),saw:pick(R,C.saw||[false]),foxing:pick(R,C.foxing||[false]),reflect:pick(R,C.reflect||[false]),pocket:pick(R,C.pocket||[false]),foldTongue:pick(R,C.foldTongue||[false]),crash:pick(R,C.crash||[false]),welt:pick(R,C.welt||[false]),brogue:pick(R,C.brogue||[false]),moc:pick(R,C.moc||[false]),dring:pick(R,C.dring||[false]),kiltie:false,penny:false,monk:false,boat360:false,last:pick(R,C.last||['std']),closure:pick(R,C.closure||['none']),laceFlat:pick(R,C.laceFlat||[false]),jute:pick(R,C.jute||[false]),stack:pick(R,C.stack||[false]),gillie:false};
+    hooks:!!C.boot,cage:pick(R,C.cage),cageW:rr(R,[5,9]),cageSk:rr(R,[-20,20]),saddle:pick(R,C.saddle),sadX:rr(R,[270,330]),sadW:rr(R,[45,80]),clip:pick(R,C.clip),clipH:rr(R,[.25,.5]),clipL:rr(R,[70,120]),sock:pick(R,C.sock),sockH:rr(R,[16,30]),perf:pick(R,C.perf),mudR:pick(R,C.mudR),smA:R(),smB:R(),heelTab:pick(R,C.heelTab||['tab']),airWin:pick(R,C.airWin||[false]),cables:pick(R,C.cables||[false]),pods:pick(R,C.pods||[false]),swallow:pick(R,C.swallow||[false]),wavePlate:pick(R,C.wavePlate||[false]),saw:pick(R,C.saw||[false]),foxing:pick(R,C.foxing||[false]),reflect:pick(R,C.reflect||[false]),pocket:pick(R,C.pocket||[false]),foldTongue:pick(R,C.foldTongue||[false]),crash:pick(R,C.crash||[false]),welt:pick(R,C.welt||[false]),brogue:pick(R,C.brogue||[false]),moc:pick(R,C.moc||[false]),dring:pick(R,C.dring||[false]),kiltie:false,penny:false,monk:false,boat360:false,last:pick(R,C.last||['std']),closure:pick(R,C.closure||['none']),laceFlat:pick(R,C.laceFlat||[false]),jute:pick(R,C.jute||[false]),stack:pick(R,C.stack||[false]),gillie:false,bridge:false,midGrad:'none',midDots:false};
   if(f.rocker=pick(R,C.rocker)){p.hr=rr(R,[8,16]);p.sh*=1.15;p.ts*=1.2;}else p.hr=0;
   if(C.hi&&R()<.35){f.boot=true;p.H=rr(R,[150,168]);p.dip=rr(R,[1,5]);f.eyelets=ri(R,[8,9]);}
   return {cat,seed,p,f,v:Object.assign({},VDEF),heelMM:ri(R,C.heelMM)};
@@ -633,8 +633,11 @@ function geo(st){
   const juteL=f.jute?[.2,.4,.6,.8].map(t=>{const q=xs.filter(x=>x>X0+2&&x<X1-2).map(x=>[x,ST(x)+(OT(x)-ST(x))*t]);return `M${pt(q[0])}`+cr(q);}).join(''):'';
   const stackD=f.stack?(()=>{const q=xs.filter(x=>x>=X0&&x<150),a=[...q.map(x=>[x,ST(x)]),[150,ST(150)]],b=[[150,BT(150)],...q.slice().reverse().map(x=>[x,BT(x)])];return `M${pt(a[0])}`+cr(a)+`L${pt(b[0])}`+cr(b)+`Q${X0-12} ${f1((ST(X0)+BT(X0))/2)} ${pt(a[0])}Z`;})():'';
   const stackL=f.stack?[.22,.44,.66,.86].map(t=>{const q=xs.filter(x=>x>=X0&&x<150).map(x=>[x,ST(x)+(BT(x)-ST(x))*t]).concat([[150,ST(150)+(BT(150)-ST(150))*t]]);return `M${f1(X0-8)} ${f1(q[0][1])}L${pt(q[0])}`+cr(q);}).join(''):'';
+  // 中底鏤空橋接：足弓段上下兩層分開，中間是貫穿的空隙；bridgeFar＝從空隙看到的對側下層
+  let bridgeD='',bridgeFar='';if(f.bridge){const xa=205,xb=412,n=14,up=[],lo=[],fr=[];for(let i=0;i<=n;i++){const x=xa+(xb-xa)*i/n,k=Math.pow(Math.sin(Math.PI*i/n),.55),m=MS(x),a=m-(m-ST(x))*.5*k,b=m+(OT(x)-m)*.42*k;up.push([x,a]);lo.push([x,b]);fr.push([x,b-(b-a)*.34*k]);}
+    const rl=lo.slice().reverse();bridgeD=`M${pt(up[0])}`+cr(up)+`L${pt(rl[0])}`+cr(rl)+'Z';bridgeFar=`M${pt(fr[0])}`+cr(fr)+`L${pt(rl[0])}`+cr(rl)+'Z';}
   const medal=(f.brogue&&(f.toe==='cap'||f.toe==='wing'))?[505,ST(505)-p.toeH*.55]:null;
-  return {closD,oxT,juteL,stackD,stackL,mocD,kD,pennyD,pennySlot,monkD,monkB,weltD,weltS,medal,padPts,crashD,podsG,swD,wpD,sawD,foxD,reflD,pocketD,airD,airBars,cableD,plateD,strapD,sockD,perf,soleD,outD,mid2D,cupD,upperD,tongueD,tabD,liningD,ov,eye,bars,lugs,A,yTop,tx,ty,flows,bands,stripes,pad,hiD,otD,sculptD,TL,ST,BT};
+  return {bridgeD,bridgeFar,closD,oxT,juteL,stackD,stackL,mocD,kD,pennyD,pennySlot,monkD,monkB,weltD,weltS,medal,padPts,crashD,podsG,swD,wpD,sawD,foxD,reflD,pocketD,airD,airBars,cableD,plateD,strapD,sockD,perf,soleD,outD,mid2D,cupD,upperD,tongueD,tabD,liningD,ov,eye,bars,lugs,A,yTop,tx,ty,flows,bands,stripes,pad,hiD,otD,sculptD,TL,ST,BT};
 }
 
 /* ---------- view renderers ---------- */
@@ -687,6 +690,11 @@ function sideFx(d,c,tex,pre,f,pop){
     s+=`<pattern id="${pre}ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.9" fill="${dc}"/></pattern><linearGradient id="${pre}hg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#000"/></linearGradient><mask id="${pre}hm"><path d="${d}" fill="url(#${pre}hg)"/></mask><path d="${d}" fill="url(#${pre}ht)" mask="url(#${pre}hm)"/>`;}
   return s;
 }
+function midFx(d,c,pop,f,pre){ // 中底漸層與網點：後跟帶點綴色、往前掌淡出；網點疏密跟著漸層走
+  if(AIFLAT)return '';const gm=f.midGrad||'none';let s='';
+  if(gm!=='none'){const gc=gm==='two'?pop:(lum(c)>.5?shade(c,-.28):shade(c,.4));s+=`<linearGradient id="${pre}mg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="${gm==='two'?400:470}" y2="0"><stop offset="0" stop-color="${gc}" stop-opacity=".95"/><stop offset=".45" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></linearGradient><path d="${d}" fill="url(#${pre}mg)"/>`;}
+  if(f.midDots){const dc=gm==='two'?shade(pop,-.12):(lum(c)>.45?shade(c,-.4):shade(c,.5));s+=`<pattern id="${pre}md" width="6" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.25" r="1.05" fill="${dc}"/><circle cx="4.5" cy="3.75" r="1.05" fill="${dc}"/></pattern><linearGradient id="${pre}mdg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="470" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${pre}mdm"><path d="${d}" fill="url(#${pre}mdg)"/></mask><path d="${d}" fill="url(#${pre}md)" mask="url(#${pre}mdm)"/>`;}
+  return s;}
 function laceStroke(d,lc,pop,w){if(SV.flat){const fw=w*1.55;return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${f1(fw+1.4)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lc}" stroke-width="${f1(fw)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${shade(lc,lum(lc)>.45?-.35:.35)}" stroke-opacity=".7" stroke-width=".5"/>`+(pop?`<path d="${d}" fill="none" stroke="${pop}" stroke-width="${f1(w*.5)}" stroke-dasharray="2.2 3.2"/>`:'');}return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${f1(w+1.6)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lc}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"/>`+(pop?`<path d="${d}" fill="none" stroke="${pop}" stroke-width="${f1(w*.5)}" stroke-dasharray="2.2 3.2" stroke-linecap="round"/>`:'');}
 function lacesSide(g,f,col,bow){
   const lc=col('laces'),pop=col('accent'),w=SV.laceW,E=g.eye,B=g.bars;let s='';
@@ -747,7 +755,7 @@ function sideSVG(st,col,pre,bow){
   if(g.monkD){L.push(`<g id="${pre}_monk">`+ovSVG('monk',g.monkD,(partsOf(st).includes('strap')?col('strap'):col('accent')),T('upper'),pre,true)+`<rect x="${f1(g.monkB[0]-7)}" y="${f1(g.monkB[1]-9)}" width="14" height="18" rx="2" fill="none" stroke="#B9BDBF" stroke-width="2.6"/><rect x="${f1(g.monkB[0]-7)}" y="${f1(g.monkB[1]-9)}" width="14" height="18" rx="2" fill="none" stroke="#333" stroke-width=".7"/></g>`);}
   if(g.reflD)L.push(`<path id="${pre}_reflect" d="${g.reflD}" fill="#C9CED3"${AIFLAT?` ${O}`:''}/>${AIFLAT?'':`<path d="${g.reflD}" fill="url(#${pre}gm)" ${O}/>`}`);
   if(g.strapD){L.push(`<g id="${pre}_strap">`+ovSVG('strap',g.strapD,col('strap'),T('strap'),pre,true)+'</g>');const sx=st.f.strapX||300,sy=g.TL(sx)+(g.ST(sx)-g.TL(sx))*.3;L.push(`<rect x="${sx-7}" y="${f1(sy-5)}" width="14" height="10" rx="2" fill="none" stroke="#9aa0a3" stroke-width="2.2"/>`);}
-  L.push(`<g id="${pre}_midsole">${partFill(g.soleD,col('midsole'),f.jute?'jute':T('midsole'),pre)}${g.juteL?`<path d="${g.juteL}" fill="none" stroke="${shade(col('midsole'),-.4)}" stroke-opacity=".55" stroke-width=".9"/>`:''}<path d="${g.soleD}" fill="none" ${OO}/></g>`);
+  L.push(`<g id="${pre}_midsole">${partFill(g.soleD,col('midsole'),f.jute?'jute':T('midsole'),pre)}${g.juteL?`<path d="${g.juteL}" fill="none" stroke="${shade(col('midsole'),-.4)}" stroke-opacity=".55" stroke-width=".9"/>`:''}${midFx(g.soleD,col('midsole'),pop,f,pre)}<path d="${g.soleD}" fill="none" ${OO}/></g>`);
   if(g.weltD)L.push(`<path id="${pre}_welt" d="${g.weltD}" fill="${shade(col('outsole'),lum(col('outsole'))<.2?.25:-.18)}" ${O}/><path d="${g.weltS}" fill="none" stroke="${lum(col('outsole'))<.3?'#F0E332':'#3a2a1f'}" stroke-opacity=".8" stroke-width="1" stroke-dasharray="2.4 1.8"/>`);
   if(g.swD)L.push(`<path id="${pre}_swallow" d="${g.swD}" fill="${col('midsole')}" ${OO}/>`);
   if(g.mid2D)L.push(`<g id="${pre}_midsole2">`+partFill(g.mid2D,col('midsole2'),T('midsole2'),pre)+`<path d="${g.mid2D}" fill="none" ${O}/></g>`);
@@ -756,6 +764,7 @@ function sideSVG(st,col,pre,bow){
   if(g.wpD)L.push(`<path id="${pre}_waveplate" d="${g.wpD}" fill="${col('accent')}" ${O}/>`);
   if(g.foxD)L.push(`<path id="${pre}_foxing" d="${g.foxD}" fill="${col('accent')}"/>`);
   if(g.airD)L.push(`<g id="${pre}_air"><path d="${g.airD}" fill="#EAF4FA" fill-opacity=".92" ${O}/>${AIFLAT?'':`<path d="${g.airD}" fill="url(#${pre}gl)"/>`}<path d="${g.airBars}" stroke="#9DB3C2" stroke-width="2" stroke-linecap="round"/></g>`);
+  if(g.bridgeD){const mc=col('midsole');L.push(`<g id="${pre}_bridge"><path d="${g.bridgeD}" fill="#17191A"/><path d="${g.bridgeFar}" fill="${shade(mc,-.42)}"/><path d="${g.bridgeD}" fill="none" ${O}/></g>`);}
   if(g.plateD)L.push(`<path id="${pre}_plate" d="${g.plateD}" fill="#1b1b1b"/>${AIFLAT?'':`<path d="${g.plateD}" fill="url(#${pre}gm)" fill-opacity=".6"/>`}`);
   if(g.sculptD&&CATS[st.cat].g==='PERFORMANCE'&&!g.plateD&&!g.airD&&!g.sawD&&!g.wpD&&!g.foxD)L.push(`<path d="${g.sculptD}" fill="none" ${O}/>`+(AIFLAT?'':`<path d="${g.sculptD}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" transform="translate(0 1.4)"/>`));
   if(g.cupD)L.push(`<path d="${g.cupD}" fill="none" stroke="#1d1d1d" stroke-opacity=".6" stroke-width="${f1(Math.max(.6,SV.stW*.8))}" stroke-dasharray="${SV.stDash} ${f1(SV.stDash*.8)}"/>`);
@@ -1618,8 +1627,8 @@ async function aiDraft(){
   finally{const b=$('#yr-ai');if(b){b.disabled=false;b.textContent='AI 看圖起稿';}}
 }
 const RV={p:{sh:[14,70],sf:[12,60],ts:[0,34],H:[60,230],dip:[0,40],ot:[0,20],lug:[0,12],toeH:[28,66],vampH:[44,100],hr:[0,24]},
- fe:{toe:['cap','wing','bumper','none'],heel:['low','high','none'],heelTab:['tab','loop','fin'],side:Object.keys(SIDEN),lacing:['std','speed','dial','zip','none'],tread:['flex','chevron','block','waffle','herring','hex'],mudR:['full','front','rear'],last:['std','round','square','point'],closure:['none','derby','oxford']},
- fb:['mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'],
+ fe:{toe:['cap','wing','bumper','none'],heel:['low','high','none'],heelTab:['tab','loop','fin'],side:Object.keys(SIDEN),lacing:['std','speed','dial','zip','none'],tread:['flex','chevron','block','waffle','herring','hex'],mudR:['full','front','rear'],last:['std','round','square','point'],closure:['none','derby','oxford'],midGrad:['none','fade','two']},
+ fb:['bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'],
  tex:['knit','mesh','suede','nylon','leather','tpu','eva','rubber','metal','pellet','wool','jute'],parts:['upper','toe','side','heel','midsole','outsole']};
 function cleanUserEl(x){if(!x||typeof x.id!=='string'||!/^u[\w-]{1,40}$/.test(x.id)||typeof x.name!=='string'||!Object.prototype.hasOwnProperty.call(KINDN,x.kind))return null;
   const o={id:x.id,ids:[x.id],name:x.name.slice(0,60),desc:String(x.desc||'').slice(0,400),kind:x.kind,era:String(x.era||'brand').slice(0,12)};if(typeof x.shoe==='string')o.shoe=x.shoe.slice(0,20);
@@ -1783,7 +1792,7 @@ const TUNE=[
   ['bool','saddle','中段飾片'],['f','sadX','中段飾片位置',230,370,1],['f','sadW','中段飾片寬度',30,110,1],
   ['bool','clip','後跟穩定片'],['f','clipH','穩定片高度',.15,.7,.01],['f','clipL','穩定片長度',40,170,1],
   ['bool','sock','襪套領口'],['f','sockH','領口高度',8,40,.5],['bool','perf','沖孔'],
-  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','airWin','中底氣墊窗'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
+  ['bool','plate','碳板外露'],['bool','welt','沿條車線'],['bool','jute','繩編大底'],['bool','stack','層疊皮革後跟'],['bool','pods','分段中空大底'],['bool','crash','分段後跟大底'],['bool','swallow','燕尾後跟'],['bool','wavePlate','中底波浪片'],['bool','saw','鋸齒厚底'],['bool','foxing','圍條彩線'],['bool','reflect','反光條'],['bool','pocket','鞋舌收納袋'],['bool','airWin','中底氣墊窗'],['bool','bridge','中底鏤空橋接'],['sel','midGrad','中底漸層',[['none','無'],['fade','深淺淡出'],['two','點綴色漸層']]],['bool','midDots','中底網點'],['bool','cables','細纜線綁帶'],['bool','strap','瑪莉珍扣帶'],['f','strapX','扣帶位置',240,380,1],['bool','tabi','分趾鞋頭'],['bool','wideToe','寬楦頭'],
   ['sel','mudR','圍條範圍',[['full','整圈'],['front','前段'],['rear','後段']]],['p','hr','搖椅後跟',0,24,.5]]],
  ['面板線與鞋帶',[
   ['f','flow','面板線條數',0,5,1],['f','flowT0','面板線起始高度',.05,.6,.01],['f','flowGap','面板線間距',.05,.3,.01],['f','flowA','面板線波浪',0,14,.5],['f','flowPh','面板波浪位置',0,6.28,.02],
@@ -2176,7 +2185,7 @@ function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);if(!th
 const V3CLS={tongue:'lace',foldtongue:'lace',laces:'lace',eyestay:'lace',cables:'lace',kiltie:'lace',monk:'lace',strap:'lace',penny:'lace',
  toe:'over',mud:'over',heel:'over',clip:'over',side:'over',saddle:'over',cage:'over',gore:'over',stripes:'over',reflect:'over',tab:'over',
  upper:'base',closure:'base',collar:'base',lining:'base',
- midsole:'mid',midsole2:'mid',air:'mid',plate:'mid',waveplate:'mid',saw:'mid',foxing:'mid',welt:'mid',swallow:'mid',stack:'mid',
+ midsole:'mid',midsole2:'mid',bridge:'mid',air:'mid',plate:'mid',waveplate:'mid',saw:'mid',foxing:'mid',welt:'mid',swallow:'mid',stack:'mid',
  outsole:'out',pods:'out',crashpad:'out'};
 function v3Filter(inner,pre,keep){ // 只留 keep 那一層的部位；沒有 id 的元素跟著前一個有 id 的兄弟走，鞋面裁切群組裡沒 id 的一律算鞋面
   const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${inner}</svg>`,'image/svg+xml');

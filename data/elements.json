@@ -3371,8 +3371,8 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 31,
-    "sf": 27,
+    "sh": 44,
+    "sf": 38,
     "hr": 10
    },
    "f": {
@@ -3551,8 +3551,8 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 31,
-    "sf": 27,
+    "sh": 44,
+    "sf": 38,
     "hr": 10,
     "ot": 4,
     "lug": 3,
@@ -3624,15 +3624,16 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 40,
-    "sf": 34,
+    "sh": 54,
+    "sf": 44,
     "hr": 12,
     "ts": 20
    },
    "f": {
     "split": true,
     "rocker": true,
-    "airWin": true
+    "airWin": false,
+    "bridge": true
    },
    "tex": {
     "midsole": [
@@ -3776,6 +3777,11 @@
      "code": "",
      "cname": "灰",
      "hex": "#8B8D8F"
+    },
+    "midsole2": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
     }
    }
   }
@@ -3791,8 +3797,8 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 40,
-    "sf": 34,
+    "sh": 54,
+    "sf": 44,
     "hr": 12,
     "ts": 20,
     "H": 78,
@@ -3806,7 +3812,7 @@
     "stripes": false,
     "sideLayers": 0,
     "halftone": false,
-    "airWin": true,
+    "airWin": false,
     "pods": false,
     "crash": false,
     "swallow": false,
@@ -3830,7 +3836,8 @@
     "heelTab": "tab",
     "lacing": "std",
     "eyelets": 6,
-    "laceFlat": true
+    "laceFlat": true,
+    "bridge": true
    },
    "tex": {
     "upper": [
@@ -3859,8 +3866,8 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 38,
-    "sf": 30,
+    "sh": 58,
+    "sf": 46,
     "hr": 12,
     "ts": 12
    },
@@ -3891,6 +3898,10 @@
      "eva",
      "網點漸層噴色中底"
     ]
+   },
+   "f": {
+    "midGrad": "two",
+    "midDots": true
    }
   }
  },
@@ -4087,8 +4098,8 @@
   "era": "2027",
   "recipe": {
    "p": {
-    "sh": 38,
-    "sf": 30,
+    "sh": 58,
+    "sf": 46,
     "hr": 12,
     "ts": 12,
     "dip": 28,
@@ -4125,7 +4136,10 @@
     "heelTab": "loop",
     "heel": "low",
     "lacing": "std",
-    "eyelets": 6
+    "eyelets": 6,
+    "midGrad": "two",
+    "midDots": true,
+    "split": false
    },
    "tex": {
     "upper": [
