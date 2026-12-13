@@ -205,6 +205,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
           <button class="btn" id="b-mix">混搭生成</button>
           <button class="btn" id="b-batch">模組化批次生成</button>
         </div>
+        <div class="grp"><div class="eyebrow">2027 參考鞋型</div><div class="row" id="q27"></div><p class="muted">按一下會開一張新設計稿、套用整雙組合與配色，並直接打開 3D 爆炸圖；原本的設計稿還在「我的設計稿」。</p></div>
         <div class="grp"><div class="eyebrow">設計稿版型</div><div class="seg" id="layout-seg"><button data-layout="standard">標準五面圖</button><button data-layout="options">配色提案 A／B／C</button></div>
           <div class="row" id="opt-actions" hidden><button class="btn small" id="b-opts">重新產生 B、C 配色</button><button class="btn small ghost" data-promote="0">把 B 設為主配色</button><button class="btn small ghost" data-promote="1">把 C 設為主配色</button></div></div>
         <p class="muted">點上面的類別會直接換成該類別的新款式。材料名稱和配色是隨機起稿用的，請改成實際廠商給的材料。款式代碼 <span class="mono" id="seedlabel"></span></p>
@@ -2345,7 +2346,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
   const setEx=e=>{const n=layers.length,on=e>.02&&n>1;mesh.visible=!on;lg.visible=on;layers.forEach(l=>{l.mesh.position.y=l.off*e;});const Ht=ymax+(on?layers[n-1].off*e:0);g.position.y=-Ht/2;return Ht;};
   return {g,setEx,layers,dispose:()=>{g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const k in o.material.uniforms||{}){const v=o.material.uniforms[k].value;if(v&&v.dispose)v.dispose();}if(o.material.map)o.material.map.dispose();o.material.dispose();}});}};
 }
-async function open3D(){
+async function open3D(autoEx){
   const run=++v3run,S0=S; // 點陣化期間就算切換設計稿，五個面也都取自同一張
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
@@ -2372,7 +2373,7 @@ async function open3D(){
   const scene=new T.Scene();scene.add(built.g);
   const cam=new T.PerspectiveCamera(30,1,.01,50);
   const V={q:[.72,1.2,1.8],lat:[0,1.42,1.8],med:[Math.PI,1.42,1.8],heel:[-Math.PI/2,1.42,1.5],top:[-Math.PI/2,.06,2.35]};
-  let th=V.q[0],ph=V.q[1],rad=1.8,spin=false,dirty=true,ex=0,exT=0,Ht=built.setEx(0);
+  let th=V.q[0],ph=V.q[1],rad=1.8,spin=false,dirty=true,ex=0,exT=autoEx?1:0,Ht=built.setEx(0);
   const canEx=built.layers.length>1,exIn=$('#v3-ex'),exBtn=$('#m-body [data-v3="ex"]'),labBox=$('#v3-lab'),tmp=new T.Vector3();
   if(!canEx){exIn.disabled=true;exBtn.disabled=true;}
   const labs=built.layers.map(l=>{const el=document.createElement('span');el.innerHTML=esc(l.name)+(l.sub?`<small>${esc(l.sub)}</small>`:'');el.hidden=true;labBox.appendChild(el);return {l,el,x:0,y:0,left:false,on:false};});
@@ -2415,6 +2416,13 @@ async function open3D(){
   }catch(e){cleanup();fail('3D 顯示初始化失敗，請關掉再開一次。');}
 }
 $('#b-3d').addEventListener('click',()=>open3D());
+/* 2027 參考鞋型快捷：開新稿→套整雙組合＋配色→開 3D 爆炸圖；網址結尾加 #p01／#p02／#p03 也會自動叫出 */
+const QUICK27=[['p01','襪領越野競速鞋','襪領等高線越野競速鞋','白身亮紅漸入黑鞋頭配色'],['p02','鏤空中底公路競速鞋','鏤空雙層中底公路競速鞋','白身正紅下層中底配色'],['p03','厚底漸層日常慢跑鞋','厚底網點漸層日常慢跑鞋','白身薄荷綠中底配色']];
+function quick27(key){const q=QUICK27.find(x=>x[0]===key);if(!q)return;const ids=[q[2],q[3]].map(n=>(BRANDS.find(b=>b.name===n)||{}).id).filter(Boolean);if(ids.length<2){toast('找不到這個鞋型的元素');return;}
+  S=newSheet('run');curMatId=S.mats[0].id;applyTrends(ids,true);renderAll();persist();toast('已叫出「'+q[1]+'」');open3D(true);}
+$('#q27').innerHTML=QUICK27.map(q=>`<button class="btn small" data-q27="${q[0]}">${esc(q[1])}</button>`).join('');
+$('#q27').addEventListener('click',e=>{const b=e.target.closest('[data-q27]');if(b)quick27(b.dataset.q27);});
+{const h=String(location.hash||'').slice(1).toLowerCase();if(QUICK27.some(q=>q[0]===h))setTimeout(()=>quick27(h),400);}
 function openModal(title,html){if(v3kill)v3kill();$('#modal .sheet-m').classList.remove('wide');$('#m-title').textContent=title;$('#m-body').onclick=null;$('#m-body').innerHTML=html;$('#modal').hidden=false;$('#m-close').focus();}
 function closeModal(){$('#modal').hidden=true;if(v3kill)v3kill();}
 $('#m-close').addEventListener('click',closeModal);
