@@ -2192,17 +2192,19 @@ const THREE_SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.
 let threeP=null,v3run=0,v3kill=null; // v3kill：目前這個 3D 視窗的清理函式，關視窗當下就呼叫（不等 rAF，背景分頁也會釋放）
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);if(!threeP)threeP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=THREE_SRC;sc.integrity=THREE_SRI;sc.crossOrigin='anonymous';sc.onload=()=>window.THREE?res(window.THREE):rej(new Error('three'));sc.onerror=()=>{threeP=null;sc.remove();rej(new Error('three'));};document.head.appendChild(sc);});return threeP;}
 // 爆炸圖分層：側視圖每個部位屬於哪一層（lace 鞋帶系統／over 補強與飾片／base 鞋面／mid 中底／out 大底）
-const V3CLS={tongue:'lace',foldtongue:'lace',laces:'lace',eyestay:'lace',cables:'lace',kiltie:'lace',monk:'lace',strap:'lace',penny:'lace',
- toe:'over',mud:'over',heel:'over',clip:'over',side:'over',saddle:'over',cage:'over',gore:'over',stripes:'over',reflect:'over',tab:'over',
+const V3CLS={tongue:'tongue',foldtongue:'tongue',kiltie:'tongue',laces:'laces',cables:'laces',eyestay:'eyestay',monk:'strap',strap:'strap',penny:'strap',
+ toe:'toe',mud:'mud',heel:'heel',clip:'clip',side:'side',saddle:'saddle',cage:'cage',gore:'gore',stripes:'trim',reflect:'trim',tab:'tab',
  upper:'base',closure:'base',collar:'base',lining:'base',
- midsole:'mid',midsole2:'mid',bridge:'mid',air:'mid',plate:'mid',waveplate:'mid',saw:'mid',foxing:'mid',welt:'mid',swallow:'mid',stack:'mid',
+ midsole:'mid',bridge:'mid',air:'mid',plate:'mid',waveplate:'mid',saw:'mid',foxing:'mid',welt:'mid',swallow:'mid',stack:'mid',midsole2:'mid2',
  outsole:'out',pods:'out',crashpad:'out'};
+const V3PCS=['mud','heel','clip','toe','side','saddle','cage','gore','trim','tab','eyestay','tongue','laces','strap'],V3KEYS=['out','mid','mid2','base',...V3PCS]; // 鞋面上的零件，由下往上拆開的順序
 function v3Filter(inner,pre,keep){ // 只留 keep 那一層的部位；沒有 id 的元素跟著前一個有 id 的兄弟走，鞋面裁切群組裡沒 id 的一律算鞋面
   const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${inner}</svg>`,'image/svg+xml');
   if(doc.getElementsByTagName('parsererror').length)throw new Error('parse');
   let root=doc.documentElement;
   if(root.children.length===1&&root.children[0].tagName==='g'&&!root.children[0].id)root=root.children[0];
   const sfx=el=>el.id&&el.id.startsWith(pre+'_')?el.id.slice(pre.length+1):'';
+  const br0=root.querySelector('[id="'+pre+'_bridge"]'),bp0=br0&&br0.querySelector('path'),bd=bp0?bp0.getAttribute('d'):null;
   let cur='';
   for(const el of Array.from(root.children)){
     if(el.tagName==='defs')continue;
@@ -2213,10 +2215,10 @@ function v3Filter(inner,pre,keep){ // 只留 keep 那一層的部位；沒有 id
     if(s)cur=V3CLS[s]||'';
     if(cur!==keep)el.remove();
   }
-  if(keep==='mid'){const br=root.querySelector('[id="'+pre+'_bridge"]'),bp=br&&br.querySelector('path');if(bp){const NS='http://www.w3.org/2000/svg',mk=doc.createElementNS(NS,'mask'),rc=doc.createElementNS(NS,'rect'),hp=doc.createElementNS(NS,'path'),gw=doc.createElementNS(NS,'g');
+  if(bd&&(keep==='mid'||keep==='mid2')){const br=root.querySelector('[id="'+pre+'_bridge"]');{const NS='http://www.w3.org/2000/svg',mk=doc.createElementNS(NS,'mask'),rc=doc.createElementNS(NS,'rect'),hp=doc.createElementNS(NS,'path'),gw=doc.createElementNS(NS,'g');
     mk.setAttribute('id',pre+'bm');mk.setAttribute('maskUnits','userSpaceOnUse');mk.setAttribute('x','-200');mk.setAttribute('y','-200');mk.setAttribute('width','1200');mk.setAttribute('height','900');
-    rc.setAttribute('x','-200');rc.setAttribute('y','-200');rc.setAttribute('width','1200');rc.setAttribute('height','900');rc.setAttribute('fill','#fff');hp.setAttribute('d',bp.getAttribute('d'));hp.setAttribute('fill','#000');mk.appendChild(rc);mk.appendChild(hp);
-    br.remove();gw.setAttribute('mask','url(#'+pre+'bm)');for(const el of Array.from(root.children))if(el.tagName!=='defs')gw.appendChild(el);root.appendChild(mk);root.appendChild(gw);}}
+    rc.setAttribute('x','-200');rc.setAttribute('y','-200');rc.setAttribute('width','1200');rc.setAttribute('height','900');rc.setAttribute('fill','#fff');hp.setAttribute('d',bd);hp.setAttribute('fill','#000');mk.appendChild(rc);mk.appendChild(hp);
+    if(br)br.remove();gw.setAttribute('mask','url(#'+pre+'bm)');for(const el of Array.from(root.children))if(el.tagName!=='defs')gw.appendChild(el);root.appendChild(mk);root.appendChild(gw);}}
   const xs=new XMLSerializer();return Array.from(doc.documentElement.childNodes).map(n=>xs.serializeToString(n)).join('');
 }
 async function v3Raster(S,k,sc,keep){ // 單一視圖點陣化，透明底；A(x,y)＝該點有畫到；keep＝只畫某一層的部位（爆炸圖用）
@@ -2226,8 +2228,8 @@ async function v3Raster(S,k,sc,keep){ // 單一視圖點陣化，透明底；A(x
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${w}" height="${h}">${sd?`<defs>${sd}</defs>`:''}${inner}</svg>`);
   await img.decode();
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
-  const d=g.getImageData(0,0,w,h).data;let n=0;if(keep)for(let i=3;i<d.length;i+=4)if(d[i]>127)n++;
-  return {c,w,h,n,A:(x,y)=>d[(y*w+x)*4+3]>60};
+  const d=g.getImageData(0,0,w,h).data;let n=0,sy=0;if(keep)for(let i=3;i<d.length;i+=4)if(d[i]>127){n++;sy+=Math.floor((i>>2)/w);}
+  return {c,w,h,n,cy:n?sy/n:0,A:(x,y)=>d[(y*w+x)*4+3]>60};
 }
 function v3Ext(R,rows){ // rows=false：逐欄找上下緣；true：逐列找左右緣；中間缺的線性補、再平滑
   const n=rows?R.h:R.w,m=rows?R.w:R.h,a=new Float32Array(n).fill(NaN),b=new Float32Array(n).fill(NaN);
@@ -2338,7 +2340,7 @@ void main(){vec3 nt=normalize(vN);vec3 n=gl_FrontFacing?nt:-nt;vec3 c=base;
 if(open>.5&&nt.y>.3){float u=(vP.x-oa.x)/(oa.y-oa.x);if(u>0.0&&u<1.0&&abs(vP.z-vW.x)<vW.y*oa.z*pow(max(0.0,1.0-pow(abs(2.0*u-1.0),2.4)),.42))discard;}
 if(plain<.5){vec4 a=sm(tLat,pj(uLat,vLat));vec4 b=hasMed>.5?sm(tMed,pj(uMed,vMed)):a;vec4 s=mix(b,a,smoothstep(-.15,.15,nt.z));
  if(hole>.5&&abs(nt.y)<.7&&vP.x>hr.x&&vP.x<hr.y&&vP.y<vW.z-.004&&s.a<.5)discard;
- if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;}
+ if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;if(!gl_FrontFacing)c*=.62;}
  else{c=s.rgb+base*(1.0-s.a);c=mix(c,base,flatTop*smoothstep(.7,.95,abs(nt.y)));
   if(useBot>.5){float xc=clamp(vP.x,.012,.988);vec4 d=sm(tBot,vec2((uBot.x+uBot.z*vP.z)/uBot.w,1.0-(vBot.x-vBot.y*xc)/vBot.w));c=mix(c,d.rgb+base*(1.0-d.a),smoothstep(.6,.9,-nt.y));}}}
 if(dots>.5&&dots<1.5&&nt.y>.6){vec2 g=fract(vec2(vP.x,vP.z)*46.0)-.5;c*=1.0-.26*step(length(g),.2)*step(.36,vP.x);float bd=step(.1,vP.x)*step(vP.x,.3)*step(abs(vP.z-vW.x),vW.y*.3);c=mix(c,c*.84,bd);}
@@ -2353,17 +2355,19 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,K:5,ni:1,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.11,
        // 杯狀中底：側牆往上包一圈，中間凹下去放鞋墊
        ring:(q,a,b)=>{const W=q.W,dp=Math.min((b-a)*.45,.026);return [[a,W],[a,W],[b,W],[b,W],[b,W*.9],[b-dp,W*.8],[b-dp,-W*.8],[b,-W*.9],[b,-W],[b,-W],[a,-W],[a,-W]];}},
+      {k:'mid2',n:'中底上層',part:'midsole2',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,hard:1,K:5,tex:'mid2',cut:1,col:'#EDEDE8',up:Hs*.6+.09},
       {k:'strobel',n:'中底布',lo:top,hi:q=>top(q)+.004,w:q=>q.W*.88,sx:.965,hard:1,K:1,col:'#C9C7BE',dots:3,up:.085},
       {k:'ins',n:'鞋墊',lo:top,hi:q=>top(q)+.012,w:q=>q.W*.86,sx:.955,hard:1,K:2,col:'#E4E3DD',dots:1,up:.1},
       {k:'lin',n:'內裡',part:'lining',lo:top,hi:q=>top(q)+(q.y1-top(q))*.95,w:(q,y)=>wU(q,top(q)+(y-top(q))/.95)*.92,sx:.975,K:14,pw:1.35,col:'#DCDAD2',open:1,dots:2,up:Hup*.6+.05},
       {k:'base',n:'鞋面',part:'upper',lo:top,hi:q=>q.y1,w:wU,K:16,pw:1.35,tex:'base',flat:1,col:'#D9D9D9',open:1,up:Hup*.5+.05},
-      {k:'over',n:'補強片・飾片',lo:top,hi:q=>q.y1,w:wU,sz:1.02,K:16,pw:1.35,tex:'over',cut:1,up:Hup*.45+.04,ay:ym(.3)},
-      {k:'lace',n:'鞋帶系統',part:'laces',lo:top,hi:q=>q.y1,w:wU,sz:1.04,K:16,pw:1.35,tex:'lace',cut:1,up:0,ay:ym(.8)}];
+      // 鞋面上每個有名字的部位各自一片：沿同一個鞋殼切出來，一片比一片外擴一點、往上多拉開一點
+      ...V3PCS.map((k,i)=>({k,n:k==='trim'?'點綴織帶・反光條':k==='strap'?'扣帶':partName(S.style,k),part:k==='trim'?'accent':k==='strap'?(S.assign.strap?'strap':'saddle'):k,lo:top,hi:q=>q.y1,w:wU,sz:1.018+.005*i,K:16,pw:1.35,tex:k,cut:1,
+        up:k==='tab'?Hup*.12+.05:k==='eyestay'||k==='tongue'?.075:.055,ay:RL[k].lat.n?(gnd-RL[k].lat.cy)/L.len:ym(.5)}))];
     const qe=secs[secs.length-1];let off=0;
     for(const d of DEF){
       if(d.cut&&!(RL[d.tex].lat.n>150))continue; // 這雙沒有這一層（例如懶人鞋沒有鞋帶）
       const u={tLat:{value:d.tex?ltex(RL[d.tex].lat.c):null},tMed:{value:d.tex?ltex(RL[d.tex].med.c):null},tBot:{value:d.bot?ltex(R.bot.c):null},
-        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:d.k==='mid'&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
+        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:(d.k==='mid'||d.k==='mid2')&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
         base:{value:new T.Color((d.part&&hexOf(d.part))||d.col||'#D9D9D9')}};
       const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
       lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
@@ -2377,14 +2381,14 @@ async function open3D(autoEx){
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
 <div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
-<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成大底、杯狀中底、中底布、鞋墊、內裡、鞋面、補強片與飾片、鞋帶系統，旁邊標出各層用的材料；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
+<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
   $('#modal .sheet-m').classList.add('wide');
   const cv=$('#v3-cv'),msg=$('#v3-msg'),wrap=cv.parentNode;
   const fail=t=>{if(run===v3run&&msg&&msg.isConnected)msg.textContent=t;},gone=()=>run!==v3run||!cv.isConnected||$('#modal').hidden;
   let T;try{T=await loadThree();}catch(e){fail('3D 元件載入失敗：需要連上網路（cdnjs），或下載的檔案沒通過完整性驗證。');return;}
   if(gone())return;
   let R,RL=null;try{R={};for(const k of ['lat','med','top','bot','heel'])R[k]=await v3Raster(S0,k,2);
-    try{const t={};for(const c of ['out','mid','base','over','lace'])t[c]={lat:await v3Raster(S0,'lat',2,c),med:await v3Raster(S0,'med',2,c)};RL=t;}catch(e){RL=null;} // 分層失敗就只給一般 3D
+    try{const t={};for(const c of V3KEYS)t[c]={lat:await v3Raster(S0,'lat',2,c),med:await v3Raster(S0,'med',2,c)};RL=t;}catch(e){RL=null;} // 分層失敗就只給一般 3D
   }catch(e){fail(e&&e.name==='SecurityError'?'這個瀏覽器（多半是 Safari）不讓網頁讀取設計稿的圖，請改用 Chrome 或 Edge 開 3D 預覽。':'這個瀏覽器沒辦法把設計稿轉成 3D，請換 Chrome 或 Edge 試試。');return;}
   if(gone())return;
   let rd,built;
@@ -2408,8 +2412,11 @@ async function open3D(autoEx){
   const placeLabs=()=>{const w=cv.clientWidth,h=cv.clientHeight,show=ex>.3;
     for(const o of labs){o.on=show;o.el.hidden=!show;if(!show)continue;
       tmp.set(o.l.ax[0],o.l.ax[1]+o.l.mesh.position.y,o.l.ax[2]).applyMatrix4(built.g.matrixWorld).project(cam);
-      o.x=(tmp.x*.5+.5)*w;o.y=(-tmp.y*.5+.5)*h;o.left=o.x<w/2;
-      o.el.style.left=o.x+'px';o.el.style.top=o.y+'px';o.el.style.transform=o.left?'translate(calc(-100% - 10px),-50%)':'translate(10px,-50%)';}};
+      o.x=(tmp.x*.5+.5)*w;o.y=(-tmp.y*.5+.5)*h;o.left=o.x<w/2;}
+    // 零件多時標籤會疊在一起：由上往下排開，至少隔一行
+    const vis=labs.filter(o=>o.on).sort((a,b)=>a.y-b.y);for(let i=1;i<vis.length;i++)if(vis[i].y<vis[i-1].y+19)vis[i].y=vis[i-1].y+19;
+    {const over=vis.length?vis[vis.length-1].y-(h-12):0;if(over>0)for(const o of vis)o.y-=over;}
+    for(const o of vis){o.el.style.left=o.x+'px';o.el.style.top=o.y+'px';o.el.style.transform=o.left?'translate(calc(-100% - 10px),-50%)':'translate(10px,-50%)';}};
   size=()=>{const w=wrap.clientWidth||600,h=Math.round(Math.min(640,Math.max(260,window.innerHeight*.6,w*.5)));rd.setSize(w,h,false);cv.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true;};
   size();
   const place=()=>{const r=rad*Math.max(1,Ht*1.32);cam.position.set(r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0);};
