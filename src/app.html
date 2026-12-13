@@ -2310,45 +2310,54 @@ gl_FragColor=vec4(c*sh,1.0);}`});
     const top=q=>q.yb+q.s,wU=(q,y)=>{const u=cl((y-top(q))/Math.max(1e-6,q.y1-top(q)),0,1);return q.W*Math.pow(Math.max(0,1-Math.pow(u,2.6)),1/2.6);};
     let Hup=0,Hs=0,Ho=0;for(const q of secs){Hup=Math.max(Hup,q.y1-top(q));Hs=Math.max(Hs,q.s-q.o);Ho=Math.max(Ho,q.yb+q.o-q.yL);}
     const qm=secs[Math.round(secs.length*.45)],ym=t=>top(qm)+(qm.y1-top(qm))*t;
-    const loft=d=>{const K=d.K,pos=[],p0=[],idx=[],sx=d.sx||1,sz=d.sz||1;let RM=0;
+    const loft=d=>{const K=d.K,pos=[],p0=[],aw=[],idx=[],sx=d.sx||1,sz=d.sz||1;let RM=0;
       for(const q of secs){const a=d.lo(q),b=Math.max(a+.0015,d.hi(q)),ring=[],put=(y,sg)=>ring.push([q.x,y,q.zc+sg*d.w(q,y)]);
         const yk=k=>a+(b-a)*(d.pw?1-Math.pow(1-k/K,d.pw):k/K);
         if(d.hard)put(a,1);for(let k=0;k<=K;k++)put(yk(k),1);if(d.hard){put(b,1);put(b,-1);}
         for(let k=K;k>=0;k--)put(yk(k),-1);if(d.hard)put(a,-1);
-        RM=ring.length;for(const r of ring){p0.push(r[0],r[1],r[2]);pos.push(.5+(r[0]-.5)*sx,r[1],q.zc+(r[2]-q.zc)*sz);}}
+        if(d.ring){ring.length=0;for(const [y,z] of d.ring(q,a,b))ring.push([q.x,y,q.zc+z]);}
+        RM=ring.length;for(const r of ring){aw.push(q.zc,q.W);p0.push(r[0],r[1],r[2]);pos.push(.5+(r[0]-.5)*sx,r[1],q.zc+(r[2]-q.zc)*sz);}}
       for(let s=0;s<N;s++)for(let j=0;j<RM;j++){const a=s*RM+j,b=s*RM+(j+1)%RM,c=(s+1)*RM+j,e=(s+1)*RM+(j+1)%RM;idx.push(a,c,b,b,c,e);}
       for(const [s,flip] of [[0,true],[N,false]]){let cy=0,cz=0,py=0,pz=0;for(let j=0;j<RM;j++){cy+=pos[(s*RM+j)*3+1];cz+=pos[(s*RM+j)*3+2];py+=p0[(s*RM+j)*3+1];pz+=p0[(s*RM+j)*3+2];}
-        const ci=pos.length/3;pos.push(pos[s*RM*3],cy/RM,cz/RM);p0.push(p0[s*RM*3],py/RM,pz/RM);
+        const ci=pos.length/3;pos.push(pos[s*RM*3],cy/RM,cz/RM);p0.push(p0[s*RM*3],py/RM,pz/RM);aw.push(secs[s].zc,secs[s].W);
         for(let j=0;j<RM;j++){const a=s*RM+j,b=s*RM+(j+1)%RM;if(flip)idx.push(ci,b,a);else idx.push(ci,a,b);}}
-      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('p0',new T.Float32BufferAttribute(p0,3));ge.setIndex(idx);ge.computeVertexNormals();
-      if(ge.attributes.normal.getZ(Math.round(N/2)*RM+(d.hard?1:0)+Math.round(K/2))<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}ge.setIndex(idx);ge.computeVertexNormals();}
+      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('p0',new T.Float32BufferAttribute(p0,3));ge.setAttribute('aw',new T.Float32BufferAttribute(aw,2));ge.setIndex(idx);ge.computeVertexNormals();
+      if(ge.attributes.normal.getZ(Math.round(N/2)*RM+(d.ni!=null?d.ni:(d.hard?1:0)+Math.round(K/2)))<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}ge.setIndex(idx);ge.computeVertexNormals();}
       return ge;};
     const ltex=c=>{const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.premultiplyAlpha=true;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t;};
-    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop;uniform vec3 base;varying vec3 vP;varying vec3 vN;
+    const FS=`uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec2 vW;
 vec2 pj(vec4 u,vec4 v){float x=clamp(vP.x,.012,.988);return vec2((u.x+u.y*x+u.z*vP.z)/u.w,1.0-(v.x-v.y*vP.y-v.z*x)/v.w);}
 vec4 sm(sampler2D t,vec2 uv){if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)return vec4(0.0);return texture2D(t,uv);}
 void main(){vec3 nt=normalize(vN);vec3 n=gl_FrontFacing?nt:-nt;vec3 c=base;
+if(open>.5&&nt.y>.3){float u=(vP.x-oa.x)/(oa.y-oa.x);if(u>0.0&&u<1.0&&abs(vP.z-vW.x)<vW.y*oa.z*pow(max(0.0,1.0-pow(abs(2.0*u-1.0),2.4)),.42))discard;}
 if(plain<.5){vec4 a=sm(tLat,pj(uLat,vLat));vec4 b=hasMed>.5?sm(tMed,pj(uMed,vMed)):a;vec4 s=mix(b,a,smoothstep(-.15,.15,nt.z));
  if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;}
  else{c=s.rgb+base*(1.0-s.a);c=mix(c,base,flatTop*smoothstep(.7,.95,abs(nt.y)));
   if(useBot>.5){float xc=clamp(vP.x,.012,.988);vec4 d=sm(tBot,vec2((uBot.x+uBot.z*vP.z)/uBot.w,1.0-(vBot.x-vBot.y*xc)/vBot.w));c=mix(c,d.rgb+base*(1.0-d.a),smoothstep(.6,.9,-nt.y));}}}
+if(dots>.5&&dots<1.5&&nt.y>.6){vec2 g=fract(vec2(vP.x,vP.z)*46.0)-.5;c*=1.0-.26*step(length(g),.2)*step(.36,vP.x);float bd=step(.1,vP.x)*step(vP.x,.3)*step(abs(vP.z-vW.x),vW.y*.3);c=mix(c,c*.84,bd);}
+if(dots>1.5&&dots<2.5&&abs(nt.y)<.8&&vP.x>.4&&vP.x<.92){vec2 g=fract(vec2(vP.x,vP.y)*58.0)-.5;c*=1.0-.34*step(length(g),.22);}
+if(dots>2.5&&nt.y>.6){float e=abs(vP.z-vW.x)/max(vW.y*.9,1e-4);if(e>.8&&e<.9)c*=.55+.45*step(.5,fract(vP.x*44.0));}
+if(useInner>.5&&!gl_FrontFacing)c=inner*.82;
 float sh=.74+.26*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,normalize(vec3(-.5,.2,-.6))),0.0);
 gl_FragColor=vec4(c*sh,1.0);}`;
     const DEF=[ // up＝這一層往上到下一層要拉開多少（依這層的高度）
       {k:'out',n:'大底',part:'outsole',lo:q=>q.yL,hi:q=>q.yb+q.o,w:(q,y)=>{const t=(y-q.yL)/Math.max(1e-6,q.yb+q.o-q.yL);return q.W*(t<.3?.95+.05*t/.3:1);},hard:1,K:4,tex:'out',bot:B?1:0,flat:1,col:'#3A3A3A',up:Ho+.1},
-      {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:top,w:q=>q.W,hard:1,K:5,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.1},
-      {k:'ins',n:'鞋墊',lo:top,hi:q=>top(q)+.012,w:q=>q.W*.86,sx:.955,hard:1,K:2,col:'#E4E3DD',up:.1},
-      {k:'lin',n:'內裡',part:'lining',lo:top,hi:q=>top(q)+(q.y1-top(q))*.95,w:(q,y)=>wU(q,top(q)+(y-top(q))/.95)*.92,sx:.975,K:14,pw:1.35,col:'#DCDAD2',up:Hup*.6+.05},
-      {k:'base',n:'鞋面',part:'upper',lo:top,hi:q=>q.y1,w:wU,K:16,pw:1.35,tex:'base',col:'#D9D9D9',up:Hup*.5+.05},
+      {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,K:5,ni:1,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.11,
+       // 杯狀中底：側牆往上包一圈，中間凹下去放鞋墊
+       ring:(q,a,b)=>{const W=q.W,dp=Math.min((b-a)*.45,.026);return [[a,W],[a,W],[b,W],[b,W],[b,W*.9],[b-dp,W*.8],[b-dp,-W*.8],[b,-W*.9],[b,-W],[b,-W],[a,-W],[a,-W]];}},
+      {k:'strobel',n:'中底布',lo:top,hi:q=>top(q)+.004,w:q=>q.W*.88,sx:.965,hard:1,K:1,col:'#C9C7BE',dots:3,up:.085},
+      {k:'ins',n:'鞋墊',lo:top,hi:q=>top(q)+.012,w:q=>q.W*.86,sx:.955,hard:1,K:2,col:'#E4E3DD',dots:1,up:.1},
+      {k:'lin',n:'內裡',part:'lining',lo:top,hi:q=>top(q)+(q.y1-top(q))*.95,w:(q,y)=>wU(q,top(q)+(y-top(q))/.95)*.92,sx:.975,K:14,pw:1.35,col:'#DCDAD2',open:1,dots:2,up:Hup*.6+.05},
+      {k:'base',n:'鞋面',part:'upper',lo:top,hi:q=>q.y1,w:wU,K:16,pw:1.35,tex:'base',flat:1,col:'#D9D9D9',open:1,up:Hup*.5+.05},
       {k:'over',n:'補強片・飾片',lo:top,hi:q=>q.y1,w:wU,sz:1.02,K:16,pw:1.35,tex:'over',cut:1,up:Hup*.45+.04,ay:ym(.3)},
       {k:'lace',n:'鞋帶系統',part:'laces',lo:top,hi:q=>q.y1,w:wU,sz:1.04,K:16,pw:1.35,tex:'lace',cut:1,up:0,ay:ym(.8)}];
     const qe=secs[secs.length-1];let off=0;
     for(const d of DEF){
       if(d.cut&&!(RL[d.tex].lat.n>150))continue; // 這雙沒有這一層（例如懶人鞋沒有鞋帶）
       const u={tLat:{value:d.tex?ltex(RL[d.tex].lat.c):null},tMed:{value:d.tex?ltex(RL[d.tex].med.c):null},tBot:{value:d.bot?ltex(R.bot.c):null},
-        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},
+        uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},
         base:{value:new T.Color((d.part&&hexOf(d.part))||d.col||'#D9D9D9')}};
-      const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;varying vec3 vP;varying vec3 vN;void main(){vP=p0;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
+      const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec2 aw;varying vec3 vP;varying vec3 vN;varying vec2 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
       lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
     }
   }
@@ -2360,7 +2369,7 @@ async function open3D(autoEx){
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
 <div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
-<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成大底、中底、鞋墊、內裡、鞋面、補強片與飾片、鞋帶系統，旁邊標出各層用的材料；鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
+<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成大底、杯狀中底、中底布、鞋墊、內裡、鞋面、補強片與飾片、鞋帶系統，旁邊標出各層用的材料；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
   $('#modal .sheet-m').classList.add('wide');
   const cv=$('#v3-cv'),msg=$('#v3-msg'),wrap=cv.parentNode;
   const fail=t=>{if(run===v3run&&msg&&msg.isConnected)msg.textContent=t;},gone=()=>run!==v3run||!cv.isConnected||$('#modal').hidden;
