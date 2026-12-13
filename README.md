@@ -1,4 +1,4 @@
-# 鞋款打樣台 Shoe Design Sheet Bench
+# 製鞋匠 Shoe Design Sheet Bench
 
 鞋類設計師用的設計稿產生器，單一網頁、不需要後端：依用途（Performance／Lifestyle）隨機生成五面圖線稿（LATERAL／MEDIAL／TOP／BOTTOM／HEEL），填材料、Pantone 色號，排紅色編號標註，輸出設計稿 PNG，或可在 Illustrator 編修的 SVG。
 
@@ -6,7 +6,7 @@
 
 ```bash
 python3 tools/build.py      # 產生 dist/
-open "dist/鞋款打樣台.html"  # 離線直接開
+open "dist/製鞋匠.html"  # 離線直接開
 ```
 
 只需要 Python 3，沒有其他相依套件（`tools/db_push.py` 處理圖片時才需要 Pillow）。
@@ -21,7 +21,7 @@ open "dist/鞋款打樣台.html"  # 離線直接開
 | `data/elements.json` | 通用設計元素庫（依部位分組，已去識別化） |
 | `data/company.json` | 示範材料庫：通用材料名稱、Pantone TPG 色號、工藝說明（不含廠商與料號） |
 | `assets/elements/` | 內建元件圖與 `manifest.json`（公開版是空的，自己的元件在網頁上傳即可） |
-| `tools/build.py` | 組合成 `dist/artifact.html` 與 `dist/鞋款打樣台.html`（離線版） |
+| `tools/build.py` | 組合成 `dist/artifact.html` 與 `dist/製鞋匠.html`（離線版） |
 | `tools/extract.py` | 反向：把單一網頁拆回 src＋data＋assets |
 | `tools/brand_scan.py` | 品牌名掃描，命中 `tools/brand_blacklist.txt` 就失敗 |
 | `docs/` | 參數語言（`recipe-vocab.md`）、年度元素更新流程、共用元素庫說明 |

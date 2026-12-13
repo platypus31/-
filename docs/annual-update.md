@@ -25,7 +25,7 @@
    - `python3 tools/build.py`
    - `python3 tools/brand_scan.py` 必須 exit 0（會剔除圖片 base64；**先掃完才發佈**）
    - 回歸測試：七類生成、滑桿極值、樣本抽取、原稿換色、PNG／SVG 輸出
-6. **發佈**：把 `dist/鞋款打樣台.html` 放到你要發佈的地方（例如 GitHub Pages），或直接離線開啟。
+6. **發佈**：把 `dist/製鞋匠.html` 放到你要發佈的地方（例如 GitHub Pages），或直接離線開啟。
 7. **提交**：commit 後發 PR。
 
 ## 給執行者（AI 或人）的交接提示

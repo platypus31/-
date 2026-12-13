@@ -1,4 +1,4 @@
-<title>鞋款打樣台</title>
+<title>製鞋匠</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -153,7 +153,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <div class="wrap">
   <header>
     <div class="eyebrow">Shoe Design Sheet</div>
-    <h1>鞋款打樣台</h1>
+    <h1>製鞋匠</h1>
     <p class="lede">先選用途（Performance／Lifestyle），隨機生成一雙鞋的五面圖（LATERAL、MEDIAL、TOP、BOTTOM、HEEL），再填材料、廠商和 Pantone 色號，排好紅色編號標註後輸出成設計稿。</p>
   </header>
 
@@ -2143,7 +2143,7 @@ $('#f-import').addEventListener('change',async e=>{
     if(d.lib){for(const x0 of (Array.isArray(d.lib.userEls)?d.lib.userEls:[])){const x=cleanUserEl(x0);if(x&&!lib.userEls.some(y=>y.id===x.id)&&!BRANDS.some(b=>b.id===x.id)){lib.userEls.push(x);BRANDS.push(x);if(x.recipe)TRECIPE[x.id]=x.recipe;}}for(const y0 of (Array.isArray(d.lib.yearShoes)?d.lib.yearShoes:[])){const y=cleanYearShoe(y0);if(!y||lib.yearShoes.some(z=>z.uid===y.uid||(y.els.length&&y.els.every(id=>z.els.includes(id)))))continue;let c=y.code,k=2;while(lib.yearShoes.some(z=>z.code===c))c=`${y.code}-${k++}`;y.code=c;lib.yearShoes.push(y);}}
     saveLib();
     toast(`已匯入：設計稿 ${n} 張、材料 ${nm} 筆、色號 ${np} 個、工藝 ${nd} 項`);if(n)showList();else renderPane();
-  }catch(err){toast('這不是鞋款打樣台的備份檔');}
+  }catch(err){toast('這不是製鞋匠的備份檔');}
 });
 $('#b-new').addEventListener('click',()=>{S=newSheet(S?S.style.cat:'trail');curMatId=S.mats[0].id;renderAll();persist();toast('已開新設計稿');});
 async function showList(){

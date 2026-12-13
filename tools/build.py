@@ -1,5 +1,5 @@
 """把 src/app.html ＋ data ＋ assets 組回網頁。
-輸出：dist/artifact.html（上傳 claude.ai Artifact 用）、dist/鞋款打樣台.html（離線直接開）"""
+輸出：dist/artifact.html（上傳 claude.ai Artifact 用）、dist/製鞋匠.html（離線直接開）"""
 import json,base64,os,re
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P=lambda *a:os.path.join(ROOT,*a)
@@ -19,5 +19,5 @@ open(P('dist/artifact.html'),'w',encoding='utf-8').write(s)
 if '</style>' not in s: raise SystemExit('src/app.html 缺少 </style>，無法產生離線版')
 head,body=s.split('</style>',1)
 off='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'+head+'</style>\n</head><body>'+body+'</body></html>\n'
-open(P('dist/鞋款打樣台.html'),'w',encoding='utf-8').write(off)
+open(P('dist/製鞋匠.html'),'w',encoding='utf-8').write(off)
 print('built', round(len(s)/1024),'KB')
