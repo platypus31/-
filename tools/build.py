@@ -1,5 +1,5 @@
 """把 src/app.html ＋ data ＋ assets 組回網頁。
-輸出：dist/artifact.html（上傳 claude.ai Artifact 用）、dist/製鞋匠.html（離線直接開）"""
+輸出：dist/artifact.html（上傳 claude.ai Artifact 用）、dist/製鞋匠.html（離線直接開）、dist/index.html（同一份，給靜態網站託管當首頁）"""
 import json,base64,os,re
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P=lambda *a:os.path.join(ROOT,*a)
@@ -20,4 +20,5 @@ if '</style>' not in s: raise SystemExit('src/app.html 缺少 </style>，無法�
 head,body=s.split('</style>',1)
 off='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'+head+'</style>\n</head><body>'+body+'</body></html>\n'
 open(P('dist/製鞋匠.html'),'w',encoding='utf-8').write(off)
+open(P('dist/index.html'),'w',encoding='utf-8').write(off)  # 靜態網站託管（例如 Cloudflare Pages）的首頁
 print('built', round(len(s)/1024),'KB')

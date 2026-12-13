@@ -11,6 +11,10 @@ open "dist/製鞋匠.html"  # 離線直接開
 
 只需要 Python 3，沒有其他相依套件（`tools/db_push.py` 處理圖片時才需要 Pillow）。
 
+## 部署成網站
+
+純靜態網頁，可以放在任何靜態託管。以 Cloudflare Pages 為例：連結這個 repo，build command 填 `python3 tools/build.py`，output directory 填 `dist`。
+
 ## 結構
 
 | 路徑 | 內容 |
