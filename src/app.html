@@ -1365,7 +1365,10 @@ function applyRecipe(S,t){
   const matOf=part=>S.mats.find(m=>m.id===S.assign[part]);
   if(r.tex)for(const part in r.tex){const m=matOf(part);if(m){m.tex=r.tex[part][0];if(r.tex[part][1])m.name=r.tex[part][1];}}
   if(r.color){const c=r.color==='trend'?trendColor(t):r.color;if(c)for(const part of (r.colorParts||['upper'])){const m=matOf(part);if(m){m.hex=c.hex;m.code=c.code||'';m.cname=c.cname||'';}}}
-  if(r.colors)for(const part in r.colors){const m=matOf(part),c=r.colors[part];if(m&&c){m.hex=c.hex;m.code=c.code||'';m.cname=c.cname||'';}}
+  if(r.colors)for(const part in r.colors){let m=matOf(part);const c=r.colors[part];if(m&&c){
+    // 這個材料如果還被別的部位共用，先拆成獨立一筆再上色，免得改一個部位連帶改到其他部位
+    if(Object.keys(S.assign).some(k=>k!==part&&S.assign[k]===m.id&&!(r.colors[k]&&r.colors[k].hex===c.hex))){m=Object.assign({},m,{id:uid()});S.mats.push(m);S.assign[part]=m.id;for(const k in r.colors)if(k!==part&&r.colors[k]&&r.colors[k].hex===c.hex&&S.assign[k]===matOf(k).id&&matOf(k).name===m.name)S.assign[k]=m.id;}
+    m.hex=c.hex;m.code=c.code||'';m.cname=c.cname||'';}}
   if(r.fix)r.fix(S);
   S.trends=Array.from(new Set([...(S.trends||[]),t.id]));
   return true;

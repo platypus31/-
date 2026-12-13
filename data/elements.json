@@ -3333,5 +3333,814 @@
     ]
    }
   }
+ },
+ {
+  "id": "el195",
+  "ids": [
+   "el195"
+  ],
+  "name": "淺齒輕量越野競速大底",
+  "desc": "【大底層】整片薄橡膠配低矮密齒，齒深只有幾毫米，重點是減重和硬地速度，不是泥地抓力。前掌包覆上翻到鞋頭側邊。",
+  "kind": "sole",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "ot": 4,
+    "lug": 3,
+    "ts": 16
+   },
+   "f": {
+    "tread": "chevron"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "薄片高抓地橡膠"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el196",
+  "ids": [
+   "el196"
+  ],
+  "name": "後跟楔形雙色越野中底",
+  "desc": "【中底層】中等疊層、低落差的越野中底，後跟下方多墊一塊淺色楔形發泡，前段是對比色主體，兩塊在足弓處斜接；側牆有順著前進方向的放射狀刻紋。",
+  "kind": "sole",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 31,
+    "sf": 27,
+    "hr": 10
+   },
+   "f": {
+    "split": true,
+    "rocker": true
+   },
+   "tex": {
+    "midsole": [
+     "eva",
+     "超臨界發泡越野中底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el197",
+  "ids": [
+   "el197"
+  ],
+  "name": "高筒彈性針織防砂襪領",
+  "desc": "【內裡／領口層】鞋領往上延伸成一截彈性針織襪筒，包住腳踝擋砂石，沒有獨立鞋舌，穿脫靠襪領彈性；後方留一小片提帶。",
+  "kind": "heel",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "H": 104,
+    "dip": 6
+   },
+   "f": {
+    "sock": true,
+    "sockH": 34,
+    "heelTab": "tab"
+   },
+   "tex": {
+    "collar": [
+     "knit",
+     "彈性羅紋針織襪領"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el198",
+  "ids": [
+   "el198"
+  ],
+  "name": "等高線提花單層編織鞋面",
+  "desc": "【鞋面層】極薄的單層編織鞋面，表面用對比色紗線織出一圈圈像地形等高線的流線紋，紋路同時是補強走向，沒有另外貼補強片。",
+  "kind": "upper",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "flow": 5,
+    "side": "dwave",
+    "sideLayers": 0,
+    "toe": "none",
+    "mud": false
+   },
+   "tex": {
+    "upper": [
+     "knit",
+     "高強纖維單層編織鞋面"
+    ],
+    "side": [
+     "knit",
+     "對比色提花流線"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el199",
+  "ids": [
+   "el199"
+  ],
+  "name": "鞋頭深色熱熔耐磨漸層",
+  "desc": "【補強層】不另外縫鞋頭片，改在前掌到鞋頭噴塗一層深色耐磨膜，顏色由鞋身往鞋頭逐漸變深，兼顧耐磨和視覺上的速度感。",
+  "kind": "toe",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "toe": "bumper",
+    "sideGrad": "dark"
+   },
+   "tex": {
+    "toe": [
+     "tpu",
+     "深色熱熔耐磨膜"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el200",
+  "ids": [
+   "el200"
+  ],
+  "name": "襪領內藏細圓繩綁帶",
+  "desc": "【鞋帶層】細圓繩穿過編織鞋面上直接織出的鞋孔，孔數少、位置低，繩頭收在襪領下方。",
+  "kind": "lacing",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "lacing": "std",
+    "eyelets": 5,
+    "laceFlat": false
+   },
+   "tex": {
+    "laces": [
+     "nylon",
+     "細圓繩鞋帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el201",
+  "ids": [
+   "el201"
+  ],
+  "name": "白身亮紅漸入黑鞋頭配色",
+  "desc": "【配色】後半段米白，中段轉亮紅，到鞋頭收成黑色的三段漸層；色值是近似，以實體色票為準。",
+  "kind": "color",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "sideGrad": "two"
+   },
+   "colors": {
+    "upper": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    },
+    "collar": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    },
+    "side": {
+     "code": "18-1750 TCX",
+     "cname": "Viva Magenta",
+     "hex": "#BB2649"
+    },
+    "toe": {
+     "code": "",
+     "cname": "黑",
+     "hex": "#232323"
+    },
+    "midsole": {
+     "code": "",
+     "cname": "米白",
+     "hex": "#E6DFD0"
+    },
+    "outsole": {
+     "code": "",
+     "cname": "黑",
+     "hex": "#232323"
+    },
+    "laces": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    }
+   }
+  }
+ },
+ {
+  "id": "el202",
+  "ids": [
+   "el202"
+  ],
+  "name": "襪領等高線越野競速鞋",
+  "desc": "2027 流行鞋型 P01：高筒針織襪領接等高線提花單層鞋面，配後跟楔形雙色中底與淺齒薄大底，是把公路競速鞋的輕量做法搬到越野的代表。",
+  "kind": "silhouette",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 31,
+    "sf": 27,
+    "hr": 10,
+    "ot": 4,
+    "lug": 3,
+    "ts": 16,
+    "H": 104,
+    "dip": 6
+   },
+   "f": {
+    "cage": 0,
+    "saddle": false,
+    "clip": false,
+    "stripes": false,
+    "sideLayers": 0,
+    "halftone": false,
+    "airWin": false,
+    "pods": false,
+    "crash": false,
+    "swallow": false,
+    "wavePlate": false,
+    "saw": false,
+    "foxing": false,
+    "reflect": false,
+    "perf": false,
+    "cables": false,
+    "pocket": false,
+    "plate": false,
+    "facet": false,
+    "sideGrad": "two",
+    "split": true,
+    "rocker": true,
+    "tread": "chevron",
+    "sock": true,
+    "sockH": 34,
+    "flow": 5,
+    "side": "dwave",
+    "toe": "bumper",
+    "lacing": "std",
+    "eyelets": 5,
+    "mud": false
+   },
+   "tex": {
+    "upper": [
+     "knit",
+     "高強纖維單層編織鞋面"
+    ],
+    "collar": [
+     "knit",
+     "彈性羅紋針織襪領"
+    ],
+    "midsole": [
+     "eva",
+     "超臨界發泡越野中底"
+    ],
+    "outsole": [
+     "rubber",
+     "薄片高抓地橡膠"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el203",
+  "ids": [
+   "el203"
+  ],
+  "name": "上下分離鏤空橋接中底",
+  "desc": "【中底層】中底分成上下兩層：上層包著腳，下層是對比色的弧形底座，兩層只在後跟和前掌相連，足弓下方整段鏤空，側面看得到貫穿的空隙。",
+  "kind": "sole",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 40,
+    "sf": 34,
+    "hr": 12,
+    "ts": 20
+   },
+   "f": {
+    "split": true,
+    "rocker": true,
+    "airWin": true
+   },
+   "tex": {
+    "midsole": [
+     "eva",
+     "對比色弧形下層中底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el204",
+  "ids": [
+   "el204"
+  ],
+  "name": "珠粒熔接發泡上層中底",
+  "desc": "【中底層】上層中底用發泡珠粒熔接成型，表面看得到一顆顆珠粒的紋理，側牆切成幾個大斜面。",
+  "kind": "material",
+  "era": "2027",
+  "recipe": {
+   "tex": {
+    "midsole": [
+     "pellet",
+     "珠粒熔接發泡中底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el205",
+  "ids": [
+   "el205"
+  ],
+  "name": "極薄網布折線飾條鞋面",
+  "desc": "【鞋面層】單層透氣網布，側身只用細細的對比色折線勾出幾個銳角區塊，區塊內換成更疏的網眼；整體低矮貼腳。",
+  "kind": "upper",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "H": 78,
+    "dip": 22,
+    "vampH": 56
+   },
+   "f": {
+    "side": "bolt",
+    "flow": 1,
+    "sideLayers": 0,
+    "toe": "none",
+    "mud": false,
+    "heel": "none"
+   },
+   "tex": {
+    "upper": [
+     "mesh",
+     "單層競速網布"
+    ],
+    "side": [
+     "tpu",
+     "細折線熱熔飾條"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el206",
+  "ids": [
+   "el206"
+  ],
+  "name": "鋸齒車線後跟提帶",
+  "desc": "【補強層】後跟外側直立一條織帶提帶，表面車一道鋸齒線固定，旁邊的領口只墊薄薄一圈泡棉。",
+  "kind": "heel",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "heelTab": "tab",
+    "heel": "none",
+    "clip": false
+   },
+   "tex": {
+    "tab": [
+     "nylon",
+     "鋸齒車線織帶提帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el207",
+  "ids": [
+   "el207"
+  ],
+  "name": "圓孔補強環扁繩綁帶",
+  "desc": "【鞋帶層】鞋孔外圈加一圈對比色補強環，穿扁平薄鞋帶，孔數中等。",
+  "kind": "lacing",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "lacing": "std",
+    "eyelets": 6,
+    "laceFlat": true
+   },
+   "tex": {
+    "laces": [
+     "nylon",
+     "扁平薄鞋帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el208",
+  "ids": [
+   "el208"
+  ],
+  "name": "白身正紅下層中底配色",
+  "desc": "【配色】鞋面和上層中底全白，只有下層中底用正紅，大底黑色；色值是近似，以實體色票為準。",
+  "kind": "color",
+  "era": "2027",
+  "recipe": {
+   "colors": {
+    "upper": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    },
+    "midsole": {
+     "code": "19-1664 TCX",
+     "cname": "True Red",
+     "hex": "#BF1932"
+    },
+    "outsole": {
+     "code": "",
+     "cname": "黑",
+     "hex": "#232323"
+    },
+    "laces": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    },
+    "side": {
+     "code": "",
+     "cname": "灰",
+     "hex": "#8B8D8F"
+    }
+   }
+  }
+ },
+ {
+  "id": "el209",
+  "ids": [
+   "el209"
+  ],
+  "name": "鏤空雙層中底公路競速鞋",
+  "desc": "2027 流行鞋型 P02：上下分離、足弓鏤空的雙層中底，上層珠粒發泡、下層對比色弧形底座，配極薄網布鞋面與細折線飾條，是把中底結構直接外露成造型的公路競速鞋。",
+  "kind": "silhouette",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 40,
+    "sf": 34,
+    "hr": 12,
+    "ts": 20,
+    "H": 78,
+    "dip": 22,
+    "vampH": 56
+   },
+   "f": {
+    "cage": 0,
+    "saddle": false,
+    "clip": false,
+    "stripes": false,
+    "sideLayers": 0,
+    "halftone": false,
+    "airWin": true,
+    "pods": false,
+    "crash": false,
+    "swallow": false,
+    "wavePlate": false,
+    "saw": false,
+    "foxing": false,
+    "reflect": false,
+    "perf": false,
+    "cables": false,
+    "pocket": false,
+    "plate": false,
+    "facet": false,
+    "sideGrad": "none",
+    "split": true,
+    "rocker": true,
+    "side": "bolt",
+    "flow": 1,
+    "toe": "none",
+    "mud": false,
+    "heel": "none",
+    "heelTab": "tab",
+    "lacing": "std",
+    "eyelets": 6,
+    "laceFlat": true
+   },
+   "tex": {
+    "upper": [
+     "mesh",
+     "單層競速網布"
+    ],
+    "midsole": [
+     "pellet",
+     "珠粒熔接發泡中底"
+    ],
+    "tab": [
+     "nylon",
+     "鋸齒車線織帶提帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el210",
+  "ids": [
+   "el210"
+  ],
+  "name": "高疊層圍邊包覆緩震中底",
+  "desc": "【中底層】很厚的日常緩震中底，側牆往上翻起包住鞋面下緣，後跟向後外擴；側牆有幾道順著滾動方向的弧形刻線。",
+  "kind": "sole",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 38,
+    "sf": 30,
+    "hr": 12,
+    "ts": 12
+   },
+   "f": {
+    "rocker": true,
+    "split": false
+   },
+   "tex": {
+    "midsole": [
+     "eva",
+     "高回彈緩震發泡中底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el211",
+  "ids": [
+   "el211"
+  ],
+  "name": "中底網點漸層噴色",
+  "desc": "【中底層】中底側牆用細小網點做出兩個顏色的漸層過渡，後跟一色、前掌一色，中間靠網點疏密混色。",
+  "kind": "material",
+  "era": "2027",
+  "recipe": {
+   "tex": {
+    "midsole": [
+     "eva",
+     "網點漸層噴色中底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el212",
+  "ids": [
+   "el212"
+  ],
+  "name": "耐磨橡膠分區貼片大底",
+  "desc": "【大底層】只在後跟外側和前掌著地區貼耐磨橡膠，其餘露出中底發泡，減重同時保留耐磨。",
+  "kind": "sole",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "ot": 4,
+    "lug": 1
+   },
+   "f": {
+    "pods": true,
+    "crash": true,
+    "tread": "flex"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "分區耐磨橡膠貼片"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el213",
+  "ids": [
+   "el213"
+  ],
+  "name": "分區打孔工程針織鞋面",
+  "desc": "【鞋面層】一片式工程針織，前掌和側身織出一排排大小漸變的透氣孔，受力區改織成密實的深色流線帶，不另外貼補強片。",
+  "kind": "upper",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "perf": true,
+    "side": "dots",
+    "halftone": true,
+    "flow": 2,
+    "toe": "none",
+    "mud": false
+   },
+   "tex": {
+    "upper": [
+     "knit",
+     "分區打孔工程針織"
+    ],
+    "side": [
+     "knit",
+     "密織深色流線帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el214",
+  "ids": [
+   "el214"
+  ],
+  "name": "側身半透明流線熱熔膜",
+  "desc": "【補強層】中足側面貼一片半透明的流線形熱熔膜，從鞋眼片往前下方延伸到中底，顏色淡淡帶一點漸層。",
+  "kind": "upper",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "side": "swoop",
+    "sideGrad": "fade",
+    "sideLayers": 1
+   },
+   "tex": {
+    "side": [
+     "tpu",
+     "半透明流線熱熔膜"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el215",
+  "ids": [
+   "el215"
+  ],
+  "name": "外翻加厚後領加提環",
+  "desc": "【內裡／領口層】後領口加厚並向後外翻，不磨跟腱，最上緣縫一個對比色的小提環。",
+  "kind": "heel",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "dip": 28,
+    "H": 100
+   },
+   "f": {
+    "heelTab": "loop",
+    "heel": "low"
+   },
+   "tex": {
+    "lining": [
+     "knit",
+     "加厚泡棉領口內裡"
+    ],
+    "tab": [
+     "nylon",
+     "對比色後跟提環"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el216",
+  "ids": [
+   "el216"
+  ],
+  "name": "加襯鞋舌圓繩日常綁帶",
+  "desc": "【鞋帶層】有填充的厚鞋舌配圓繩鞋帶，最上方一個鞋孔用對比色點綴。",
+  "kind": "lacing",
+  "era": "2027",
+  "recipe": {
+   "f": {
+    "lacing": "std",
+    "eyelets": 6,
+    "laceFlat": false,
+    "stripes": true
+   },
+   "tex": {
+    "tongue": [
+     "knit",
+     "加襯針織鞋舌"
+    ],
+    "laces": [
+     "nylon",
+     "圓繩鞋帶"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el217",
+  "ids": [
+   "el217"
+  ],
+  "name": "白身薄荷綠中底配色",
+  "desc": "【配色】鞋面灰白，中底由後跟的暖色過渡到前掌的薄荷綠，鞋面只在側身帶一抹同色；色值是近似，以實體色票為準。",
+  "kind": "color",
+  "era": "2027",
+  "recipe": {
+   "colors": {
+    "upper": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    },
+    "midsole": {
+     "code": "14-4811 TCX",
+     "cname": "Aqua Sky",
+     "hex": "#7BC4C4"
+    },
+    "side": {
+     "code": "14-4811 TCX",
+     "cname": "Aqua Sky",
+     "hex": "#7BC4C4"
+    },
+    "accent": {
+     "code": "16-1546 TCX",
+     "cname": "Living Coral",
+     "hex": "#FF6F61"
+    },
+    "outsole": {
+     "code": "14-4811 TCX",
+     "cname": "Aqua Sky",
+     "hex": "#7BC4C4"
+    },
+    "laces": {
+     "code": "",
+     "cname": "白",
+     "hex": "#F2F1EC"
+    }
+   }
+  }
+ },
+ {
+  "id": "el218",
+  "ids": [
+   "el218"
+  ],
+  "name": "厚底網點漸層日常慢跑鞋",
+  "desc": "2027 流行鞋型 P03：高疊層圍邊包覆中底配網點漸層噴色，上面是分區打孔的工程針織鞋面與外翻加厚後領，是強調柔軟緩震的日常訓練鞋型。",
+  "kind": "silhouette",
+  "era": "2027",
+  "recipe": {
+   "p": {
+    "sh": 38,
+    "sf": 30,
+    "hr": 12,
+    "ts": 12,
+    "dip": 28,
+    "H": 100,
+    "ot": 4,
+    "lug": 1
+   },
+   "f": {
+    "cage": 0,
+    "saddle": false,
+    "clip": false,
+    "stripes": true,
+    "sideLayers": 0,
+    "halftone": true,
+    "airWin": false,
+    "pods": true,
+    "crash": true,
+    "swallow": false,
+    "wavePlate": false,
+    "saw": false,
+    "foxing": false,
+    "reflect": false,
+    "perf": true,
+    "cables": false,
+    "pocket": false,
+    "plate": false,
+    "facet": false,
+    "sideGrad": "none",
+    "rocker": true,
+    "side": "dots",
+    "flow": 2,
+    "toe": "none",
+    "mud": false,
+    "heelTab": "loop",
+    "heel": "low",
+    "lacing": "std",
+    "eyelets": 6
+   },
+   "tex": {
+    "upper": [
+     "knit",
+     "分區打孔工程針織"
+    ],
+    "midsole": [
+     "eva",
+     "高回彈緩震發泡中底"
+    ],
+    "outsole": [
+     "rubber",
+     "分區耐磨橡膠貼片"
+    ]
+   }
+  }
  }
 ]
