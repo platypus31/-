@@ -657,6 +657,7 @@ gl_FragColor=vec4(c*sh,1.0);}`,
     sh.rotation.x = -Math.PI / 2;
     sh.position.set(0.5, -0.002, 0);
     g.add(sh);
+    g.userData.shadow = sh;
   }
   let ymax = 0;
   for (let i = 1; i < pos.length; i += 3) ymax = Math.max(ymax, pos[i]);
@@ -1291,6 +1292,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
                 return px >= 0 && py >= 0 && px < Rr.w && py < Rr.h && Rr.A(px, py);
               }
             : null,
+        k: d.k,
         name: d.n,
         sub: d.part ? nameOf(d.part) : '',
         mesh: m,
@@ -1300,21 +1302,91 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       off += d.up;
     }
   }
-  const setEx = (e) => {
+  // 攤平圖：把每個零件移到一格一格的位置平放。鞋底類的零件轉 90 度讓正面朝外側（看得到鞋墊、中底布的面），
+  // 鞋面類的零件維持側面朝外。flat 是 0–1，和爆炸圖的拆開程度一起決定每個零件的位置
+  const SLAB = new Set([
+    'out',
+    'shield',
+    'air',
+    'carrier',
+    'mid',
+    'mid2',
+    'plate',
+    'shank',
+    'filler',
+    'strobel',
+    'ins',
+    'inskin',
+  ]);
+  let flatReady = false,
+    flatH = 1,
+    exNow = 0,
+    flatNow = 0;
+  const prepFlat = () => {
+    flatReady = true;
     const n = layers.length,
-      on = e > 0.02 && n > 1;
+      cols = n > 20 ? 5 : n > 12 ? 4 : 3,
+      rows = Math.ceil(n / cols),
+      cw = 1.14,
+      ch = 0.6,
+      box = new T.Box3(),
+      c = new T.Vector3();
+    flatH = rows * ch;
+    // 由上往下排：鞋面上的零件在前，鞋底在後
+    layers
+      .slice()
+      .reverse()
+      .forEach((l, i) => {
+        const py = l.mesh.position.y;
+        l.mesh.position.y = 0;
+        l.mesh.updateMatrixWorld(true);
+        box.setFromObject(l.mesh);
+        l.mesh.position.y = py;
+        box.getCenter(c);
+        g.worldToLocal(c);
+        // 只顯示某一段的零件（例如鞋頭硬襯只有前段），用那一段的中點當中心
+        if (l.rg) c.x = (Math.max(0, l.rg[0]) + Math.min(1, l.rg[1])) / 2;
+        const slab = SLAB.has(l.k),
+          cx = 0.5 + ((i % cols) - (cols - 1) / 2) * cw,
+          cy = ymax / 2 + 0.08 + ((rows - 1) / 2 - Math.floor(i / cols)) * ch,
+          // 轉 90 度之後，零件中心 (x, y, z) 會變成 (x, -z, y)
+          k = slab ? [c.x, -c.z, c.y] : [c.x, c.y, c.z];
+        l.flat = {
+          rx: slab ? Math.PI / 2 : 0,
+          p: [cx - k[0], cy - k[1], -k[2]],
+          lab: [cx, cy - ch * 0.42, 0],
+        };
+      });
+  };
+  const apply = () => {
+    const n = layers.length,
+      on = (exNow > 0.02 || flatNow > 0.02) && n > 1,
+      f = flatNow;
+    if (f > 0 && !flatReady) prepFlat();
     mesh.visible = !on;
     lg.visible = on;
+    if (g.userData.shadow) g.userData.shadow.visible = f < 0.5;
     layers.forEach((l) => {
-      l.mesh.position.y = l.off * e;
+      const fp = l.flat ? l.flat.p : [0, 0, 0];
+      l.mesh.position.set(fp[0] * f, l.off * exNow * (1 - f) + fp[1] * f, fp[2] * f);
+      l.mesh.rotation.x = l.flat ? l.flat.rx * f : 0;
     });
-    const Ht = ymax + (on ? layers[n - 1].off * e : 0);
-    g.position.y = -Ht / 2;
-    return Ht;
+    const HtEx = ymax + (exNow > 0.02 && n > 1 ? layers[n - 1].off * exNow : 0);
+    g.position.y = -(HtEx * (1 - f) + ymax * f) / 2;
+    return HtEx * (1 - f) + flatH * 0.92 * f;
+  };
+  const setEx = (e) => {
+    exNow = e;
+    return apply();
+  };
+  const setFlat = (f) => {
+    flatNow = f;
+    return apply();
   };
   return {
     g,
     setEx,
+    setFlat,
     layers,
     dispose: () => {
       g.traverse((o) => {
@@ -1340,7 +1412,7 @@ export async function open3D(autoEx) {
   openModal(
     '3D 預覽',
     `<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
-<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small" data-v3="gltf" title="把目前畫面上的零件存成 .gltf，可以用 Blender、Rhino 8 或線上 glTF 檢視器打開">匯出 3D 檔</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
+<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small" data-v3="flat" aria-pressed="false">攤平圖</button><button class="btn small" data-v3="gltf" title="把目前畫面上的零件存成 .gltf，可以用 Blender、Rhino 8 或線上 glTF 檢視器打開">匯出 3D 檔</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
 <p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；鞋帶是一條條立體的繩子，有齒的大底會長出一顆顆凸塊；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom ? '你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。' : ''}</p><div id="v3-out"></div>`,
   );
   $('#modal .sheet-m').classList.add('wide');
@@ -1444,15 +1516,19 @@ export async function open3D(autoEx) {
       dirty = true,
       ex = 0,
       exT = autoEx ? 1 : 0,
+      fl = 0,
+      flT = 0,
       Ht = built.setEx(0);
     const canEx = built.layers.length > 1,
       exIn = $('#v3-ex'),
       exBtn = $('#m-body [data-v3="ex"]'),
+      flBtn = $('#m-body [data-v3="flat"]'),
       labBox = $('#v3-lab'),
       tmp = new T.Vector3();
     if (!canEx) {
       exIn.disabled = true;
       exBtn.disabled = true;
+      flBtn.disabled = true;
     }
     const labs = built.layers.map((l) => {
       const el = document.createElement('span');
@@ -1477,18 +1553,28 @@ export async function open3D(autoEx) {
     const placeLabs = () => {
       const w = cv.clientWidth,
         h = cv.clientHeight,
-        show = ex > 0.3;
+        flat = fl > 0.5,
+        show = ex > 0.3 || flat;
       for (const o of labs) {
         o.on = show;
         o.el.hidden = !show;
         if (!show) continue;
-        tmp
-          .set(o.l.ax[0], o.l.ax[1] + o.l.mesh.position.y, o.l.ax[2])
-          .applyMatrix4(built.g.matrixWorld)
-          .project(cam);
+        if (flat && o.l.flat) tmp.set(o.l.flat.lab[0], o.l.flat.lab[1], o.l.flat.lab[2]);
+        else tmp.set(o.l.ax[0], o.l.ax[1] + o.l.mesh.position.y, o.l.ax[2]);
+        tmp.applyMatrix4(built.g.matrixWorld).project(cam);
         o.x = (tmp.x * 0.5 + 0.5) * w;
         o.y = (-tmp.y * 0.5 + 0.5) * h;
         o.left = o.x < w / 2;
+      }
+      if (flat) {
+        // 攤平圖：標籤直接放在每個零件正下方
+        for (const o of labs) {
+          if (!o.on) continue;
+          o.el.style.left = o.x + 'px';
+          o.el.style.top = o.y + 'px';
+          o.el.style.transform = 'translate(-50%,-50%)';
+        }
+        return;
       }
       // 零件多時標籤會疊在一起：由上往下排開，至少隔一行
       const vis = labs.filter((o) => o.on).sort((a, b) => a.y - b.y);
@@ -1563,7 +1649,21 @@ export async function open3D(autoEx) {
         return;
       }
       if (k === 'ex') {
-        if (canEx) exT = exT > 0.5 ? 0 : 1;
+        if (canEx) {
+          exT = exT > 0.5 ? 0 : 1;
+          flT = 0;
+        }
+        return;
+      }
+      if (k === 'flat') {
+        if (!canEx) return;
+        flT = flT > 0.5 ? 0 : 1;
+        if (flT) {
+          // 攤平圖固定從外側正面看
+          exT = 0;
+          spin = false;
+          [th, ph, rad] = [0, Math.PI / 2 - 0.001, 1.8];
+        } else [th, ph, rad] = V.q;
         return;
       }
       if (k === 'gltf') {
@@ -1651,6 +1751,13 @@ export async function open3D(autoEx) {
         dirty = true;
       }
       if (Math.abs(exT - ex) > 0.002) setEx(Math.abs(exT - ex) < 0.01 ? exT : ex + (exT - ex) * 0.14);
+      if (Math.abs(flT - fl) > 0.002) {
+        fl = Math.abs(flT - fl) < 0.01 ? flT : fl + (flT - fl) * 0.14;
+        Ht = built.setFlat(fl);
+        flBtn.setAttribute('aria-pressed', fl > 0.5);
+        flBtn.classList.toggle('primary', fl > 0.5);
+        dirty = true;
+      }
       if (dirty) {
         place();
         rd.render(scene, cam);
