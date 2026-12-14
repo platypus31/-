@@ -820,3 +820,43 @@ details summary {
   width: 100%;
   height: auto;
 }
+
+/* 零件表 */
+.bom table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.bom th,
+.bom td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid #eee;
+}
+.bom tr.first td {
+  border-top: 2px solid #ccc;
+}
+.bom td i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #999;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+.bomchk {
+  border: 1px solid #e0b100;
+  background: #fff8dc;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+.bomchk.ok {
+  border-color: #7ab87a;
+  background: #eef8ee;
+}
+.bomchk ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}

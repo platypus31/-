@@ -156,3 +156,52 @@ describe('參數化大底紋路', () => {
     expect(p.tpAmp).toBe(14);
   });
 });
+
+describe('零件目錄與構造規則', () => {
+  test('每個類別都拆得出零件表，編號連續、每個零件都有名稱和材料', async () => {
+    const { buildBOM, bomCSV } = await import('../../src/core/components.js');
+    for (const cat of cats) {
+      const rows = buildBOM(genStyle(cat, 7), () => undefined);
+      expect(rows.length).toBeGreaterThanOrEqual(20);
+      rows.forEach((r, i) => {
+        expect(r.no).toBe(i + 1);
+        expect(r.zh && r.en && r.material).toBeTruthy();
+      });
+      expect(bomCSV(rows).split('\r\n').length).toBe(rows.length + 1);
+    }
+  });
+  test('零件 id 不重複', async () => {
+    const { COMPONENTS } = await import('../../src/core/components.js');
+    expect(new Set(COMPONENTS.map((c) => c.id)).size).toBe(COMPONENTS.length);
+  });
+  test('不合理的組合會被找出來，自動修正後就沒有可修正的項目', async () => {
+    const { applyFixes, checkConstruction } = await import('../../src/core/components.js');
+    const st = genStyle('run', 7);
+    Object.assign(st.f, {
+      plate: true,
+      split: false,
+      airWin: true,
+      bridge: true,
+      stack: false,
+      welt: false,
+      jute: false,
+    });
+    st.p.sh = 20;
+    const issues = checkConstruction(st);
+    expect(issues.length).toBeGreaterThanOrEqual(3);
+    expect(applyFixes(st)).toBeGreaterThanOrEqual(3);
+    expect(st.f.split).toBe(true);
+    expect(st.f.bridge).toBe(false);
+    expect(st.p.sh).toBeGreaterThanOrEqual(30);
+    expect(checkConstruction(st).filter((i) => i.level === 'fix')).toEqual([]);
+  });
+  test('有指定材料的零件用指定的材料', async () => {
+    const { buildBOM } = await import('../../src/core/components.js');
+    const rows = buildBOM(genStyle('run', 7), (part) =>
+      part === 'outsole' ? { name: '測試橡膠', code: 'X1', hex: '#111111' } : undefined,
+    );
+    const o = rows.find((r) => r.en === 'Outsole');
+    expect(o.material).toBe('測試橡膠');
+    expect(o.assigned).toBe(true);
+  });
+});
