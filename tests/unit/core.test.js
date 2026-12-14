@@ -117,7 +117,7 @@ describe('渲染稿風格', () => {
     });
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-    expect((svg.match(/<filter /g) || []).length).toBe(7);
+    expect((svg.match(/<filter /g) || []).length).toBe(11); // 七個視圖各一個，兩張側面圖另有零件用的兩個
   });
 });
 

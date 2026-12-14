@@ -35,10 +35,88 @@ export function markerFills(inner, pre) {
   return { defs, body };
 }
 
-// 手繪效果：線條輕微抖動，外圍加一圈粗輪廓
+// 手繪效果：線條輕微抖動；依整個外形算出明暗（邊緣朝光的一側亮、背光的一側暗），讓形體有體積；
+// 外圍加一圈粗輪廓，右下側再加重一點，線條才有輕重
 function sketchFilter(id, vb, seed) {
   const [x, y, w, h] = vb;
-  return `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 24}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feMorphology in="d" operator="dilate" radius="1.5" result="fat"/><feColorMatrix in="fat" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 1 0" result="ol"/><feMerge><feMergeNode in="ol"/><feMergeNode in="d"/></feMerge></filter>`;
+  return (
+    `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 24}" color-interpolation-filters="sRGB">` +
+    `<feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="${seed}" result="n"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
+    `<feGaussianBlur in="d" stdDeviation="7" result="hb"/>` +
+    `<feDiffuseLighting in="hb" surfaceScale="9" diffuseConstant="1.24" lighting-color="#fff" result="lt"><feDistantLight azimuth="235" elevation="54"/></feDiffuseLighting>` +
+    `<feComposite in="d" in2="lt" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>` +
+    `<feMorphology in="d" operator="dilate" radius="1.3" result="fat"/>` +
+    `<feOffset in="fat" dx="0.7" dy="1.1" result="fat2"/>` +
+    `<feMerge result="fm"><feMergeNode in="fat"/><feMergeNode in="fat2"/></feMerge>` +
+    `<feColorMatrix in="fm" type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 1 0" result="ol"/>` +
+    `<feMerge><feMergeNode in="ol"/><feMergeNode in="lit"/></feMerge></filter>`
+  );
+}
+
+// 單一零件的效果：依零件自己的外形算明暗（看得出每一片鼓起來），下方加投影（看得出誰壓在誰上面）
+function partFilter(id, vb, blur, lift) {
+  // 用位移和模糊做明暗（不用打光濾鏡：左右翻轉的視圖裡打光會失效）
+  const [x, y, w, h] = vb,
+    edge = (dx, dy, color, op, name) =>
+      `<feOffset in="b" dx="${dx}" dy="${dy}" result="${name}o"/><feComposite in="SourceAlpha" in2="${name}o" operator="out" result="${name}e"/>` +
+      `<feFlood flood-color="${color}" flood-opacity="${op}" result="${name}c"/><feComposite in="${name}c" in2="${name}e" operator="in" result="${name}"/>`;
+  return (
+    `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 24}" color-interpolation-filters="sRGB">` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" result="b"/>` +
+    edge(-lift, -lift, '#120a0a', 0.42, 'dk') + // 右下邊緣壓暗
+    edge(lift, lift, '#ffffff', 0.5, 'lt') + // 左上邊緣提亮
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="sb"/><feOffset in="sb" dx="0.9" dy="1.8" result="so"/>` +
+    `<feComponentTransfer in="so" result="sh"><feFuncA type="linear" slope="0.42"/></feComponentTransfer>` +
+    `<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter>`
+  );
+}
+
+// 側面圖的零件各自套上零件效果。鞋帶和纜線用較強的一組，看起來是圓的、浮在鞋面上
+const NO_FX = new Set(['bridge', 'air', 'lining']);
+const ROPE = new Set(['laces', 'cables']);
+export function markerParts(body, id) {
+  return body.replace(new RegExp(`<(g|path) id="${id}_([A-Za-z0-9]+)"`, 'g'), (m, tag, part) =>
+    NO_FX.has(part) ? m : `${m} filter="url(#${id}${ROPE.has(part) ? 'pl' : 'pp'})"`,
+  );
+}
+
+// 側面圖的亮部：中底鼓起來的稜線留白、下半部壓暗，鞋面上緣留白（座標是側面圖自己的座標）
+function sideHighlights(g, id) {
+  if (!g || typeof g.ST !== 'function' || typeof g.BT !== 'function' || !g.soleD)
+    return { defs: '', body: '' };
+  const band = (t0, t1, xa, xb) => {
+    let up = '',
+      dn = '';
+    for (let x = xa; x <= xb; x += 6) {
+      const a = g.ST(x),
+        b = g.BT(x);
+      up += (up ? 'L' : 'M') + f1(x) + ' ' + f1(a + (b - a) * t0);
+      dn = 'L' + f1(x) + ' ' + f1(a + (b - a) * t1) + dn;
+    }
+    return up + dn + 'Z';
+  };
+  const ridge = (t, xa, xb) => {
+    let d = '';
+    for (let x = xa; x <= xb; x += 6)
+      d += (d ? 'L' : 'M') + f1(x) + ' ' + f1(g.ST(x) + (g.BT(x) - g.ST(x)) * t);
+    return d;
+  };
+  let body =
+    `<g clip-path="url(#${id}hs)">` +
+    `<path d="${band(0.62, 1.05, 50, 566)}" fill="#1a1010" opacity="0.2"/>` +
+    `<path d="${band(0.16, 0.36, 50, 566)}" fill="#fff" opacity="0.2"/>` +
+    `<path d="${ridge(0.27, 96, 300)}M${f1(330)} ${f1(g.ST(330) + (g.BT(330) - g.ST(330)) * 0.27)}${ridge(0.27, 330, 500).replace(/^M[^L]*/, '')}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>` +
+    '</g>';
+  let defs = `<clipPath id="${id}hs"><path d="${g.soleD}"/></clipPath>`;
+  if (g.upperD && typeof g.TL === 'function') {
+    // 鞋面：沿上緣往下一點的留白筆觸
+    let d = '';
+    for (let x = 330; x <= 500; x += 8) d += (d ? 'L' : 'M') + f1(x) + ' ' + f1(g.TL(x) + 9);
+    defs += `<clipPath id="${id}hu"><path d="${g.upperD}"/></clipPath>`;
+    body += `<g clip-path="url(#${id}hu)"><path d="${d}" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.5"/></g>`;
+  }
+  return { defs, body };
 }
 
 const line = (a, b, ext0, ext1) => {
@@ -118,18 +196,26 @@ export function markerSheet(o) {
       oy = by + (bh - vh * s) / 2 - vy * s,
       id = `${pre}v${i}`,
       mk = markerFills(o.inner(b.k, id), id),
-      side = b.k === 'lat' || b.k === 'med';
-    defs += mk.defs + sketchFilter(id + 'f', vb, 3 + i * 7 + (o.seed % 50));
-    const tf = b.m
-      ? `translate(${f1(ox + (2 * vx + vw) * s)} ${f1(oy)}) scale(${(-s).toFixed(4)} ${s.toFixed(4)})`
-      : `translate(${f1(ox)} ${f1(oy)}) scale(${s.toFixed(4)})`;
+      side = b.k === 'lat' || b.k === 'med',
+      hl = side ? sideHighlights(o.geo, id) : { defs: '', body: '' };
+    defs += mk.defs + hl.defs + sketchFilter(id + 'f', vb, 3 + i * 7 + (o.seed % 50));
+    if (side) {
+      defs += partFilter(id + 'pp', vb, 2.6, 2.4) + partFilter(id + 'pl', vb, 0.7, 0.8);
+      mk.body = markerParts(mk.body, id);
+    }
+    // 內側圖本身已經左右翻過，亮部跟著翻
+    const hlBody =
+      hl.body && b.k === 'med' ? `<g transform="translate(600 0) scale(-1 1)">${hl.body}</g>` : hl.body;
+    // 左右鏡射放在濾鏡裡面做，濾鏡本身不翻（翻了打光會失效）
+    const tf = `translate(${f1(ox)} ${f1(oy)}) scale(${s.toFixed(4)})`,
+      flip = b.m ? ` transform="translate(${f1(2 * vx + vw)} 0) scale(-1 1)"` : '';
     // 內側圖本身已經左右翻過，輔助線跟著翻
     const guides = side
       ? b.k === 'med'
         ? `<g transform="translate(600 0) scale(-1 1)">${sideGuides(o.geo, o.seed + 11)}</g>`
         : sideGuides(o.geo, o.seed)
       : axisGuides(vb, o.seed + i, b.k === 'heel');
-    body += `<g transform="${tf}">${guides}<g filter="url(#${id}f)">${mk.body}</g></g>`;
+    body += `<g transform="${tf}">${guides}<g filter="url(#${id}f)"><g${flip}>${mk.body}${hlBody}</g></g></g>`;
   });
   let cap = '';
   if (o.title)
