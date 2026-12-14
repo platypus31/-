@@ -31,7 +31,7 @@ def check_recipe(r):
         if part not in PARTS or not re.fullmatch(r'#[0-9A-Fa-f]{6}',str((v or {}).get('hex',''))): errs.append(f'colors.{part}')
     if 'prof' in r:
         o=r['prof'];ok=lambda a:isinstance(a,list) and 5<=len(a)<=81 and all(isinstance(v,(int,float)) and not isinstance(v,bool) and 0<=v<=300 for v in a)
-        if not (isinstance(o,dict) and isinstance(o.get('hx'),(int,float)) and 0<=o['hx']<=56 and ok(o.get('st')) and ok(o.get('bt')) and ok(o.get('top'))): errs.append('prof')
+        if not (isinstance(o,dict) and isinstance(o.get('hx'),(int,float)) and 0<=o['hx']<=56 and ok(o.get('st')) and ok(o.get('bt')) and ok(o.get('top')) and all(k not in o or ok(o[k]) for k in ('w','sw'))): errs.append('prof')
     for k in r:
         if k not in ('p','f','tex','colors','prof'): errs.append(f'未知鍵 {k}')
     return errs

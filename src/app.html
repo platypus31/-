@@ -520,7 +520,7 @@ function colorway(st,seed){
 
 /* ---------- geometry ---------- */
 function cr(pts){let d='';for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=`C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`;}return d;}
-function okProf(o){const ok=(a,n)=>Array.isArray(a)&&a.length>=n&&a.length<=81&&a.every(v=>typeof v==='number'&&v>=0&&v<=300);return !!o&&typeof o.hx==='number'&&o.hx>=0&&o.hx<=56&&ok(o.st,5)&&ok(o.bt,5)&&ok(o.top,5);}
+function okProf(o){const ok=(a,n)=>Array.isArray(a)&&a.length>=n&&a.length<=81&&a.every(v=>typeof v==='number'&&v>=0&&v<=300);return !!o&&typeof o.hx==='number'&&o.hx>=0&&o.hx<=56&&ok(o.st,5)&&ok(o.bt,5)&&ok(o.top,5)&&(o.w==null||ok(o.w,5))&&(o.sw==null||ok(o.sw,5));}
 function geo(st){
   const p=st.p,f=st.f,X0=58,X1=558;
   // 描輪廓：st.prof＝照片描出來的三條線（離地高度），有的話取代用數值算出來的鞋底上緣／下緣／鞋面上緣；hx＝鞋底往後跟外伸出多少
@@ -2242,6 +2242,42 @@ function v3Ext(R,rows){ // rows=false：逐欄找上下緣；true：逐列找左
   const at=(v,x)=>{x=cl(x,i0,i1);const k=Math.min(i1-1,Math.floor(x)),t=x-k;return v[k]+(v[k+1]-v[k])*t;};
   return {i0,i1:i1+1,len:i1+1-i0,lo:x=>at(a,x),hi:x=>at(b,x),b,a};
 }
+// 匯出 glTF：一個零件一個節點（名稱＝零件名＋材料），顏色用該零件的底色；沿鞋殼切出來的片在這裡真的把三角形切掉。長度換成約 29 cm
+function v3Gltf(T,built,parts){
+  const bin=[],views=[],accs=[],meshes=[],mats=[],nodes=[],kids=[];let off=0;
+  const put=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength),pad=(4-b.length%4)%4;views.push({buffer:0,byteOffset:off,byteLength:b.length,target});bin.push(b);if(pad)bin.push(new Uint8Array(pad));off+=b.length+pad;return views.length-1;};
+  const add=(name,P,I,hex,ty)=>{if(I.length<3)return;const n=P.length/3,Nn=new Float32Array(P.length),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const j of [a,b,c]){Nn[j]+=nx;Nn[j+1]+=ny;Nn[j+2]+=nz;}}
+    for(let i=0;i<n;i++){const l=Math.hypot(Nn[i*3],Nn[i*3+1],Nn[i*3+2])||1;Nn[i*3]/=l;Nn[i*3+1]/=l;Nn[i*3+2]/=l;for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],P[i*3+k]);mx[k]=Math.max(mx[k],P[i*3+k]);}}
+    const c=new T.Color(hex);accs.push({bufferView:put(P,34962),componentType:5126,count:n,type:'VEC3',min:mn,max:mx},{bufferView:put(Nn,34962),componentType:5126,count:n,type:'VEC3'},{bufferView:put(I,34963),componentType:5125,count:I.length,type:'SCALAR'});
+    mats.push({name,pbrMetallicRoughness:{baseColorFactor:[Math.pow(c.r,2.2),Math.pow(c.g,2.2),Math.pow(c.b,2.2),1],metallicFactor:0,roughnessFactor:.85},doubleSided:true});
+    meshes.push({name,primitives:[{attributes:{POSITION:accs.length-3,NORMAL:accs.length-2},indices:accs.length-1,material:mats.length-1}]});nodes.push({name,mesh:meshes.length-1,translation:[0,ty,0]});kids.push(nodes.length-1);};
+  const one=(l,o,ty,tag)=>{const g=o.geometry,pa=g.attributes.position,p0=g.attributes.p0,aw=g.attributes.aw,ix=g.index?g.index.array:null,n=pa.count,P=new Float32Array(n*3),v=new T.Vector3();o.updateMatrix();
+    for(let i=0;i<n;i++){v.fromBufferAttribute(pa,i);if(o!==l.mesh||!o.isMesh||o.parent!==l.mesh.parent)v.applyMatrix4(o.matrix);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;}
+    const tri=ix?ix.length/3:n/3,keep=[];
+    for(let t=0;t<tri;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2;let ok=true;
+      if(p0&&aw){const x=(p0.getX(a)+p0.getX(b)+p0.getX(c))/3,y=(p0.getY(a)+p0.getY(b)+p0.getY(c))/3,z=(p0.getZ(a)+p0.getZ(b)+p0.getZ(c))/3,zc=aw.getX(a),W=aw.getY(a),tp=aw.getZ(a);
+        if(l.rg&&(x<l.rg[0]||x>l.rg[1]))ok=false;
+        if(ok&&l.test&&!l.test(x,y,z,zc))ok=false;
+        if(ok&&l.open&&y>tp+.02){const u=(x-l.open[0])/(l.open[1]-l.open[0]);if(u>0&&u<1&&Math.abs(z-zc)<W*l.open[2]*Math.pow(Math.max(0,1-Math.pow(Math.abs(2*u-1),2.4)),.42)){const e1=[P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]],e2=[P[c*3]-P[a*3],P[c*3+1]-P[a*3+1],P[c*3+2]-P[a*3+2]],nx=e1[1]*e2[2]-e1[2]*e2[1],ny=e1[2]*e2[0]-e1[0]*e2[2],nz=e1[0]*e2[1]-e1[1]*e2[0];if(Math.abs(ny)/(Math.hypot(nx,ny,nz)||1)>.3)ok=false;}}}
+      if(ok)keep.push(a,b,c);}
+    // 只留用得到的頂點
+    const map=new Int32Array(n).fill(-1),P2=[],I2=new Uint32Array(keep.length);keep.forEach((vi,i)=>{if(map[vi]<0){map[vi]=P2.length/3;P2.push(P[vi*3],P[vi*3+1],P[vi*3+2]);}I2[i]=map[vi];});
+    add(l.name+(l.sub?'｜'+l.sub:'')+(tag||''),new Float32Array(P2),I2,o.material&&o.material.uniforms&&o.material.uniforms.col?'#'+o.material.uniforms.col.value.getHexString():l.col,ty);};
+  for(const l of built.layers){const ty=parts?l.mesh.position.y:0;let i=0;
+    if(l.mesh.isMesh)one(l,l.mesh,ty,'');
+    // 鞋帶的繩子、大底的齒這些小立體件，同一個零件的合成一個節點
+    const MP=[],MI=[];let mc=null;const v=new T.Vector3();
+    l.mesh.traverse(o=>{if(o===l.mesh||!o.isMesh||o.geometry.attributes.p0)return;o.updateMatrix();const pa=o.geometry.attributes.position,ix=o.geometry.index?o.geometry.index.array:null,base=MP.length/3;
+      for(let j=0;j<pa.count;j++){v.fromBufferAttribute(pa,j).applyMatrix4(o.matrix);MP.push(v.x,v.y,v.z);}
+      if(ix)for(let j=0;j<ix.length;j++)MI.push(base+ix[j]);else for(let j=0;j<pa.count;j++)MI.push(base+j);
+      if(o.material&&o.material.uniforms&&o.material.uniforms.col)mc='#'+o.material.uniforms.col.value.getHexString();});
+    if(MI.length)add(l.name+(l.mesh.isMesh?'的齒':'')+(l.sub?'｜'+l.sub:''),new Float32Array(MP),new Uint32Array(MI),mc||l.col,ty);}
+  const tot=new Uint8Array(off);let q=0;for(const b of bin){tot.set(b,q);q+=b.length;}let bs='';for(let i=0;i<tot.length;i+=0x8000)bs+=String.fromCharCode.apply(null,tot.subarray(i,i+0x8000));
+  nodes.push({name:'shoe',children:kids,scale:[.29,.29,.29]});
+  const doc={asset:{version:'2.0',generator:'shoe-sheet-bench'},scene:0,scenes:[{nodes:[nodes.length-1]}],nodes,meshes,materials:mats,accessors:accs,bufferViews:views,buffers:[{byteLength:off,uri:'data:application/octet-stream;base64,'+btoa(bs)}]};
+  return new Blob([JSON.stringify(doc)],{type:'model/gltf+json'});
+}
 const geoOf=st=>geo(st); // v3Build 裡有同名的區域變數 geo（BufferGeometry）
 function v3Build(T,S,R,RL){
   const L=v3Ext(R.lat,false),M=v3Ext(R.med,false),Tp=v3Ext(R.top,true),B=v3Ext(R.bot,true),H=v3Ext(R.heel,false);
@@ -2250,16 +2286,18 @@ function v3Build(T,S,R,RL){
   let tl=1e9,tr=-1e9;for(let i=Tp.i0;i<Tp.i1;i++){tl=Math.min(tl,Tp.a[i]);tr=Math.max(tr,Tp.b[i]);}
   const ctr=(tl+tr)/2,soleRaw=(S.style.p.sh||20)*2/L.len; // p.sh 是側視圖單位，點陣化倍率 2
   const N=160,K=18,pos=[],rings=[],secs=[];let hHeel=0;
+  // 描輪廓有給俯視寬度時（w 鞋面半寬、sw 鞋底半寬，單位同側視圖），3D 的寬度照它，不用俯視圖推
+  const PW=S.style.prof&&S.style.f.useProf!==false&&okProf(S.style.prof)?S.style.prof:null,ipW=(a,lx)=>{const x0=58-PW.hx,t=cl((lx/2-x0)/(558-x0),0,1)*(a.length-1),i=Math.min(a.length-2,Math.floor(t));return (a[i]+(a[i+1]-a[i])*(t-i))*2/L.len;};
   for(let s=0;s<=N;s++){
     const x=.002+.996*s/N,lx=L.i0+x*(L.len-1),ty=Tp.i1-1-x*(Tp.len-1);
     const y0=(gnd-L.hi(lx))/L.len,y1=Math.max(y0+.004,(gnd-L.lo(lx))/L.len);
-    const W=Math.max(.002,(Tp.hi(ty)-Tp.lo(ty))/2/Tp.len),zc=((Tp.hi(ty)+Tp.lo(ty))/2-ctr)/Tp.len;
+    const W=Math.max(.002,PW&&PW.w?ipW(PW.w,lx):(Tp.hi(ty)-Tp.lo(ty))/2/Tp.len),Ws=PW&&PW.sw?Math.max(W,ipW(PW.sw,lx)):W,zc=((Tp.hi(ty)+Tp.lo(ty))/2-ctr)/Tp.len;
     const sole=Math.min(soleRaw,(y1-y0)*.45),ring=[];if(x<.12)hHeel=Math.max(hHeel,y1);
-    const wAt=y=>{const hh=y-y0;if(hh<=sole)return W*(hh<sole*.25?.94+.06*hh/(sole*.25||1):1);const u=Math.min(1,(hh-sole)/Math.max(1e-6,y1-y0-sole));return W*Math.pow(Math.max(0,1-Math.pow(u,2.6)),1/2.6);};
+    const wAt=y=>{const hh=y-y0;if(hh<=sole)return Ws*(hh<sole*.25?.94+.06*hh/(sole*.25||1):1);const u=Math.min(1,(hh-sole)/Math.max(1e-6,y1-y0-sole));return W*Math.pow(Math.max(0,1-Math.pow(u,2.6)),1/2.6);};
     const lv=[];for(let k=0;k<=K;k++)lv.push(y0+(y1-y0)*(1-Math.pow(1-k/K,1.35)));
     for(let k=0;k<=K;k++)ring.push([x,lv[k],zc+wAt(lv[k])]);
     for(let k=K-1;k>=0;k--)ring.push([x,lv[k],zc-wAt(lv[k])]);
-    rings.push(ring);secs.push({x,y0,y1,W,zc});
+    rings.push(ring);secs.push({x,y0,y1,W,Ws,zc});
   }
   const RM=rings[0].length,idx=[];
   for(const r of rings)for(const q of r)pos.push(q[0],q[1],q[2]);
@@ -2352,12 +2390,12 @@ if(hole>.5&&!gl_FrontFacing)c=base*.5;
 float sh=.74+.26*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,normalize(vec3(-.5,.2,-.6))),0.0);
 gl_FragColor=vec4(c*sh,1.0);}`;
     const DEF=[ // up＝這一層往上到下一層要拉開多少（依這層的高度）
-      {k:'out',n:'大底',part:'outsole',lo:q=>q.yL,hi:q=>q.yb+q.o,w:(q,y)=>{const t=(y-q.yL)/Math.max(1e-6,q.yb+q.o-q.yL);return q.W*(t<.3?.95+.05*t/.3:1);},hard:1,K:4,tex:'out',bot:B?1:0,flat:1,col:'#3A3A3A',up:Ho+.1},
-      {k:'shield',n:'防石墊',skip:!S.style.f.shield,lo:q=>q.yb+q.o,hi:q=>q.yb+q.o+.004,w:q=>q.W*.9,sx:.985,hard:1,K:1,col:'#8E8F86',rg:[.4,.97],up:.075},
-      {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,K:5,ni:1,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.11,
+      {k:'out',n:'大底',part:'outsole',lo:q=>q.yL,hi:q=>q.yb+q.o,w:(q,y)=>{const t=(y-q.yL)/Math.max(1e-6,q.yb+q.o-q.yL);return q.Ws*(t<.3?.95+.05*t/.3:1);},hard:1,K:4,tex:'out',bot:B?1:0,flat:1,col:'#3A3A3A',up:Ho+.1},
+      {k:'shield',n:'防石墊',skip:!S.style.f.shield,lo:q=>q.yb+q.o,hi:q=>q.yb+q.o+.004,w:q=>q.Ws*.9,sx:.985,hard:1,K:1,col:'#8E8F86',rg:[.4,.97],up:.075},
+      {k:'mid',n:'中底',part:'midsole',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.Ws,K:5,ni:1,tex:'mid',flat:1,col:'#EDEDE8',up:Hs+.11,
        // 杯狀中底：側牆往上包一圈，中間凹下去放鞋墊
-       ring:(q,a,b)=>{const W=q.W,dp=Math.min((b-a)*.45,.026);return [[a,W],[a,W],[b,W],[b,W],[b,W*.9],[b-dp,W*.8],[b-dp,-W*.8],[b,-W*.9],[b,-W],[b,-W],[a,-W],[a,-W]];}},
-      {k:'mid2',n:'中底上層',part:'midsole2',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.W,hard:1,K:5,tex:'mid2',cut:1,col:'#EDEDE8',up:Hs*.6+.09},
+       ring:(q,a,b)=>{const W=q.Ws,dp=Math.min((b-a)*.45,.026);return [[a,W],[a,W],[b,W],[b,W],[b,W*.9],[b-dp,W*.8],[b-dp,-W*.8],[b,-W*.9],[b,-W],[b,-W],[a,-W],[a,-W]];}},
+      {k:'mid2',n:'中底上層',part:'midsole2',lo:q=>q.yb+q.o,hi:q=>top(q)+Math.min(.012,q.s*.2),w:q=>q.Ws,hard:1,K:5,tex:'mid2',cut:1,col:'#EDEDE8',up:Hs*.6+.09},
       {k:'plate',n:'推進板',skip:!S.style.f.plate,lo:q=>q.yb+q.o+(q.s-q.o)*.55,hi:q=>q.yb+q.o+(q.s-q.o)*.55+.004,w:q=>q.W*.84,sx:.97,hard:1,K:1,col:'#1E1F21',rg:[.1,.95],up:.085},
       {k:'strobel',n:'中底布',lo:top,hi:q=>top(q)+.004,w:q=>q.W*.88,sx:.965,hard:1,K:1,col:'#C9C7BE',dots:3,up:.085},
       {k:'ins',n:'鞋墊',lo:top,hi:q=>top(q)+.012,w:q=>q.W*.86,sx:.955,hard:1,K:2,col:'#E4E3DD',dots:1,up:.1},
@@ -2378,7 +2416,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       for(const e of E)for(const sg of [1,-1]){const b=new T.Mesh(new T.TorusGeometry(r*1.9,r*.7,6,12),mat);b.position.set(e.x,e.y,e.q.zc+sg*e.w);grp.add(b);}
       return grp;};}}
     if((P.lug||0)>.5){const d0=DEF[0],h=P.lug*kS;d0.lo=q=>q.yb-.0006;d0.after=m=>{const mat=solid(shade(hexOf('outsole')||'#3A3A3A',-.18));
-      for(let xs=66;xs<528;xs+=27){const x0=mx(xs),x1=mx(xs+19),q=secAt((x0+x1)/2);if(q.W<.02)continue;for(const zf of [-.56,0,.56]){const b=new T.Mesh(new T.BoxGeometry(x1-x0,h,q.W*.4),mat);b.position.set((x0+x1)/2,q.yb-h/2,q.zc+zf*q.W);m.add(b);}}};}
+      for(let xs=66;xs<528;xs+=27){const x0=mx(xs),x1=mx(xs+19),q=secAt((x0+x1)/2);if(q.Ws<.02)continue;for(const zf of [-.56,0,.56]){const b=new T.Mesh(new T.BoxGeometry(x1-x0,h,q.Ws*.4),mat);b.position.set((x0+x1)/2,q.yb-h/2,q.zc+zf*q.Ws);m.add(b);}}};}
     const qe=secs[secs.length-1];let off=0;
     for(const d of DEF){
       if(d.skip)continue;
@@ -2390,7 +2428,9 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       // 沿鞋殼切出來的片再加一層內壁，看起來有厚度
       if(d.cut&&!d.hard&&!d.build)m.add(new T.Mesh(loft(Object.assign({},d,{sz:(d.sz||1)-.013})),m.material));
       if(d.after)d.after(m);
-      lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
+      lg.add(m);layers.push({key:d.k,rg:d.rg||null,open:d.open?(d.oa||[.07,S.style.f.boot?.36:.43,.62]):null,col:'#'+u.base.value.getHexString(),
+        test:d.cut&&!d.build?(x,y,z,zc)=>{const lat=z>=zc||!M,Rr=lat?RL[d.tex].lat:RL[d.tex].med,U=(lat?uni.uLat:uni.uMed).value,V=(lat?uni.vLat:uni.vMed).value,xx=cl(x,.012,.988),px=Math.round((U.x+U.y*xx+U.z*z)/U.w*Rr.w),py=Math.round((V.x-V.y*y-V.z*xx)/V.w*Rr.h);return px>=0&&py>=0&&px<Rr.w&&py<Rr.h&&Rr.A(px,py);}:null,
+        name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
     }
   }
   const setEx=e=>{const n=layers.length,on=e>.02&&n>1;mesh.visible=!on;lg.visible=on;layers.forEach(l=>{l.mesh.position.y=l.off*e;});const Ht=ymax+(on?layers[n-1].off*e:0);g.position.y=-Ht/2;return Ht;};
@@ -2400,7 +2440,7 @@ async function open3D(autoEx){
   const run=++v3run,S0=S; // 點陣化期間就算切換設計稿，五個面也都取自同一張
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
-<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
+<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small" data-v3="gltf" title="把目前畫面上的零件存成 .gltf，可以用 Blender、Rhino 8 或線上 glTF 檢視器打開">匯出 3D 檔</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
 <p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；鞋帶是一條條立體的繩子，有齒的大底會長出一顆顆凸塊；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
   $('#modal .sheet-m').classList.add('wide');
   const cv=$('#v3-cv'),msg=$('#v3-msg'),wrap=cv.parentNode;
@@ -2450,6 +2490,7 @@ async function open3D(autoEx){
     if(V[k]){[th,ph,rad]=V[k];dirty=true;return;}
     if(k==='spin'){spin=!spin;b.setAttribute('aria-pressed',spin);b.classList.toggle('primary',spin);return;}
     if(k==='ex'){if(canEx)exT=exT>.5?0:1;return;}
+    if(k==='gltf'){if(!alive||busy)return;busy=true;try{const blob=v3Gltf(T,built,ex>.02);if(!(await saveFile(fileBase()+(ex>.3?'-exploded':'')+'.gltf',blob))&&alive)toast('存不了檔案');else toast('已匯出 3D 檔（.gltf）');}catch(e){toast('匯出 3D 檔時出錯了');}finally{busy=false;}return;}
     if(k==='png'){if(!alive||busy)return;busy=true;try{place();rd.render(scene,cam);placeLabs();let out=cv;
       if(labs.some(o=>o.on)){out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const x=out.getContext('2d'),kk=cv.width/(cv.clientWidth||cv.width);x.drawImage(cv,0,0);x.textBaseline='middle';
         for(const o of labs){if(!o.on)continue;const f1x=`500 ${12*kk}px ${getComputedStyle(document.body).fontFamily}`,f2x=`${11*kk}px ${getComputedStyle(document.body).fontFamily}`;
