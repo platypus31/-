@@ -4,6 +4,7 @@ import { lum, shade } from '../core/color.js';
 import { AIFLAT, V3DARK } from './swatches.js';
 import { CATS, partsOf } from '../core/data.js';
 import { geo } from '../core/geometry.js';
+import { treadSVG } from './tread-patterns.js';
 
 /* ---------- view renderers ---------- */
 export const TEXP = ['knit', 'mesh', 'suede', 'nylon', 'eva', 'pellet', 'wool', 'jute'];
@@ -657,7 +658,8 @@ export function bottomSVG(st, col, pre) {
     oc = col('outsole'),
     tc = lum(oc) > 0.4 ? shade(oc, -0.28) : shade(oc, 0.28);
   const arch = ['run', 'trail', 'hike', 'train'].includes(st.cat);
-  return `<defs>${treadDefs(pre, f.tread, tc)}</defs><g transform="translate(300 0) scale(-1 1)"><path d="${OUTL}" transform="${RIM}" fill="${col('midsole')}" ${OO}/><path d="${OUTL}" fill="${oc}" ${O}/><path d="${OUTL}" fill="url(#${pre}tp)"/>${arch ? `<path d="${ARCH}" fill="${col('midsole')}" ${O}/>` : ''}${f.tabi ? `<path d="M110 22L124 22L119 116Q117 120 115 116Z" fill="#fff" stroke="#141414" stroke-width="1.6"/>` : ''}${f.tread === 'herring' ? `<circle cx="138" cy="150" r="28" fill="none" stroke="${tc}" stroke-width="3"/><circle cx="138" cy="150" r="15" fill="none" stroke="${tc}" stroke-width="3"/>` : ''}<path d="${OUTL}" fill="none" ${O}/></g>`;
+  const tp = treadSVG(f, tc); // 參數化紋路；沒設定就用基本紋路
+  return `<defs>${tp ? `<clipPath id="${pre}tc"><path d="${OUTL}"/></clipPath>` : treadDefs(pre, f.tread, tc)}</defs><g transform="translate(300 0) scale(-1 1)"><path d="${OUTL}" transform="${RIM}" fill="${col('midsole')}" ${OO}/><path d="${OUTL}" fill="${oc}" ${O}/>${tp ? `<g clip-path="url(#${pre}tc)">${tp}</g>` : `<path d="${OUTL}" fill="url(#${pre}tp)"/>`}${arch ? `<path d="${ARCH}" fill="${col('midsole')}" ${O}/>` : ''}${f.tabi ? `<path d="M110 22L124 22L119 116Q117 120 115 116Z" fill="#fff" stroke="#141414" stroke-width="1.6"/>` : ''}${f.tread === 'herring' ? `<circle cx="138" cy="150" r="28" fill="none" stroke="${tc}" stroke-width="3"/><circle cx="138" cy="150" r="15" fill="none" stroke="${tc}" stroke-width="3"/>` : ''}<path d="${OUTL}" fill="none" ${O}/></g>`;
 }
 export function heelGeo(st) {
   const p = st.p,

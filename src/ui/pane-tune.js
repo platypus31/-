@@ -3,13 +3,17 @@ import { $ } from './dom.js';
 import { cl, uid } from '../core/util.js';
 import { CATS, NAMES, PART_ORDER, ROLE, genStyle, kindOf, partsOf, rng } from '../core/data.js';
 import { guessTex, palette } from '../library/libraries.js';
-import { SIDEN } from '../render/views.js';
+import { SIDEN, bottomSVG } from '../render/views.js';
+import { TREAD_DEFAULTS, TREAD_RANGE, TREAD_TYPES, randomTread } from '../render/tread-patterns.js';
+import { colorFn } from '../render/sheet-layout.js';
 import { S, persist } from '../library/storage.js';
 import { renderSheet } from './sheet.js';
 // 下面這些來自執行順序較後面的模組（循環相依），只能在函式裡使用
 import { toast } from '../main.js';
 
 /* tune pane */
+const TP_TITLE = '大底紋路（參數化）';
+let tpGal = []; // 目前列出來給人挑的幾組紋路
 export const TUNE = [
   [
     '鞋型比例',
@@ -241,6 +245,19 @@ export const TUNE = [
     ],
   ],
   [
+    TP_TITLE,
+    [
+      ['sel', 'tpType', '紋路類型', TREAD_TYPES],
+      ['f', 'tpPitch', '線距（越小越密）', ...TREAD_RANGE.tpPitch],
+      ['f', 'tpAmp', '起伏幅度', ...TREAD_RANGE.tpAmp],
+      ['f', 'tpFreq', '起伏頻率', ...TREAD_RANGE.tpFreq],
+      ['f', 'tpWarp', '變形強度', ...TREAD_RANGE.tpWarp],
+      ['f', 'tpAngle', '方向（度）', ...TREAD_RANGE.tpAngle],
+      ['f', 'tpSeed', '變形種子', ...TREAD_RANGE.tpSeed],
+      ['f', 'tpW', '線條粗細', ...TREAD_RANGE.tpW],
+    ],
+  ],
+  [
     '線條',
     [
       ['v', 'lineW', '輪廓線粗細', 0, 4, 0.1],
@@ -253,9 +270,20 @@ export const TUNE = [
 ];
 export function tuneVal(k, key) {
   const st = S.style;
-  return k === 'p' ? st.p[key] : k === 'v' ? st.v[key] : st.f[key];
+  return k === 'p' ? st.p[key] : k === 'v' ? st.v[key] : (st.f[key] ?? TREAD_DEFAULTS[key]);
 }
 export const fmtV = (v, step) => String(+(+v).toFixed(step >= 1 ? 0 : step >= 0.1 ? 1 : 2));
+// 紋路群組底下的按鈕和縮圖：一次產生幾組紋路讓人挑
+function tpExtra() {
+  const col = colorFn(S);
+  const thumbs = tpGal
+    .map((t, i) => {
+      const st = Object.assign({}, S.style, { f: Object.assign({}, S.style.f, t) });
+      return `<button class="tpthumb" data-tp-pick="${i}" title="${TREAD_TYPES.find((x) => x[0] === t.tpType)[1]}"><svg viewBox="36 16 228 568" aria-hidden="true">${bottomSVG(st, col, 'tg' + i)}</svg><span>${TREAD_TYPES.find((x) => x[0] === t.tpType)[1]}</span></button>`;
+    })
+    .join('');
+  return `<div class="row"><button class="btn small" data-tp="gal">產生 6 組紋路來挑</button><button class="btn small ghost" data-tp="same">同類型再變 6 組</button><button class="btn small ghost" data-tp="rand">隨機換一組</button></div>${thumbs ? `<div class="tpgal">${thumbs}</div>` : ''}<p class="muted">紋路會畫在 BOTTOM 圖，3D 預覽的鞋底也會跟著換。選「基本紋路」就回到原本的樣子。</p>`;
+}
 export function renderTunePane() {
   $('#tune').innerHTML = TUNE.map(
     ([title, rows]) =>
@@ -263,14 +291,14 @@ export function renderTunePane() {
         .map((r) => {
           const [k, key, label] = r;
           if (k === 'sel')
-            return `<div class="tsel"><span>${label}</span><div class="seg">${r[3].map(([v, t]) => `<button data-tsel="${key}" data-v="${v}" aria-pressed="${S.style.f[key] === v}">${t}</button>`).join('')}</div></div>`;
+            return `<div class="tsel"><span>${label}</span><div class="seg">${r[3].map(([v, t]) => `<button data-tsel="${key}" data-v="${v}" aria-pressed="${(S.style.f[key] ?? TREAD_DEFAULTS[key]) === v}">${t}</button>`).join('')}</div></div>`;
           if (k === 'bool')
             return `<div class="tsel"><span>${label}</span><div class="seg"><button data-tbool="${key}" data-v="1" aria-pressed="${!!S.style.f[key]}">有</button><button data-tbool="${key}" data-v="0" aria-pressed="${!S.style.f[key]}">無</button></div></div>`;
           const [, , , min, max, step] = r,
             v = tuneVal(k, key);
           return `<label class="trow"><span>${label}</span><input type="range" data-tk="${k}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${v}"><input type="number" data-tk="${k}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${fmtV(v, step)}" aria-label="${label}數值"></label>`;
         })
-        .join('')}</div>`,
+        .join('')}${title === TP_TITLE ? tpExtra() : ''}</div>`,
   ).join('');
 }
 export let tuneRaf = 0;
@@ -351,7 +379,14 @@ $('#tune').addEventListener('input', (e) => {
   else if (k === 'v') st.v[key] = v;
   else
     st.f[key] =
-      key === 'eyelets' || key === 'flow' || key === 'sideLayers' || key === 'cage' ? Math.round(v) : v;
+      key === 'eyelets' ||
+      key === 'flow' ||
+      key === 'sideLayers' ||
+      key === 'cage' ||
+      key === 'tpSeed' ||
+      key === 'tpAngle'
+        ? Math.round(v)
+        : v;
   const twin =
     el.type === 'range'
       ? el.parentNode.querySelector('input[type=number]')
@@ -367,6 +402,29 @@ $('#tune').addEventListener('click', (e) => {
   else st.f[b.dataset.tbool] = b.dataset.v === '1';
   renderTunePane();
   afterShapeChange(true);
+});
+$('#tune').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tp],[data-tp-pick]');
+  if (!b) return;
+  const R = rng(Date.now() % 2147483647);
+  if (b.dataset.tpPick) Object.assign(S.style.f, tpGal[+b.dataset.tpPick]);
+  else if (b.dataset.tp === 'rand') Object.assign(S.style.f, randomTread(R));
+  else {
+    // 「同類型」沿用目前的類型，只變參數；否則六組盡量是不同類型
+    const cur = S.style.f.tpType && S.style.f.tpType !== 'none' ? S.style.f.tpType : null,
+      types = TREAD_TYPES.map((t) => t[0]).filter((t) => t !== 'none');
+    for (let i = types.length - 1; i > 0; i--) {
+      const k = Math.floor(R() * (i + 1));
+      [types[i], types[k]] = [types[k], types[i]];
+    }
+    tpGal = [];
+    for (let i = 0; i < 6; i++)
+      tpGal.push(randomTread(R, b.dataset.tp === 'same' && cur ? cur : types[i % types.length]));
+    renderTunePane();
+    return;
+  }
+  renderTunePane();
+  afterShapeChange(false);
 });
 $('#t-reset').addEventListener('click', () => {
   const g = genStyle(S.style.cat, S.style.seed);

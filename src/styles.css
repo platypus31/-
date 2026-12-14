@@ -795,3 +795,28 @@ details summary {
     transition: none !important;
   }
 }
+
+/* 大底紋路縮圖 */
+.tpgal {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.tpthumb {
+  border: 1px solid var(--line, #ccc);
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 2px 2px;
+  cursor: pointer;
+  font-size: 11px;
+  color: #444;
+}
+.tpthumb:hover {
+  border-color: var(--accent, #c00);
+}
+.tpthumb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

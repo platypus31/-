@@ -120,3 +120,30 @@ describe('渲染稿風格', () => {
     expect((svg.match(/<filter /g) || []).length).toBe(7);
   });
 });
+
+describe('參數化大底紋路', () => {
+  test('每種類型都能生成，沒有算壞的數值，同樣的參數結果相同', async () => {
+    const { TREAD_TYPES, randomTread, treadSVG } = await import('../../src/render/tread-patterns.js');
+    const { rng } = await import('../../src/core/data.js');
+    for (const [type] of TREAD_TYPES) {
+      if (type === 'none') continue;
+      const f = randomTread(rng(5), type);
+      const svg = treadSVG(f, '#333333');
+      expect(svg.length).toBeGreaterThan(500);
+      expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+      expect(treadSVG({ ...f }, '#333333')).toBe(svg);
+    }
+  });
+  test('沒設定或類型不認得時不畫參數化紋路', async () => {
+    const { treadSVG } = await import('../../src/render/tread-patterns.js');
+    expect(treadSVG({}, '#333333')).toBe('');
+    expect(treadSVG({ tpType: 'nope' }, '#333333')).toBe('');
+  });
+  test('超出範圍的參數會被限制在範圍內', async () => {
+    const { treadParams } = await import('../../src/render/tread-patterns.js');
+    const p = treadParams({ tpType: 'wave', tpPitch: 0.001, tpW: 999, tpAmp: 'x' });
+    expect(p.tpPitch).toBe(6);
+    expect(p.tpW).toBe(6);
+    expect(p.tpAmp).toBe(14);
+  });
+});
