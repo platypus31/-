@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """端到端冒煙測試：用無頭瀏覽器打開 dist/製鞋匠.html，確認七個類別能生成、參考鞋型能叫出 3D 爆炸圖、3D 檔能匯出。
-先跑 npm run build。three.js 預設從 CDN 載入；沒有網路時設環境變數 THREE_JS 指到本機的 three.min.js（r128）。"""
+先跑 npm run build。測試時所有對外連線都會被擋掉，不需要網路。"""
 import asyncio,json,os,sys,base64,tempfile
 from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

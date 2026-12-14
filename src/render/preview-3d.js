@@ -16,28 +16,16 @@ import { set_curMatId } from '../ui/pane-materials.js';
 import { fileBase, saveFile } from './export.js';
 import { toast } from '../ui/modal.js';
 
-/* ---------- 3D 預覽（p27）：五面圖輪廓拼出鞋型，各面圖投影貼回去；three.js 按下按鈕才從 cdnjs 載入 ---------- */
-export const THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  THREE_SRI =
-    'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==';
+/* ---------- 3D 預覽（p27）：五面圖輪廓拼出鞋型，各面圖投影貼回去；three.js 按下按鈕才載入 ---------- */
 export let threeP = null,
   v3run = 0,
   v3kill = null; // v3kill：目前這個 3D 視窗的清理函式，關視窗當下就呼叫（不等 rAF，背景分頁也會釋放）
+// three.js 是專案內的套件（package.json 鎖在 0.128），按下 3D 預覽才載入，離線也能用
 export function loadThree() {
-  if (window.THREE) return Promise.resolve(window.THREE);
   if (!threeP)
-    threeP = new Promise((res, rej) => {
-      const sc = document.createElement('script');
-      sc.src = THREE_SRC;
-      sc.integrity = THREE_SRI;
-      sc.crossOrigin = 'anonymous';
-      sc.onload = () => (window.THREE ? res(window.THREE) : rej(new Error('three')));
-      sc.onerror = () => {
-        threeP = null;
-        sc.remove();
-        rej(new Error('three'));
-      };
-      document.head.appendChild(sc);
+    threeP = import('three').catch((e) => {
+      threeP = null;
+      throw e;
     });
   return threeP;
 }
@@ -1851,7 +1839,7 @@ export async function open3D(autoEx) {
   try {
     T = await loadThree();
   } catch (e) {
-    fail('3D 元件載入失敗：需要連上網路（cdnjs），或下載的檔案沒通過完整性驗證。');
+    fail('3D 元件載入失敗，請重新整理頁面再試一次。');
     return;
   }
   if (gone()) return;
@@ -1979,6 +1967,7 @@ export async function open3D(autoEx) {
         h = cv.clientHeight,
         flat = fl > 0.5,
         show = ex > 0.3 || flat;
+      labBox.classList.toggle('flat', flat);
       for (const o of labs) {
         o.on = show;
         o.el.hidden = !show;
@@ -2082,14 +2071,16 @@ export async function open3D(autoEx) {
       if (k === 'pat' || k === 'patdl') {
         if (!canEx) return;
         try {
-          const r = v3Pattern(built, fileBase() + '　紙版');
+          const mmIn = $('#v3-mm'),
+            mm = cl(Math.round(+(mmIn && mmIn.value) || 270), 150, 400),
+            r = v3Pattern(built, fileBase() + '　紙版', mm);
           if (k === 'patdl') {
             if (!(await saveFile(fileBase() + '-紙版.svg', r.svg)) && alive) toast('存不了檔案');
             else toast('已匯出紙版（.svg）');
             return;
           }
           $('#v3-out').innerHTML =
-            `<div class="row"><b>紙版向量圖</b><button class="btn small primary" data-v3="patdl">下載 SVG</button><span class="muted">共 ${r.count} 個零件的外形。這是向量圖，放大不會糊，可以在 Illustrator 等軟體打開修改。</span></div><div class="v3-pat">${r.svg}</div>`;
+            `<div class="row"><b>紙版向量圖</b><label>鞋長 <input type="number" id="v3-mm" min="150" max="400" step="5" value="${mm}" style="width:70px"> mm</label><button class="btn small" data-v3="pat">重新產生</button><button class="btn small primary" data-v3="patdl">下載 SVG</button><span class="muted">共 ${r.count} 個零件的外形。這是向量圖，放大不會糊，可以在 Illustrator 等軟體打開修改。</span></div><div class="v3-pat">${r.svg}</div>`;
           $('#v3-out').scrollIntoView({ block: 'nearest' });
         } catch (e) {
           toast('產生紙版時出錯了');

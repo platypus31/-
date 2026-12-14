@@ -5,7 +5,7 @@
   python3 tests/snapshot.py save   [資料夾]     # 存基準（預設 .snapshot/）
   python3 tests/snapshot.py check  [資料夾]     # 和基準比對
 
-先跑 npm run build。three.js 預設從 CDN 載入；沒有網路時設環境變數 THREE_JS 指到本機的 three.min.js（r128）。
+先跑 npm run build。測試時所有對外連線都會被擋掉，不需要網路。
 輸出內容和瀏覽器版本、字型有關，基準只適合在同一台機器上前後比對，不放進 repo。"""
 import asyncio,hashlib,json,os,sys,tempfile
 from playwright.async_api import async_playwright

@@ -243,3 +243,41 @@ describe('描輪廓的控制點', () => {
     p.bt.forEach((v, i) => expect(v).toBeLessThan(p.st[i]));
   });
 });
+
+describe('素材包', () => {
+  test('打包再讀回來，內容相同', async () => {
+    const { buildPack, parsePack } = await import('../../src/library/pack.js');
+    const els = [
+      {
+        id: 'uabc',
+        name: '測試元素',
+        kind: 'sole',
+        era: '2027',
+        recipe: { f: { tread: 'hex' } },
+        extra: 'x',
+      },
+    ];
+    const pack = buildPack(
+      '測試',
+      els,
+      [{ uid: 'a1', code: '2027-01', year: '2027', cat: 'run', els: ['uabc'] }],
+      '2027-01-01T00:00:00Z',
+    );
+    const r = parsePack(JSON.stringify(pack));
+    expect(r.ok).toBe(true);
+    expect(r.pack.elements[0].recipe).toEqual({ f: { tread: 'hex' } });
+    expect(r.pack.elements[0].extra).toBeUndefined();
+    expect(r.pack.shoes[0].code).toBe('2027-01');
+  });
+  test('不是素材包的檔案會被擋下', async () => {
+    const { parsePack } = await import('../../src/library/pack.js');
+    expect(parsePack('not json').ok).toBe(false);
+    expect(parsePack('{"a":1}').ok).toBe(false);
+    expect(
+      parsePack(JSON.stringify({ format: 'shoemaker-pack', version: 99, elements: [], shoes: [] })).ok,
+    ).toBe(false);
+    expect(
+      parsePack(JSON.stringify({ format: 'shoemaker-pack', version: 1, elements: 'x', shoes: [] })).ok,
+    ).toBe(false);
+  });
+});

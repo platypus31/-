@@ -19,28 +19,43 @@
 
 ## 現況
 
-- 程式已拆成 30 個模組，放在 `src/` 的四個資料夾（見下方「目標架構」），用 Vite 打包成單一個網頁檔。
-- `core/`（顏色、固定資料與款式生成、鞋型幾何）和 `render/views.js`（五面圖）不碰網頁元素，可以在 Node 直接執行與測試。
-- 素材是 `data/*.json`，打包時放進網頁。
-- 使用者資料全部存在瀏覽器的 localStorage。
-- 檢查：程式碼檢查（ESLint）、排版（Prettier）、核心層單元測試（`tests/unit/`）、資料檢查（`tests/check_data.py`）、品牌名掃描（`tools/brand_scan.py`）、端到端測試（`tests/smoke.py`），每個 PR 由 GitHub Actions 自動執行。
-- 重構時用 `tests/snapshot.py` 比對前後輸出。拆模組這一步就是用它確認的：26 份輸出（各類別設計稿、各分頁畫面、儲存內容、三雙參考鞋型的頁面與 3D 檔）前後完全相同。
+（2026-12-14 更新）
+
+- 程式在 `src/` 的四個資料夾共 39 個模組，約 1.6 萬行，用 Vite 打包成單一個網頁檔（約 1 MB，含 3D 函式庫，離線可用）。
+- `core/` 不碰網頁元素，可以在 Node 直接執行與測試：顏色、固定資料與款式生成、鞋型幾何、描輪廓的控制點（`profile.js`）、零件目錄與構造規則（`components.js`）。
+- `render/` 裡三個純字串的模組也可以直接測：渲染稿風格（`marker-style.js`）、參數化鞋底紋路（`tread-patterns.js`）；`library/pack.js`（素材包格式）同樣是純的。
+- 素材是 `data/*.json`（221 個元素），打包時放進網頁。使用者自己的元素存在瀏覽器，可以匯出／匯入成素材包檔案。
+- 檢查：程式碼檢查、排版、單元測試（35 項）、資料檢查、品牌名掃描（原始碼、資料、文件與打包後的網頁）、端到端測試，每個 PR 由 GitHub Actions 自動執行。
+- 重構時用 `tests/snapshot.py` 比對前後輸出。
+
+### 主要功能在哪裡
+
+| 功能 | 檔案 |
+|---|---|
+| 五面圖 | `render/views.js` |
+| 標準版型、配色提案版型 | `render/sheet-layout.js` |
+| 渲染稿版型 | `render/marker-style.js` |
+| 大底與中底側牆紋路 | `render/tread-patterns.js` |
+| 3D、爆炸圖、攤平圖、紙版向量圖、glTF | `render/preview-3d.js` |
+| 零件目錄、構造規則、零件表 | `core/components.js`、`ui/bom.js` |
+| 描輪廓 | `core/profile.js`、`ui/outline-editor.js` |
+| 存成元素、素材包 | `ui/save-elements.js`、`library/pack.js`、`ui/year-shoes.js` |
 
 ### 模組的執行順序
 
-`src/main.js` 依固定順序載入所有模組，這個順序就是原本單一檔案由上到下的順序。後面的模組在載入時會用到前面的，所以順序不能隨意調換。
+`src/main.js` 依固定順序載入所有模組，這個順序就是原本單一檔案由上到下的順序。後面的模組在載入時會用到前面的，所以順序不能隨意調換。新模組加在最後（`ui/boot.js` 之前）。
 
 ### 還沒解決的問題
 
-1. **循環相依**：模組之間還有 84 個「前面的模組用到後面的模組」的 import，分布在 19 個檔案，寫成 `from '../main.js'`，檔案裡有註解標示。它們只在函式裡使用所以能運作，但代表介面、素材、繪製三層還沒有真的分開。`core/` 沒有這個問題。
-2. **共用的可變狀態**：目前編輯中的設計稿 `S` 等 10 個變數被多個模組讀寫，跨模組寫入時透過 `set_名稱()` 函式。之後應該收成一個狀態物件。
-3. **資料夾名稱是目標，不完全是現況**：例如 `library/shared.js` 和 `render/export.js` 裡還混著介面程式。
-4. **大檔案**：`render/preview-3d.js` 約 1,600 行，需要再拆（點陣化、鞋殼、爆炸圖分層、glTF 匯出）。
-5. **還是 JavaScript**：沒有型別。新檔案可以直接用 TypeScript 寫，既有檔案逐步轉。
-6. 元素配方的格式同時定義在三個地方：`docs/recipe-vocab.md`、`tools/add_elements.py`、`src/ui/year-shoes.js` 的白名單，要手動同步。
-7. 素材在打包時就寫死，加一個元素要重新打包整個網頁。
-8. 使用者自己的素材只在瀏覽器裡，清除瀏覽資料就沒了，也不能分享。
-9. 3D 用的 three.js 在執行時才從 CDN 載入，離線不能用，版本也沒有鎖在專案裡。
+1. **循環相依**：既有模組之間還有一批「前面的模組用到後面的模組」的 import，分布在 19 個檔案，寫成 `from '../main.js'`，檔案裡有註解標示。拆模組之後新增的模組都沒有再增加這種 import。`core/` 沒有這個問題。
+2. **`render/views.js` 還不能在 Node 單獨測**：它本身不碰網頁元素，但引用的 `render/swatches.js` 有反方向的 import，一載入就會把介面模組帶進來。
+3. **共用的可變狀態**：目前編輯中的設計稿 `S` 等 10 個變數被多個模組讀寫，跨模組寫入時透過 `set_名稱()` 函式。之後應該收成一個狀態物件。
+4. **資料夾名稱是目標，不完全是現況**：例如 `library/shared.js` 和 `render/export.js` 裡還混著介面程式。
+5. **大檔案**：`render/preview-3d.js` 約 2,300 行，需要再拆（點陣化、鞋殼、爆炸圖分層、攤平與紙版、glTF 匯出）。
+6. **還是 JavaScript**：沒有型別。新檔案可以直接用 TypeScript 寫，既有檔案逐步轉。
+7. **同一份定義有兩處要手動對齊**：元素配方的格式（`docs/recipe-vocab.md`、`tools/add_elements.py`、`src/ui/year-shoes.js` 的 `RV`）；爆炸圖的層（`render/preview-3d.js` 的 `DEF`）和零件目錄（`core/components.js`）。
+8. 內建素材在打包時就寫死，加一個內建元素要重新打包整個網頁。
+9. **渲染稿版型重畫比較慢**：在沒有顯示卡的測試環境量到每次約 160–350 毫秒（標準版型約 30 毫秒），拖滑桿時會頓。
 
 ## 目標架構
 
