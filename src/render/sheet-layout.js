@@ -5,7 +5,7 @@ import { AIFLAT, swDefs, swOk } from './swatches.js';
 import { CATS, PART_ORDER, ROLE, partsOf, rng } from '../core/data.js';
 import { guessTex, palette } from '../library/libraries.js';
 import { geo } from '../core/geometry.js';
-import { bottomSVG, heelGeo, heelSVG, sideSVG, topSVG } from './views.js';
+import { bottomSVG, heelGeo, heelSVG, outlOf, sideSVG, topSVG } from './views.js';
 import { markerSheet } from './marker-style.js';
 // 下面這些來自執行順序較後面的模組（循環相依），只能在函式裡使用
 import { BRANDS, S, TRENDS, benchFillsSVG, bnMigrate, recolored, renderSheet, sheetEl } from '../main.js';
@@ -162,6 +162,9 @@ function buildRender(S, o, col, P) {
     vb: (k) => vbOf(k, S.style),
     shown: (k) => !(S.views[k] && S.views[k].show === false),
     geo: geo(S.style),
+    texOf: (part) => (S.mats.find((m) => m.id === S.assign[part]) || {}).tex,
+    eyelets: !S.style.f.lacing || S.style.f.lacing === 'std',
+    sole: { outline: outlOf(S.style), color: col('outsole') },
     seed: S.style.seed || 1,
     title: H.title || H.code || C.n,
     sub: [C.g + ' · ' + C.n, H.season, H.designer].filter(Boolean).join('　'),

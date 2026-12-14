@@ -55,34 +55,87 @@ function sketchFilter(id, vb, seed) {
 }
 
 // 單一零件的效果：依零件自己的外形算明暗（看得出每一片鼓起來），下方加投影（看得出誰壓在誰上面）
-function partFilter(id, vb, blur, lift) {
+// kind：gloss 光滑材質（多一道銳利反光）、fabric 織物（表面加細顆粒）、其他只有明暗
+function partFilter(id, vb, blur, lift, kind) {
   // 用位移和模糊做明暗（不用打光濾鏡：左右翻轉的視圖裡打光會失效）
   const [x, y, w, h] = vb,
-    edge = (dx, dy, color, op, name) =>
-      `<feOffset in="b" dx="${dx}" dy="${dy}" result="${name}o"/><feComposite in="SourceAlpha" in2="${name}o" operator="out" result="${name}e"/>` +
+    edge = (src, dx, dy, color, op, name) =>
+      `<feOffset in="${src}" dx="${dx}" dy="${dy}" result="${name}o"/><feComposite in="SourceAlpha" in2="${name}o" operator="out" result="${name}e"/>` +
       `<feFlood flood-color="${color}" flood-opacity="${op}" result="${name}c"/><feComposite in="${name}c" in2="${name}e" operator="in" result="${name}"/>`;
+  let extra = '',
+    nodes = '';
+  if (kind === 'gloss') {
+    extra =
+      `<feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="b2"/>` +
+      edge('b2', 1.5, 1.5, '#ffffff', 0.85, 'sp');
+    nodes = '<feMergeNode in="sp"/>';
+  } else if (kind === 'fabric') {
+    extra =
+      `<feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="1" seed="4" result="gn"/>` +
+      `<feColorMatrix in="gn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 0.56" result="ga"/>` +
+      `<feComposite in="ga" in2="SourceAlpha" operator="in" result="gr"/>`;
+    nodes = '<feMergeNode in="gr"/>';
+  }
   return (
     `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x - 12}" y="${y - 12}" width="${w + 24}" height="${h + 24}" color-interpolation-filters="sRGB">` +
     `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" result="b"/>` +
-    edge(-lift, -lift, '#120a0a', 0.42, 'dk') + // 右下邊緣壓暗
-    edge(lift, lift, '#ffffff', 0.5, 'lt') + // 左上邊緣提亮
-    `<feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="sb"/><feOffset in="sb" dx="0.9" dy="1.8" result="so"/>` +
-    `<feComponentTransfer in="so" result="sh"><feFuncA type="linear" slope="0.42"/></feComponentTransfer>` +
-    `<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter>`
+    edge('b', -lift, -lift, '#120a0a', 0.42, 'dk') + // 右下邊緣壓暗
+    edge('b', lift, lift, '#ffffff', kind === 'gloss' ? 0.6 : 0.45, 'lt') + // 左上邊緣提亮
+    extra +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="1" result="sb"/><feOffset in="sb" dx="0.8" dy="1.6" result="so"/>` +
+    `<feComponentTransfer in="so" result="sh"><feFuncA type="linear" slope="0.36"/></feComponentTransfer>` +
+    `<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/>${nodes}<feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter>`
   );
 }
+const GLOSS = new Set(['tpu', 'leather', 'rubber', 'metal']);
+const FABRIC = new Set(['knit', 'mesh', 'nylon', 'wool', 'suede', 'jute']);
+const kindOfTex = (t) => (GLOSS.has(t) ? 'g' : FABRIC.has(t) ? 'f' : 'p');
+// 一張視圖要用到的幾個零件濾鏡：一般、光滑、織物、繩類
+const partFilters = (id, vb) =>
+  partFilter(id + 'pp', vb, 2.2, 2.2) +
+  partFilter(id + 'pg', vb, 2.2, 2.2, 'gloss') +
+  partFilter(id + 'pf', vb, 2.2, 2.2, 'fabric') +
+  partFilter(id + 'pl', vb, 0.7, 0.8);
 
 // 側面圖的零件各自套上零件效果。鞋帶和纜線用較強的一組，看起來是圓的、浮在鞋面上
-const NO_FX = new Set(['bridge', 'air', 'lining']);
+const NO_FX = new Set(['bridge', 'air', 'lining', 'panels', 'closure', 'reflect']);
 const ROPE = new Set(['laces', 'cables']);
-export function markerParts(body, id) {
-  return body.replace(new RegExp(`<(g|path) id="${id}_([A-Za-z0-9]+)"`, 'g'), (m, tag, part) =>
-    NO_FX.has(part) ? m : `${m} filter="url(#${id}${ROPE.has(part) ? 'pl' : 'pp'})"`,
+// texOf(零件名)：回傳該零件的材質代號，用來決定是光滑還是織物
+export function markerParts(body, id, texOf) {
+  return body.replace(new RegExp(`<(g|path) id="${id}_([A-Za-z0-9]+)"`, 'g'), (m, tag, part) => {
+    if (NO_FX.has(part)) return m;
+    const k = ROPE.has(part) ? 'l' : texOf ? kindOfTex(texOf(part)) : 'p';
+    return `${m} filter="url(#${id}p${k})"`;
+  });
+}
+// 俯視、後跟圖的零件沒有各自的名稱，改成每一塊上了色的面都套零件效果
+export function markerPanels(body, id) {
+  return body.replace(
+    new RegExp(`<path ((?:(?!/>)[^>])*?fill="url\\(#${id}mk[0-9a-f]{6}\\)")`, 'g'),
+    (m, rest) => (rest.includes('filter=') ? m : `<path filter="url(#${id}pp)" ${rest}`),
+  );
+}
+// 鞋帶上下交錯：原本整組鞋帶是「先畫全部的深色底、再畫全部的鞋帶」，交叉處分不出上下。
+// 改成一段一段畫（每段自己帶深色底），後畫的就會壓在先畫的上面；每一排交換順序，左右輪流在上
+export function interlace(body) {
+  return body.replace(
+    /<path d="([^"]+)"( fill="none" stroke="#000" stroke-opacity="\.45"[^>]*)\/><path d="\1"([^>]*)\/>(?:<path d="\1"([^>]*)\/>)?/g,
+    (m, d, under, over, pop) => {
+      const subs = d.split(/(?=M)/).filter(Boolean);
+      if (subs.length < 2) return m;
+      const casing = under.replace('stroke-opacity=".45"', 'stroke-opacity=".8"');
+      for (let i = 2; i + 1 < subs.length; i += 4) [subs[i], subs[i + 1]] = [subs[i + 1], subs[i]];
+      return subs
+        .map(
+          (sd) => `<path d="${sd}"${casing}/><path d="${sd}"${over}/>${pop ? `<path d="${sd}"${pop}/>` : ''}`,
+        )
+        .join('');
+    },
   );
 }
 
 // 側面圖的亮部：中底鼓起來的稜線留白、下半部壓暗，鞋面上緣留白（座標是側面圖自己的座標）
-function sideHighlights(g, id) {
+function sideHighlights(g, id, eyelets) {
   if (!g || typeof g.ST !== 'function' || typeof g.BT !== 'function' || !g.soleD)
     return { defs: '', body: '' };
   const band = (t0, t1, xa, xb) => {
@@ -116,6 +169,13 @@ function sideHighlights(g, id) {
     defs += `<clipPath id="${id}hu"><path d="${g.upperD}"/></clipPath>`;
     body += `<g clip-path="url(#${id}hu)"><path d="${d}" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.5"/></g>`;
   }
+  // 金屬鞋眼：深色外圈、亮色環、中間的孔、一點反光
+  if (eyelets && Array.isArray(g.eye))
+    for (const e of g.eye) {
+      if (!Array.isArray(e) || !Number.isFinite(e[0]) || !Number.isFinite(e[1])) continue;
+      const [x, y] = e;
+      body += `<circle cx="${f1(x)}" cy="${f1(y)}" r="3.3" fill="#241a1a"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.5" fill="#d9d6d0"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.25" fill="#2e2424"/><circle cx="${f1(x - 0.9)}" cy="${f1(y - 0.9)}" r="0.7" fill="#fff"/>`;
+    }
   return { defs, body };
 }
 
@@ -178,6 +238,7 @@ function axisGuides(vb, seed, short) {
  * o.inner(k, pre)：回傳某個視圖的 SVG 內容；o.vb(k)：該視圖的座標範圍 [x, y, 寬, 高]
  * o.shown(k)：這個視圖要不要畫；o.geo：側面幾何（畫輔助線用）；o.seed：款式種子
  * o.title、o.sub：左下角的標題與說明；o.chips：[{ hex, label }] 配色色票
+ * o.texOf(零件名)：零件的材質代號；o.eyelets：要不要畫金屬鞋眼；o.sole：{ outline, color } 鞋底外形與大底色
  * o.extraDefs：材質花紋等額外定義；o.pre：id 前綴；o.w、o.h：輸出尺寸
  */
 export function markerSheet(o) {
@@ -195,13 +256,21 @@ export function markerSheet(o) {
       ox = bx + (bw - vw * s) / 2 - vx * s,
       oy = by + (bh - vh * s) / 2 - vy * s,
       id = `${pre}v${i}`,
-      mk = markerFills(o.inner(b.k, id), id),
+      mk = markerFills(interlace(o.inner(b.k, id)), id),
       side = b.k === 'lat' || b.k === 'med',
-      hl = side ? sideHighlights(o.geo, id) : { defs: '', body: '' };
+      hl = side ? sideHighlights(o.geo, id, o.eyelets) : { defs: '', body: '' };
     defs += mk.defs + hl.defs + sketchFilter(id + 'f', vb, 3 + i * 7 + (o.seed % 50));
     if (side) {
-      defs += partFilter(id + 'pp', vb, 2.6, 2.4) + partFilter(id + 'pl', vb, 0.7, 0.8);
-      mk.body = markerParts(mk.body, id);
+      defs += partFilters(id, vb);
+      mk.body = markerParts(mk.body, id, o.texOf);
+    } else if (b.k === 'top' || b.k === 'heel') {
+      defs += partFilter(id + 'pp', vb, 2.2, 2.2);
+      mk.body = markerPanels(mk.body, id);
+    } else if (b.k === 'bot' && o.sole && o.sole.outline) {
+      // 鞋底邊緣的一圈齒：把外形放大一點，用粗虛線畫
+      mk.body =
+        `<g transform="translate(300 0) scale(-1 1)"><path d="${o.sole.outline}" transform="translate(150 300) scale(1.1 1.045) translate(-150 -300)" fill="none" stroke="${o.sole.color || INK}" stroke-width="11" stroke-dasharray="10 5"/></g>` +
+        mk.body;
     }
     // 內側圖本身已經左右翻過，亮部跟著翻
     const hlBody =

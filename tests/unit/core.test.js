@@ -117,7 +117,16 @@ describe('渲染稿風格', () => {
     });
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-    expect((svg.match(/<filter /g) || []).length).toBe(11); // 七個視圖各一個，兩張側面圖另有零件用的兩個
+    expect((svg.match(/<filter /g) || []).length).toBe(18); // 七個視圖各一個；側面圖各四個、俯視兩張和後跟各一個零件濾鏡
+  });
+  test('鞋帶拆成一段一段畫，交叉處才分得出上下', async () => {
+    const { interlace } = await import('../../src/render/marker-style.js');
+    const d = 'M0 0L10 10M10 0L0 10M0 10L10 20M10 10L0 20';
+    const out = interlace(
+      `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2"/>`,
+    );
+    expect((out.match(/<path /g) || []).length).toBe(8);
+    expect(out.indexOf('M10 10L0 20')).toBeLessThan(out.indexOf('M0 10L10 20'));
   });
 });
 
