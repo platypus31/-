@@ -47,6 +47,12 @@ python3 tools/build.py && python3 tools/brand_scan.py   # 必須顯示「品牌�
 
 並手動確認：七個類別都能生成、PNG／SVG 能輸出。
 
+## 授權
+
+Copyright (C) 2026 platypus31 與製鞋匠貢獻者
+
+本專案以 GNU Affero General Public License v3.0（AGPL-3.0-only）授權，全文見 `LICENSE`。你可以自由使用、修改與散布；如果把修改後的版本提供給別人使用（包含架成網站讓人連線使用），必須以同樣的授權公開你的原始碼。
+
 ## 注意
 
 - `tools/build.py` 以第一個 `</style>` 切分離線版的 head／body；`src/app.html` 目前只有一個 `<style>` 區塊，若之後加第二個需調整。
