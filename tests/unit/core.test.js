@@ -89,3 +89,34 @@ describe('描出來的輪廓', () => {
     expect(okProf({ hx: 20, st: [1, 2], bt: [1], top: [] })).toBeFalsy();
   });
 });
+
+describe('渲染稿風格', () => {
+  test('純色填色換成漸層，純黑純白和不填色不動', async () => {
+    const { markerFills } = await import('../../src/render/marker-style.js');
+    const r = markerFills(
+      '<path fill="#C8102E"/><path fill="#fff"/><path fill="#000"/><path fill="none"/><rect fill="#abc"/>',
+      'p',
+    );
+    expect(r.body).toContain('fill="url(#pmkc8102e)"');
+    expect(r.body).toContain('fill="url(#pmkaabbcc)"');
+    expect(r.body).toContain('fill="#fff"');
+    expect(r.body).toContain('fill="#000"');
+    expect(r.body).toContain('fill="none"');
+    expect((r.defs.match(/<linearGradient/g) || []).length).toBe(2);
+  });
+  test('能組出整張渲染稿，沒有算壞的數值', async () => {
+    const { markerSheet } = await import('../../src/render/marker-style.js');
+    const st = genStyle('trail', 7);
+    const svg = markerSheet({
+      inner: () => '<rect x="10" y="10" width="50" height="50" fill="#336699"/>',
+      vb: (k) => (k === 'lat' || k === 'med' ? [0, -40, 600, 350] : [0, 20, 300, 570]),
+      geo: geo(st),
+      seed: st.seed,
+      title: '測試',
+      chips: [{ hex: '#336699', label: 'A' }],
+    });
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+    expect((svg.match(/<filter /g) || []).length).toBe(7);
+  });
+});

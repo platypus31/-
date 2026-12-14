@@ -6,6 +6,7 @@ import { CATS, PART_ORDER, ROLE, partsOf, rng } from '../core/data.js';
 import { guessTex, palette } from '../library/libraries.js';
 import { geo } from '../core/geometry.js';
 import { bottomSVG, heelGeo, heelSVG, sideSVG, topSVG } from './views.js';
+import { markerSheet } from './marker-style.js';
 // 下面這些來自執行順序較後面的模組（循環相依），只能在函式裡使用
 import { BRANDS, S, TRENDS, benchFillsSVG, bnMigrate, recolored, renderSheet, sheetEl } from '../main.js';
 
@@ -145,11 +146,34 @@ export function buildOptions(S, o) {
   }
   return s;
 }
+// 渲染稿版型：同一雙鞋用手繪麥克筆風格呈現（給提案用；不放編號標註和材料表）
+function buildRender(S, o, col, P) {
+  const H = S.header,
+    C = CATS[S.style.cat],
+    chips = [];
+  for (const m of S.mats)
+    if (isHex(m.hex) && !chips.some((c) => c.hex === m.hex)) chips.push({ hex: m.hex, label: m.code || '' });
+  return markerSheet({
+    pre: P + 'r',
+    w: o.w,
+    h: o.h,
+    extraDefs: swDefs(S, o),
+    inner: (k, pre) => (k === 'heel' ? heelSVG(S.style, col, pre, 0, true) : viewInner(k, S, col, pre)), // 渲染稿不標後跟高度
+    vb: (k) => vbOf(k, S.style),
+    shown: (k) => !(S.views[k] && S.views[k].show === false),
+    geo: geo(S.style),
+    seed: S.style.seed || 1,
+    title: H.title || H.code || C.n,
+    sub: [C.g + ' · ' + C.n, H.season, H.designer].filter(Boolean).join('　'),
+    chips,
+  });
+}
 export function buildSheet(S, o) {
   o = o || {};
   const H = S.header,
     col = colorFn(S),
     P = o.embed ? 'e' : 'i';
+  if (S.layout === 'render') return buildRender(S, o, col, P);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 990"${o.w ? ` width="${o.w}" height="${o.h}"` : ''} font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"><rect width="1400" height="990" fill="#fff"/>`;
   {
     const sd = swDefs(S, o);

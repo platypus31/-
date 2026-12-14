@@ -667,7 +667,7 @@ export function heelGeo(st) {
     top = Math.max(40, sT - p.H * 1.05);
   return { Gd, lug, sT, oT: Gd - lug - p.ot, top };
 }
-export function heelSVG(st, col, pre, mm) {
+export function heelSVG(st, col, pre, mm, noDim) {
   useStyle(st);
   const p = st.p,
     f = st.f,
@@ -735,6 +735,7 @@ export function heelSVG(st, col, pre, mm) {
   if (lug > 0.5)
     for (let x = 76; x < 220; x += 20)
       s += `<rect x="${x}" y="${f1(Gd - lug)}" width="12" height="${f1(lug)}" fill="${oc}" ${O}/>`;
+  if (noDim) return s; // 渲染稿不標後跟高度
   s += `<g stroke="${RED}" stroke-width="2"><line x1="268" y1="${Gd}" x2="268" y2="${f1(top)}"/><line x1="258" y1="${Gd}" x2="278" y2="${Gd}"/><line x1="258" y1="${f1(top)}" x2="278" y2="${f1(top)}"/></g><path d="M262 ${f1(top + 11)}L268 ${f1(top)}L274 ${f1(top + 11)}ZM262 ${Gd - 11}L268 ${Gd}L274 ${Gd - 11}Z" fill="${RED}"/><text transform="translate(292 ${f1((top + Gd) / 2)}) rotate(90)" text-anchor="middle" font-size="22" font-weight="700" fill="${RED}">${esc(mm)}mm</text>`;
   return s;
 }
