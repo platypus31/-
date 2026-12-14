@@ -1,4 +1,5 @@
 // 年度鞋款
+import { okProf } from '../core/geometry.js';
 import { SIDEWALL_TYPES, TREAD_RANGE, TREAD_TYPES, TREAD_TYPES_B } from '../render/tread-patterns.js';
 import { $ } from './dom.js';
 import { cl, clone, esc, uid } from '../core/util.js';
@@ -146,6 +147,46 @@ export function pickKeys(obj, keys) {
   for (const k of keys) if (obj[k] !== undefined) o[k] = obj[k];
   return o;
 }
+// 把提取出來的元素存進自己的素材庫，並記成一雙年度鞋款
+export function saveExtracted(keep, code, year, thumb) {
+  for (const x of keep) {
+    const e2 = {
+      id: x.id,
+      ids: [x.id],
+      name: x.name,
+      desc: x.desc,
+      kind: x.kind,
+      era: x.era,
+      recipe: x.recipe,
+      shoe: x.shoe,
+    };
+    lib.userEls.push(e2);
+    BRANDS.push(e2);
+    TRECIPE[e2.id] = e2.recipe;
+  }
+  lib.yearShoes.push({
+    uid: uid(),
+    code,
+    year,
+    cat: S.style.cat,
+    thumb: thumb || '',
+    els: keep.map((x) => x.id),
+  });
+  saveLib();
+  if (SH.db) shPushShoe(lib.yearShoes[lib.yearShoes.length - 1]);
+}
+export function nextShoeCode() {
+  const year = curYear(),
+    n =
+      Math.max(
+        0,
+        ...lib.yearShoes.map((y) => {
+          const m = String(y.code || '').match(/^(\d{4})-(\d+)$/);
+          return m && m[1] === year ? +m[2] : 0;
+        }),
+      ) + 1;
+  return `${year}-${String(n).padStart(2, '0')}`;
+}
 export function extractFromCurrent(code, year) {
   const st = S.style,
     f = st.f,
@@ -188,7 +229,8 @@ export function extractFromCurrent(code, year) {
     `${sh}${TREADN[f.tread] || ''}${p.lug > 5 ? '深齒' : ''}${f.plate ? '＋碳板' : ''}${f.airWin ? '＋氣墊窗' : ''}${f.pods ? '＋分段中空' : ''}${f.saw ? '＋鋸齒' : ''}${f.split ? '＋雙色中底' : ''}`,
     {
       p: pickKeys(p, ['sh', 'sf', 'ot', 'lug', 'hr', 'ts']),
-      f: pickKeys(f, SLOTS.sole.f.concat(['rocker'])),
+      // 參數化的大底紋路與中底側牆紋路也一起帶走
+      f: pickKeys(f, SLOTS.sole.f.concat(['rocker'], Object.keys(RV.fn), ['tpType', 'tpTypeB', 'msTex'])),
     },
   );
   mk(
@@ -213,7 +255,14 @@ export function extractFromCurrent(code, year) {
       .join('／')}`,
     { colors: cols },
   );
-  mk('silhouette', `整雙組合`, { p: clone(p), f: clone(f), tex, colors: cols });
+  // 有描輪廓的話，輪廓另外存成一個元素，整雙組合也帶著
+  const prof = st.prof && f.useProf !== false && okProf(st.prof) ? clone(st.prof) : null;
+  if (prof) mk('silhouette', '描出來的側面輪廓', { prof });
+  mk(
+    'silhouette',
+    `整雙組合`,
+    Object.assign({ p: clone(p), f: clone(f), tex, colors: cols }, prof ? { prof } : {}),
+  );
   out[out.length - 1].name = `${code} 整雙組合（${CATS[st.cat].n}）`;
   return out;
 }
@@ -451,6 +500,7 @@ export function sanitizeRecipe(r) {
   for (const [k, [a, b]] of Object.entries(RV.fn))
     if (typeof (r.f || {})[k] === 'number') o.f[k] = cl(r.f[k], a, b);
   if (typeof (r.f || {}).cage === 'number') o.f.cage = Math.round(cl(r.f.cage, 0, 6));
+  if (r.prof && okProf(r.prof)) o.prof = clone(r.prof);
   for (const part of RV.parts) {
     const v = (r.tex || {})[part];
     if (Array.isArray(v) && RV.tex.includes(v[0]))
@@ -534,31 +584,7 @@ $('[data-pane="year"]').addEventListener('click', (e) => {
       toast('至少勾選一個');
       return;
     }
-    for (const x of keep) {
-      const e2 = {
-        id: x.id,
-        ids: [x.id],
-        name: x.name,
-        desc: x.desc,
-        kind: x.kind,
-        era: x.era,
-        recipe: x.recipe,
-        shoe: x.shoe,
-      };
-      lib.userEls.push(e2);
-      BRANDS.push(e2);
-      TRECIPE[e2.id] = e2.recipe;
-    }
-    lib.yearShoes.push({
-      uid: uid(),
-      code: yr.code,
-      year: yr.year || curYear(),
-      cat: S.style.cat,
-      thumb: yr.thumb,
-      els: keep.map((x) => x.id),
-    });
-    saveLib();
-    if (SH.db) shPushShoe(lib.yearShoes[lib.yearShoes.length - 1]);
+    saveExtracted(keep, yr.code, yr.year || curYear(), yr.thumb);
     yr.cands = null;
     renderYearPane();
     renderBrands && renderBrands();
