@@ -2368,6 +2368,17 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       // 鞋面上每個有名字的部位各自一片：沿同一個鞋殼切出來，一片比一片外擴一點、往上多拉開一點
       ...V3PCS.map((k,i)=>({k,n:k==='trim'?'點綴織帶・反光條':k==='strap'?'扣帶':partName(S.style,k),part:k==='trim'?'accent':k==='strap'?(S.assign.strap?'strap':'saddle'):k,lo:top,hi:q=>q.y1,w:wU,sz:1.018+.005*i,K:16,pw:1.35,tex:k,cut:1,
         up:k==='tab'?Hup*.12+.05:k==='eyestay'||k==='tongue'?.075:.055,ay:RL[k].lat.n?(gnd-RL[k].lat.cy)/L.len:ym(.5)}))];
+    // ---- 真的立體的零件：鞋帶是一條條繩子、大底齒是一顆顆凸塊（其餘零件仍是沿鞋殼切出來的片）
+    const solid=hex=>new T.ShaderMaterial({uniforms:{col:{value:new T.Color(hex)}},side:T.DoubleSide,vertexShader:'varying vec3 vN;void main(){vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 col;varying vec3 vN;void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float sh=.72+.28*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,normalize(vec3(-.5,.2,-.6))),0.0);gl_FragColor=vec4(col*sh,1.0);}'});
+    const vy0=vbOf('lat',S.style)[1],mx=xs=>cl((2*xs-L.i0)/(L.len-1),0,1),my=ys=>(gnd-(ys-vy0)*2)/L.len,secAt=x=>secs[cl(Math.round(x*N),0,N)];
+    if(['std','speed'].includes(S.style.f.lacing)&&G3.eye&&G3.eye.length>1){const dl=DEF.find(d=>d.k==='laces');if(dl){dl.cut=0;dl.build=()=>{
+      const grp=new T.Group(),mat=solid(hexOf('laces')||'#EDEDE8'),r=Math.max(.0045,.0019*(S.style.v&&S.style.v.laceW||3.4)),E=G3.eye.map(e=>{const x=mx(e[0]),q=secAt(x),y=Math.min(my(e[1]),q.y1-.006);return {x,y,q,w:wU(q,y)*1.035};});
+      const tube=(a,b)=>{const xm=(a.x+b.x)/2,qm=secAt(xm),yt=Math.max(a.y,b.y)+.014,pts=[new T.Vector3(a.x,a.y,a.q.zc+a.w),new T.Vector3(a.x*.72+b.x*.28,yt,a.q.zc+a.w*.5),new T.Vector3(xm,Math.max(yt,qm.y1+.012),qm.zc),new T.Vector3(a.x*.28+b.x*.72,yt,b.q.zc-b.w*.5),new T.Vector3(b.x,b.y,b.q.zc-b.w)];grp.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),18,r,6,false),mat));};
+      for(let i=0;i<E.length;i++){if(i===0||i===E.length-1)tube(E[i],E[i]);if(i+1<E.length){tube(E[i],E[i+1]);tube(E[i+1],E[i]);}}
+      for(const e of E)for(const sg of [1,-1]){const b=new T.Mesh(new T.TorusGeometry(r*1.9,r*.7,6,12),mat);b.position.set(e.x,e.y,e.q.zc+sg*e.w);grp.add(b);}
+      return grp;};}}
+    if((P.lug||0)>.5){const d0=DEF[0],h=P.lug*kS;d0.lo=q=>q.yb-.0006;d0.after=m=>{const mat=solid(shade(hexOf('outsole')||'#3A3A3A',-.18));
+      for(let xs=66;xs<528;xs+=27){const x0=mx(xs),x1=mx(xs+19),q=secAt((x0+x1)/2);if(q.W<.02)continue;for(const zf of [-.56,0,.56]){const b=new T.Mesh(new T.BoxGeometry(x1-x0,h,q.W*.4),mat);b.position.set((x0+x1)/2,q.yb-h/2,q.zc+zf*q.W);m.add(b);}}};}
     const qe=secs[secs.length-1];let off=0;
     for(const d of DEF){
       if(d.skip)continue;
@@ -2375,7 +2386,10 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       const u={tLat:{value:d.tex?ltex(RL[d.tex].lat.c):null},tMed:{value:d.tex?ltex(RL[d.tex].med.c):null},tBot:{value:d.bot?ltex(R.bot.c):null},
         uLat:uni.uLat,vLat:uni.vLat,uMed:uni.uMed,vMed:uni.vMed,uBot:uni.uBot,vBot:uni.vBot,hasMed:{value:M&&d.tex?1:0},useBot:{value:d.bot?1:0},cut:{value:d.cut?1:0},plain:{value:d.tex?0:1},flatTop:{value:d.flat?1:0},hole:{value:(d.k==='mid'||d.k==='mid2')&&S.style.f.bridge?1:0},hr:{value:new T.Vector2((195*2-L.i0)/(L.len-1),(422*2-L.i0)/(L.len-1))},open:{value:d.open?1:0},dots:{value:d.dots||0},useInner:{value:d.open?1:0},inner:{value:new T.Color(d.k==='lin'?'#BDBAB0':(hexOf('lining')||'#DCDAD2'))},oa:{value:d.oa?new T.Vector3(d.oa[0],d.oa[1],d.oa[2]):new T.Vector3(.07,S.style.f.boot?.36:.43,.62)},rg:{value:new T.Vector2(d.rg?d.rg[0]:-1,d.rg?d.rg[1]:2)},
         base:{value:new T.Color((d.part&&hexOf(d.part))||d.col||'#D9D9D9')}};
-      const m=new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
+      const m=d.build?d.build():new T.Mesh(loft(d),new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:FS}));
+      // 沿鞋殼切出來的片再加一層內壁，看起來有厚度
+      if(d.cut&&!d.hard&&!d.build)m.add(new T.Mesh(loft(Object.assign({},d,{sz:(d.sz||1)-.013})),m.material));
+      if(d.after)d.after(m);
       lg.add(m);layers.push({name:d.n,sub:d.part?nameOf(d.part):'',mesh:m,off,ax:[1,d.ay!=null?d.ay:(d.lo(qe)+d.hi(qe))/2,qe.zc]});off+=d.up;
     }
   }
@@ -2387,7 +2401,7 @@ async function open3D(autoEx){
   const custom=['lat','med','top','bot','heel'].some(k=>S.views[k]&&S.views[k].img&&S.imgs&&S.imgs[S.views[k].img]);
   openModal('3D 預覽',`<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
 <div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
-<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
+<p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；鞋帶是一條條立體的繩子，有齒的大底會長出一顆顆凸塊；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom?'你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。':''}</p><div id="v3-out"></div>`);
   $('#modal .sheet-m').classList.add('wide');
   const cv=$('#v3-cv'),msg=$('#v3-msg'),wrap=cv.parentNode;
   const fail=t=>{if(run===v3run&&msg&&msg.isConnected)msg.textContent=t;},gone=()=>run!==v3run||!cv.isConnected||$('#modal').hidden;
