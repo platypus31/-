@@ -37,15 +37,11 @@ open "dist/製鞋匠.html"  # 離線直接開
 3. 商標與品牌識別（例如各家 logo、特定側邊條紋）不畫進設計，只用通用做法取代。
 4. 自己公司的材料表、logo、元件圖請在網頁裡匯入／上傳，它們只存在你的瀏覽器。
 
-## 貢獻
+## 文件
 
-歡迎發 PR。送出前請先跑：
-
-```bash
-python3 tools/build.py && python3 tools/brand_scan.py   # 必須顯示「品牌名命中： 0」
-```
-
-並手動確認：七個類別都能生成、PNG／SVG 能輸出。
+- `docs/ARCHITECTURE.md`：現況、目標架構、素材規則
+- `docs/ROADMAP.md`：樣本的目標與各階段要做的事
+- `CONTRIBUTING.md`：開發者與設計顧問的協作方式
 
 ## 授權
 
