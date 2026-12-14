@@ -3,3 +3,5 @@ dist/
 *.tmp
 __pycache__/
 research/
+node_modules/
+.snapshot/

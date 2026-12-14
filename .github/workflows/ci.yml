@@ -8,15 +8,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: npm ci
+      - name: 程式碼檢查
+        run: npm run lint
+      - name: 排版檢查
+        run: npm run format:check
+      - name: 單元測試
+        run: npm test
       - name: 資料檢查
         run: python tests/check_data.py
       - name: 打包
-        run: python tools/build.py
+        run: npm run build
       - name: 品牌名掃描
         run: python tools/brand_scan.py
-      - name: 端到端冒煙測試
-        run: python tests/smoke.py
+      - name: 端到端測試
+        run: |
+          pip install playwright && python -m playwright install --with-deps chromium
+          python tests/smoke.py

@@ -6,7 +6,7 @@ import json,os,re,sys,argparse,datetime
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P=lambda *a:os.path.join(ROOT,*a)
 KINDS={'sole','upper','heel','toe','lacing','material','color','silhouette'}
-# 與 src/app.html 的 RV.p 同步（網頁套用時不會再 clamp）
+# 與 src/ui/year-shoes.js 的 RV.p 同步（網頁套用時不會再 clamp）
 PKEYS={'sh':(14,70),'sf':(12,60),'ts':(0,34),'H':(60,230),'dip':(0,40),'ot':(0,20),'lug':(0,12),'toeH':(28,66),'vampH':(44,100),'hr':(0,24)}
 FENUM={'toe':{'cap','wing','bumper','none'},'heel':{'low','high','none'},'heelTab':{'tab','loop','fin'},
  'side':{'stripe','bands','swoop','wave','dwave','bolt','chevron','fan','arc','shard','lattice','window','wing','split','dots','heelwrap','none'},

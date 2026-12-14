@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>製鞋匠</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="/src/styles.css">
+  </head>
+  <body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Shoe Design Sheet</div>
+    <h1>製鞋匠</h1>
+    <p class="lede">先選用途（Performance／Lifestyle），隨機生成一雙鞋的五面圖（LATERAL、MEDIAL、TOP、BOTTOM、HEEL），再填材料、廠商和 Pantone 色號，排好紅色編號標註後輸出成設計稿。</p>
+  </header>
+
+  <div class="app">
+    <section aria-label="設計稿">
+      <div class="sheetbar">
+        <div class="status" id="status"></div>
+        <div class="bar-actions">
+          <button class="btn primary" id="b-png">輸出 PNG</button>
+          <button class="btn" id="b-svg">輸出 SVG（可編輯）</button>
+          <button class="btn" id="b-3d">3D 預覽</button>
+          <button class="btn" id="b-svg-ai" title="每個部位只留單色塊，不帶紋理與光影，方便在 Illustrator 套材質">輸出 SVG（Illustrator 填材質用）</button>
+          <button class="btn" id="b-list">我的設計稿</button>
+          <button class="btn" id="b-new">新設計稿</button>
+          <button class="btn" id="b-backup">備份專案檔</button>
+          <label class="btn filebtn">匯入<input type="file" id="f-import" accept=".json,application/json"></label>
+        </div>
+      </div>
+      <div class="paper" id="sheet"></div>
+      <p class="hintline">拖曳紅色編號圓圈可以移動標籤，拖曳小紅點可以改指向的位置。</p>
+    </section>
+
+    <aside class="card panel" aria-label="編輯">
+      <div class="ptabs" role="tablist" id="ptabs">
+        <button role="tab" data-tab="style" aria-selected="true">款式</button>
+        <button role="tab" data-tab="bench" aria-selected="false">操作台</button>
+        <button role="tab" data-tab="tune" aria-selected="false">細調</button>
+        <button role="tab" data-tab="mats" aria-selected="false">材料</button>
+        <button role="tab" data-tab="color" aria-selected="false">Pantone 色</button>
+        <button role="tab" data-tab="marks" aria-selected="false">標註</button>
+        <button role="tab" data-tab="head" aria-selected="false">表頭</button>
+        <button role="tab" data-tab="views" aria-selected="false">五面圖</button>
+        <button role="tab" data-tab="block" aria-selected="false">原稿換色</button>
+        <button role="tab" data-tab="parts" aria-selected="false">元件庫</button>
+        <button role="tab" data-tab="year" aria-selected="false">年度鞋款</button>
+      </div>
+
+      <div class="pane" data-pane="style">
+        <div class="grp"><div class="eyebrow">Performance</div><div class="seg" id="cat-perf"></div></div>
+        <div class="grp"><div class="eyebrow">Lifestyle</div><div class="seg" id="cat-life"></div></div>
+        <div class="row">
+          <button class="btn primary" id="b-gen">隨機生成款式（抽一個樣本）</button>
+          <button class="btn" id="b-recolor">只換配色</button>
+          <button class="btn" id="b-mix">混搭生成</button>
+          <button class="btn" id="b-batch">模組化批次生成</button>
+        </div>
+        <div class="grp"><div class="eyebrow">2027 參考鞋型</div><div class="row" id="q27"></div><p class="muted">按一下會開一張新設計稿、套用整雙組合與配色，並直接打開 3D 爆炸圖；原本的設計稿還在「我的設計稿」。</p></div>
+        <div class="grp"><div class="eyebrow">設計稿版型</div><div class="seg" id="layout-seg"><button data-layout="standard">標準五面圖</button><button data-layout="options">配色提案 A／B／C</button></div>
+          <div class="row" id="opt-actions" hidden><button class="btn small" id="b-opts">重新產生 B、C 配色</button><button class="btn small ghost" data-promote="0">把 B 設為主配色</button><button class="btn small ghost" data-promote="1">把 C 設為主配色</button></div></div>
+        <p class="muted">點上面的類別會直接換成該類別的新款式。材料名稱和配色是隨機起稿用的，請改成實際廠商給的材料。款式代碼 <span class="mono" id="seedlabel"></span></p>
+        <label class="field">HEEL 圖標示的後跟高度（mm）<input type="number" id="heelmm" min="30" max="400" step="1"></label>
+        <div class="grp">
+          <div class="eyebrow">流行元素</div>
+          <p class="muted" id="trend-note"></p>
+          <div class="trends" id="trends"></div>
+          <div class="row"><button class="btn small" id="b-trend-apply">把勾選的流行元素套到這雙</button></div>
+          <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="trend-auto"> 隨機生成時自動加 1–2 個流行元素</label>
+        </div>
+        <div class="grp">
+          <div class="eyebrow">設計元素庫</div>
+          <p class="muted" id="brand-note"></p>
+          <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="el-auto"> 隨機生成時依部位自動抽 2 個元素</label>
+          <div id="era-bar"></div>
+          <div class="trends" id="brands"></div>
+          <div class="row"><button class="btn small" id="b-brand-apply">把勾選的設計元素套到這雙</button></div>
+          <p class="muted">生成結果若和市面既有鞋款太像，正式發表前請再確認。</p>
+        </div>
+        <div class="grp">
+          <div class="eyebrow">發想樣本</div>
+          <div class="row"><button class="btn" id="b-ref">只看樣本、先不生成</button></div>
+          <div id="refcard"></div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="tune" hidden>
+        <p class="muted">隨機生成只是起稿，這裡每個數值都能微調，改動會即時反映在五面圖上。滑桿旁的數字可以直接輸入。要逐點改曲線，請「輸出 SVG」到 Illustrator 編修。</p>
+        <div id="tune"></div>
+        <div class="row"><button class="btn small" id="t-reset">還原成這次生成的數值</button></div>
+      </div>
+
+      <div class="pane" data-pane="mats" hidden>
+        <div class="mlist" id="mlist"></div>
+        <div class="row">
+          <button class="btn small" id="m-add">＋ 新增材料</button>
+          <select id="m-fromlib" aria-label="從材質庫加入"></select>
+          <button class="btn small" id="m-import">匯入材質表</button>
+        </div>
+        <div>
+          <h3>各部位用哪個材料</h3>
+          <p class="muted">一個材料可以用在多個部位，編號會跟著材料走。</p>
+          <table id="assign"></table>
+        </div>
+        <details id="mlib-box"><summary>廠商材質庫</summary><div class="klist" id="mlib"></div></details>
+      </div>
+
+      <div class="pane" data-pane="color" hidden>
+        <label class="field">正在調色的材料<select id="c-mat"></select></label>
+        <div class="wheelbox">
+          <div class="grp">
+            <canvas id="wheel" width="440" height="440" aria-label="色輪"></canvas>
+            <label class="field">亮度<input type="range" id="c-val" class="vslider" min="0" max="100"></label>
+          </div>
+          <div class="grp">
+            <div class="cprev" id="c-prev"></div>
+            <label class="field">Pantone 色號<input id="c-code" placeholder="例 18-1027 TPG" autocomplete="off"></label>
+            <label class="field">色名<input id="c-name" placeholder="例 Bison" autocomplete="off"></label>
+            <label class="field">螢幕色碼<input id="c-hex" class="mono" maxlength="7" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="near" id="c-near"></div>
+        <div class="row"><button class="btn small" id="c-save">存進我的色號庫</button></div>
+        <p class="muted">色輪上的圓點是色號庫裡的顏色，點一下就套用色號。內建的是 Pantone 歷年年度代表色（TCX）；其他色號請照實體色票輸入後存進色號庫。螢幕顯示的顏色都是近似值，以實體色票為準。</p>
+        <input id="c-q" placeholder="搜尋色號或色名" aria-label="搜尋色號庫">
+        <div class="plib" id="c-lib"></div>
+      </div>
+
+      <div class="pane" data-pane="marks" hidden>
+        <div class="row"><button class="btn" id="k-auto">自動排列編號標註</button></div>
+        <div class="grp">
+          <h3>手動新增</h3>
+          <div class="row">
+            <select id="k-sel" aria-label="標註內容"></select>
+            <input id="k-text" placeholder="文字，例 logo 膠印／白色" autocomplete="off">
+          </div>
+          <div class="seg" id="k-details"></div>
+          <div class="row"><button class="btn" id="k-add">點設計稿放置</button></div>
+        </div>
+        <div class="klist" id="k-list"></div>
+      </div>
+
+      <div class="pane" data-pane="head" hidden>
+        <div class="hgrid">
+          <label class="field">季節<input data-h="season"></label>
+          <label class="field">編號<input data-h="code"></label>
+          <label class="field">楦頭<input data-h="last"></label>
+          <label class="field">大底<input data-h="sole"></label>
+          <label class="field">樣品尺寸<input data-h="size"></label>
+          <label class="field">單位<input data-h="unit"></label>
+          <label class="field">設計師<input data-h="designer"></label>
+          <label class="field">右上角品牌字樣<input data-h="brand"></label>
+          <label class="field wide">重點標題（紅字）<input data-h="title" placeholder="例 ※防水結構"></label>
+          <label class="field wide">備註<textarea data-h="note" rows="3" placeholder="例 車粗線 20 番、logo 膠印黑半透"></textarea></label>
+        </div>
+        <div class="row">
+          <label class="btn small filebtn">上傳 Logo 圖<input type="file" id="f-logo" accept="image/*"></label>
+          <button class="btn small ghost" id="b-logo-x">移除 Logo 圖</button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="block" hidden>
+        <p class="muted">上傳自己的原稿（單一面的鞋子圖），網頁會依顏色抓出色塊。指定每個色塊用哪個材料後，就能在原稿上換色、隨機配色，並自動標上紅色編號。效果最好的是色塊分區圖（每個部位一個純色的那種）；渲染完成圖也可以，但黑、灰、白這類沒有色相的部位換不了，同色系的兩種材料也分不開。</p>
+        <div class="row">
+          <select id="b-view" aria-label="放在哪一面"></select>
+          <label class="btn small filebtn">上傳色塊分區圖<input type="file" id="f-block" accept="image/*"></label>
+        </div>
+        <canvas id="b-prev" width="600" height="400" style="width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:crosshair;display:none" aria-label="原稿預覽，點色塊可新增分區"></canvas>
+        <p class="muted" id="b-hint"></p>
+        <div class="row">
+          <button class="btn small" id="b-auto">自動抓色塊</button>
+          <button class="btn small" id="b-mk">依色塊自動標註</button>
+          <button class="btn small ghost" id="b-clear">移除這面的原稿</button>
+        </div>
+        <label class="field">原稿類型<select id="b-kind"><option value="render">一般（建議）：用色相換色，保留光影與紋理</option><option value="flat">精準色塊：只適合純平塗的色塊分區圖</option></select></label>
+        <label class="field">色塊判定寬鬆度<input type="range" id="b-tol" min="10" max="90" step="1"></label>
+        <table id="b-regions"></table>
+        <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="b-mode"> 整張稿輸出成色塊分區圖（每個材料一個代表色，含自動生成的鞋）</label>
+      </div>
+
+      <div class="pane" data-pane="bench" hidden>
+        <p class="muted">用自己畫的稿當底：上傳 → 點區塊填材料色與材質 → 貼上元件庫的元件。成果會放進設計稿的其中一面，跟表頭、材料表、標號一起輸出。</p>
+        <h3>1．上傳我的稿</h3>
+        <div class="row"><label class="field" style="width:130px">放在哪一面<select id="bn-view"></select></label><label class="btn small filebtn">選擇圖檔<input type="file" id="bn-file" accept="image/*"></label></div>
+        <div id="bn-cur"></div>
+        <h3>2．點區塊填色</h3>
+        <div id="bn-fill"></div>
+        <h3>3．貼上元件</h3>
+        <p class="muted">點「貼上」會放在這一面的中央，之後直接在設計稿上拖曳；大小、旋轉、翻轉在「元件庫」分頁調。</p>
+        <div class="plib" id="bn-stk"></div>
+        <p class="muted" style="margin-top:10px">「圓頭楦」「側飾造型」這類造型元素只能套在工具自己畫的鞋上；手繪稿請用填色和貼元件。</p>
+      </div>
+      <div class="pane" data-pane="parts" hidden>
+        <p class="muted">從自己的圖剪下繩子、扣具、織帶、logo 等細節，去背後存成元件，之後可以貼到任何一張設計稿。</p>
+        <div class="row"><label class="btn small filebtn">選一張圖來剪<input type="file" id="f-cut" accept="image/*"></label><select id="cut-from" aria-label="從這張設計稿的圖選"></select></div>
+        <canvas id="cut-cv" width="600" height="400" style="width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:crosshair;display:none;touch-action:none" aria-label="剪裁畫布"></canvas>
+        <div class="seg" id="cut-mode"><button data-cm="box" aria-pressed="true">① 框選範圍</button><button data-cm="keep" aria-pressed="false">② 點要保留的顏色</button><button data-cm="drop" aria-pressed="false">② 點要去掉的顏色</button></div>
+        <p class="muted" id="cut-hint">先選一張圖。</p>
+        <label class="field">顏色容許度<input type="range" id="cut-tol" min="8" max="140" value="52"></label>
+        <div id="cut-prev-box" style="display:none;border:1px solid var(--line);border-radius:8px;padding:8px;background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 50%/16px 16px"><canvas id="cut-prev" style="max-width:100%;height:auto;display:block;margin:auto"></canvas></div>
+        <div class="row"><input id="cut-name" placeholder="元件名稱，例 黑黃雙色圓繩＋扣具" autocomplete="off"><select id="cut-slot" aria-label="元件分類"></select><button class="btn small primary" id="cut-save">存成元件</button><button class="btn small ghost" id="cut-reset">清除選取</button></div>
+        <div class="row"><label class="btn small filebtn">上傳畫好的元件（去背 PNG／SVG）<input type="file" id="f-elem" accept="image/png,image/svg+xml,image/webp" multiple></label></div>
+        <p class="muted">分類決定批次生成時元件會被放到鞋子的哪個位置。</p>
+        <h3>我的元件</h3>
+        <div class="sync-bar muted" style="margin:6px 0 10px"></div>
+        <div class="plib" id="stk-list"></div>
+        <div id="pl-ctl"></div>
+      </div>
+
+      <div class="pane" data-pane="year" hidden>
+        <p class="muted">把今年的鞋款照片放進來，在網頁上把它畫出來（可以 AI 看圖起稿，或自己用「細調」調），再一鍵拆成各部位元素存進元素庫，隨機生成就會用到。照片只存縮圖，元素不記錄品牌。</p>
+        <div id="sync-bar" class="muted" style="margin:6px 0 10px"></div>
+        <div class="row"><label class="field" style="width:120px">年份<input type="number" id="yr-year" min="2000" max="2100"></label><label class="btn small filebtn">放入鞋款照片<input type="file" id="yr-photo" accept="image/*"></label></div>
+        <div id="yr-cur"></div>
+        <h3>已提取的年度鞋款</h3>
+        <div class="klist" id="yr-list"></div>
+      </div>
+
+      <div class="pane" data-pane="views" hidden>
+        <p class="muted">上傳自己的渲染圖或手繪稿，會取代那一面的自動草圖。</p>
+        <div id="vlist"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet-m" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <header><h3 id="m-title"></h3><button class="btn small" id="m-close">關閉</button></header>
+    <div id="m-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

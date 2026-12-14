@@ -18,11 +18,11 @@
    - `kind`：部位
    - `recipe`：照 `docs/recipe-vocab.md` 的參數語言；畫不出來的寫 `needs_new_module`
    - `_source`：品牌型號與網址（只留在自己的研究檔，不進網頁、不進這個 repo）
-3. **補模組**：彙整 `needs_new_module`，在 `src/app.html` 開發新的畫法，並把新參數補進 `docs/recipe-vocab.md` 與 `tools/add_elements.py` 的白名單。
+3. **補模組**：彙整 `needs_new_module`，在 `src/` 開發新的畫法，並把新參數補進 `docs/recipe-vocab.md` 與 `tools/add_elements.py` 的白名單。
 4. **匯入**：`python3 tools/add_elements.py 新元素.json --era 2027`
    （先加 `--dry-run` 看檢查結果：品牌字、參數合法性、重複）
 5. **打包與檢查**：
-   - `python3 tools/build.py`
+   - `npm run build`
    - `python3 tools/brand_scan.py` 必須 exit 0（會剔除圖片 base64；**先掃完才發佈**）
    - 回歸測試：七類生成、滑桿極值、樣本抽取、原稿換色、PNG／SVG 輸出
 6. **發佈**：把 `dist/製鞋匠.html` 放到你要發佈的地方（例如 GitHub Pages），或直接離線開啟。

@@ -1,0 +1,91 @@
+// 核心層的單元測試：不需要瀏覽器，直接在 Node 執行（npm test）
+import { describe, expect, test } from 'vitest';
+import { hsv2rgb, hx, isHex, lum, rgb2hsv, toHex } from '../../src/core/color.js';
+import { CATS, genStyle } from '../../src/core/data.js';
+import { geo, okProf } from '../../src/core/geometry.js';
+import elements from '../../data/elements.json';
+
+const cats = Object.keys(CATS);
+const seeds = [1, 7, 42, 2027, 99999];
+
+// 把幾何結果裡所有的數字和字串攤平，檢查沒有算壞的值
+function badValues(v, path = '', out = []) {
+  if (typeof v === 'number' && !Number.isFinite(v)) out.push(path);
+  else if (typeof v === 'string' && /NaN|undefined|Infinity/.test(v)) out.push(path);
+  else if (Array.isArray(v)) v.forEach((x, i) => badValues(x, `${path}[${i}]`, out));
+  else if (v && typeof v === 'object') for (const k in v) badValues(v[k], `${path}.${k}`, out);
+  return out;
+}
+
+describe('顏色換算', () => {
+  test('色碼和 RGB 來回轉換不變', () => {
+    for (const c of ['#000000', '#ffffff', '#c8102e', '#1a73e8', '#7f7f7f']) {
+      expect(toHex(...hx(c)).toLowerCase()).toBe(c);
+    }
+  });
+  test('RGB 和 HSV 來回轉換不變', () => {
+    for (const rgb of [
+      [200, 16, 46],
+      [26, 115, 232],
+      [127, 127, 127],
+      [0, 0, 0],
+      [255, 255, 255],
+    ]) {
+      const back = hsv2rgb(...rgb2hsv(...rgb));
+      back.forEach((v, i) => expect(Math.abs(v - rgb[i])).toBeLessThanOrEqual(1));
+    }
+  });
+  test('亮度：白色最亮、黑色最暗', () => {
+    expect(lum('#ffffff')).toBeGreaterThan(lum('#808080'));
+    expect(lum('#808080')).toBeGreaterThan(lum('#000000'));
+  });
+  test('色碼格式檢查', () => {
+    expect(isHex('#a1b2c3')).toBe(true);
+    expect(isHex('a1b2c3')).toBe(false);
+    expect(isHex('#abc')).toBe(false);
+  });
+});
+
+describe('款式生成', () => {
+  test('有七個類別', () => {
+    expect(cats).toEqual(['run', 'trail', 'hike', 'train', 'retro', 'court', 'boot']);
+  });
+  test('同一個類別和種子，生成的款式完全相同', () => {
+    for (const cat of cats) expect(genStyle(cat, 42)).toEqual(genStyle(cat, 42));
+  });
+  test('不同種子生成不同款式', () => {
+    for (const cat of cats) expect(genStyle(cat, 1)).not.toEqual(genStyle(cat, 2));
+  });
+});
+
+describe('鞋型幾何', () => {
+  test.each(cats)('%s：各種子都能算出幾何，沒有算壞的數值', (cat) => {
+    for (const seed of seeds) {
+      const g = geo(genStyle(cat, seed));
+      expect(badValues(g)).toEqual([]);
+    }
+  });
+  test('同一個款式算兩次，結果相同', () => {
+    const st = genStyle('trail', 7);
+    expect(JSON.stringify(geo(st))).toBe(JSON.stringify(geo(st)));
+  });
+});
+
+describe('描出來的輪廓', () => {
+  const traced = elements.filter((e) => e.recipe && e.recipe.prof);
+  test('素材庫裡有描輪廓的參考鞋型', () => {
+    expect(traced.length).toBeGreaterThanOrEqual(3);
+  });
+  test.each(traced.map((e) => [e.id, e]))('%s：輪廓格式正確，套用後能算出幾何', (_id, e) => {
+    expect(okProf(e.recipe.prof)).toBeTruthy();
+    const st = genStyle('run', 7);
+    st.prof = e.recipe.prof;
+    st.f.useProf = true;
+    expect(badValues(geo(st))).toEqual([]);
+  });
+  test('格式不對的輪廓會被擋下', () => {
+    expect(okProf(null)).toBeFalsy();
+    expect(okProf({})).toBeFalsy();
+    expect(okProf({ hx: 20, st: [1, 2], bt: [1], top: [] })).toBeFalsy();
+  });
+});
