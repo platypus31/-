@@ -259,6 +259,204 @@ export function v3Ext(R, rows) {
   return { i0, i1: i1 + 1, len: i1 + 1 - i0, lo: (x) => at(a, x), hi: (x) => at(b, x), b, a };
 }
 // 匯出 glTF：一個零件一個節點（名稱＝零件名＋材料），顏色用該零件的底色；沿鞋殼切出來的片在這裡真的把三角形切掉。長度換成約 29 cm
+// 紙版向量圖：把攤平圖裡每個零件的外形算成向量路徑，輸出 SVG（可以在繪圖軟體裡接著改）。
+// 鞋面類：在攤開後的網格上找出看得到的範圍，取邊界再修圓；鞋底類：由每個斷面的寬度連成外形。
+// 比例以鞋長 MM 毫米換算，是示意用的近似紙版，沒有縫份。
+export function v3Pattern(built, title, MM) {
+  MM = MM || 270;
+  built.prepFlat();
+  const f1 = (n) => Math.round(n * 100) / 100,
+    esc = (t) =>
+      String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let x0 = 1e9,
+    x1 = -1e9,
+    y0 = 1e9,
+    y1 = -1e9,
+    body = '',
+    count = 0;
+  const grow = (x, y) => {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  };
+  const smooth = (pts) => {
+    // 切角修圓兩次（封閉曲線）
+    for (let k = 0; k < 2; k++) {
+      const o = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i],
+          b = pts[(i + 1) % pts.length];
+        o.push(
+          [a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25],
+          [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75],
+        );
+      }
+      pts = o;
+    }
+    return pts;
+  };
+  const toD = (loops, p) =>
+    loops
+      .map((lp) => {
+        let d = '';
+        for (const q of lp) {
+          const X = (q[0] + p[0]) * MM,
+            Y = -(q[1] + p[1]) * MM;
+          grow(X, Y);
+          d += (d ? 'L' : 'M') + f1(X) + ' ' + f1(Y);
+        }
+        return d + 'Z';
+      })
+      .join('');
+  for (const l of built.layers) {
+    if (!l.flat) continue;
+    const ge = l.mesh.geometry,
+      grid = ge && ge.userData.grid;
+    let loops = [];
+    if (grid && l.unfold) {
+      const [N, RM] = grid,
+        F = ge.attributes.fpos.array,
+        P = ge.attributes.p0.array,
+        A = ge.attributes.aw.array,
+        inside = new Uint8Array((N + 1) * RM);
+      for (let s = 0; s <= N; s++) {
+        let ym = -1e9;
+        for (let j = 0; j < RM; j++) ym = Math.max(ym, P[(s * RM + j) * 3 + 1]);
+        for (let j = 0; j < RM; j++) {
+          const i = (s * RM + j) * 3,
+            x = P[i],
+            y = P[i + 1],
+            z = P[i + 2];
+          let ok = !(l.rg && (x < l.rg[0] || x > l.rg[1])) && !(l.test && !l.test(x, y, z));
+          if (ok && l.open) {
+            // 鞋口：和畫面上同一個開口範圍
+            const u = (x - l.open[0]) / (l.open[1] - l.open[0]),
+              top = A[i + 2];
+            if (u > 0 && u < 1 && y > top + (ym - top) * 0.45) {
+              const lim =
+                A[i + 1] * l.open[2] * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 2.4)), 0.42);
+              if (Math.abs(z - A[i]) < lim) ok = false;
+            }
+          }
+          inside[s * RM + j] = ok ? 1 : 0;
+        }
+      }
+      const IN = (s, j) => (s < 0 || s > N || j < 0 || j >= RM ? 0 : inside[s * RM + j]),
+        PT = (s, j) => {
+          const i = (Math.max(0, Math.min(N, s)) * RM + Math.max(0, Math.min(RM - 1, j))) * 3;
+          return [F[i], F[i + 1]];
+        },
+        mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+        segs = new Map(),
+        link = (ka, pa, kb, pb) => {
+          for (const [k, p, o] of [
+            [ka, pa, kb],
+            [kb, pb, ka],
+          ]) {
+            if (!segs.has(k)) segs.set(k, { p, n: [] });
+            segs.get(k).n.push(o);
+          }
+        };
+      // 在每一格的四個角找出內外交界，邊上取中點
+      for (let s = -1; s <= N; s++)
+        for (let j = -1; j < RM; j++) {
+          const a = IN(s, j),
+            b = IN(s + 1, j),
+            c = IN(s + 1, j + 1),
+            d = IN(s, j + 1),
+            e = [];
+          if (a !== b) e.push(['h' + s + ',' + j, mid(PT(s, j), PT(s + 1, j))]);
+          if (b !== c) e.push(['v' + (s + 1) + ',' + j, mid(PT(s + 1, j), PT(s + 1, j + 1))]);
+          if (d !== c) e.push(['h' + s + ',' + (j + 1), mid(PT(s, j + 1), PT(s + 1, j + 1))]);
+          if (a !== d) e.push(['v' + s + ',' + j, mid(PT(s, j), PT(s, j + 1))]);
+          if (e.length === 2) link(e[0][0], e[0][1], e[1][0], e[1][1]);
+          else if (e.length === 4) {
+            link(e[0][0], e[0][1], e[1][0], e[1][1]);
+            link(e[2][0], e[2][1], e[3][0], e[3][1]);
+          }
+        }
+      const seen = new Set();
+      for (const k0 of segs.keys()) {
+        if (seen.has(k0)) continue;
+        const lp = [];
+        let k = k0,
+          prev = null;
+        while (k && !seen.has(k)) {
+          seen.add(k);
+          const nd = segs.get(k);
+          lp.push(nd.p);
+          const nx = nd.n.find((q) => q !== prev && !seen.has(q));
+          prev = k;
+          k = nx;
+        }
+        if (lp.length >= 6) loops.push(smooth(lp));
+      }
+    } else if (grid) {
+      // 鞋底類：每個斷面取最寬的地方，前後連成外形
+      const [N, RM] = grid,
+        Q = ge.attributes.position.array,
+        P = ge.attributes.p0.array,
+        A = ge.attributes.aw.array,
+        up = [],
+        dn = [];
+      for (let s = 0; s <= N; s++) {
+        const i0 = s * RM * 3;
+        if (l.rg && (P[i0] < l.rg[0] || P[i0] > l.rg[1])) continue;
+        let w = 0,
+          ylo = 1e9,
+          yhi = -1e9;
+        for (let j = 0; j < RM; j++) {
+          w = Math.max(w, Math.abs(Q[i0 + j * 3 + 2] - A[i0 + j * 3]));
+          ylo = Math.min(ylo, Q[i0 + j * 3 + 1]);
+          yhi = Math.max(yhi, Q[i0 + j * 3 + 1]);
+        }
+        const zc = A[i0];
+        // 平放的零件看正面（寬度方向）；沒有轉的看側面（高度方向）
+        if (l.flat.slab) {
+          up.push([Q[i0], -(zc - w)]);
+          dn.unshift([Q[i0], -(zc + w)]);
+        } else {
+          up.push([Q[i0], yhi]);
+          dn.unshift([Q[i0], ylo]);
+        }
+      }
+      if (up.length > 2) loops.push(up.concat(dn));
+    }
+    const lab = l.flat.lab,
+      LX = lab[0] * MM,
+      LY = -lab[1] * MM;
+    grow(LX - 30, LY + 6);
+    grow(LX + 30, LY - 6);
+    if (loops.length) {
+      body += `<path id="${esc(l.k || l.key || 'part')}" d="${toD(loops, l.flat.p)}" fill="${l.col || '#ddd'}" fill-rule="evenodd" stroke="#1d1d1d" stroke-width="0.5" stroke-linejoin="round"/>`;
+      count++;
+    } else {
+      // 沒有外形資料的零件（例如鞋帶是一條條繩子）：用虛線框標出位置
+      const [cx, cy] = l.flat.c,
+        [w, h] = l.flat.s,
+        X = (cx - w / 2) * MM,
+        Y = -(cy + h / 2) * MM;
+      grow(X, Y);
+      grow(X + w * MM, Y + h * MM);
+      body += `<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(w * MM)}" height="${f1(h * MM)}" rx="3" fill="none" stroke="#888" stroke-width="0.4" stroke-dasharray="3 2"/>`;
+    }
+    body += `<text x="${f1(LX)}" y="${f1(LY)}" font-size="7" text-anchor="middle" fill="#222">${esc(l.name)}${l.sub ? `<tspan fill="#777" dx="4">${esc(l.sub)}</tspan>` : ''}</text>`;
+  }
+  const pad = 14,
+    W = x1 - x0 + pad * 2,
+    H = y1 - y0 + pad * 2 + 16;
+  return {
+    count,
+    svg:
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(x0 - pad)} ${f1(y0 - pad - 16)} ${f1(W)} ${f1(H)}" width="${f1(W)}mm" height="${f1(H)}mm" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">` +
+      `<rect x="${f1(x0 - pad)}" y="${f1(y0 - pad - 16)}" width="${f1(W)}" height="${f1(H)}" fill="#fff"/>` +
+      `<text x="${f1(x0)}" y="${f1(y0 - pad - 2)}" font-size="9" font-weight="700" fill="#111">${esc(title || '紙版')}</text>` +
+      `<text x="${f1(x1)}" y="${f1(y0 - pad - 2)}" font-size="6" text-anchor="end" fill="#666">示意紙版・以鞋長 ${MM} mm 換算・不含縫份</text>` +
+      body +
+      '</svg>',
+  };
+}
 export function v3Gltf(T, built, parts) {
   const bin = [],
     views = [],
@@ -815,6 +1013,7 @@ gl_FragColor=vec4(c*sh,1.0);}`,
       ge.setAttribute('p0', new T.Float32BufferAttribute(p0, 3));
       ge.setAttribute('aw', new T.Float32BufferAttribute(aw, 3));
       ge.setAttribute('fpos', new T.Float32BufferAttribute(fp, 3));
+      ge.userData.grid = [N, RM]; // 斷面數與每個斷面的點數，匯出紙版時要用
       ge.setIndex(idx);
       ge.computeVertexNormals();
       if (
@@ -1416,9 +1615,13 @@ gl_FragColor=vec4(c*sh,1.0);}`;
             }),
           );
       // 沿鞋殼切出來的片再加一層內壁，看起來有厚度
-      // 鞋面類的每一層都加內壁；泡棉類比較厚
-      if (!d.hard && !d.ring && !d.build)
-        m.add(new T.Mesh(loft(Object.assign({}, d, { sz: (d.sz || 1) - (d.thick || 0.013) })), m.material));
+      // 厚度：鞋面類的每一層從外壁到內壁疊幾層殼，邊緣看起來是實心的（泡棉類比較厚、多疊幾層）
+      if (!d.hard && !d.ring && !d.build) {
+        const th = d.thick || 0.013,
+          n = th > 0.02 ? 5 : 3;
+        for (let i = 1; i <= n; i++)
+          m.add(new T.Mesh(loft(Object.assign({}, d, { sz: (d.sz || 1) - (th * i) / n })), m.material));
+      }
       if (d.after) d.after(m);
       lg.add(m);
       layers.push({
@@ -1565,6 +1768,9 @@ gl_FragColor=vec4(c*sh,1.0);}`;
           rx: it.rx,
           p: [cx - it.k[0], cy - it.k[1], -it.k[2]],
           lab: [cx, y - r.h + lab * 0.55, 0],
+          c: [cx, cy],
+          s: [it.w, it.h],
+          slab: it.rx !== 0,
         };
         x += it.w + pad;
       }
@@ -1602,6 +1808,9 @@ gl_FragColor=vec4(c*sh,1.0);}`;
     g,
     setEx,
     setFlat,
+    prepFlat: () => {
+      if (!flatReady) prepFlat();
+    },
     layers,
     dispose: () => {
       g.traverse((o) => {
@@ -1627,7 +1836,7 @@ export async function open3D(autoEx) {
   openModal(
     '3D 預覽',
     `<div class="v3-wrap"><canvas id="v3-cv"></canvas><div class="v3-lab" id="v3-lab"></div><div class="v3-msg" id="v3-msg">正在把五面圖拼成 3D…</div></div>
-<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small" data-v3="flat" aria-pressed="false">攤平圖</button><button class="btn small" data-v3="gltf" title="把目前畫面上的零件存成 .gltf，可以用 Blender、Rhino 8 或線上 glTF 檢視器打開">匯出 3D 檔</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
+<div class="v3-bar"><button class="btn small" data-v3="q">斜角</button><button class="btn small" data-v3="lat">外側</button><button class="btn small" data-v3="med">內側</button><button class="btn small" data-v3="heel">後跟</button><button class="btn small" data-v3="top">俯視</button><button class="btn small" data-v3="spin" aria-pressed="false">自動旋轉</button><button class="btn small" data-v3="ex" aria-pressed="false">爆炸圖</button><button class="btn small" data-v3="flat" aria-pressed="false">攤平圖</button><button class="btn small" data-v3="pat" title="把每個零件的外形畫成向量圖，可以下載 SVG 在繪圖軟體裡接著改">紙版向量圖</button><button class="btn small" data-v3="gltf" title="把目前畫面上的零件存成 .gltf，可以用 Blender、Rhino 8 或線上 glTF 檢視器打開">匯出 3D 檔</button><button class="btn small primary" data-v3="png">存成 PNG</button><label class="v3-ex">拆開程度<input type="range" id="v3-ex" min="0" max="100" value="0" aria-label="爆炸圖拆開程度"></label></div>
 <p class="muted">拖曳旋轉、滾輪縮放。這是用五面圖輪廓推出來的示意模型，鞋帶、縫線只是貼在表面的圖，細節以平面稿為準。「爆炸圖」會把鞋子由下而上拆成零件：大底、中底（雙色中底會分上下兩層）、中底布、鞋墊、內裡、鞋面，再加上鞋面上每一個有名字的部位（圍條、後跟片、鞋頭片、側飾片、支撐條、鞋眼片、鞋舌、鞋帶等）各自一片，旁邊標出名稱和材料；鞋面和內裡之間另外拆出平常看不到的後跟杯與鞋頭內襯，有開啟的話還有前掌防石墊和推進板；鞋帶是一條條立體的繩子，有齒的大底會長出一顆顆凸塊；中底布、鞋墊和內裡是依鞋型推出來的示意層。${custom ? '你上傳的自己的稿不會套進 3D，這裡用的是打樣台生成的鞋型。' : ''}</p><div id="v3-out"></div>`,
   );
   $('#modal .sheet-m').classList.add('wide');
@@ -1867,6 +2076,23 @@ export async function open3D(autoEx) {
         if (canEx) {
           exT = exT > 0.5 ? 0 : 1;
           flT = 0;
+        }
+        return;
+      }
+      if (k === 'pat' || k === 'patdl') {
+        if (!canEx) return;
+        try {
+          const r = v3Pattern(built, fileBase() + '　紙版');
+          if (k === 'patdl') {
+            if (!(await saveFile(fileBase() + '-紙版.svg', r.svg)) && alive) toast('存不了檔案');
+            else toast('已匯出紙版（.svg）');
+            return;
+          }
+          $('#v3-out').innerHTML =
+            `<div class="row"><b>紙版向量圖</b><button class="btn small primary" data-v3="patdl">下載 SVG</button><span class="muted">共 ${r.count} 個零件的外形。這是向量圖，放大不會糊，可以在 Illustrator 等軟體打開修改。</span></div><div class="v3-pat">${r.svg}</div>`;
+          $('#v3-out').scrollIntoView({ block: 'nearest' });
+        } catch (e) {
+          toast('產生紙版時出錯了');
         }
         return;
       }

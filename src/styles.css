@@ -860,3 +860,17 @@ details summary {
   margin: 6px 0;
   padding-left: 20px;
 }
+
+/* 紙版向量圖 */
+.v3-pat {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  margin-top: 8px;
+  overflow: auto;
+}
+.v3-pat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
