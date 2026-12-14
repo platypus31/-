@@ -205,3 +205,41 @@ describe('零件目錄與構造規則', () => {
     expect(o.assigned).toBe(true);
   });
 });
+
+describe('描輪廓的控制點', () => {
+  test('從鞋型取控制點再存回去，幾何算得出來而且外形接近原本', async () => {
+    const { nodesFromGeo, profFromNodes, PROF_NODES } = await import('../../src/core/profile.js');
+    const st = genStyle('run', 7),
+      g0 = geo(st),
+      nd = nodesFromGeo(g0, 0, PROF_NODES),
+      prof = profFromNodes(nd);
+    expect(okProf(prof)).toBe(true);
+    st.prof = prof;
+    st.f.useProf = true;
+    const g1 = geo(st);
+    expect(badValues(g1)).toEqual([]);
+    for (const x of [100, 200, 300, 400, 500]) expect(Math.abs(g1.ST(x) - g0.ST(x))).toBeLessThan(4);
+  });
+  test('把一個控制點拉高，鞋面上緣在那個位置會變高', async () => {
+    const { nodesFromGeo, profFromNodes, nodeXs, PROF_NODES } = await import('../../src/core/profile.js');
+    const st = genStyle('run', 7),
+      nd = nodesFromGeo(geo(st), 0, PROF_NODES),
+      x = nodeXs('top', 0, PROF_NODES)[6];
+    st.prof = profFromNodes(nd);
+    st.f.useProf = true;
+    const y0 = geo(st).TL(x);
+    nd.top[6] += 30;
+    st.prof = profFromNodes(nd);
+    expect(geo(st).TL(x)).toBeLessThan(y0 - 15); // y 往上是變小
+  });
+  test('鞋底下緣不會高過上緣', async () => {
+    const { profFromNodes } = await import('../../src/core/profile.js');
+    const p = profFromNodes({
+      hx: 0,
+      top: Array(13).fill(120),
+      st: Array(13).fill(30),
+      bt: Array(13).fill(60),
+    });
+    p.bt.forEach((v, i) => expect(v).toBeLessThan(p.st[i]));
+  });
+});

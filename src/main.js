@@ -28,4 +28,5 @@ export * from './render/export.js';
 export * from './ui/modal.js';
 export * from './render/preview-3d.js';
 export * from './ui/bom.js';
+export * from './ui/outline-editor.js';
 export * from './ui/boot.js';
