@@ -4,7 +4,15 @@ import { cl, uid } from '../core/util.js';
 import { CATS, NAMES, PART_ORDER, ROLE, genStyle, kindOf, partsOf, rng } from '../core/data.js';
 import { guessTex, palette } from '../library/libraries.js';
 import { SIDEN, bottomSVG } from '../render/views.js';
-import { TREAD_DEFAULTS, TREAD_RANGE, TREAD_TYPES, randomTread } from '../render/tread-patterns.js';
+import {
+  SIDEWALL_TYPES,
+  TREAD_DEFAULTS,
+  TREAD_RANGE,
+  TREAD_TYPES,
+  TREAD_TYPES_B,
+  randomSidewall,
+  randomTread,
+} from '../render/tread-patterns.js';
 import { colorFn } from '../render/sheet-layout.js';
 import { S, persist } from '../library/storage.js';
 import { renderSheet } from './sheet.js';
@@ -13,6 +21,7 @@ import { toast } from '../main.js';
 
 /* tune pane */
 const TP_TITLE = '大底紋路（參數化）';
+const MS_TITLE = '中底側牆紋路（參數化）';
 let tpGal = []; // 目前列出來給人挑的幾組紋路
 export const TUNE = [
   [
@@ -255,6 +264,21 @@ export const TUNE = [
       ['f', 'tpAngle', '方向（度）', ...TREAD_RANGE.tpAngle],
       ['f', 'tpSeed', '變形種子', ...TREAD_RANGE.tpSeed],
       ['f', 'tpW', '線條粗細', ...TREAD_RANGE.tpW],
+      ['f', 'tpPress', '著地點加粗', ...TREAD_RANGE.tpPress],
+      ['sel', 'tpTypeB', '後跟區紋路', TREAD_TYPES_B],
+      ['f', 'tpSplit', '前後分界位置', ...TREAD_RANGE.tpSplit],
+      ['f', 'tpPitchB', '後跟區線距', ...TREAD_RANGE.tpPitchB],
+    ],
+  ],
+  [
+    MS_TITLE,
+    [
+      ['sel', 'msTex', '紋路類型', SIDEWALL_TYPES],
+      ['f', 'msPitch', '線距（越小越密）', ...TREAD_RANGE.msPitch],
+      ['f', 'msAmp', '起伏幅度', ...TREAD_RANGE.msAmp],
+      ['f', 'msFreq', '起伏頻率', ...TREAD_RANGE.msFreq],
+      ['f', 'msW', '線條粗細', ...TREAD_RANGE.msW],
+      ['f', 'msPress', '後跟加粗', ...TREAD_RANGE.msPress],
     ],
   ],
   [
@@ -298,7 +322,9 @@ export function renderTunePane() {
             v = tuneVal(k, key);
           return `<label class="trow"><span>${label}</span><input type="range" data-tk="${k}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${v}"><input type="number" data-tk="${k}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${fmtV(v, step)}" aria-label="${label}數值"></label>`;
         })
-        .join('')}${title === TP_TITLE ? tpExtra() : ''}</div>`,
+        .join(
+          '',
+        )}${title === TP_TITLE ? tpExtra() : title === MS_TITLE ? '<div class="row"><button class="btn small" data-tp="ms">隨機換一組側牆紋路</button></div><p class="muted">畫在側面圖的中底上，3D 預覽的中底也會跟著換。</p>' : ''}</div>`,
   ).join('');
 }
 export let tuneRaf = 0;
@@ -408,6 +434,7 @@ $('#tune').addEventListener('click', (e) => {
   if (!b) return;
   const R = rng(Date.now() % 2147483647);
   if (b.dataset.tpPick) Object.assign(S.style.f, tpGal[+b.dataset.tpPick]);
+  else if (b.dataset.tp === 'ms') Object.assign(S.style.f, randomSidewall(R));
   else if (b.dataset.tp === 'rand') Object.assign(S.style.f, randomTread(R));
   else {
     // 「同類型」沿用目前的類型，只變參數；否則六組盡量是不同類型

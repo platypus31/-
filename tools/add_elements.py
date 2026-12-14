@@ -10,9 +10,11 @@ KINDS={'sole','upper','heel','toe','lacing','material','color','silhouette'}
 PKEYS={'sh':(14,70),'sf':(12,60),'ts':(0,34),'H':(60,230),'dip':(0,40),'ot':(0,20),'lug':(0,12),'toeH':(28,66),'vampH':(44,100),'hr':(0,24)}
 FENUM={'toe':{'cap','wing','bumper','none'},'heel':{'low','high','none'},'heelTab':{'tab','loop','fin'},
  'side':{'stripe','bands','swoop','wave','dwave','bolt','chevron','fan','arc','shard','lattice','window','wing','split','dots','heelwrap','none'},
- 'lacing':{'std','speed','dial','zip','none'},'tread':{'flex','chevron','block','waffle','herring','hex'},'mudR':{'full','front','rear'},'last':{'std','round','square','point'},'closure':{'none','derby','oxford'},'sideGrad':{'none','fade','two','dark'},'midGrad':{'none','fade','two','tri'}}
+ 'lacing':{'std','speed','dial','zip','none'},'tread':{'flex','chevron','block','waffle','herring','hex'},'mudR':{'full','front','rear'},'last':{'std','round','square','point'},'closure':{'none','derby','oxford'},'sideGrad':{'none','fade','two','dark'},'midGrad':{'none','fade','two','tri'},
+ 'tpType':{'rings', 'ripple', 'lattice', 'zigzag', 'studs', 'wave', 'none', 'flow'},'tpTypeB':{'rings', 'ripple', 'lattice', 'zigzag', 'studs', 'wave', 'flow', 'same'},'msTex':{'ribs', 'dots', 'lattice', 'zigzag', 'wave', 'none', 'flow'}}  # 參數化紋路：與 src/render/tread-patterns.js 同步
 FBOOL={'shield','tab','bridge','midDots','mud','saddle','clip','sock','perf','plate','airWin','cables','pods','swallow','wavePlate','saw','foxing','reflect','pocket','crash','foldTongue','strap','tabi','wideToe','split','cup','facet','rocker','halftone','stripes','brogue','moc','penny','kiltie','monk','dring','boat360','welt','gillie','laceFlat','jute','stack'}
 FNUM={'cage':(0,6),'flow':(0,5),'sideLayers':(0,4),'sockH':(8,40),'eyelets':(3,11)}
+FNUM.update({'tpPitch': (6, 30), 'tpAmp': (0, 40), 'tpFreq': (0.02, 0.2), 'tpWarp': (0, 1), 'tpAngle': (-45, 45), 'tpSeed': (1, 999), 'tpW': (0.6, 8), 'tpPress': (0, 1), 'tpSplit': (200, 470), 'tpPitchB': (6, 30), 'msPitch': (3, 16), 'msAmp': (0, 10), 'msFreq': (0.03, 0.4), 'msW': (0.3, 4), 'msPress': (0, 1)})  # 參數化紋路的數值範圍：與 src/render/tread-patterns.js 的 TREAD_RANGE 同步
 PARTS={'upper','tongue','toe','side','heel','mud','midsole','midsole2','outsole','lining','collar','eyestay','laces','tab','accent','strap','gore','cage','saddle','clip'}
 TEX={'knit','mesh','suede','nylon','leather','tpu','eva','rubber','metal','pellet','wool','jute'}
 def check_recipe(r):

@@ -4629,5 +4629,437 @@
     ]
    }
   }
+ },
+ {
+  "id": "el219",
+  "ids": [
+   "el219"
+  ],
+  "name": "人字紋波浪大底",
+  "desc": "【大底層】球場鞋最常見的抓地紋：整片連續的鋸齒波，急停和側向移動時每一道邊緣都咬地。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "zigzag",
+    "tpPitch": 9,
+    "tpAmp": 10,
+    "tpFreq": 0.09,
+    "tpWarp": 0,
+    "tpAngle": 0,
+    "tpW": 3,
+    "tpPress": 0,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "人字紋橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el220",
+  "ids": [
+   "el220"
+  ],
+  "name": "同心圓軸心大底",
+  "desc": "【大底層】以前掌著地點為圓心的同心圓，轉身時腳掌可以順著圓心旋轉；後跟另有一組圓。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "rings",
+    "tpPitch": 10,
+    "tpAmp": 0,
+    "tpWarp": 0.04,
+    "tpAngle": 0,
+    "tpW": 3,
+    "tpPress": 0.45,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "同心圓軸心橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el221",
+  "ids": [
+   "el221"
+  ],
+  "name": "等高線地形大底",
+  "desc": "【大底層】像地形圖的不規則等高線，由著地壓力分佈變形而來，線條在前掌和後跟最密。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "rings",
+    "tpPitch": 9,
+    "tpAmp": 22,
+    "tpFreq": 0.08,
+    "tpWarp": 0.8,
+    "tpSeed": 41,
+    "tpW": 2.6,
+    "tpPress": 0.3,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "等高線紋橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el222",
+  "ids": [
+   "el222"
+  ],
+  "name": "橫向彎折溝大底",
+  "desc": "【大底層】一道道橫向的淺波溝，讓鞋底順著腳掌彎折；路跑鞋的基本做法。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "wave",
+    "tpPitch": 16,
+    "tpAmp": 3,
+    "tpFreq": 0.05,
+    "tpWarp": 0,
+    "tpAngle": 0,
+    "tpW": 4.2,
+    "tpPress": 0,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "橫向彎折溝橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el223",
+  "ids": [
+   "el223"
+  ],
+  "name": "流線導水溝大底",
+  "desc": "【大底層】沿鞋長方向流動的曲線溝槽，把水往兩端帶走；線條繞著著地點彎曲。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "flow",
+    "tpPitch": 11,
+    "tpAmp": 12,
+    "tpWarp": 0.5,
+    "tpSeed": 7,
+    "tpAngle": 0,
+    "tpW": 3,
+    "tpPress": 0.2,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "流線導水溝橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el224",
+  "ids": [
+   "el224"
+  ],
+  "name": "鋸齒流動彈性溝大底",
+  "desc": "【大底層】鋸齒波經過變形後像水流一樣起伏，溝槽深淺不一，踩下去各方向都能展開。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "zigzag",
+    "tpPitch": 12,
+    "tpAmp": 15,
+    "tpFreq": 0.06,
+    "tpWarp": 0.6,
+    "tpSeed": 23,
+    "tpAngle": 0,
+    "tpW": 3.4,
+    "tpPress": 0.5,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "鋸齒流動紋發泡大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el225",
+  "ids": [
+   "el225"
+  ],
+  "name": "流線格柵大底",
+  "desc": "【大底層】流線之間加上短橫格，形成順著流向彎曲的梯狀格柵，輕量又保有抓地邊緣。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "lattice",
+    "tpPitch": 13,
+    "tpAmp": 14,
+    "tpWarp": 0.6,
+    "tpSeed": 88,
+    "tpAngle": 0,
+    "tpW": 2.6,
+    "tpPress": 0.25,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "流線格柵橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el226",
+  "ids": [
+   "el226"
+  ],
+  "name": "壓力分佈顆粒大底",
+  "desc": "【大底層】圓形顆粒的大小跟著著地壓力變化：前掌和後跟的顆粒最大，足弓最小。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "studs",
+    "tpPitch": 10,
+    "tpAmp": 22,
+    "tpWarp": 0.25,
+    "tpSeed": 5,
+    "tpAngle": 0,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "變徑顆粒橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el227",
+  "ids": [
+   "el227"
+  ],
+  "name": "干涉波紋大底",
+  "desc": "【大底層】前掌與後跟兩組波紋互相干涉，交會處形成菱形節點，視覺辨識度高。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "ripple",
+    "tpPitch": 10,
+    "tpAmp": 16,
+    "tpFreq": 0.09,
+    "tpWarp": 0.2,
+    "tpSeed": 12,
+    "tpW": 2.6,
+    "tpPress": 0.2,
+    "tpTypeB": "same"
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "干涉波紋橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el228",
+  "ids": [
+   "el228"
+  ],
+  "name": "前掌同心圓後跟人字紋分區大底",
+  "desc": "【大底層】前掌用同心圓方便轉身，後跟用人字紋負責煞停，兩區各司其職。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "rings",
+    "tpPitch": 10,
+    "tpAmp": 9,
+    "tpWarp": 0.05,
+    "tpW": 3,
+    "tpPress": 0.4,
+    "tpTypeB": "zigzag",
+    "tpSplit": 330,
+    "tpPitchB": 9,
+    "tpFreq": 0.1
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "分區紋路橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el229",
+  "ids": [
+   "el229"
+  ],
+  "name": "前掌顆粒後跟橫溝分區大底",
+  "desc": "【大底層】前掌用變徑顆粒增加抓地，後跟用橫向溝槽吸收落地衝擊。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "tpType": "studs",
+    "tpPitch": 10,
+    "tpAmp": 20,
+    "tpWarp": 0.2,
+    "tpTypeB": "wave",
+    "tpSplit": 350,
+    "tpPitchB": 14,
+    "tpW": 3.6
+   },
+   "tex": {
+    "outsole": [
+     "rubber",
+     "分區紋路橡膠大底"
+    ]
+   }
+  }
+ },
+ {
+  "id": "el230",
+  "ids": [
+   "el230"
+  ],
+  "name": "橫向肋條中底側牆",
+  "desc": "【中底層】側牆上一道道平行肋條，順著鞋底弧度走，受壓時像風箱一樣收合。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "ribs",
+    "msPitch": 5,
+    "msAmp": 0,
+    "msW": 1.1,
+    "msPress": 0.3
+   }
+  }
+ },
+ {
+  "id": "el231",
+  "ids": [
+   "el231"
+  ],
+  "name": "波浪紋中底側牆",
+  "desc": "【中底層】側牆刻出連續波浪，波峰波谷交錯，讓厚中底看起來輕、壓縮時有導向。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "wave",
+    "msPitch": 6,
+    "msAmp": 2.6,
+    "msFreq": 0.11,
+    "msW": 1.1,
+    "msPress": 0.4
+   }
+  }
+ },
+ {
+  "id": "el232",
+  "ids": [
+   "el232"
+  ],
+  "name": "鋸齒紋中底側牆",
+  "desc": "【中底層】側牆的鋸齒折線，角度銳利，常見於強調回彈的厚底跑鞋。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "zigzag",
+    "msPitch": 7,
+    "msAmp": 3,
+    "msFreq": 0.1,
+    "msW": 1.2,
+    "msPress": 0.3
+   }
+  }
+ },
+ {
+  "id": "el233",
+  "ids": [
+   "el233"
+  ],
+  "name": "斜向格柵中底側牆",
+  "desc": "【中底層】肋條加上斜向支柱，形成像桁架的格柵，視覺上表達支撐與穩定。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "lattice",
+    "msPitch": 6.5,
+    "msAmp": 0,
+    "msW": 1,
+    "msPress": 0.2
+   }
+  }
+ },
+ {
+  "id": "el234",
+  "ids": [
+   "el234"
+  ],
+  "name": "流線雕刻中底側牆",
+  "desc": "【中底層】不規則的流動線條，像被水或風刻出來的紋理，每一道疏密都不同。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "flow",
+    "msPitch": 5,
+    "msAmp": 4,
+    "msW": 1,
+    "msPress": 0.5,
+    "tpSeed": 31
+   }
+  }
+ },
+ {
+  "id": "el235",
+  "ids": [
+   "el235"
+  ],
+  "name": "漸變顆粒中底側牆",
+  "desc": "【中底層】側牆佈滿顆粒，後跟最大、往鞋頭逐漸變小，表現緩震由後往前遞減。",
+  "kind": "sole",
+  "era": "classic",
+  "recipe": {
+   "f": {
+    "msTex": "dots",
+    "msPitch": 6,
+    "msPress": 0.8
+   }
+  }
  }
 ]

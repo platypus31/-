@@ -4,7 +4,7 @@ import { lum, shade } from '../core/color.js';
 import { AIFLAT, V3DARK } from './swatches.js';
 import { CATS, partsOf } from '../core/data.js';
 import { geo } from '../core/geometry.js';
-import { treadSVG } from './tread-patterns.js';
+import { sidewallMask, sidewallSVG, treadSVG } from './tread-patterns.js';
 
 /* ---------- view renderers ---------- */
 export const TEXP = ['knit', 'mesh', 'suede', 'nylon', 'eva', 'pellet', 'wool', 'jute'];
@@ -171,6 +171,12 @@ export function sideFx(d, c, tex, pre, f, pop) {
     s += `<pattern id="${pre}ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.9" fill="${dc}"/></pattern><linearGradient id="${pre}hg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#000"/></linearGradient><mask id="${pre}hm"><path d="${d}" fill="url(#${pre}hg)"/></mask><path d="${d}" fill="url(#${pre}ht)" mask="url(#${pre}hm)"/>`;
   }
   return s;
+}
+// 中底側牆紋路：裁到中底外形內，顏色取中底色的深淺色
+export function sidewall(f, g, c, pre) {
+  const tex = sidewallSVG(f, g.ST, g.BT, lum(c) > 0.45 ? shade(c, -0.38) : shade(c, 0.45));
+  if (!tex) return '';
+  return `<defs><clipPath id="${pre}mw"><path d="${g.soleD}"/></clipPath>${sidewallMask(pre + 'mwm')}</defs><g clip-path="url(#${pre}mw)">${tex.replace('url(#MSMASK)', `url(#${pre}mwm)`)}</g>`;
 }
 export function midFx(d, c, pop, f, pre) {
   // 中底漸層與網點：後跟帶點綴色、往前掌淡出；網點疏密跟著漸層走
@@ -417,7 +423,7 @@ export function sideSVG(st, col, pre, bow) {
     );
   }
   L.push(
-    `<g id="${pre}_midsole">${partFill(g.soleD, col('midsole'), f.jute ? 'jute' : T('midsole'), pre)}${g.juteL ? `<path d="${g.juteL}" fill="none" stroke="${shade(col('midsole'), -0.4)}" stroke-opacity=".55" stroke-width=".9"/>` : ''}${midFx(g.soleD, col('midsole'), pop, f, pre)}<path d="${g.soleD}" fill="none" ${OO}/></g>`,
+    `<g id="${pre}_midsole">${partFill(g.soleD, col('midsole'), f.jute ? 'jute' : T('midsole'), pre)}${g.juteL ? `<path d="${g.juteL}" fill="none" stroke="${shade(col('midsole'), -0.4)}" stroke-opacity=".55" stroke-width=".9"/>` : ''}${midFx(g.soleD, col('midsole'), pop, f, pre)}${sidewall(f, g, col('midsole'), pre)}<path d="${g.soleD}" fill="none" ${OO}/></g>`,
   );
   if (g.weltD)
     L.push(
@@ -658,7 +664,7 @@ export function bottomSVG(st, col, pre) {
     oc = col('outsole'),
     tc = lum(oc) > 0.4 ? shade(oc, -0.28) : shade(oc, 0.28);
   const arch = ['run', 'trail', 'hike', 'train'].includes(st.cat);
-  const tp = treadSVG(f, tc); // 參數化紋路；沒設定就用基本紋路
+  const tp = treadSVG(f, tc, pre); // 參數化紋路；沒設定就用基本紋路
   return `<defs>${tp ? `<clipPath id="${pre}tc"><path d="${OUTL}"/></clipPath>` : treadDefs(pre, f.tread, tc)}</defs><g transform="translate(300 0) scale(-1 1)"><path d="${OUTL}" transform="${RIM}" fill="${col('midsole')}" ${OO}/><path d="${OUTL}" fill="${oc}" ${O}/>${tp ? `<g clip-path="url(#${pre}tc)">${tp}</g>` : `<path d="${OUTL}" fill="url(#${pre}tp)"/>`}${arch ? `<path d="${ARCH}" fill="${col('midsole')}" ${O}/>` : ''}${f.tabi ? `<path d="M110 22L124 22L119 116Q117 120 115 116Z" fill="#fff" stroke="#141414" stroke-width="1.6"/>` : ''}${f.tread === 'herring' ? `<circle cx="138" cy="150" r="28" fill="none" stroke="${tc}" stroke-width="3"/><circle cx="138" cy="150" r="15" fill="none" stroke="${tc}" stroke-width="3"/>` : ''}<path d="${OUTL}" fill="none" ${O}/></g>`;
 }
 export function heelGeo(st) {

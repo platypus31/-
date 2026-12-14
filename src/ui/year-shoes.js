@@ -1,4 +1,5 @@
 // 年度鞋款
+import { SIDEWALL_TYPES, TREAD_RANGE, TREAD_TYPES, TREAD_TYPES_B } from '../render/tread-patterns.js';
 import { $ } from './dom.js';
 import { cl, clone, esc, uid } from '../core/util.js';
 import { dE, isHex, toHex } from '../core/color.js';
@@ -335,7 +336,11 @@ export const RV = {
     last: ['std', 'round', 'square', 'point'],
     closure: ['none', 'derby', 'oxford'],
     midGrad: ['none', 'fade', 'two', 'tri'],
+    tpType: TREAD_TYPES.map((t) => t[0]),
+    tpTypeB: TREAD_TYPES_B.map((t) => t[0]),
+    msTex: SIDEWALL_TYPES.map((t) => t[0]),
   },
+  fn: TREAD_RANGE, // 參數化紋路的數值範圍
   fb: [
     'shield',
     'bridge',
@@ -443,6 +448,8 @@ export function sanitizeRecipe(r) {
     if (typeof (r.p || {})[k] === 'number') o.p[k] = cl(r.p[k], a, b);
   for (const [k, vals] of Object.entries(RV.fe)) if (vals.includes((r.f || {})[k])) o.f[k] = r.f[k];
   for (const k of RV.fb) if (typeof (r.f || {})[k] === 'boolean') o.f[k] = r.f[k];
+  for (const [k, [a, b]] of Object.entries(RV.fn))
+    if (typeof (r.f || {})[k] === 'number') o.f[k] = cl(r.f[k], a, b);
   if (typeof (r.f || {}).cage === 'number') o.f.cage = Math.round(cl(r.f.cage, 0, 6));
   for (const part of RV.parts) {
     const v = (r.tex || {})[part];

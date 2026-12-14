@@ -34,3 +34,19 @@ st 鞋底上緣、bt 鞋底下緣（這兩條從鞋底最後端量到鞋尖）�
 
 ## 元素資料格式（data/elements.json 每筆）
 {"id":"elNNN","name":"通用名稱","kind":"sole|upper|heel|toe|lacing|material|color|silhouette","desc":"說明","era":"classic｜brand｜西元年（如 2026）","recipe":{…}或省略}
+
+## 參數化紋路（大底與中底側牆）
+
+定義在 `src/render/tread-patterns.js`，範圍要和 `tools/add_elements.py` 的 `FENUM`／`FNUM` 同步。
+
+大底（畫在 BOTTOM 圖）：
+
+- `tpType`: none|zigzag|wave|flow|rings|ripple|lattice|studs（none 表示用上面的基本 `tread`）
+- `tpPitch` 6–30 線距 ｜ `tpAmp` 0–40 起伏幅度 ｜ `tpFreq` 0.02–0.2 起伏頻率 ｜ `tpWarp` 0–1 變形強度
+- `tpAngle` -45–45 方向 ｜ `tpSeed` 1–999 變形種子 ｜ `tpW` 0.6–8 線條粗細 ｜ `tpPress` 0–1 著地點加粗
+- 分區：`tpTypeB`: same|（同上各類型）後跟區紋路 ｜ `tpSplit` 200–470 分界位置 ｜ `tpPitchB` 6–30 後跟區線距
+
+中底側牆（畫在側面圖）：
+
+- `msTex`: none|ribs|wave|zigzag|lattice|flow|dots
+- `msPitch` 3–16 ｜ `msAmp` 0–10 ｜ `msFreq` 0.03–0.4 ｜ `msW` 0.3–4 線條粗細 ｜ `msPress` 0–1 後跟加粗

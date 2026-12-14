@@ -143,7 +143,7 @@ describe('參數化大底紋路', () => {
     const { treadParams } = await import('../../src/render/tread-patterns.js');
     const p = treadParams({ tpType: 'wave', tpPitch: 0.001, tpW: 999, tpAmp: 'x' });
     expect(p.tpPitch).toBe(6);
-    expect(p.tpW).toBe(6);
+    expect(p.tpW).toBe(8);
     expect(p.tpAmp).toBe(14);
   });
 });

@@ -14,6 +14,18 @@ export const TREAD_TYPES = [
   ['lattice', '流線格柵'],
   ['studs', '變徑顆粒'],
 ];
+// 後跟區可以另外選一種紋路；same 表示整個鞋底同一種
+export const TREAD_TYPES_B = [['same', '同前掌'], ...TREAD_TYPES.slice(1)];
+// 中底側牆（側面圖）的紋路
+export const SIDEWALL_TYPES = [
+  ['none', '無'],
+  ['ribs', '橫向肋條'],
+  ['wave', '波浪'],
+  ['zigzag', '鋸齒'],
+  ['lattice', '格柵'],
+  ['flow', '流線'],
+  ['dots', '漸變顆粒'],
+];
 export const TREAD_DEFAULTS = {
   tpType: 'none',
   tpPitch: 12,
@@ -23,6 +35,16 @@ export const TREAD_DEFAULTS = {
   tpAngle: 0,
   tpSeed: 1,
   tpW: 3,
+  tpPress: 0,
+  tpTypeB: 'same',
+  tpSplit: 330,
+  tpPitchB: 12,
+  msTex: 'none',
+  msPitch: 6,
+  msAmp: 2.5,
+  msFreq: 0.12,
+  msW: 1.1,
+  msPress: 0,
 };
 // 各參數的範圍：[最小, 最大, 間距]
 export const TREAD_RANGE = {
@@ -32,8 +54,17 @@ export const TREAD_RANGE = {
   tpWarp: [0, 1, 0.02],
   tpAngle: [-45, 45, 1],
   tpSeed: [1, 999, 1],
-  tpW: [1, 6, 0.1],
+  tpW: [0.6, 8, 0.1],
+  tpPress: [0, 1, 0.02], // 著地點加粗的程度
+  tpSplit: [200, 470, 2], // 前掌和後跟紋路的分界位置
+  tpPitchB: [6, 30, 0.5],
+  msPitch: [3, 16, 0.25],
+  msAmp: [0, 10, 0.1],
+  msFreq: [0.03, 0.4, 0.005],
+  msW: [0.3, 4, 0.05],
+  msPress: [0, 1, 0.02], // 後跟到前掌線條由粗到細的程度
 };
+const ENUMS = { tpType: TREAD_TYPES, tpTypeB: TREAD_TYPES_B, msTex: SIDEWALL_TYPES };
 
 const X0 = 36,
   X1 = 264,
@@ -50,7 +81,7 @@ const num = (v, d) => (Number.isFinite(+v) ? +v : d);
 export function treadParams(f) {
   const p = {};
   for (const k in TREAD_DEFAULTS) {
-    if (k === 'tpType') p[k] = TREAD_TYPES.some((t) => t[0] === f[k]) ? f[k] : 'none';
+    if (ENUMS[k]) p[k] = ENUMS[k].some((t) => t[0] === f[k]) ? f[k] : TREAD_DEFAULTS[k];
     else {
       const [lo, hi] = TREAD_RANGE[k];
       p[k] = Math.max(lo, Math.min(hi, num(f[k], TREAD_DEFAULTS[k])));
@@ -239,11 +270,8 @@ function studs(p) {
 }
 
 const cache = new Map();
-// 回傳紋路的 SVG（還沒裁到鞋底外形內，由呼叫的地方裁切）；tpType 是 none 時回傳空字串
-export function treadSVG(f, color) {
-  const p = treadParams(f);
-  if (p.tpType === 'none') return '';
-  const key = JSON.stringify(p);
+function geomOf(p) {
+  const key = [p.tpType, p.tpPitch, p.tpAmp, p.tpFreq, p.tpWarp, p.tpAngle, p.tpSeed].join('|');
   let g = cache.get(key);
   if (!g) {
     if (p.tpType === 'studs') g = { dots: studs(p) };
@@ -251,17 +279,114 @@ export function treadSVG(f, color) {
       const fd = fieldOf(p);
       g = { main: contours(fd.F[0], fd.F[1], 4), sub: fd.G ? contours(fd.G[0], fd.G[1], 4) : '' };
     }
-    if (cache.size > 40) cache.clear();
+    if (cache.size > 60) cache.clear();
     cache.set(key, g);
   }
+  return g;
+}
+// 一個區域的紋路。press > 0 時，著地中心附近再疊一層較粗的線（用遮罩淡出），其他地方變細
+function layer(p, color, maskId) {
+  const g = geomOf(p),
+    k = p.tpPress;
   if (g.dots) return `<path d="${g.dots}" fill="${color}"/>`;
+  const line = (d, w, extra) =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${extra || ''}/>`;
+  let s = g.sub ? line(g.sub, p.tpW * 0.45 * (1 - 0.3 * k), ' opacity="0.8"') : '';
+  s += line(g.main, p.tpW * (1 - 0.5 * k));
+  if (k > 0.01) s += line(g.main, p.tpW * (1 + 1.3 * k), ` mask="url(#${maskId})"`);
+  return s;
+}
+// 回傳紋路的 SVG（還沒裁到鞋底外形內，由呼叫的地方裁切）；tpType 是 none 時回傳空字串
+// pre：這張圖的 id 前綴，分區和加粗要用到裁切與遮罩
+export function treadSVG(f, color, pre) {
+  const p = treadParams(f);
+  if (p.tpType === 'none') return '';
+  pre = pre || 'tp';
+  const split = p.tpTypeB !== 'same',
+    y = p.tpSplit;
+  let defs = '';
+  if (p.tpPress > 0.01) {
+    const rg = (id, c, r) =>
+      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${c[0]}" cy="${c[1]}" r="${r}"><stop offset="0.25" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+    defs +=
+      rg(pre + 'pg1', BALL, 96) +
+      rg(pre + 'pg2', HEEL, 78) +
+      `<mask id="${pre}pm" maskUnits="userSpaceOnUse" x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="#000"/><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="url(#${pre}pg1)"/><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="url(#${pre}pg2)"/></mask>`;
+  }
+  if (!split) return (defs ? `<defs>${defs}</defs>` : '') + layer(p, color, pre + 'pm');
+  // 分區：分界線帶一點弧度，前掌在上、後跟在下
+  const edge = `M${X0} ${y + 10}Q${CX} ${y - 14} ${X1} ${y + 10}`;
+  defs +=
+    `<clipPath id="${pre}za"><path d="${edge}V${Y0}H${X0}Z"/></clipPath>` +
+    `<clipPath id="${pre}zb"><path d="${edge}V${Y1}H${X0}Z"/></clipPath>`;
+  const rear = Object.assign({}, p, { tpType: p.tpTypeB, tpPitch: p.tpPitchB, tpSeed: p.tpSeed + 17 });
   return (
-    (g.sub
-      ? `<path d="${g.sub}" fill="none" stroke="${color}" stroke-width="${f1(p.tpW * 0.45)}" stroke-linecap="round" opacity="0.8"/>`
-      : '') +
-    `<path d="${g.main}" fill="none" stroke="${color}" stroke-width="${f1(p.tpW)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    `<defs>${defs}</defs><g clip-path="url(#${pre}za)">${layer(p, color, pre + 'pm')}</g>` +
+    `<g clip-path="url(#${pre}zb)">${layer(rear, color, pre + 'pm')}</g>` +
+    `<path d="${edge}" fill="none" stroke="${color}" stroke-width="${f1(p.tpW * 0.8)}"/>`
   );
 }
+
+// 中底側牆紋路（側面圖的座標：後跟 x=58、鞋頭 x=558）。
+// top(x)、bottom(x)：鞋底上緣、下緣的高度；回傳還沒裁切的線條，由呼叫的地方裁到中底外形內
+export function sidewallSVG(f, top, bottom, color) {
+  const p = treadParams(f);
+  if (p.msTex === 'none' || typeof top !== 'function' || typeof bottom !== 'function') return '';
+  const XA = 50,
+    XB = 566,
+    n = noiseOf(p.tpSeed + 5),
+    A = p.msAmp,
+    fq = p.msFreq,
+    k = p.msPress,
+    xs = [];
+  for (let x = XA; x <= XB; x += 3) xs.push(x);
+  let thick = 0;
+  for (const x of xs) thick = Math.max(thick, bottom(x) - top(x));
+  if (!(thick > 0)) return '';
+  const rows = Math.min(60, Math.ceil(thick / p.msPitch) + 3);
+  const shape =
+    p.msTex === 'wave'
+      ? (x, i) => A * Math.sin(x * fq + i * 0.9)
+      : p.msTex === 'zigzag'
+        ? (x, i) => A * tri(x * fq * 1.6 + i * Math.PI)
+        : p.msTex === 'flow'
+          ? (x, i) => A * 2.2 * n(x * 1.6, i * 40, 0.7)
+          : () => 0;
+  if (p.msTex === 'dots') {
+    let d = '';
+    for (let i = 0; i < rows; i++)
+      for (let x = XA + (i & 1 ? p.msPitch * 0.6 : 0); x <= XB; x += p.msPitch * 1.2) {
+        const y = top(x) + (i + 0.6) * p.msPitch;
+        if (y > bottom(x) + 2) continue;
+        // 後跟的顆粒大、往鞋頭變小
+        const r = p.msPitch * (0.16 + 0.26 * (1 - k * ((x - XA) / (XB - XA))));
+        d += `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(r * 2)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-r * 2)} 0Z`;
+      }
+    return `<path d="${d}" fill="${color}" opacity="0.75"/>`;
+  }
+  let d = '';
+  for (let i = 0; i < rows; i++) {
+    let seg = '';
+    for (const x of xs) {
+      const y = top(x) + (i + 0.5) * p.msPitch + shape(x, i);
+      seg += (seg ? 'L' : 'M') + f1(x) + ' ' + f1(y);
+    }
+    d += seg;
+  }
+  let ticks = '';
+  if (p.msTex === 'lattice')
+    for (let x = XA; x <= XB; x += p.msPitch * 1.5)
+      ticks += `M${f1(x)} ${f1(top(x))}L${f1(x + thick * 0.35)} ${f1(bottom(x) + 2)}`;
+  const line = (dd, w, extra) =>
+    `<path d="${dd}" fill="none" stroke="${color}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"${extra || ''}/>`;
+  // 粗細：msPress > 0 時後跟粗、鞋頭細，用兩層疊出來（上層用漸層遮罩淡出）
+  let s = line(d + ticks, p.msW * (1 - 0.5 * k));
+  if (k > 0.01) s += line(d, p.msW * (1 + 1.2 * k), ' mask="url(#MSMASK)"');
+  return s;
+}
+// 側牆加粗用的遮罩（後跟不透明、往鞋頭淡出）
+export const sidewallMask = (id) =>
+  `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="420" y2="0"><stop offset="0.1" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="40" y="-40" width="540" height="360"><rect x="40" y="-40" width="540" height="360" fill="url(#${id}g)"/></mask>`;
 
 // 隨機產生一組紋路參數（R 是 0–1 的亂數函式）
 export function randomTread(R, type) {
@@ -280,5 +405,18 @@ export function randomTread(R, type) {
     tpAngle: Math.round((R() - 0.5) * 50),
     tpSeed: pick('tpSeed'),
     tpW: +(t === 'lattice' ? 2 + R() * 1.5 : 2.2 + R() * 2.6).toFixed(1),
+  };
+}
+
+// 隨機產生一組中底側牆紋路參數
+export function randomSidewall(R, type) {
+  const types = SIDEWALL_TYPES.map((t) => t[0]).filter((t) => t !== 'none');
+  return {
+    msTex: type || types[Math.floor(R() * types.length)],
+    msPitch: +(4 + R() * 7).toFixed(2),
+    msAmp: +(1 + R() * 5).toFixed(1),
+    msFreq: +(0.06 + R() * 0.2).toFixed(3),
+    msW: +(0.7 + R() * 1.3).toFixed(2),
+    msPress: +(R() * 0.8).toFixed(2),
   };
 }
