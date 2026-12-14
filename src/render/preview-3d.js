@@ -735,6 +735,8 @@ gl_FragColor=vec4(c*sh,1.0);}`,
         p0 = [],
         aw = [],
         idx = [],
+        fp = [], // 攤開成紙版後的位置
+        unfold = !d.hard && !d.ring,
         sx = d.sx || 1,
         sz = d.sz || 1;
       let RM = 0;
@@ -757,8 +759,18 @@ gl_FragColor=vec4(c*sh,1.0);}`,
           for (const [y, z] of d.ring(q, a, b)) ring.push([q.x, y, q.zc + z]);
         }
         RM = ring.length;
+        // 紙版：沿斷面量弧長，以鞋背中線為中心攤開（外側在下、內側在上）
+        const arc = [0];
+        for (let j = 1; j < ring.length; j++)
+          arc.push(arc[j - 1] + Math.hypot(ring[j][1] - ring[j - 1][1], (ring[j][2] - ring[j - 1][2]) * sz));
+        const mid = (arc[Math.floor(RM / 2) - 1] + arc[Math.floor(RM / 2)]) / 2;
+        ring.forEach((r, j) => {
+          r[3] = arc[j] - mid;
+        });
         for (const r of ring) {
           aw.push(q.zc, q.W, top(q));
+          if (unfold) fp.push(0.5 + (r[0] - 0.5) * sx, r[3], 0);
+          else fp.push(0.5 + (r[0] - 0.5) * sx, r[1], q.zc + (r[2] - q.zc) * sz);
           p0.push(r[0], r[1], r[2]);
           pos.push(0.5 + (r[0] - 0.5) * sx, r[1], q.zc + (r[2] - q.zc) * sz);
         }
@@ -787,6 +799,8 @@ gl_FragColor=vec4(c*sh,1.0);}`,
         }
         const ci = pos.length / 3;
         pos.push(pos[s * RM * 3], cy / RM, cz / RM);
+        if (unfold) fp.push(pos[s * RM * 3], 0, 0);
+        else fp.push(pos[s * RM * 3], cy / RM, cz / RM);
         p0.push(p0[s * RM * 3], py / RM, pz / RM);
         aw.push(secs[s].zc, secs[s].W, top(secs[s]));
         for (let j = 0; j < RM; j++) {
@@ -800,6 +814,7 @@ gl_FragColor=vec4(c*sh,1.0);}`,
       ge.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       ge.setAttribute('p0', new T.Float32BufferAttribute(p0, 3));
       ge.setAttribute('aw', new T.Float32BufferAttribute(aw, 3));
+      ge.setAttribute('fpos', new T.Float32BufferAttribute(fp, 3));
       ge.setIndex(idx);
       ge.computeVertexNormals();
       if (
@@ -825,26 +840,52 @@ gl_FragColor=vec4(c*sh,1.0);}`,
       t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
       return t;
     };
-    const FS = `uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform float hole;uniform vec2 hr,rg;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec3 vW;
+    const FS = `uniform float uFlat;uniform sampler2D tLat,tMed,tBot;uniform vec4 uLat,vLat,uMed,vMed,uBot,vBot;uniform float hasMed,useBot,cut,plain,flatTop,open,dots,useInner;uniform float hole;uniform vec2 hr,rg;uniform vec3 base,inner,oa;varying vec3 vP;varying vec3 vN;varying vec3 vW;
 vec2 pj(vec4 u,vec4 v){float x=clamp(vP.x,.012,.988);return vec2((u.x+u.y*x+u.z*vP.z)/u.w,1.0-(v.x-v.y*vP.y-v.z*x)/v.w);}
 vec4 sm(sampler2D t,vec2 uv){if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)return vec4(0.0);return texture2D(t,uv);}
-void main(){vec3 nt=normalize(vN);vec3 n=gl_FrontFacing?nt:-nt;vec3 c=base;
+void main(){bool FF=gl_FrontFacing||uFlat>.5;vec3 nt=normalize(vN);if(uFlat>.5&&nt.y<-.6)discard;vec3 n=FF?nt:-nt;vec3 c=base;
 if(vP.x<rg.x||vP.x>rg.y)discard;
 if(open>.5&&nt.y>.3){float u=(vP.x-oa.x)/(oa.y-oa.x);if(u>0.0&&u<1.0&&abs(vP.z-vW.x)<vW.y*oa.z*pow(max(0.0,1.0-pow(abs(2.0*u-1.0),2.4)),.42))discard;}
 if(plain<.5){vec4 a=sm(tLat,pj(uLat,vLat));vec4 b=hasMed>.5?sm(tMed,pj(uMed,vMed)):a;vec4 s=mix(b,a,smoothstep(-.15,.15,nt.z));
  if(hole>.5&&abs(nt.y)<.7&&vP.x>hr.x&&vP.x<hr.y&&vP.y<vW.z-.004&&s.a<.5)discard;
- if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;if(!gl_FrontFacing)c*=.62;}
+ if(cut>.5){if(s.a<.5)discard;c=s.rgb/s.a;if(!FF)c*=.62;}
  else{c=s.rgb+base*(1.0-s.a);c=mix(c,base,flatTop*smoothstep(.7,.95,abs(nt.y)));
   if(useBot>.5){float xc=clamp(vP.x,.012,.988);vec4 d=sm(tBot,vec2((uBot.x+uBot.z*vP.z)/uBot.w,1.0-(vBot.x-vBot.y*xc)/vBot.w));c=mix(c,d.rgb+base*(1.0-d.a),smoothstep(.6,.9,-nt.y));}}}
 if(dots>.5&&dots<1.5&&nt.y>.6){vec2 g=fract(vec2(vP.x,vP.z)*46.0)-.5;c*=1.0-.26*step(length(g),.2)*step(.36,vP.x);float bd=step(.1,vP.x)*step(vP.x,.3)*step(abs(vP.z-vW.x),vW.y*.3);c=mix(c,c*.84,bd);}
 if(dots>1.5&&dots<2.5&&abs(nt.y)<.8&&vP.x>.4&&vP.x<.92){vec2 g=fract(vec2(vP.x,vP.y)*58.0)-.5;c*=1.0-.34*step(length(g),.22);}
 if(dots>2.5&&nt.y>.6){float e=abs(vP.z-vW.x)/max(vW.y*.9,1e-4);if(e>.8&&e<.9)c*=.55+.45*step(.5,fract(vP.x*44.0));}
-if(useInner>.5&&!gl_FrontFacing)c=inner*.82;
-if(hole>.5&&!gl_FrontFacing)c=base*.5;
+if(useInner>.5&&!FF)c=inner*.82;
+if(hole>.5&&!FF)c=base*.5;
 float sh=.74+.26*max(dot(n,normalize(vec3(.35,.9,.45))),0.0)+.06*max(dot(n,normalize(vec3(-.5,.2,-.6))),0.0);
 gl_FragColor=vec4(c*sh,1.0);}`;
     const DEF = [
       // up＝這一層往上到下一層要拉開多少（依這層的高度）
+      {
+        k: 'toppiece',
+        n: '天皮',
+        skip: !S.style.f.stack,
+        lo: (q) => q.yL,
+        hi: (q) => q.yL + 0.007,
+        w: (q) => q.Ws * 0.97,
+        hard: 1,
+        K: 1,
+        col: '#2B2B2B',
+        rg: [-1, 0.27],
+        up: 0.07,
+      },
+      {
+        k: 'heellift',
+        n: '疊積跟',
+        skip: !S.style.f.stack,
+        lo: (q) => q.yL + 0.007,
+        hi: (q) => q.yL + Math.max(0.012, (q.yb + q.o - q.yL) * 0.9),
+        w: (q) => q.Ws * 0.96,
+        hard: 1,
+        K: 3,
+        col: '#8A5A36',
+        rg: [-1, 0.27],
+        up: 0.09,
+      },
       {
         k: 'out',
         n: '大底',
@@ -868,7 +909,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         n: '防石墊',
         skip: !S.style.f.shield,
         lo: (q) => q.yb + q.o,
-        hi: (q) => q.yb + q.o + 0.004,
+        hi: (q) => q.yb + q.o + 0.008,
         w: (q) => q.Ws * 0.9,
         sx: 0.985,
         hard: 1,
@@ -956,7 +997,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         n: '推進板',
         skip: !S.style.f.plate,
         lo: (q) => q.yb + q.o + (q.s - q.o) * 0.55,
-        hi: (q) => q.yb + q.o + (q.s - q.o) * 0.55 + 0.004,
+        hi: (q) => q.yb + q.o + (q.s - q.o) * 0.55 + 0.008,
         w: (q) => q.W * 0.84,
         sx: 0.97,
         hard: 1,
@@ -992,10 +1033,60 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         up: 0.08,
       },
       {
+        k: 'welt',
+        n: '沿條',
+        skip: !S.style.f.welt,
+        lo: (q) => top(q) - 0.004,
+        hi: (q) => top(q) + 0.006,
+        w: (q) => q.Ws * 1.04,
+        K: 1,
+        col: '#6B4A2E',
+        up: 0.08,
+        ring: (q, a, b) => {
+          const W = q.Ws * 1.04,
+            t = 0.016;
+          return [
+            [a, W],
+            [b, W],
+            [b, W - t],
+            [a + t, W - t],
+            [a + t, -(W - t)],
+            [b, -(W - t)],
+            [b, -W],
+            [a, -W],
+          ];
+        },
+      },
+      {
+        k: 'foxing',
+        n: '圍條膠邊',
+        skip: !S.style.f.foxing,
+        lo: (q) => top(q) - 0.012,
+        hi: (q) => top(q) + 0.03,
+        w: (q) => q.Ws * 1.03,
+        K: 1,
+        col: hexOf('outsole') || '#E8E6DF',
+        up: 0.09,
+        ring: (q, a, b) => {
+          const W = q.Ws * 1.03,
+            t = 0.008;
+          return [
+            [a, W],
+            [b, W],
+            [b, W - t],
+            [a + t, W - t],
+            [a + t, -(W - t)],
+            [b, -(W - t)],
+            [b, -W],
+            [a, -W],
+          ];
+        },
+      },
+      {
         k: 'strobel',
         n: '中底布',
         lo: top,
-        hi: (q) => top(q) + 0.004,
+        hi: (q) => top(q) + 0.008,
         w: (q) => q.W * 0.88,
         sx: 0.965,
         hard: 1,
@@ -1008,7 +1099,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         k: 'ins',
         n: '鞋墊（泡棉）',
         lo: top,
-        hi: (q) => top(q) + 0.012,
+        hi: (q) => top(q) + 0.02,
         w: (q) => q.W * 0.86,
         sx: 0.955,
         hard: 1,
@@ -1020,8 +1111,8 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       {
         k: 'inskin',
         n: '鞋墊面布',
-        lo: (q) => top(q) + 0.012,
-        hi: (q) => top(q) + 0.0145,
+        lo: (q) => top(q) + 0.02,
+        hi: (q) => top(q) + 0.024,
         w: (q) => q.W * 0.855,
         sx: 0.953,
         hard: 1,
@@ -1090,6 +1181,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       {
         k: 'collarfoam',
         n: '領口泡棉',
+        thick: 0.035,
         lo: (q) => top(q) + (q.y1 - top(q)) * 0.6,
         hi: (q) => top(q) + (q.y1 - top(q)) * 0.96,
         w: (q, y) => wU(q, y) * 0.955,
@@ -1115,6 +1207,33 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         up: 0.06,
       },
       {
+        k: 'eyerow',
+        n: '鞋眼補強',
+        skip: S.style.f.lacing === 'none',
+        lo: (q) => top(q) + (q.y1 - top(q)) * 0.5,
+        hi: (q) => top(q) + (q.y1 - top(q)) * 0.9,
+        w: (q, y) => wU(q, y) * 0.985,
+        sx: 0.995,
+        K: 5,
+        col: '#D8D4C8',
+        open: 1,
+        rg: [0.44, 0.76],
+        up: 0.04,
+      },
+      {
+        k: 'tonguelin',
+        n: '鞋舌內裡',
+        skip: S.style.f.lacing === 'none',
+        lo: (q) => q.y1 - 0.02,
+        hi: (q) => q.y1 - 0.016,
+        w: (q) => q.W * 0.3,
+        hard: 1,
+        K: 1,
+        col: hexOf('lining') || '#DCDAD2',
+        rg: [0.42, 0.72],
+        up: 0.05,
+      },
+      {
         k: 'base',
         n: '鞋面',
         part: 'upper',
@@ -1128,6 +1247,32 @@ gl_FragColor=vec4(c*sh,1.0);}`;
         col: '#D9D9D9',
         open: 1,
         up: Hup * 0.5 + 0.05,
+      },
+      {
+        k: 'topline',
+        n: '鞋口滾邊',
+        lo: (q) => top(q) + (q.y1 - top(q)) * 0.9,
+        hi: (q) => q.y1,
+        w: (q, y) => wU(q, y) * 1.012,
+        sz: 1.012,
+        K: 3,
+        col: hexOf('upper') || '#CFCFCF',
+        open: 1,
+        rg: [-1, 0.44],
+        up: 0.05,
+      },
+      {
+        k: 'tonguelabel',
+        n: '鞋舌標',
+        skip: S.style.f.lacing === 'none',
+        lo: (q) => q.y1 + 0.001,
+        hi: (q) => q.y1 + 0.004,
+        w: (q) => q.W * 0.12,
+        hard: 1,
+        K: 1,
+        col: hexOf('accent') || '#C23B3B',
+        rg: [0.5, 0.58],
+        up: 0.05,
       },
       // 鞋面上每個有名字的部位各自一片：沿同一個鞋殼切出來，一片比一片外擴一點、往上多拉開一點
       ...V3PCS.map((k, i) => ({
@@ -1229,6 +1374,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       if (d.skip) continue;
       if (d.cut && !(RL[d.tex].lat.n > 150)) continue; // 這雙沒有這一層（例如懶人鞋沒有鞋帶）
       const u = {
+        uFlat: { value: 0 },
         tLat: { value: d.tex ? ltex(RL[d.tex].lat.c) : null },
         tMed: { value: d.tex ? ltex(RL[d.tex].med.c) : null },
         tBot: { value: d.bot ? ltex(R.bot.c) : null },
@@ -1265,13 +1411,14 @@ gl_FragColor=vec4(c*sh,1.0);}`;
               uniforms: u,
               side: T.DoubleSide,
               vertexShader:
-                'attribute vec3 p0;attribute vec3 aw;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+                'attribute vec3 p0;attribute vec3 aw;attribute vec3 fpos;uniform float uFlat;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=p0;vN=normal;vW=aw;gl_Position=projectionMatrix*modelViewMatrix*vec4(mix(position,fpos,uFlat),1.0);}',
               fragmentShader: FS,
             }),
           );
       // 沿鞋殼切出來的片再加一層內壁，看起來有厚度
-      if (d.cut && !d.hard && !d.build)
-        m.add(new T.Mesh(loft(Object.assign({}, d, { sz: (d.sz || 1) - 0.013 })), m.material));
+      // 鞋面類的每一層都加內壁；泡棉類比較厚
+      if (!d.hard && !d.ring && !d.build)
+        m.add(new T.Mesh(loft(Object.assign({}, d, { sz: (d.sz || 1) - (d.thick || 0.013) })), m.material));
       if (d.after) d.after(m);
       lg.add(m);
       layers.push({
@@ -1293,6 +1440,7 @@ gl_FragColor=vec4(c*sh,1.0);}`;
               }
             : null,
         k: d.k,
+        unfold: !d.hard && !d.ring && !d.build,
         name: d.n,
         sub: d.part ? nameOf(d.part) : '',
         mesh: m,
@@ -1305,6 +1453,12 @@ gl_FragColor=vec4(c*sh,1.0);}`;
   // 攤平圖：把每個零件移到一格一格的位置平放。鞋底類的零件轉 90 度讓正面朝外側（看得到鞋墊、中底布的面），
   // 鞋面類的零件維持側面朝外。flat 是 0–1，和爆炸圖的拆開程度一起決定每個零件的位置
   const SLAB = new Set([
+    'toppiece',
+    'heellift',
+    'welt',
+    'foxing',
+    'tonguelin',
+    'tonguelabel',
     'out',
     'shield',
     'air',
@@ -1324,39 +1478,98 @@ gl_FragColor=vec4(c*sh,1.0);}`;
     flatNow = 0;
   const prepFlat = () => {
     flatReady = true;
-    const n = layers.length,
-      cols = n > 20 ? 5 : n > 12 ? 4 : 3,
-      rows = Math.ceil(n / cols),
-      cw = 1.14,
-      ch = 0.6,
-      box = new T.Box3(),
-      c = new T.Vector3();
-    flatH = rows * ch;
-    // 由上往下排：鞋面上的零件在前，鞋底在後
+    const box = new T.Box3(),
+      c = new T.Vector3(),
+      sz = new T.Vector3(),
+      items = [];
+    // 每個零件攤平後的範圍：鞋面類用攤開的紙版位置，只算看得到的部分；鞋底類轉 90 度後看正面
     layers
       .slice()
       .reverse()
-      .forEach((l, i) => {
+      .forEach((l) => {
+        const ge = l.mesh.geometry;
+        if (l.unfold && ge && ge.attributes.fpos) {
+          const F = ge.attributes.fpos.array,
+            P = ge.attributes.p0.array;
+          let x0 = 9,
+            x1 = -9,
+            y0 = 9,
+            y1 = -9;
+          for (let i = 0; i < F.length; i += 3) {
+            if (l.rg && (P[i] < l.rg[0] || P[i] > l.rg[1])) continue;
+            if (l.test && !l.test(P[i], P[i + 1], P[i + 2])) continue;
+            x0 = Math.min(x0, F[i]);
+            x1 = Math.max(x1, F[i]);
+            y0 = Math.min(y0, F[i + 1]);
+            y1 = Math.max(y1, F[i + 1]);
+          }
+          if (x1 < x0) [x0, x1, y0, y1] = [0, 1, -0.2, 0.2];
+          items.push({ l, w: x1 - x0, h: y1 - y0, k: [(x0 + x1) / 2, (y0 + y1) / 2, 0], rx: 0 });
+          return;
+        }
         const py = l.mesh.position.y;
-        l.mesh.position.y = 0;
+        l.mesh.position.set(0, 0, 0);
+        l.mesh.rotation.x = 0;
         l.mesh.updateMatrixWorld(true);
         box.setFromObject(l.mesh);
         l.mesh.position.y = py;
         box.getCenter(c);
+        box.getSize(sz);
         g.worldToLocal(c);
-        // 只顯示某一段的零件（例如鞋頭硬襯只有前段），用那一段的中點當中心
-        if (l.rg) c.x = (Math.max(0, l.rg[0]) + Math.min(1, l.rg[1])) / 2;
-        const slab = SLAB.has(l.k),
-          cx = 0.5 + ((i % cols) - (cols - 1) / 2) * cw,
-          cy = ymax / 2 + 0.08 + ((rows - 1) / 2 - Math.floor(i / cols)) * ch,
-          // 轉 90 度之後，零件中心 (x, y, z) 會變成 (x, -z, y)
-          k = slab ? [c.x, -c.z, c.y] : [c.x, c.y, c.z];
-        l.flat = {
+        let w = sz.x;
+        if (l.rg) {
+          const a = Math.max(0, l.rg[0]),
+            b = Math.min(1, l.rg[1]);
+          c.x = (a + b) / 2;
+          w = b - a;
+        }
+        const slab = SLAB.has(l.k);
+        // 轉 90 度之後，零件中心 (x, y, z) 會變成 (x, -z, y)
+        items.push({
+          l,
+          w,
+          h: slab ? sz.z : sz.y,
+          k: slab ? [c.x, -c.z, c.y] : [c.x, c.y, c.z],
           rx: slab ? Math.PI / 2 : 0,
-          p: [cx - k[0], cy - k[1], -k[2]],
-          lab: [cx, cy - ch * 0.42, 0],
-        };
+        });
       });
+    // 小零件的格子至少留標籤的寬度，名稱才不會疊在一起
+    for (const it of items) it.w = Math.max(it.w, 0.54);
+    // 一排一排放，依實際大小，不縮放
+    const pad = 0.1,
+      lab = 0.09,
+      area = items.reduce((a, it) => a + (it.w + pad) * (it.h + pad + lab), 0),
+      maxW = Math.max(2.2, Math.sqrt(area * 1.75)),
+      rows = [];
+    let row = { w: 0, h: 0, its: [] };
+    for (const it of items) {
+      if (row.its.length && row.w + it.w + pad > maxW) {
+        rows.push(row);
+        row = { w: 0, h: 0, its: [] };
+      }
+      row.its.push(it);
+      row.w += it.w + pad;
+      row.h = Math.max(row.h, it.h + pad + lab);
+    }
+    rows.push(row);
+    const H = rows.reduce((a, r) => a + r.h, 0),
+      W = Math.max(...rows.map((r) => r.w));
+    flatH = Math.max(H, W / 1.6);
+    let y = ymax / 2 + H / 2;
+    for (const r of rows) {
+      let x = 0.5 - r.w / 2;
+      for (const it of r.its) {
+        const cx = x + (it.w + pad) / 2,
+          cy = y - (r.h - lab) / 2;
+        it.l.flat = {
+          rx: it.rx,
+          p: [cx - it.k[0], cy - it.k[1], -it.k[2]],
+          lab: [cx, y - r.h + lab * 0.55, 0],
+        };
+        x += it.w + pad;
+      }
+      y -= r.h;
+    }
   };
   const apply = () => {
     const n = layers.length,
@@ -1370,10 +1583,12 @@ gl_FragColor=vec4(c*sh,1.0);}`;
       const fp = l.flat ? l.flat.p : [0, 0, 0];
       l.mesh.position.set(fp[0] * f, l.off * exNow * (1 - f) + fp[1] * f, fp[2] * f);
       l.mesh.rotation.x = l.flat ? l.flat.rx * f : 0;
+      if (l.unfold && l.mesh.material && l.mesh.material.uniforms && l.mesh.material.uniforms.uFlat)
+        l.mesh.material.uniforms.uFlat.value = f;
     });
     const HtEx = ymax + (exNow > 0.02 && n > 1 ? layers[n - 1].off * exNow : 0);
     g.position.y = -(HtEx * (1 - f) + ymax * f) / 2;
-    return HtEx * (1 - f) + flatH * 0.92 * f;
+    return HtEx * (1 - f) + flatH * 0.8 * f;
   };
   const setEx = (e) => {
     exNow = e;

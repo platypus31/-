@@ -30,9 +30,9 @@ async def main():
             name=await pg.evaluate(f"document.querySelectorAll('#cat-perf button,#cat-life button')[{i}].textContent")
             paths=await pg.evaluate("document.querySelectorAll('#sheet svg path').length");check(paths>80,f'{name}：設計稿有 {paths} 條路徑')
         print('2. 隨機生成的鞋能開 3D 爆炸圖')
-        await pg.click('#b-3d');await pg.wait_for_timeout(3500)
+        await pg.click('#b-3d');await pg.wait_for_selector('#v3-lab span',state='attached',timeout=60000);await pg.wait_for_timeout(800)   # 等 3D 建好，不用固定秒數（慢的機器會來不及）
         check((await pg.evaluate("document.querySelector('#v3-msg').textContent"))=='','3D 預覽沒有錯誤訊息')
-        await pg.click('[data-v3=ex]');await pg.wait_for_timeout(1500)
+        await pg.click('[data-v3=ex]');await pg.wait_for_function("Array.from(document.querySelectorAll('#v3-lab span')).some(e=>!e.hidden)",timeout=30000);await pg.wait_for_timeout(1200)
         labs=await pg.evaluate("Array.from(document.querySelectorAll('#v3-lab span')).filter(e=>!e.hidden).length");check(labs>=8,f'爆炸圖零件標籤 {labs} 個')
         await pg.close()
         print('3. 參考鞋型能一鍵叫出，並匯出 3D 檔')
@@ -40,7 +40,7 @@ async def main():
         keys=await pg.evaluate("Array.from(document.querySelectorAll('[data-q27]')).map(b=>b.dataset.q27)");check(len(keys)>=1,f'參考鞋型按鈕 {len(keys)} 個')
         await pg.close()
         for k in keys:
-            pg=await new_page(ctx,errs);await pg.goto(PAGE+'#'+k);await pg.wait_for_timeout(6000)
+            pg=await new_page(ctx,errs);await pg.goto(PAGE+'#'+k);await pg.wait_for_function("Array.from(document.querySelectorAll('#v3-lab span')).some(e=>!e.hidden)",timeout=60000);await pg.wait_for_timeout(2000)
             labs=await pg.evaluate("Array.from(document.querySelectorAll('#v3-lab span')).filter(e=>!e.hidden).length");check(labs>=10,f'{k}：爆炸圖零件標籤 {labs} 個')
             try:
                 async with pg.expect_download(timeout=30000) as d:await pg.click('[data-v3=gltf]')

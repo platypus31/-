@@ -1,4 +1,5 @@
 // 趨勢元素
+import { checkConstruction } from '../core/components.js';
 import TRENDS from '../../data/trends.json';
 import { $ } from './dom.js';
 import { clone, esc, f1, uid } from '../core/util.js';
@@ -209,7 +210,14 @@ export function applyTrends(ids, quiet) {
   renderSheet();
   renderPane();
   persist();
-  if (!quiet) toast(n ? `已套用 ${n} 個流行元素` : '勾選的元素沒有可以自動套用的設定');
+  // 套用完檢查構造：混搭出不合理的組合時提醒
+  const bad = n ? checkConstruction(S.style).length : 0;
+  if (!quiet)
+    toast(
+      n
+        ? `已套用 ${n} 個流行元素` + (bad ? `；構造檢查有 ${bad} 項要注意，請按「零件表」查看` : '')
+        : '勾選的元素沒有可以自動套用的設定',
+    );
   return n;
 }
 $('#b-trend-apply').addEventListener('click', () => {

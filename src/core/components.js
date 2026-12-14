@@ -80,6 +80,7 @@ export const COMPONENTS = [
   },
   {
     id: 'topline',
+    v3: 'topline',
     sys: 'upper',
     zh: '鞋口滾邊',
     en: 'Top line binding',
@@ -118,6 +119,7 @@ export const COMPONENTS = [
   },
   {
     id: 'tonguelining',
+    v3: 'tonguelin',
     sys: 'closure',
     zh: '鞋舌內裡',
     en: 'Tongue lining',
@@ -128,6 +130,7 @@ export const COMPONENTS = [
   { id: 'eyestay', sys: 'closure', zh: '鞋眼片', en: 'Eyestay', part: 'eyestay', when: laced, v3: 'eyestay' },
   {
     id: 'eyerowreinf',
+    v3: 'eyerow',
     sys: 'closure',
     zh: '鞋眼補強',
     en: 'Eyerow reinforcement',
@@ -136,6 +139,7 @@ export const COMPONENTS = [
   },
   {
     id: 'eyelet',
+    v3: 'laces',
     sys: 'closure',
     zh: '鞋眼扣',
     en: 'Eyelet',
@@ -275,7 +279,16 @@ export const COMPONENTS = [
     when: has('welt'),
     v3: 'filler',
   },
-  { id: 'welt', sys: 'bottom', zh: '沿條', en: 'Welt', part: 'outsole', def: '皮沿條', when: has('welt') },
+  {
+    id: 'welt',
+    v3: 'welt',
+    sys: 'bottom',
+    zh: '沿條',
+    en: 'Welt',
+    part: 'outsole',
+    def: '皮沿條',
+    when: has('welt'),
+  },
   {
     id: 'midsole2',
     sys: 'bottom',
@@ -315,6 +328,7 @@ export const COMPONENTS = [
   },
   {
     id: 'foxing',
+    v3: 'foxing',
     sys: 'bottom',
     zh: '圍條膠邊',
     en: 'Foxing tape',
@@ -324,13 +338,22 @@ export const COMPONENTS = [
   },
   {
     id: 'heellift',
+    v3: 'heellift',
     sys: 'bottom',
     zh: '疊積跟',
     en: 'Stacked heel lift',
     def: '層疊皮革',
     when: has('stack'),
   },
-  { id: 'toppiece', sys: 'bottom', zh: '天皮', en: 'Top piece', def: '耐磨橡膠', when: has('stack') },
+  {
+    id: 'toppiece',
+    v3: 'toppiece',
+    sys: 'bottom',
+    zh: '天皮',
+    en: 'Top piece',
+    def: '耐磨橡膠',
+    when: has('stack'),
+  },
   { id: 'outsole', sys: 'bottom', zh: '大底', en: 'Outsole', part: 'outsole', when: ALWAYS, v3: 'out' },
   // ── 標示與車線
   {
@@ -351,7 +374,15 @@ export const COMPONENTS = [
     when: has('reflect'),
     v3: 'trim',
   },
-  { id: 'tonguelabel', sys: 'finish', zh: '鞋舌標', en: 'Tongue label', def: '織標', when: laced },
+  {
+    id: 'tonguelabel',
+    v3: 'tonguelabel',
+    sys: 'finish',
+    zh: '鞋舌標',
+    en: 'Tongue label',
+    def: '織標',
+    when: laced,
+  },
   { id: 'thread', sys: 'finish', zh: '車線', en: 'Upper thread', def: '尼龍邦迪線', when: ALWAYS },
   { id: 'cement', sys: 'finish', zh: '接著劑', en: 'Cement', def: '水性 PU 膠', when: ALWAYS },
 ];
@@ -388,6 +419,17 @@ export function checkConstruction(st) {
     add('fix', '襪套領口是一體的，沒有獨立的鞋舌可以外翻。', { f: { foldTongue: false } });
   if (f.pods && f.jute) add('fix', '分段中空大底和繩編大底是兩種不同的做法。', { f: { jute: false } });
   if (f.bridge && p.sh < 26) add('fix', '中底太薄，鏤空之後支撐不夠。', { p: { sh: 26 } });
+  if (f.foxing && f.welt)
+    add('fix', '圍條膠邊（硫化鞋）和沿條（車縫鞋）是兩種不同的結幫方式。', { f: { foxing: false } });
+  if (f.foxing && f.airWin)
+    add('fix', '硫化鞋要整雙進爐加熱，氣墊單元受不了高溫。', { f: { airWin: false } });
+  if (f.stack && f.plate)
+    add('fix', '層疊皮革後跟的鞋用鐵心支撐足弓，不會再放推進板。', { f: { plate: false } });
+  if (f.sock && f.lacing === 'zip') add('warn', '襪套領口加拉鍊，領口的彈性會被拉鍊限制住，請確認穿脫。');
+  if (f.wideToe && f.last === 'point') add('fix', '寬楦頭和尖頭楦互相矛盾。', { f: { last: 'round' } });
+  if (f.perf && f.shield) add('warn', '鞋面沖孔會進水進砂，和越野用的防石墊訴求不一致。');
+  if (p.lug > 6 && p.ot < 5) add('fix', '齒太深而大底太薄，齒根會撐不住。', { p: { ot: 5 } });
+  if (f.cup && f.welt) add('warn', '杯狀中底是包住鞋面的做法，沿條則是鞋面外翻車縫，請確認要用哪一種。');
   return out;
 }
 
