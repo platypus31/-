@@ -193,7 +193,7 @@
 
 | 編號 | 結果 | 結果頁與決策紀錄 |
 |---|---|---|
-| 一 無畫面 Blender 與 CI | 通過。從零安裝到跑完在 CI 上 40 秒（門檻 5 分鐘）。只有 Cycles 能在沒有顯示卡的機器上算圖；Blender 內建的展開變形較大、尺寸會不見，不當紙版；DXF 讀回來與寫出去完全相同 | `spikes/s1_headless_blender/README.md`、`docs/adr/0018-blender-as-a-module-headless-cycles-only.md` |
+| 一 無畫面 Blender 與 CI | 通過。從零安裝到跑完在 CI 上 40 秒（門檻 5 分鐘）。只有 Cycles 能在沒有顯示卡的機器上算圖；Blender 內建的展開變形較大、尺寸會不見，不當紙版；DXF 讀回來與寫出去完全相同；同樣的輸入換程序、換處理器寫出來的檔逐位元組相同（要自己固定檔頭的順序、座標寫到千分之一公釐） | `spikes/s1_headless_blender/README.md`、`docs/adr/0018-blender-as-a-module-headless-cycles-only.md` |
 | 二 楦面地圖與通用座標 | 通過。來回誤差與兩種語言的差都是浮點數的捨入；跨中線的零件封閉；從一支示範鞋楦搬到另一支再搬回來差 0.001 mm。兩項標準依實測改寫（上表已是改過的）：跨中線的夾角要攤平後量；搬移之後要多一步重算跨中線接點的控制桿 | `spikes/s2_last_charts/README.md`、`docs/adr/0016-last-charts-and-shared-coordinates.md` |
 | 三 攤平自我檢查 | 通過。圓柱與圓錐十二個組合的邊長誤差都在 0.1% 內；已知變形量的案例吻合 | `spikes/s3_flatten_check/README.md`、`docs/adr/0017-flattening-as-rigid-as-possible.md` |
 | 七 側面圖編輯與描線 | 通過，附條件。兩百條邊的文件拖一個節點每一步算 1 ms、畫面維持每秒 60 格（前提是只重畫被改到的線；整張重畫會掉格）。墊照片描一條跨過鞋頭中線的線，存檔重開後逐字相同，Python 那一邊檢查無誤。只有側面圖時約三成的楦面調不準，所以編輯器要有俯視。拖控制桿沒有測到：格式還沒有這個操作 | `spikes/s7_side_view/README.md`、`docs/adr/0019-edit-on-views-through-the-chart.md` |

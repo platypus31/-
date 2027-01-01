@@ -32,6 +32,10 @@ logging.getLogger('ezdxf').setLevel(logging.ERROR)
 
 CALIBRATION_MM = 100.0  # 校正方塊的邊長。版師開檔後先量它，確認比例沒有跑掉
 GAP_MM = 20.0  # 排版時片與片之間的距離
+# 紙版的座標寫到小數第三位（千分之一公釐）。
+# 攤平用到的數學函式庫會依處理器走不同的路徑，算出來的座標差在 1e-10 mm 上下；
+# 不捨入的話，換一台機器檔案就有上千行不同，沒辦法比對。千分之一公釐遠小於裁切的精度。
+WRITE_DECIMALS = 3
 VERSIONS = ('R12', 'R2010')  # R12 是最舊、最多版房軟體認得的；R2010 有單位與完整的文字編碼
 
 # 圖層：名稱只用大寫英數，顏色是 AutoCAD 的色號
@@ -63,7 +67,7 @@ def _lay_flat(outline: Floats) -> Floats:
     turned = centered @ turn.T
     if shoelace(turned) < 0:
         turned = turned[::-1]
-    return np.asarray(turned - turned.min(axis=0))
+    return np.asarray(np.round(turned - turned.min(axis=0), WRITE_DECIMALS))
 
 
 def part_pieces(space: LastSpace, shoe: Shoe) -> tuple[list[Piece], dict[str, PartMesh]]:
@@ -110,7 +114,7 @@ def write_dxf(pieces: list[Piece], path: Path, *, version: str, note: str) -> No
     for piece in pieces:
         block = doc.blocks.new(piece.block)
         _polyline(block, piece.outline, 'CUT', version)
-        middle = piece.outline.mean(axis=0)
+        middle = np.round(piece.outline.mean(axis=0), WRITE_DECIMALS)
         block.add_text(piece.code, height=4, dxfattribs={'layer': 'LABEL'}).set_placement(
             (float(middle[0]), float(middle[1])), align=TextEntityAlignment.MIDDLE_CENTER
         )
@@ -118,7 +122,12 @@ def write_dxf(pieces: list[Piece], path: Path, *, version: str, note: str) -> No
             (float(middle[0]), float(middle[1]) - 7), align=TextEntityAlignment.MIDDLE_CENTER
         )
         space.add_blockref(piece.block, (x, 0))
-        x += float(piece.outline[:, 0].max()) + GAP_MM
+        x += float(np.ceil(piece.outline[:, 0].max())) + GAP_MM
+    if version != 'R12':
+        # 函式庫在寫檔時會照「檔裡用到哪些種類的物件」登記類別，那份清單是一個集合，
+        # 順序每次啟動 Python 都可能不同。先照字母順序登記一次；登記過的不會再動，檔頭的順序就固定了。
+        for kind in sorted(doc.entitydb.dxf_types_in_use()):
+            doc.classes.add_class(kind)
     doc.saveas(path)
 
 

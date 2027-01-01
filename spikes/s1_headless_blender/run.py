@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import pickle
 import platform
 import struct
 import subprocess
@@ -235,6 +236,41 @@ def ring_length(points: Floats) -> float:
     return polyline_length(np.vstack([points, points[:1]]))
 
 
+HASH_SEEDS = (1, 2, 3, 4, 5, 6)
+WRITE_IN_A_NEW_PROCESS = """
+import pickle, sys
+from pathlib import Path
+from spikes.common.pattern_files import VERSIONS, write_dxf
+pieces = pickle.loads(Path(sys.argv[1]).read_bytes())
+for version in VERSIONS:
+    write_dxf(pieces, Path(sys.argv[2]) / f'{version}.dxf', version=version, note=sys.argv[3])
+"""
+
+
+def written_in_new_processes(pieces: list[Piece]) -> dict[str, list[bytes]]:
+    """在幾個新的 Python 程序裡各寫一次，每個程序用不同的雜湊種子。回傳每種版本寫出來的內容。
+
+    Python 每次啟動，集合裡字串的順序都可能不同。同一個程序裡寫兩次看不出這件事，
+    所以要換程序、而且把種子固定成幾個不同的值，才知道寫出來的檔會不會跟著變。
+    """
+    written: dict[str, list[bytes]] = {version: [] for version in VERSIONS}
+    with tempfile.TemporaryDirectory() as folder:
+        saved = Path(folder) / 'pieces.pickle'
+        saved.write_bytes(pickle.dumps(pieces))
+        for seed in HASH_SEEDS:
+            target = Path(folder) / f'seed-{seed}'
+            target.mkdir()
+            subprocess.run(
+                [sys.executable, '-c', WRITE_IN_A_NEW_PROCESS, str(saved), str(target), NOTE],
+                check=True,
+                cwd=ROOT,
+                env={**os.environ, 'PYTHONHASHSEED': str(seed)},
+            )
+            for version in VERSIONS:
+                written[version].append((target / f'{version}.dxf').read_bytes())
+    return written
+
+
 def step_dxf(pieces: list[Piece]) -> dict[str, Any]:
     result: dict[str, Any] = {
         'pieces': {
@@ -249,6 +285,7 @@ def step_dxf(pieces: list[Piece]) -> dict[str, Any]:
         },
         'files': {},
     }
+    elsewhere = written_in_new_processes(pieces)
     for version in VERSIONS:
         path = HERE / f'patterns-{version.lower()}.dxf'
         write_dxf(pieces, path, version=version, note=NOTE)
@@ -270,6 +307,8 @@ def step_dxf(pieces: list[Piece]) -> dict[str, Any]:
         item = {
             'bytes': len(first),
             'same_bytes_when_written_twice': first == path.read_bytes(),
+            'same_bytes_in_new_processes': all(other == first for other in elsewhere[version]),
+            'hash_seeds_tried': list(HASH_SEEDS),
             'release': back['release'],
             'units_are_mm': back['units'] == ezdxf.units.MM if version != 'R12' else None,
             'says_metric': back['metric'],
@@ -290,6 +329,7 @@ def step_dxf(pieces: list[Piece]) -> dict[str, Any]:
         }
         item['pass'] = (
             item['same_bytes_when_written_twice']
+            and item['same_bytes_in_new_processes']
             and item['structure_errors'] == 0
             and item['blocks'] == len(pieces)
             and item['layers'] == sorted(LAYERS)

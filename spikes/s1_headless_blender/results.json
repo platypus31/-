@@ -31,7 +31,7 @@
     },
     "blender": {
       "ANGLE_BASED": {
-        "seconds": 0.134,
+        "seconds": 0.136,
         "fits_unit_square": true,
         "scale_to_mm": 311.4,
         "mirrored": false,
@@ -41,7 +41,7 @@
         "flipped": 0
       },
       "CONFORMAL": {
-        "seconds": 0.068,
+        "seconds": 0.07,
         "fits_unit_square": true,
         "scale_to_mm": 313.1,
         "mirrored": false,
@@ -51,7 +51,7 @@
         "flipped": 0
       },
       "MINIMUM_STRETCH": {
-        "seconds": 0.326,
+        "seconds": 0.334,
         "fits_unit_square": true,
         "scale_to_mm": 315.3,
         "mirrored": false,
@@ -110,8 +110,17 @@
     },
     "files": {
       "R12": {
-        "bytes": 174425,
+        "bytes": 129614,
         "same_bytes_when_written_twice": true,
+        "same_bytes_in_new_processes": true,
+        "hash_seeds_tried": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
         "release": "R12",
         "units_are_mm": null,
         "says_metric": null,
@@ -141,8 +150,17 @@
         "pass": true
       },
       "R2010": {
-        "bytes": 108154,
+        "bytes": 63343,
         "same_bytes_when_written_twice": true,
+        "same_bytes_in_new_processes": true,
+        "hash_seeds_tried": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
         "release": "R2010",
         "units_are_mm": true,
         "says_metric": true,
@@ -183,7 +201,7 @@
     "engine": "CYCLES",
     "device": "CPU",
     "samples": 48,
-    "seconds": 2.96,
+    "seconds": 3.03,
     "bytes": 400155,
     "width": 900,
     "height": 560,
@@ -233,18 +251,18 @@
   },
   "time": {
     "steps_s": {
-      "start_empty_scene": 0.039,
-      "read_last_package": 0.014,
+      "start_empty_scene": 0.04,
+      "read_last_package": 0.015,
       "load_mesh": 0.037,
-      "unwrap": 0.632,
-      "flatten_parts": 2.996,
-      "dxf": 0.226,
-      "build_scene": 0.024,
-      "render": 2.999,
-      "gltf": 0.063,
-      "other_engines": 0.838
+      "unwrap": 0.644,
+      "flatten_parts": 2.96,
+      "dxf": 5.457,
+      "build_scene": 0.027,
+      "render": 3.063,
+      "gltf": 0.066,
+      "other_engines": 0.845
     },
-    "total_s": 7.87,
+    "total_s": 13.16,
     "limit_s": 300.0,
     "pass": true
   }
