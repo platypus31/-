@@ -42,76 +42,72 @@
       "鞋面系統": 29.0,
       "鞋頭系統": 3.5,
       "後跟系統": 11.1,
-      "中足支撐系統": 6.7,
+      "中足支撐系統": 6.0,
       "內部承托系統": 10.3,
       "中底系統": 103.7,
-      "大底系統": 72.4,
+      "大底系統": 59.1,
       "配件": 2.9,
       "接合與製程": 0.4
     }
   },
   "geometry": {
     "objects": 54,
-    "triangles": 298634,
-    "build_seconds": 5.7,
-    "tread_blocks": 82,
+    "triangles": 447988,
+    "build_seconds": 10.5,
+    "tread_blocks": 89,
+    "tread_flow": {
+      "least_slope": 0.374,
+      "flex_grooves": 3,
+      "grooves": 59,
+      "grooves_ending_inside": 0
+    },
+    "molded_edges_not_shared_by_two_triangles": {
+      "outsole_tread": 0,
+      "tread_blocks": 0,
+      "outsole_wear": 0,
+      "wear_blocks": 0,
+      "shank": 0
+    },
     "tread_zones": [
       {
-        "id": "toe",
-        "name": "鞋頭區",
-        "pattern": "arc",
+        "id": "heel-strike",
+        "name": "後跟外側著地區",
+        "pattern": "flow",
         "compound": "wear",
         "pods": 1,
-        "blocks": 7,
-        "rubber_mm2": 1971
-      },
-      {
-        "id": "fore-lateral",
-        "name": "前掌外側",
-        "pattern": "herringbone",
-        "compound": "outsole",
-        "pods": 3,
-        "blocks": 22,
-        "rubber_mm2": 3811
-      },
-      {
-        "id": "fore-medial",
-        "name": "前掌內側",
-        "pattern": "herringbone",
-        "compound": "outsole",
-        "pods": 3,
-        "blocks": 20,
-        "rubber_mm2": 3522
-      },
-      {
-        "id": "mid-lateral",
-        "name": "中足外側",
-        "pattern": "wave",
-        "compound": "outsole",
-        "pods": 1,
-        "blocks": 9,
-        "rubber_mm2": 1534
-      },
-      {
-        "id": "heel-lateral",
-        "name": "後跟外側",
-        "pattern": "chevron",
-        "compound": "wear",
-        "pods": 1,
-        "blocks": 12,
-        "rubber_mm2": 2049
+        "blocks": 17,
+        "rubber_mm2": 2145
       },
       {
         "id": "heel-medial",
         "name": "後跟內側",
-        "pattern": "chevron",
+        "pattern": "flow",
         "compound": "outsole",
         "pods": 1,
-        "blocks": 12,
-        "rubber_mm2": 2098
+        "blocks": 15,
+        "rubber_mm2": 1356
+      },
+      {
+        "id": "forefoot",
+        "name": "前掌到中足外側",
+        "pattern": "flow",
+        "compound": "outsole",
+        "pods": 1,
+        "blocks": 49,
+        "rubber_mm2": 9787
+      },
+      {
+        "id": "toe",
+        "name": "鞋頭",
+        "pattern": "flow",
+        "compound": "wear",
+        "pods": 1,
+        "blocks": 8,
+        "rubber_mm2": 1812
       }
     ],
-    "estimated_grams": 239.8
+    "sole_outline_mm2": 24012,
+    "estimated_grams": 225.8
   },
   "laces": {
     "lace_points_over_the_tongue": 5799,
@@ -136,7 +132,7 @@
     }
   },
   "sole_from_below": {
-    "cells_under_the_outsole_sheet": 351835,
+    "cells_under_the_outsole_sheet": 267849,
     "cell_mm": 0.25,
     "midsole_showing_mm2": 0.0
   },
@@ -145,7 +141,7 @@
     "brogue_holes": 32,
     "print_dots": 217,
     "embossed_lines": 4,
-    "embossed_pattern_lines": 21,
+    "embossed_pattern_lines": 48,
     "hot_melt_beads": 2,
     "bar_tacks": 3,
     "overlay_parts": [
@@ -303,7 +299,7 @@
       "sole",
       "inner"
     ],
-    "bytes": 11037
+    "bytes": 14775
   },
   "material_classes_with_a_look": [
     "eva-foam",
@@ -336,13 +332,13 @@
       "bottom"
     ],
     "rows": 32,
-    "estimated_grams": 239.8,
+    "estimated_grams": 225.8,
     "perforations": 60,
     "print_dots": 217,
-    "tread_blocks": 82,
-    "tread_zones": 6,
-    "svg_bytes": 1209772,
-    "png_bytes": 1039043
+    "tread_blocks": 89,
+    "tread_zones": 4,
+    "svg_bytes": 1379477,
+    "png_bytes": 1111253
   },
   "sheet_second_colorway": {
     "file": "sheet-cw.png",
@@ -353,13 +349,13 @@
       "bottom"
     ],
     "rows": 32,
-    "estimated_grams": 246.8,
+    "estimated_grams": 232.8,
     "perforations": 60,
     "print_dots": 217,
-    "tread_blocks": 82,
-    "tread_zones": 6,
+    "tread_blocks": 89,
+    "tread_zones": 4,
     "svg_bytes": null,
-    "png_bytes": 1032605
+    "png_bytes": 1102007
   },
   "swap": {
     "edges_outside_the_element_unchanged": [
@@ -388,7 +384,7 @@
   "materials_board": {
     "file": "materials.jpg",
     "tiles": 20,
-    "bytes": 206525
+    "bytes": 206535
   },
   "teardown": {
     "file": "teardown.jpg",
@@ -399,23 +395,23 @@
       "鞋面系統": 29.0,
       "鞋頭系統": 3.5,
       "後跟系統": 11.1,
-      "中足支撐系統": 6.7,
+      "中足支撐系統": 6.0,
       "內部承托系統": 10.3,
       "中底系統": 103.7,
-      "大底系統": 72.4,
+      "大底系統": 59.1,
       "配件": 2.9,
       "接合與製程": 0.4
     },
-    "estimated_grams": 239.8,
-    "bytes": 455773
+    "estimated_grams": 225.8,
+    "bytes": 459269
   },
   "compare": {
     "file": "rounds.jpg",
-    "bytes": 187085
+    "bytes": 256014
   },
   "blender": {
     "blend": "runner.blend",
-    "blend_bytes": 7306786,
+    "blend_bytes": 11894612,
     "objects": 54,
     "collections": {
       "鞋頭系統": 2,
@@ -429,14 +425,14 @@
       "大底系統": 5
     },
     "glb": "runner.glb",
-    "glb_bytes": 8153520,
-    "seconds": 6.8
+    "glb_bytes": 11396168,
+    "seconds": 13.9
   },
   "renders": {
     "hero": {
       "file": "render-hero.jpg",
       "objects": 51,
-      "triangles": 285390,
+      "triangles": 434744,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -444,14 +440,14 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 6.2,
-      "seconds": 83.1,
-      "bytes": 129072
+      "build_seconds": 17.6,
+      "seconds": 194.0,
+      "bytes": 133180
     },
     "apart": {
       "file": "render-exploded.jpg",
       "objects": 54,
-      "triangles": 298634,
+      "triangles": 447988,
       "materials": 31,
       "samples": 96,
       "size": [
@@ -459,14 +455,14 @@
         1300
       ],
       "denoised": true,
-      "build_seconds": 6.3,
-      "seconds": 113.0,
-      "bytes": 115171
+      "build_seconds": 11.5,
+      "seconds": 246.9,
+      "bytes": 118521
     },
     "top": {
       "file": "render-top.jpg",
       "objects": 51,
-      "triangles": 285390,
+      "triangles": 434744,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -474,14 +470,14 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 6.1,
-      "seconds": 78.9,
-      "bytes": 120998
+      "build_seconds": 14.4,
+      "seconds": 133.1,
+      "bytes": 121941
     },
     "bottom": {
       "file": "render-bottom.jpg",
       "objects": 51,
-      "triangles": 285390,
+      "triangles": 434744,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -489,14 +485,14 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 6.4,
-      "seconds": 77.4,
-      "bytes": 111928
+      "build_seconds": 11.2,
+      "seconds": 131.8,
+      "bytes": 109089
     },
     "medial": {
       "file": "render-medial.jpg",
       "objects": 51,
-      "triangles": 285390,
+      "triangles": 434744,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -504,14 +500,14 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 6.2,
-      "seconds": 81.1,
-      "bytes": 125642
+      "build_seconds": 15.7,
+      "seconds": 139.7,
+      "bytes": 129005
     },
     "hero-b": {
       "file": "render-hero-b.jpg",
       "objects": 51,
-      "triangles": 280878,
+      "triangles": 430232,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -519,14 +515,14 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 5.9,
-      "seconds": 76.8,
-      "bytes": 125272
+      "build_seconds": 14.8,
+      "seconds": 155.3,
+      "bytes": 129542
     },
     "hero-cw": {
       "file": "render-hero-cw.jpg",
       "objects": 51,
-      "triangles": 285438,
+      "triangles": 434792,
       "materials": 28,
       "samples": 96,
       "size": [
@@ -534,9 +530,9 @@
         940
       ],
       "denoised": true,
-      "build_seconds": 6.2,
-      "seconds": 74.7,
-      "bytes": 124119
+      "build_seconds": 11.6,
+      "seconds": 139.0,
+      "bytes": 129386
     }
   },
   "checks": {
@@ -546,7 +542,8 @@
     "every_material_class_has_its_own_look": true,
     "swap_leaves_everything_else_untouched": true,
     "laces_sit_above_the_tongue": true,
-    "outsole_tread_is_zoned_and_drains": true,
+    "outsole_tread_flows_and_drains": true,
+    "molded_rubber_is_watertight": true,
     "overlays_clear_what_is_under_them": true,
     "midsole_stays_behind_the_outsole": true,
     "side_has_decoration": true,

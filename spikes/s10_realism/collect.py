@@ -29,11 +29,12 @@ HERE = design.HERE
 ROOT = design.ROOT
 FILES = ('runner.shoe.json', 'runner-b.shoe.json')
 REQUIRED_COMPONENTS = 18
-EARLIER_ROUNDS = (  # 前兩輪的圖在這兩個提交裡，拿來做前後對照
+EARLIER_ROUNDS = (  # 前幾輪的圖在這幾個提交裡，拿來做前後對照
     ('63ebade', '第一輪：平底鞋型的鞋楦、鞋帶埋在鞋舌裡、鞋底沒有紋路'),
     ('434fd4c', '第二輪：慢跑鞋型的鞋楦、分層的鞋底、一顆一顆的鞋紋'),
+    ('33ddb1e', '第三輪：側飾片與五種裝飾做法；鞋底分區刻紋'),
 )
-THIS_ROUND = '第三輪：側飾片、雕花、壓紋、膠條、套結；鞋底分區刻紋'
+THIS_ROUND = '第四輪：側飾片改成有框的絎縫格；鞋底改成有機外形與流線紋'
 FONT = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
 
 
@@ -188,6 +189,21 @@ def lowest(solid: Solid, origin: tuple[float, float], shape: tuple[int, int], ce
     return found
 
 
+MOLDED = ('outsole_tread', 'tread_blocks', 'outsole_wear', 'wear_blocks', 'shank')
+
+
+def unshared_edges(solid: Solid) -> int:
+    """有幾條邊不是剛好兩個三角形共用。0 才是封閉的一塊。
+
+    一件東西是好幾塊併起來的（每道稜線一塊），所以照位置把點併起來再數。
+    """
+    _, same = np.unique(np.round(solid.points, 4), axis=0, return_inverse=True)
+    corners = same[solid.triangles]
+    edges = np.sort(np.concatenate([corners[:, [0, 1]], corners[:, [1, 2]], corners[:, [2, 0]]]), axis=1)
+    _, shared = np.unique(edges, axis=0, return_counts=True)
+    return int((shared != 2).sum())
+
+
 def sole_from_below(solids: list[Solid]) -> dict[str, Any]:
     """從底下看鞋底：大底的底片蓋住的地方，最先看到的不可以是中底。
 
@@ -255,7 +271,7 @@ def broken_card_is_rejected() -> bool:
 
 
 def compare() -> dict[str, Any] | None:
-    """前兩輪與這一輪的整鞋圖並排，看得出改了什麼。"""
+    """前幾輪與這一輪的整鞋圖排成兩列，看得出改了什麼。"""
     pictures = []
     for commit, title in EARLIER_ROUNDS:
         done = subprocess.run(
@@ -269,14 +285,15 @@ def compare() -> dict[str, Any] | None:
         pictures.append((Image.open(io.BytesIO(done.stdout)).convert('RGB'), title))
     pictures.append((Image.open(HERE / 'render-hero.jpg').convert('RGB'), THIS_ROUND))
     first = pictures[0][0]
-    wide, tall, band = 900, int(900 * first.height / first.width), 56
-    canvas = Image.new('RGB', (wide * 3 + 24, tall + band), '#ffffff')
+    wide, tall, band, across = 900, int(900 * first.height / first.width), 56, 2
+    down = -(-len(pictures) // across)
+    canvas = Image.new('RGB', (wide * across + 12 * (across - 1), (tall + band) * down), '#ffffff')
     font = ImageFont.truetype(FONT, 24)
     draw = ImageDraw.Draw(canvas)
     for index, (image, title) in enumerate(pictures):
-        left = index * (wide + 12)
-        canvas.paste(image.resize((wide, tall), Image.Resampling.LANCZOS), (left, band))
-        draw.text((left + 12, 14), title, fill='#1d1f23', font=font)
+        left, top = (index % across) * (wide + 12), (index // across) * (tall + band)
+        canvas.paste(image.resize((wide, tall), Image.Resampling.LANCZOS), (left, top + band))
+        draw.text((left + 12, top + 14), title, fill='#1d1f23', font=font)
     canvas.save(HERE / 'rounds.jpg', quality=86, optimize=True)
     return {'file': 'rounds.jpg', 'bytes': (HERE / 'rounds.jpg').stat().st_size}
 
@@ -299,6 +316,7 @@ def main() -> None:
     listed_second = sheet.bill(shoe, second_shoe, second)
     stacked = [layers_in_order(shoe3d), layers_in_order(second_shoe)]
     below = sole_from_below(solids)
+    unshared = {solid.name: unshared_edges(solid) for solid in solids if solid.name in MOLDED}
     trims = decoration(shoe3d, solids)
     swatches = colors.read_swatches(HERE / shoe3d.extras['colors']['card'])
     classes = sorted({solid.material for solid in [*solids, *second]} | {'lining'})
@@ -343,9 +361,14 @@ def main() -> None:
             )
         ),
         'laces_sit_above_the_tongue': laces['share_above_the_tongue'] >= 0.99,
-        # 大底的紋路照區塊分：至少五區、每區至少三個凸塊、沒有一條溝是封閉的（水排得出去）
-        'outsole_tread_is_zoned_and_drains': len(shoe3d.tread_zones) >= 5
-        and all(len(zone['blocks']) >= 3 and zone['closed_pockets'] == 0 for zone in shoe3d.tread_zones),
+        # 大底：至少四塊橡膠、每塊至少五道稜線；紋路是一整片流線，線不互相交叉、每一條溝的兩端都走出鞋底，
+        # 稜線裡沒有封閉的凹洞（水排得出去）
+        'outsole_tread_flows_and_drains': len(shoe3d.tread_zones) >= 4
+        and all(len(zone['blocks']) >= 5 and zone['closed_pockets'] == 0 for zone in shoe3d.tread_zones)
+        and shoe3d.tread_flow['least_slope'] > 0
+        and shoe3d.tread_flow['grooves_ending_inside'] == 0,
+        # 圓弧邊的橡膠塊、稜線與抗扭片：每一塊都是封閉的（每一條邊剛好兩個三角形共用），重量才算得準
+        'molded_rubber_is_watertight': all(count == 0 for count in unshared.values()),
         # 疊在上面的零件到處都比底下那片高（兩個配色都算，因為材料的厚度不一樣）
         'overlays_clear_what_is_under_them': all(found['lowest_gap_mm'] > 0 for found in stacked),
         'midsole_stays_behind_the_outsole': below['midsole_showing_mm2'] == 0.0,
@@ -386,6 +409,8 @@ def main() -> None:
             'triangles': int(sum(len(solid.triangles) for solid in solids)),
             'build_seconds': round(build_seconds, 1),
             'tread_blocks': shoe3d.tread_count,
+            'tread_flow': shoe3d.tread_flow,
+            'molded_edges_not_shared_by_two_triangles': unshared,
             'tread_zones': [
                 {
                     'id': zone['id'],
@@ -398,6 +423,7 @@ def main() -> None:
                 }
                 for zone in shoe3d.tread_zones
             ],
+            'sole_outline_mm2': round(shoe3d.sole_outline.area),
             'estimated_grams': round(grams, 1),
         },
         'laces': laces,

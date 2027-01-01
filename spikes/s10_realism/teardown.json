@@ -826,7 +826,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 3.08,
+        "value": 2.35,
         "unit": "g",
         "basis": "estimated"
       },
@@ -837,7 +837,7 @@
     {
       "number": "26",
       "type": "OS-001",
-      "name": "大底主體",
+      "name": "大底底片",
       "system": "outsole",
       "zone": "whole",
       "layer": -2.0,
@@ -855,11 +855,11 @@
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 29.55,
+        "value": 22.5,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "貼合，中足開窗",
+      "joining": "貼合，只在橡膠塊底下",
       "element": null,
       "evidence": []
     },
@@ -873,7 +873,7 @@
       "sandwiched": false,
       "material": {
         "class": "rubber-compound",
-        "name": "橡膠，分區刻紋",
+        "name": "橡膠，模製流線紋",
         "color": "#2a2c30",
         "color_ref": {
           "system": "示範色卡",
@@ -888,11 +888,11 @@
       },
       "padding": null,
       "weight": {
-        "value": 31.28,
+        "value": 27.06,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "前掌人字紋、中足波浪紋、後跟 V 形紋",
+      "joining": "前掌到中足外側、後跟內側",
       "element": null,
       "evidence": []
     },
@@ -906,7 +906,7 @@
       "sandwiched": false,
       "material": {
         "class": "rubber-compound",
-        "name": "耐磨橡膠，分區刻紋",
+        "name": "耐磨橡膠，模製流線紋",
         "color": "#e4572e",
         "color_ref": {
           "system": "示範色卡",
@@ -914,14 +914,18 @@
           "name": "亮橘"
         }
       },
-      "thickness": null,
+      "thickness": {
+        "value": 3.0,
+        "unit": "mm",
+        "basis": "estimated"
+      },
       "padding": null,
       "weight": {
-        "value": 11.57,
+        "value": 9.55,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "鞋頭弧紋、後跟外側 V 形紋",
+      "joining": "後跟外側著地區、鞋頭",
       "element": null,
       "evidence": []
     },
@@ -1056,7 +1060,7 @@
   ],
   "totals": {
     "weight": {
-      "value": 239.8,
+      "value": 225.8,
       "unit": "g",
       "basis": "estimated"
     },
@@ -1064,10 +1068,10 @@
       "upper": 29.0,
       "toe": 3.5,
       "heel": 11.1,
-      "midfoot-support": 6.7,
+      "midfoot-support": 6.0,
       "insole": 10.3,
       "midsole": 103.7,
-      "outsole": 72.4,
+      "outsole": 59.1,
       "accessory": 2.9,
       "joining": 0.4
     }

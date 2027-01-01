@@ -66,9 +66,9 @@ EXTRAS = {  # 不在設計檔裡的東西：材料清單要寫的字（零件、
     'midsole_upper': ('MD-002 中底上層', 'EVA 泡棉（軟）', '模製，側牆包覆'),
     'midsole_lower': ('MD-003 中底下層', 'EVA 泡棉（硬）', '模製，側牆直溝'),
     'shank': ('MD-009 中足抗扭片', 'TPU 射出', '嵌在中底底面'),
-    'outsole': ('OS-001 大底主體', '橡膠底片 1.2 mm', '貼合，中足開窗'),
-    'outsole_tread': ('OS-005 大底橡膠塊', '橡膠，分區刻紋', '前掌人字紋、中足波浪紋、後跟 V 形紋'),
-    'outsole_wear': ('OS-007 大底耐磨區', '耐磨橡膠，分區刻紋', '鞋頭弧紋、後跟外側 V 形紋'),
+    'outsole': ('OS-001 大底底片', '橡膠底片 1.2 mm', '貼合，只在橡膠塊底下'),
+    'outsole_tread': ('OS-005 大底橡膠塊', '橡膠，模製流線紋', '前掌到中足外側、後跟內側'),
+    'outsole_wear': ('OS-007 大底耐磨區', '耐磨橡膠，模製流線紋', '後跟外側著地區、鞋頭'),
     'heel_stiffener': ('UR-003 後跟硬襯', '熱塑片 1.0 mm', '夾在中間，圖上看不到'),
     'toe_puff': ('UR-001 鞋頭硬襯', '熱塑片 0.6 mm', '夾在中間，圖上看不到'),
     'strobel': ('IN-002 針車中底布', '不織布 1.0 mm', '車在鞋面底緣'),
@@ -81,6 +81,7 @@ PATTERN_NAMES = {
     'bars': '橫條紋',
     'wave': '波浪紋',
     'blocks': '方塊紋',
+    'flow': '流線紋',
 }
 
 
@@ -289,6 +290,7 @@ THICK = {  # 不是片狀材料的東西，拆解紀錄上寫的厚度（公釐�
     'strobel': ('inner', 'strobel', 'thickness'),
     'shank': ('inner', 'shank', 'thickness'),
     'outsole_tread': ('sole', 'lug'),
+    'outsole_wear': ('sole', 'lug'),
     'laces': ('lace', 'thick'),
 }
 
@@ -571,10 +573,12 @@ def sheet(shoe_file: str, stem: str, colorway: str | None = None, *, vector: boo
         f'打孔：鞋面前片 {holes} 個，直徑 1.9 mm。印刷：鞋身漸層網點 {dots} 點。',
         f'裝飾做法：前掌側飾片前緣雕花沖孔 {brogue} 個（一大兩小），裡面再車一道飾線，片面壓菱格；後跟外覆片壓紋 {embossed} 道；'
         '擋泥片上緣一條熱熔膠條；鞋舌口與拉環的上下兩端打對比色的套結。',
-        '大底分 '
-        + f'{len(shoe3d.tread_zones)} 區，每區是連續的橡膠塊：'
-        + '、'.join(f'{zone["name"]}{PATTERN_NAMES[zone["pattern"]]}' for zone in shoe3d.tread_zones)
-        + f'。紋深 {shoe3d.extras["sole"]["tread"]["depth"]:g} mm，溝都通到橡膠塊的邊。',
+        f'大底：{len(shoe3d.tread_zones)} 塊橡膠（'
+        + '、'.join(zone['name'] for zone in shoe3d.tread_zones)
+        + '），只放在會磨到的地方，其餘露出中底。'
+        + f'紋路是一整片連續的流線，{shoe3d.tread_flow["grooves"]} 條溝跨過每一塊橡膠、都通到鞋底的邊；'
+        + f'稜線是圓肩的（半徑 {shoe3d.extras["sole"]["tread"]["shoulder"]:g} mm），'
+        + f'紋深 {shoe3d.extras["sole"]["tread"]["depth"]:g} mm。',
         f'色號：顏色欄是「{card}」上的色號（共 {coded} 列對得到）。這是自己編的示範色卡，不是任何一家的色票；'
         '換成自己的色卡見 colors.py。螢幕上的顏色是近似值，以實體色票為準。',
         '示範用，不可直接打樣：鞋楦是程式產生的示範鞋楦；鞋底的外形、厚度、車線、鞋眼與鞋帶來自設計檔旁邊的設定檔，'
