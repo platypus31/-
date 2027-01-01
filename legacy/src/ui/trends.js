@@ -179,15 +179,12 @@ export function applyRecipe(S, t) {
           m = Object.assign({}, m, { id: uid() });
           S.mats.push(m);
           S.assign[part] = m.id;
-          for (const k in r.colors)
-            if (
-              k !== part &&
-              r.colors[k] &&
-              r.colors[k].hex === c.hex &&
-              S.assign[k] === matOf(k).id &&
-              matOf(k).name === m.name
-            )
+          // 配方提到、但這雙鞋沒有的部位（沒有指派材料）要跳過，不然會取到不存在的材料而出錯
+          for (const k in r.colors) {
+            const other = matOf(k);
+            if (k !== part && other && r.colors[k] && r.colors[k].hex === c.hex && other.name === m.name)
               S.assign[k] = m.id;
+          }
         }
         m.hex = c.hex;
         m.code = c.code || '';

@@ -1,7 +1,7 @@
 {
   "name": "@shoemaker/legacy",
   "version": "0.1.0",
-  "description": "舊版的製鞋匠（單一網頁的設計稿產生器）。已凍結：只修到能繼續打包與部署，不加新功能。",
+  "description": "舊版的製鞋匠（單一網頁的設計稿產生器）。已凍結：只修錯誤、維持能打包與部署，不加新功能。",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",

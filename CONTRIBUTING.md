@@ -111,7 +111,7 @@ uv run shoemaker catalog review
 
 ## 舊版程式
 
-`legacy/` 已經凍結：只修到它能繼續打包與部署，不加功能、不重構。說明見 `legacy/README.md`。
+`legacy/` 已經凍結：只修錯誤、維持它能繼續打包與部署，不加功能、不重構。說明見 `legacy/README.md`。
 
 ## 設計顧問與版師
 
