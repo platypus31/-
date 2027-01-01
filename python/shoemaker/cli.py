@@ -1,0 +1,85 @@
+"""指令列入口：``shoemaker <指令>``。
+
+結束代碼：0 沒有問題；1 檢查出問題；2 沒辦法執行（參數不對、檔案讀不到）。
+"""
+
+import argparse
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from shoemaker import __version__
+from shoemaker.catalog import CatalogFiles, read_files
+from shoemaker.catalog.check import check, summary
+from shoemaker.catalog.review import build
+from shoemaker.paths import repo_root
+
+
+def _catalog_check(files: CatalogFiles) -> int:
+    problems = check(files)
+    print(f'{summary(files)}，問題 {len(problems)} 個')
+    for problem in problems:
+        print('  -', problem)
+    return 1 if problems else 0
+
+
+def _catalog_review(files: CatalogFiles, output: Path, *, check_only: bool) -> int:
+    problems = check(files)
+    if problems:
+        print(
+            f'目錄有 {len(problems)} 個問題，要先修好才能產生審核清單。請執行 shoemaker catalog check 看內容。'
+        )
+        return 1
+    text = build(files)
+    if check_only:
+        current = output.read_text(encoding='utf-8') if output.is_file() else ''
+        if current != text:
+            print(
+                f'{output.name} 和目錄資料不一致，請執行 shoemaker catalog review 重新產生，並把結果一起提交。'
+            )
+            return 1
+        print(f'{output.name} 是最新的')
+        return 0
+    output.write_text(text, encoding='utf-8')
+    print(f'已產生 {output.name}（{len(text.splitlines())} 行）')
+    return 0
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog='shoemaker', description='製鞋匠的製成核心。')
+    parser.add_argument('--version', action='version', version=f'shoemaker {__version__}')
+    commands = parser.add_subparsers(dest='command', required=True, metavar='指令')
+
+    catalog = commands.add_parser('catalog', help='零件與材料目錄')
+    actions = catalog.add_subparsers(dest='action', required=True, metavar='動作')
+    folder_help = '目錄資料夾（預設是專案的 data/catalog/）'
+
+    check_parser = actions.add_parser('check', help='檢查目錄資料的形狀與規則')
+    check_parser.add_argument('--dir', type=Path, default=None, help=folder_help)
+
+    review_parser = actions.add_parser('review', help='產生給設計顧問確認的審核清單')
+    review_parser.add_argument('--dir', type=Path, default=None, help=folder_help)
+    review_parser.add_argument(
+        '--output', type=Path, default=None, help='輸出檔（預設是 docs/catalog-review.md）'
+    )
+    review_parser.add_argument('--check', action='store_true', help='只檢查清單是不是最新的，不寫檔')
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        files = read_files(args.dir)
+        if args.action == 'check':
+            return _catalog_check(files)
+        output = args.output or repo_root() / 'docs' / 'catalog-review.md'
+        return _catalog_review(files, output, check_only=args.check)
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        # 檔案讀不到、不是合法的 JSON：說清楚是哪個檔，不丟一長串追蹤訊息
+        print(f'沒辦法執行：{error}', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

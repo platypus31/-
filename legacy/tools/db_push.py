@@ -14,7 +14,7 @@ SLOTS={'side','toe','heel','lace','accent','logo','free'}
 LIMIT=240000
 
 def black():
-    return [w.strip().lower() for w in open(os.path.join(ROOT,'tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
+    return [w.strip().lower() for w in open(os.path.join(ROOT,'..','tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
 
 def write_json(path,obj):
     os.makedirs(os.path.dirname(path),exist_ok=True)

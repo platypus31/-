@@ -1,54 +1,44 @@
-#!/usr/bin/env python3
-"""由 data/catalog/ 產生給設計顧問確認的審核清單 docs/catalog-review.md。
-
-用法：python3 tools/catalog_review.py           # 重新產生
-      python3 tools/catalog_review.py --check   # 只檢查檔案是不是最新的，不是就以 1 結束
+"""給設計顧問確認的審核清單（``docs/catalog-review.md``）。
 
 清單的內容全部來自目錄資料；要改清單，請改資料後重新產生，不要直接改清單。
 """
 
-import json
-import os
-import sys
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG = os.path.join(ROOT, 'data', 'catalog')
-OUTPUT = os.path.join(ROOT, 'docs', 'catalog-review.md')
+from shoemaker.catalog import CatalogFiles
 
 MATCH = {'exact': '相同', 'close': '相近', 'none': '沒有對應'}
+STATUS = {'draft': '草稿', 'released': '已發布'}
 DASH = '—'
 
-
-def load(name):
-    with open(os.path.join(CATALOG, name), encoding='utf-8') as f:
-        return json.load(f)
+type Entry = Mapping[str, Any]
 
 
-def table(header, rows):
+def _table(header: Sequence[str], rows: Iterable[Sequence[object]]) -> list[str]:
     lines = ['| ' + ' | '.join(header) + ' |', '|' + '|'.join(['---'] * len(header)) + '|']
-    for row in rows:
-        lines.append('| ' + ' | '.join(str(cell).replace('|', '／') for cell in row) + ' |')
+    lines.extend('| ' + ' | '.join(str(cell).replace('|', '／') for cell in row) + ' |' for row in rows)
     return lines
 
 
-def build():
-    manifest = load('catalog.json')
-    data = load('components.json')
-    materials = load('material-classes.json')
-    legacy = load('legacy-aliases.json')['aliases']
+def build(files: CatalogFiles) -> str:
+    """產生審核清單的全文。目錄要先通過檢查（``shoemaker.catalog.check.check``）。"""
+    manifest = files.manifest
+    modules: list[Entry] = files.components['modules']
+    components: list[Entry] = files.components['components']
+    material_groups: list[Entry] = files.material_classes['groups']
+    material_classes: list[Entry] = files.material_classes['classes']
+    legacy: list[Entry] = files.legacy_aliases['aliases']
 
-    modules = data['modules']
-    components = data['components']
     by_code = {c['code']: c for c in components}
-    by_prefix = {m['prefix']: m for m in modules}
     by_letter = {m['id']: m for m in modules}
-    classes = {m['id']: m for m in materials['classes']}
+    classes = {m['id']: m for m in material_classes}
     label = {field: {e['id']: e['zh'] for e in entries} for field, entries in manifest['vocab'].items()}
 
-    def name(code):
-        return f"{code} {by_code[code]['zh']}"
+    def name(code: str) -> str:
+        return f'{code} {by_code[code]["zh"]}'
 
-    def classification(c):
+    def classification(c: Entry) -> str:
         parts = [label['role'][c['role']]]
         if c['geometry'] != 'none':
             parts.append(label['geometry'][c['geometry']])
@@ -56,17 +46,16 @@ def build():
             parts.append(label['visibility'][c['visibility']])
         return '、'.join(parts)
 
-    def cell(c, field):
+    def cell(c: Entry, field: str) -> str:
         return DASH if c[field] == 'none' else label[field][c[field]]
 
-    status = {'draft': '草稿', 'released': '已發布'}[manifest['status']]
     out = [
         '# 零件目錄審核清單',
         '',
-        '> 這份清單由 `tools/catalog_review.py` 依 `data/catalog/` 的資料產生。'
+        '> 這份清單由 `shoemaker catalog review` 依 `data/catalog/` 的資料產生。'
         '請不要直接修改這個檔案；要改內容，請改資料後重新產生。',
         '',
-        f"目錄版本 {manifest['version']}，狀態：{status}。"
+        f'目錄版本 {manifest["version"]}，狀態：{STATUS[manifest["status"]]}。'
         '來源是〈鞋類大部分解、細部分解與常用材料字典〉v1.0（`docs/shoe-breakdown-dictionary.md`）。'
         '設計顧問確認之前，這些編號不會印到任何輸出。',
         '',
@@ -80,11 +69,12 @@ def build():
         '這裡填的是一般情況；個別鞋款可以有不同做法。',
         '',
     ]
-    vocab_rows = []
-    for field, title in (('role', '角色'), ('geometry', '形狀'), ('visibility', '位置')):
-        for entry in manifest['vocab'][field]:
-            vocab_rows.append((title, entry['zh'], entry['desc']))
-    out += table(('分類', '值', '意思'), vocab_rows)
+    vocab_rows = [
+        (title, entry['zh'], entry['desc'])
+        for field, title in (('role', '角色'), ('geometry', '形狀'), ('visibility', '位置'))
+        for entry in manifest['vocab'][field]
+    ]
+    out += _table(('分類', '值', '意思'), vocab_rows)
 
     # ── 需要特別確認的問題
     out += ['', '## 需要特別確認的問題', '']
@@ -98,13 +88,13 @@ def build():
         f'目錄把每一組併成一筆，另一處的名稱記成別名，所以是 {len(components)} 筆。請確認各自併到哪一個模組。',
         '',
     ]
-    out += table(
+    out += _table(
         ('保留的編號', '名稱', '併入的另一處', '說明'),
         [
             (
                 c['code'],
-                f"{c['zh']}（{c['en']}）",
-                f"{by_letter[a['module']]['id']}. {by_letter[a['module']]['zh']}：{a['zh']}（{a['en']}）",
+                f'{c["zh"]}（{c["en"]}）',
+                f'{by_letter[a["module"]]["id"]}. {by_letter[a["module"]]["zh"]}：{a["zh"]}（{a["en"]}）',
                 c.get('review', ''),
             )
             for c, a in merged
@@ -117,7 +107,7 @@ def build():
         '### 二、編號的順序',
         '',
         '編號照字典各章表格的順序排。字典 13.1 舉例的編號照用，所以有三個模組的第一號不是表格的第一列：'
-        + '、'.join(f"{code} 是{by_code[code]['zh']}" for code in pinned)
+        + '、'.join(f'{code} 是{by_code[code]["zh"]}' for code in pinned)
         + '。',
         '',
         '編號發布之後不會再改，也不會重用；淘汰的零件只標成停用。如果順序或歸屬需要調整，請在確認時一併提出。',
@@ -132,9 +122,9 @@ def build():
         '下列條目在字典裡的描述有兩種讀法，先選了其中一種。',
         '',
     ]
-    out += table(
+    out += _table(
         ('編號', '名稱', '目前的分類', '想請你確認的事'),
-        [(c['code'], f"{c['zh']}（{c['en']}）", classification(c), c['review']) for c in unsure],
+        [(c['code'], f'{c["zh"]}（{c["en"]}）', classification(c), c['review']) for c in unsure],
     )
 
     not_parts = [c for c in components if c['role'] != 'part']
@@ -145,10 +135,15 @@ def build():
         '字典有些條目不是成品裡獨立的一件。它們不出紙版，在 3D 裡也不會各自成形。',
         '',
     ]
-    out += table(
+    out += _table(
         ('編號', '名稱', '角色', '掛在哪個零件上'),
         [
-            (c['code'], f"{c['zh']}（{c['en']}）", label['role'][c['role']], '、'.join(name(h) for h in c.get('host', [])) or DASH)
+            (
+                c['code'],
+                f'{c["zh"]}（{c["en"]}）',
+                label['role'][c['role']],
+                '、'.join(name(h) for h in c.get('host', [])) or DASH,
+            )
             for c in not_parts
         ],
     )
@@ -161,7 +156,9 @@ def build():
         '下列條目記成另一筆的細分，例如內側片與外側片都是鞋身側片。',
         '',
     ]
-    out += table(('編號', '名稱', '是哪一筆的細分'), [(c['code'], c['zh'], name(c['parent'])) for c in children])
+    out += _table(
+        ('編號', '名稱', '是哪一筆的細分'), [(c['code'], c['zh'], name(c['parent'])) for c in children]
+    )
 
     missing = [a for a in legacy if a['match'] == 'none']
     close = [a for a in legacy if a['match'] == 'close']
@@ -173,10 +170,10 @@ def build():
         f'另有 {len(close)} 個只找到相近的（全部的對照在文末）。要不要補進目錄？',
         '',
     ]
-    out += table(('舊版名稱', '英文', '說明'), [(a['zh'], a['en'], a.get('note', '')) for a in missing])
+    out += _table(('舊版名稱', '英文', '說明'), [(a['zh'], a['en'], a.get('note', '')) for a in missing])
 
-    added = [m for m in materials['classes'] if not m['sections']]
-    added_groups = [g for g in materials['groups'] if 'section' not in g]
+    added = [m for m in material_classes if not m['sections']]
+    added_groups = [g for g in material_groups if 'section' not in g]
     out += [
         '',
         f'### 七、為了對上零件表而補的材料類別（{len(added)} 個）',
@@ -189,10 +186,13 @@ def build():
         users = [c['zh'] for c in components if m['id'] in c['commonMaterials']]
         shown = '、'.join(users[:4]) + (f' 等 {len(users)} 筆' if len(users) > 4 else '')
         added_rows.append((m['zh'], m['en'], shown))
-    out += table(('類別', '英文', '用到的零件'), added_rows)
+    out += _table(('類別', '英文', '用到的零件'), added_rows)
     for g in added_groups:
-        members = '、'.join(m['zh'] for m in materials['classes'] if m['group'] == g['id'])
-        out += ['', f"另外，字典第 11 章的材料總表沒有皮革類，所以加了一個分組「{g['zh']}」，放第 2.1 節的{members}。"]
+        members = '、'.join(m['zh'] for m in material_classes if m['group'] == g['id'])
+        out += [
+            '',
+            f'另外，字典第 11 章的材料總表沒有皮革類，所以加了一個分組「{g["zh"]}」，放第 2.1 節的{members}。',
+        ]
 
     safety = [c for c in components if c.get('safety')]
     out += [
@@ -203,7 +203,7 @@ def build():
         '實際規格要依目標市場的法規與認證。',
         '',
     ]
-    out += table(('編號', '名稱'), [(c['code'], f"{c['zh']}（{c['en']}）") for c in safety])
+    out += _table(('編號', '名稱'), [(c['code'], f'{c["zh"]}（{c["en"]}）') for c in safety])
 
     # ── 逐模組清單
     out += [
@@ -216,9 +216,24 @@ def build():
     ]
     for m in modules:
         rows = [c for c in components if c['code'].startswith(m['prefix'])]
-        out += ['', f"### {m['id']}. {m['zh']}（{m['prefix']}，{len(rows)} 筆）", '', f"範圍：{m['scope']}。", '']
-        out += table(
-            ('編號', '中文名稱', '英文名稱', '角色', '形狀', '位置', '常用材料（字典原文）', '對到的材料類別'),
+        out += [
+            '',
+            f'### {m["id"]}. {m["zh"]}（{m["prefix"]}，{len(rows)} 筆）',
+            '',
+            f'範圍：{m["scope"]}。',
+            '',
+        ]
+        out += _table(
+            (
+                '編號',
+                '中文名稱',
+                '英文名稱',
+                '角色',
+                '形狀',
+                '位置',
+                '常用材料（字典原文）',
+                '對到的材料類別',
+            ),
             [
                 (
                     c['code'] + ('＊' if 'review' in c else ''),
@@ -236,24 +251,31 @@ def build():
 
     # ── 材料類別
     used = {x for c in components for x in c['commonMaterials']}
-    unused = [m['zh'] for m in materials['classes'] if m['id'] not in used]
+    unused = [m['zh'] for m in material_classes if m['id'] not in used]
     out += [
         '',
-        f"## 材料類別（{len(materials['classes'])} 個）",
+        f'## 材料類別（{len(material_classes)} 個）',
         '',
         '這一層只分類別。厚度、幅寬、計價單位這些規格屬於下一層的「材料規格」，'
         '會請設計顧問提供代表值，不由開發者自己填。',
         '',
     ]
-    groups = {g['id']: g['zh'] for g in materials['groups']}
-    out += table(
+    groups = {g['id']: g['zh'] for g in material_groups}
+    out += _table(
         ('分組', '類別', '英文', '縮寫', '常見應用', '字典章節'),
         [
-            (groups[m['group']], m['zh'], m['en'], m.get('abbr', DASH), m['uses'], '、'.join(m['sections']) or '（補）')
-            for m in materials['classes']
+            (
+                groups[m['group']],
+                m['zh'],
+                m['en'],
+                m.get('abbr', DASH),
+                m['uses'],
+                '、'.join(m['sections']) or '（補）',
+            )
+            for m in material_classes
         ],
     )
-    out += ['', f"字典材料表有列、但零件表的常用材料沒有提到的類別：{'、'.join(unused)}。"]
+    out += ['', f'字典材料表有列、但零件表的常用材料沒有提到的類別：{"、".join(unused)}。']
 
     # ── 舊版零件代號對照
     out += [
@@ -263,31 +285,17 @@ def build():
         '舊版程式搬到 `legacy/` 之後不再更新，這張表只用來對照。',
         '',
     ]
-    out += table(
+    out += _table(
         ('舊代號', '舊版名稱', '對到', '相符程度', '說明'),
         [
-            (f"`{a['legacy']}`", f"{a['zh']}（{a['en']}）", name(a['code']) if a['code'] else DASH, MATCH[a['match']], a.get('note', ''))
+            (
+                f'`{a["legacy"]}`',
+                f'{a["zh"]}（{a["en"]}）',
+                name(a['code']) if a['code'] else DASH,
+                MATCH[a['match']],
+                a.get('note', ''),
+            )
             for a in legacy
         ],
     )
-    assert set(by_prefix) == {c['code'][:2] for c in components}
     return '\n'.join(out) + '\n'
-
-
-def main(argv):
-    text = build()
-    if '--check' in argv:
-        current = open(OUTPUT, encoding='utf-8').read() if os.path.exists(OUTPUT) else ''
-        if current != text:
-            print('docs/catalog-review.md 和目錄資料不一致，請執行 python3 tools/catalog_review.py 重新產生')
-            return 1
-        print('docs/catalog-review.md 是最新的')
-        return 0
-    with open(OUTPUT, 'w', encoding='utf-8') as f:
-        f.write(text)
-    print(f'已產生 docs/catalog-review.md（{len(text.splitlines())} 行）')
-    return 0
-
-
-if __name__ == '__main__':
-    sys.exit(main(sys.argv))

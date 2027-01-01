@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/catalog/src/schema.ts。",
+  "title": "shoemaker.catalog.components",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.catalog.components"
+    },
+    "modules": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "A"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "UP"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "B"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "UR"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "C"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "TC"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "D"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "LN"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "E"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "IN"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "F"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "MD"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "G"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "OS"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "H"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "AS"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "I"
+            },
+            "prefix": {
+              "type": "string",
+              "const": "AC"
+            },
+            "zh": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "en": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "id",
+            "prefix",
+            "zh",
+            "short",
+            "en",
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+            "errorMessage": "編號要寫成 UP-001 的形式"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "function": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "part",
+              "feature",
+              "treatment",
+              "edge-allowance",
+              "consumable"
+            ]
+          },
+          "geometry": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "strip",
+              "molded",
+              "standard-item",
+              "none"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "exposed",
+              "sandwiched",
+              "lining",
+              "none"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+            "errorMessage": "編號要寫成 UP-001 的形式"
+          },
+          "host": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+              "errorMessage": "編號要寫成 UP-001 的形式"
+            }
+          },
+          "commonMaterials": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "commonMaterialsText": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "aliases": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zh": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "en": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "module": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "G",
+                    "H",
+                    "I"
+                  ]
+                },
+                "function": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "commonMaterialsText": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                }
+              },
+              "required": [
+                "zh",
+                "en",
+                "module",
+                "function",
+                "commonMaterialsText"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "safety": {
+            "type": "boolean",
+            "const": true
+          },
+          "review": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "deprecated": {
+            "type": "boolean",
+            "const": true
+          },
+          "replacedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+                "errorMessage": "編號要寫成 UP-001 的形式"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "zh",
+          "en",
+          "function",
+          "role",
+          "geometry",
+          "visibility",
+          "commonMaterials",
+          "commonMaterialsText"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "modules",
+    "components"
+  ],
+  "additionalProperties": false
+}

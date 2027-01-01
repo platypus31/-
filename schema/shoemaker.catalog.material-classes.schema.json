@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/catalog/src/schema.ts。",
+  "title": "shoemaker.catalog.material-classes",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.catalog.material-classes"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "section": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "errorMessage": "章節要寫成 11.1 的形式"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "en"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "abbr": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$",
+              "errorMessage": "章節要寫成 11.1 的形式"
+            }
+          },
+          "uses": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "notes": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "zh",
+          "en",
+          "sections",
+          "uses"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "groups",
+    "classes"
+  ],
+  "additionalProperties": false
+}

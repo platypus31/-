@@ -41,7 +41,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('--era',required=True);ap.add_argument('--dry-run',action='store_true')
     a=ap.parse_args()
     new=json.load(open(a.src,encoding='utf-8'))
-    black=[w.strip().lower() for w in open(P('tools/brand_blacklist.txt'),encoding='utf-8') if w.strip()]
+    black=[w.strip().lower() for w in open(P('..','tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
     els=json.load(open(P('data/elements.json'),encoding='utf-8'))
     names={e['name'] for e in els}
     nums=[int(m.group(1)) for e in els for m in [re.match(r'el(\d+)$',e['id'])] if m]

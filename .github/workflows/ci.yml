@@ -1,39 +1,65 @@
 name: 檢查
+
 on:
   pull_request:
   push:
     branches: [main]
+
+# 同一個分支有新的提交時，取消還在跑的舊檢查
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# 每一項檢查的內容寫在 tools/check.mjs，這裡只負責準備環境與分工。
+# 本機用 npm run check 跑的是同一份清單。
 jobs:
-  test:
+  new:
+    name: 新架構（TypeScript）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node tools/check.mjs new
+
+  python:
+    name: 製成核心（Python）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: python -m pip install 'uv>=0.11'
+      - run: node tools/check.mjs python
+
+  site:
+    name: 舊版程式與網站
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
           cache: npm
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version-file: .python-version
       - run: npm ci
-      - name: 程式碼檢查
-        run: npm run lint
-      - name: 排版檢查
-        run: npm run format:check
-      - name: 單元測試
-        run: npm test
-      - name: 資料檢查
-        run: python tests/check_data.py
-      - name: 目錄檢查
-        run: |
-          python tools/check_catalog.py
-          python tools/catalog_review.py --check
-          python tests/check_catalog_rules.py
-      - name: 打包
-        run: npm run build
-      - name: 品牌名掃描
-        run: python tools/brand_scan.py
-      - name: 端到端測試
-        run: |
-          pip install playwright && python -m playwright install --with-deps chromium
-          python tests/smoke.py
+      - run: node tools/check.mjs legacy site
+      - name: 安裝測試用的瀏覽器
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: node tools/check.mjs smoke

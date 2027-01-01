@@ -1,46 +1,130 @@
 # 協作方式
 
-## 開發者
+## 準備環境
 
-1. 從 `main` 開一個分支，名稱說明在做什麼，例如 `trace-tool`、`fix-heel-view`。不要直接推到 `main`。
-2. 第一次先裝好工具：
+需要三樣工具：
 
-   ```bash
-   npm install
-   pip install playwright && python -m playwright install chromium   # 端到端測試用
-   ```
+| 工具 | 版本 | 用來做什麼 |
+|---|---|---|
+| Node.js | 22.13 以上（版本寫在 `.nvmrc`） | TypeScript 這一邊、舊版網頁、專案工具 |
+| Python | 3.13（版本寫在 `.python-version`） | 製成核心。釘在 3.13 是為了和 Blender 5.2 長期支援版內建的 Python 一致 |
+| [uv](https://docs.astral.sh/uv/) | 0.11 以上 | 安裝 Python 的相依套件。沒有的話 `pip install uv` |
 
-3. 改完先在本機跑：
+```bash
+npm install     # 安裝 TypeScript 這一邊的套件
+uv sync         # 建立 .venv 並安裝 Python 這一邊的套件
+```
 
-   ```bash
-   npm run lint && npm run format:check   # 程式碼檢查與排版（排版不對就跑 npm run format）
-   npm test                               # 核心層單元測試
-   python3 tests/check_data.py            # 資料檢查
-   python3 tools/check_catalog.py         # 零件與材料目錄檢查（改到 data/catalog/ 時，另見 docs/spec/catalog.md）
-   npm run build && python3 tools/brand_scan.py
-   python3 tests/smoke.py                 # 端到端測試
-   ```
+## 檢查
 
-4. 發 PR，說明改了什麼、怎麼確認的；畫面有變就附截圖。
-5. 另一位開發者看過再合併。GitHub Actions 的檢查沒過不要合併。
-6. 一個 PR 只做一件事。重構和新功能分開，審查的人才看得出行為有沒有變。
+```bash
+npm run check                  # 跑完所有檢查，最後列出哪幾項沒過
+npm run check -- new python    # 只跑指定的幾組
+npm run check -- --list        # 看每一組有哪些檢查、各自是什麼指令
+```
 
-改到元素配方的欄位時，目前要同時改三個地方：`docs/recipe-vocab.md`、`tools/add_elements.py`、`src/ui/year-shoes.js` 裡的白名單 `RV`（路線圖階段 2 會解決）。
+| 組 | 檢查什麼 |
+|---|---|
+| `new` | 新架構的 TypeScript：排版、程式碼檢查（含依賴方向）、型別、測試、格式定義沒有漂移 |
+| `python` | 製成核心：程式碼檢查、排版、型別、核心不載入 Blender、測試、目錄資料 |
+| `legacy` | 舊版程式沒被弄壞 |
+| `site` | 打包要部署的網站，並掃過品牌名 |
+| `smoke` | 用瀏覽器實際操作打包好的網站。要指名才跑，而且要先安裝：`pip install playwright && python -m playwright install chromium` |
+
+檢查的清單只寫在 `tools/check.mjs`。CI 呼叫的是同一支工具，所以本機通過的，CI 也會通過；要新增檢查就加在那裡。
+
+排版不對時：
+
+```bash
+npm run format          # TypeScript、JSON、設定檔
+uv run ruff format      # Python
+uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
+```
+
+## 流程
+
+1. 從 `main` 開一個分支，名稱說明在做什麼。不要直接推到 `main`。
+2. 改完先跑 `npm run check`。
+3. 發 PR，說明改了什麼、怎麼確認的；畫面有變就附截圖。
+4. 另一位開發者看過再合併。CI 的檢查沒過不要合併。
+5. 一個 PR 只做一件事。重構和新功能分開，審查的人才看得出行為有沒有變。
+6. 做了會影響後續很多程式的決定時，在 `docs/adr/` 加一頁決策紀錄（格式見 `docs/adr/README.md`）。
 
 ## 程式怎麼放
 
-- 新程式依 `docs/ARCHITECTURE.md` 的四層放：`core/` 不碰網頁元素，`render/` 不碰介面狀態，`library/` 不碰畫面。
-- 只 import 比自己內層或同層、而且在 `src/main.js` 裡排在前面的模組。既有程式有一批反方向的 import（寫成 `from '../main.js'`），那是還沒解開的循環相依，新程式不要再增加。
-- 要重構既有程式時，先 `python3 tests/snapshot.py save` 存一份輸出，改完 `python3 tests/snapshot.py check` 比對，確認行為沒變。
+完整的說明在 `docs/ARCHITECTURE.md`。最常用到的：
 
-## 設計顧問
+| 要寫的東西 | 放哪裡 |
+|---|---|
+| 純數學（向量、曲線、查表） | `packages/geom/` |
+| 檔案格式、對文件的操作、復原與重做 | `packages/model/` |
+| 把文件畫成圖形 | `packages/draw/` |
+| 畫面、滑鼠與鍵盤、存檔 | `apps/design/` |
+| 影響尺寸的計算（偏移、攤平、面積、用量）、輸出紙版與報告 | `python/shoemaker/` |
+| 要用到 Blender 才能做的事 | `blender/shoemaker_blender/` |
 
-不需要用 git。看到不對的地方，在 GitHub 的 Issues 開一則「設計回饋」，寫下：
+### 依賴方向
 
-- 在哪一雙鞋、哪個畫面（設計稿、3D、爆炸圖）
-- 哪裡不對，實際的鞋應該是什麼樣子
-- 方便的話附一張截圖或參考照片
+引用只能由外往內：應用程式可以用所有套件；`draw` 用 `model`、`geom`、`catalog`；`model` 用 `geom`、`catalog`；`geom` 與 `catalog` 不依賴任何內部套件。
 
-## 素材
+這條規則寫成一張表 `tools/layers.js`，程式碼檢查會照表擋下違規的引用。所以：
 
-新增通用素材前先讀 `docs/ARCHITECTURE.md` 的「素材規則」。用 `tools/add_elements.py` 匯入，它會檢查格式和品牌名。公司自己的材料表、廠商資料、logo 不進這個 repo。
+- **新增套件**或**讓核心套件多引用一個函式庫**之前，先改 `tools/layers.js`。審查的人看那張表的差異，就知道依賴關係變了。
+- 套件之間用套件名稱引用（`@shoemaker/geom`），不用相對路徑伸進別的套件。
+- 任何程式都不引用 `legacy/`。
+
+Python 這一邊只有一條：`python/shoemaker/` 不載入 `bpy` 或其他 Blender 模組（`uv run lint-imports` 檢查）。
+
+### 核心套件的規矩
+
+`packages/*/src/` 裡的程式是「純資料進、純資料出」。程式碼檢查會擋下：
+
+- 網頁或 Node 的環境（`window`、`document`、`process`、`fetch`、Node 內建模組）。
+- 自己取亂數或時間（`Math.random`、`Date.now`、`new Date()`）。需要的話由呼叫端傳進來，同樣的輸入才永遠得到同樣的結果。
+- `console`，以及空的 `catch`。錯誤要嘛處理，要嘛往外丟，不准吞掉。
+
+另外兩條靠審查：
+
+- 不修改傳進來的資料。要改就回傳新的。
+- 影響尺寸的計算不寫在 TypeScript 這一邊，只由 `python/shoemaker/` 計算。
+
+## 改檔案格式
+
+檔案格式只在 TypeScript 定義一次（各套件的 `src/schema.ts`），Python 用的 JSON Schema 由它產生：
+
+```bash
+npm run schema       # 重新產生 schema/
+```
+
+把 `schema/` 的變動和定義的變動一起提交；CI 會檢查兩者一致。`schema/` 裡的檔案不要手改。
+
+分工是：**形狀**（有哪些欄位、型別、允許的值）由 Schema 管，兩種語言讀的是同一份；**欄位之間的規則**（編號連號、引用對得上）寫成程式，而且只實作在一個地方。
+
+## 改零件與材料目錄
+
+照 `docs/spec/catalog.md` 最後一節的步驟。檢查與重新產生審核清單：
+
+```bash
+uv run shoemaker catalog check
+uv run shoemaker catalog review
+```
+
+## 舊版程式
+
+`legacy/` 已經凍結：只修到它能繼續打包與部署，不加功能、不重構。說明見 `legacy/README.md`。
+
+## 設計顧問與版師
+
+不需要用 git。看到不對的地方，在 GitHub 的 Issues 開一則回饋，寫下：
+
+- 在哪一雙鞋、哪個畫面或哪一份輸出（五面圖、紙版、零件表）
+- 哪裡不對，實際上應該是什麼樣子
+- 方便的話附一張截圖或照片
+
+零件目錄的名稱與分類，請直接在 `docs/catalog-review.md` 上標記（印出來寫、或在 Issue 裡引用編號都可以）。
+
+## 素材與私有資料
+
+- 新增通用素材前先讀 `README.md` 的「素材規則」。`tools/brand_scan.py` 會掃過每個檔案，命中 `tools/brand_blacklist.txt` 就失敗。
+- 真實鞋楦、供應商資料、參考照片放在 `private/`，這個資料夾不會被 git 收進來。
+- 鞋楦與 CAD 的 3D 檔（`.stl`、`.obj`、`.step` 等）預設不會被收進來；只有 `data/lasts/`、`fixtures/`、`spikes/` 底下自己做的示範檔例外。

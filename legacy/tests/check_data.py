@@ -3,7 +3,7 @@
 import json,os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,os.path.join(ROOT,'tools'))
 import add_elements as A
-black=[w.strip().lower() for w in open(os.path.join(ROOT,'tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
+black=[w.strip().lower() for w in open(os.path.join(ROOT,'..','tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
 els=json.load(open(os.path.join(ROOT,'data','elements.json'),encoding='utf-8'))
 bad=[];ids=set();names=set()
 for e in els:

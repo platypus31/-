@@ -1,6 +1,6 @@
 # 零件目錄審核清單
 
-> 這份清單由 `tools/catalog_review.py` 依 `data/catalog/` 的資料產生。請不要直接修改這個檔案；要改內容，請改資料後重新產生。
+> 這份清單由 `shoemaker catalog review` 依 `data/catalog/` 的資料產生。請不要直接修改這個檔案；要改內容，請改資料後重新產生。
 
 目錄版本 0.1.0，狀態：草稿。來源是〈鞋類大部分解、細部分解與常用材料字典〉v1.0（`docs/shoe-breakdown-dictionary.md`）。設計顧問確認之前，這些編號不會印到任何輸出。
 

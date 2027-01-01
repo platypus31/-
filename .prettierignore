@@ -1,0 +1,14 @@
+# 舊版程式有自己的排版範圍：npm run format --workspace @shoemaker/legacy
+legacy/
+dist/
+
+# 產生出來的檔案，內容由產生它的工具決定
+schema/
+package-lock.json
+uv.lock
+
+# 文件不用排版工具處理：中文表格排齊之後，每次改一個字整張表都會變
+*.md
+
+# Python 由 ruff 排版
+.venv/

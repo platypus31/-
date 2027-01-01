@@ -1,7 +1,38 @@
 .DS_Store
-dist/
 *.tmp
-__pycache__/
-research/
+
+# 打包與安裝產生的
+dist/
 node_modules/
+*.tsbuildinfo
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+
+# 舊版的畫面比對截圖
 .snapshot/
+
+# 不進專案的私有資料：研究素材、真實鞋楦、供應商資料、參考照片
+research/
+private/
+
+# 鞋楦與 CAD 的 3D 檔預設不進專案（真實鞋楦是別人的智財）。
+# 自己做的示範鞋楦與測試用的形狀放在下面這幾個資料夾，才會被收進來。
+*.stl
+*.obj
+*.ply
+*.3dm
+*.step
+*.stp
+*.igs
+*.iges
+!data/lasts/**
+!fixtures/**
+!spikes/**

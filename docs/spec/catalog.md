@@ -16,6 +16,19 @@
 
 四個 JSON 檔用專案的排版工具排版（`npm run format`），CI 會檢查。
 
+每個檔案最外層的 `format` 欄位說明自己是什麼（例如 `shoemaker.catalog.components`）。
+
+### 形狀與規則
+
+目錄的檢查分兩層：
+
+| 層 | 管什麼 | 定義在哪裡 |
+|---|---|---|
+| 形狀 | 有哪些欄位、必填與否、型別、允許的值、編號與代號的樣式 | `packages/catalog/src/schema.ts`。`npm run schema` 由它產生 `schema/shoemaker.catalog*.schema.json`，Python 讀的是產生出來的檔 |
+| 規則 | 形狀管不到的：編號連號、引用對得上、三個分類之間說得通、名稱不重複、筆數 | `python/shoemaker/catalog/check.py`，只實作在這一個地方 |
+
+形狀不對的檔案，TypeScript 讀取時（`createCatalog`）就會拒絕；規則由 `shoemaker catalog check` 在專案的檢查裡把關。
+
 之後還會加進目錄、但這一版還沒有的：材料規格（厚度、幅寬、計價單位、損耗率）、結幫方式、邊的加量規則。
 
 ## 狀態與版本
@@ -71,7 +84,7 @@
 
 ### 三個分類
 
-字典的條目不全是零件：大底的彎曲溝槽是做在大底上的造型，抗菌處理是加工，黏著劑是耗材。程式要靠三個互相獨立的欄位決定怎麼處理一個條目。可以用的值與中文名稱定義在 `catalog.json` 的 `vocab`。
+字典的條目不全是零件：大底的彎曲溝槽是做在大底上的造型，抗菌處理是加工，黏著劑是耗材。程式要靠三個互相獨立的欄位決定怎麼處理一個條目。可以用的值定義在形狀裡（`packages/catalog/src/schema.ts`）；每個值的中文名稱與說明寫在 `catalog.json` 的 `vocab`，有測試確認兩邊是同一組值。
 
 **角色 `role`**
 
@@ -166,28 +179,29 @@
 ## 檢查
 
 ```bash
-python3 tools/check_catalog.py          # 目錄檢查
-python3 tools/catalog_review.py --check # 審核清單是不是最新的
-python3 tests/check_catalog_rules.py    # 目錄檢查的自我測試
+uv run shoemaker catalog check            # 形狀與規則
+uv run shoemaker catalog review --check   # 審核清單是不是最新的
+npm run check -- python                   # 上面兩項，加上把資料逐一弄壞的測試
 ```
 
-目錄的規則只實作在 `tools/check_catalog.py` 一個地方，CI 每次都跑。`tests/check_catalog_rules.py` 把資料逐一弄壞，確認每一條規則都真的會報錯。
+`python/tests/test_catalog_check.py` 把資料逐一弄壞（七十幾種弄法），確認每一條都真的會報錯。沒改過的目錄則必須完全沒有問題。
 
 檢查裡的筆數（每個模組幾筆、幾個別名、幾個材料類別）是刻意寫死的。增減條目時要一起改那幾個數字，審查的人才看得出變動是有意的。
 
 ## 怎麼改目錄
 
 1. 改 `data/catalog/` 裡的 JSON。新條目接在該模組最後一號之後。
-2. 筆數有變的話，改 `tools/check_catalog.py` 開頭的數字。
-3. 動到發布後的內容時，依上面的表調整 `catalog.json` 的 `version`。
-4. 執行：
+2. 筆數有變的話，改 `python/shoemaker/catalog/check.py` 開頭的數字，以及 `packages/catalog/tests/catalog.test.ts` 裡的筆數。
+3. 要新增欄位或新增分類的值時，先改 `packages/catalog/src/schema.ts`，再執行 `npm run schema`。
+4. 動到發布後的內容時，依上面的表調整 `catalog.json` 的 `version`。
+5. 執行：
 
    ```bash
    npm run format
-   python3 tools/check_catalog.py
-   python3 tools/catalog_review.py
+   uv run shoemaker catalog check
+   uv run shoemaker catalog review
    ```
 
-5. 把資料與重新產生的 `docs/catalog-review.md` 一起提交。
+6. 把資料、`schema/`（有變的話）與重新產生的 `docs/catalog-review.md` 一起提交。
 
 目錄和其他素材一樣遵守素材規則：不放品牌名、品牌專有技術名、廠商名稱與料號。商品名一律改成通用名稱（例如「開孔 PU 泡棉」）。
