@@ -24,6 +24,11 @@ jobs:
         run: npm test
       - name: 資料檢查
         run: python tests/check_data.py
+      - name: 目錄檢查
+        run: |
+          python tools/check_catalog.py
+          python tools/catalog_review.py --check
+          python tests/check_catalog_rules.py
       - name: 打包
         run: npm run build
       - name: 品牌名掃描

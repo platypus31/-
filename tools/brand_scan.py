@@ -6,7 +6,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if len(sys.argv)>1: files=[sys.argv[1]]
 else:
     files=[os.path.join(ROOT,'dist','artifact.html'),os.path.join(ROOT,'index.html')]
-    for pat in ('src/**/*','data/*.json','assets/**/*.json','docs/*.md','*.md','tests/**/*.py','tests/**/*.js','tools/*.py','.github/**/*'):
+    for pat in ('src/**/*','data/**/*.json','assets/**/*.json','docs/**/*.md','*.md','tests/**/*.py','tests/**/*.js','tools/*.py','.github/**/*'):
         files+=[f for f in glob.glob(os.path.join(ROOT,pat),recursive=True) if os.path.isfile(f)]
 words=[w.strip().lower() for w in open(os.path.join(ROOT,'tools','brand_blacklist.txt'),encoding='utf-8') if w.strip()]
 hits={}

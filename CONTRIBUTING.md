@@ -16,6 +16,7 @@
    npm run lint && npm run format:check   # 程式碼檢查與排版（排版不對就跑 npm run format）
    npm test                               # 核心層單元測試
    python3 tests/check_data.py            # 資料檢查
+   python3 tools/check_catalog.py         # 零件與材料目錄檢查（改到 data/catalog/ 時，另見 docs/spec/catalog.md）
    npm run build && python3 tools/brand_scan.py
    python3 tests/smoke.py                 # 端到端測試
    ```

@@ -34,8 +34,11 @@ open "dist/製鞋匠.html"   # 打包後是單一個網頁檔，可以離線直�
 | `data/trends.json` | 流行元素（已去識別化） |
 | `data/elements.json` | 通用設計元素庫（依部位分組，已去識別化） |
 | `data/company.json` | 示範材料庫：通用材料名稱、Pantone TPG 色號、工藝說明（不含廠商與料號） |
+| `data/catalog/` | 零件與材料目錄：110 種零件、53 個材料類別、舊版零件代號對照（草稿，待設計顧問確認） |
 | `assets/elements/` | 內建元件圖與 `manifest.json`（公開版是空的，自己的元件在網頁上傳即可） |
 | `tools/add_elements.py` | 匯入新元素，檢查格式與品牌名 |
+| `tools/check_catalog.py` | 零件與材料目錄的檢查 |
+| `tools/catalog_review.py` | 由目錄資料產生給設計顧問確認的清單 `docs/catalog-review.md` |
 | `tools/brand_scan.py` | 品牌名掃描，命中 `tools/brand_blacklist.txt` 就失敗 |
 | `tests/` | 單元測試（`unit/`）、資料檢查、端到端測試、重構用的輸出比對 |
 | `docs/` | 架構、路線圖、參數語言（`recipe-vocab.md`）、年度元素更新流程、共用元素庫說明 |
@@ -51,6 +54,9 @@ open "dist/製鞋匠.html"   # 打包後是單一個網頁檔，可以離線直�
 
 - `docs/ARCHITECTURE.md`：現況、目標架構、素材規則
 - `docs/ROADMAP.md`：樣本的目標與各階段要做的事
+- `docs/shoe-breakdown-dictionary.md`：鞋類大部分解、細部分解與常用材料字典（零件目錄的來源）
+- `docs/spec/catalog.md`：零件與材料目錄的格式與編號規則
+- `docs/catalog-review.md`：請設計顧問確認的零件目錄清單
 - `CONTRIBUTING.md`：開發者與設計顧問的協作方式
 
 ## 授權

@@ -1,0 +1,486 @@
+{
+  "format": "shoemaker.catalog.material-classes",
+  "groups": [
+    { "id": "textile", "zh": "纖維與織物", "en": "Fibers & Fabrics", "section": "11.1" },
+    { "id": "plastic", "zh": "熱塑性塑膠與彈性體", "en": "Thermoplastics & Elastomers", "section": "11.2" },
+    { "id": "foam", "zh": "泡棉與緩震材料", "en": "Foams & Cushioning", "section": "11.3" },
+    { "id": "rubber", "zh": "橡膠與鞋底材料", "en": "Rubber & Sole Materials", "section": "11.4" },
+    {
+      "id": "special",
+      "zh": "板材、複合材料與特殊材料",
+      "en": "Boards, Composites & Special Materials",
+      "section": "11.5"
+    },
+    { "id": "leather", "zh": "皮革與合成皮", "en": "Leather & Synthetic Leather" }
+  ],
+  "classes": [
+    {
+      "id": "polyester",
+      "group": "textile",
+      "zh": "聚酯纖維",
+      "en": "Polyester",
+      "abbr": "PET",
+      "sections": ["11.1", "2.1"],
+      "uses": "網布、針織鞋面、內裡、鞋帶、織帶",
+      "notes": "強度、尺寸穩定性及耐候性佳"
+    },
+    {
+      "id": "nylon",
+      "group": "textile",
+      "zh": "尼龍",
+      "en": "Nylon",
+      "abbr": "PA",
+      "sections": ["11.1", "2.1"],
+      "uses": "耐磨網布、鞋帶、織帶、補強布",
+      "notes": "耐磨、強度佳"
+    },
+    {
+      "id": "cotton",
+      "group": "textile",
+      "zh": "棉",
+      "en": "Cotton",
+      "sections": ["11.1"],
+      "uses": "休閒鞋布面、鞋帶、部分內裡"
+    },
+    {
+      "id": "elastane",
+      "group": "textile",
+      "zh": "彈性纖維",
+      "en": "Elastane / Spandex",
+      "sections": ["11.1", "2.1"],
+      "uses": "彈性鞋面、鞋口、內裡混紡",
+      "notes": "提供伸縮與貼合"
+    },
+    {
+      "id": "aramid",
+      "group": "textile",
+      "zh": "芳綸",
+      "en": "Aramid",
+      "sections": ["11.1"],
+      "uses": "防穿刺、耐切割或高強度補強"
+    },
+    {
+      "id": "uhmwpe",
+      "group": "textile",
+      "zh": "超高分子量聚乙烯",
+      "en": "Ultra-high-molecular-weight Polyethylene",
+      "abbr": "UHMWPE",
+      "sections": ["11.1"],
+      "uses": "高強度、耐磨或防撕裂織物"
+    },
+    {
+      "id": "nonwoven",
+      "group": "textile",
+      "zh": "非織布",
+      "en": "Nonwoven Fabric",
+      "sections": ["11.1", "2.1"],
+      "uses": "鞋頭襯、後跟襯、貼合補強、底板",
+      "notes": "可作為貼合襯材、補強層或內部結構材料"
+    },
+    {
+      "id": "microfiber",
+      "group": "textile",
+      "zh": "微纖維布",
+      "en": "Microfiber Fabric",
+      "sections": ["11.1"],
+      "uses": "鞋面、內裡、鞋墊面布"
+    },
+    {
+      "id": "mesh",
+      "group": "textile",
+      "zh": "網布",
+      "en": "Mesh",
+      "sections": ["11.1"],
+      "uses": "鞋面透氣區、鞋舌、內裡"
+    },
+    {
+      "id": "knit",
+      "group": "textile",
+      "zh": "針織布",
+      "en": "Knit Fabric",
+      "sections": [],
+      "uses": "鞋面、鞋舌、鞋口、內裡"
+    },
+    {
+      "id": "webbing",
+      "group": "textile",
+      "zh": "織帶",
+      "en": "Webbing",
+      "sections": [],
+      "uses": "包邊、滾邊、拉環、鞋帶環、補強帶"
+    },
+    {
+      "id": "thread",
+      "group": "textile",
+      "zh": "縫線",
+      "en": "Sewing Thread",
+      "sections": [],
+      "uses": "車縫、刺繡"
+    },
+    {
+      "id": "tpu",
+      "group": "plastic",
+      "zh": "熱塑性聚氨酯",
+      "en": "Thermoplastic Polyurethane",
+      "abbr": "TPU",
+      "sections": ["11.2", "2.1", "8.1"],
+      "uses": "外覆片、支撐片、鞋眼片、裝飾件、部分大底",
+      "notes": "可熱壓、射出或貼合；耐磨、強度及尺寸穩定性可調"
+    },
+    {
+      "id": "pu",
+      "group": "plastic",
+      "zh": "聚氨酯",
+      "en": "Polyurethane",
+      "abbr": "PU",
+      "sections": ["11.2", "7.1"],
+      "uses": "中底、鞋墊泡棉、塗層、黏著劑系統",
+      "notes": "可調整軟硬度，耐疲勞表現依配方而異"
+    },
+    {
+      "id": "pa",
+      "group": "plastic",
+      "zh": "聚醯胺／尼龍",
+      "en": "Polyamide",
+      "abbr": "PA",
+      "sections": ["11.2"],
+      "uses": "支撐板、鞋帶扣、補強件"
+    },
+    {
+      "id": "pom",
+      "group": "plastic",
+      "zh": "聚甲醛",
+      "en": "Polyoxymethylene",
+      "abbr": "POM",
+      "sections": ["11.2"],
+      "uses": "鞋帶扣、扣件、機械配件"
+    },
+    {
+      "id": "tpr",
+      "group": "plastic",
+      "zh": "熱塑性橡膠",
+      "en": "Thermoplastic Rubber",
+      "abbr": "TPR",
+      "sections": ["11.2", "8.1"],
+      "uses": "大底、包邊、裝飾及局部止滑件",
+      "notes": "可射出加工"
+    },
+    {
+      "id": "pe",
+      "group": "plastic",
+      "zh": "聚乙烯",
+      "en": "Polyethylene",
+      "abbr": "PE",
+      "sections": ["11.2"],
+      "uses": "泡棉、包裝及部分襯材"
+    },
+    {
+      "id": "pp",
+      "group": "plastic",
+      "zh": "聚丙烯",
+      "en": "Polypropylene",
+      "abbr": "PP",
+      "sections": ["11.2"],
+      "uses": "部分支撐片、板材及配件"
+    },
+    {
+      "id": "pvc",
+      "group": "plastic",
+      "zh": "聚氯乙烯",
+      "en": "Polyvinyl Chloride",
+      "abbr": "PVC",
+      "sections": ["11.2", "8.1"],
+      "uses": "特定鞋底、塗層及配件",
+      "notes": "成本及加工性具優勢，但重量、低溫柔軟性及環境考量需評估"
+    },
+    {
+      "id": "tpe",
+      "group": "plastic",
+      "zh": "TPE",
+      "en": "Thermoplastic Elastomer",
+      "abbr": "TPE",
+      "sections": ["11.2"],
+      "uses": "彈性配件、緩衝及支撐件"
+    },
+    {
+      "id": "tpee",
+      "group": "plastic",
+      "zh": "TPEE",
+      "en": "Thermoplastic Polyester Elastomer",
+      "abbr": "TPEE",
+      "sections": ["11.2", "7.1"],
+      "uses": "彈性支撐件及特定發泡材料",
+      "notes": "彈性、耐疲勞及機械性能可調"
+    },
+    {
+      "id": "eva-foam",
+      "group": "foam",
+      "zh": "EVA 泡棉",
+      "en": "EVA Foam",
+      "abbr": "EVA",
+      "sections": ["11.3", "7.1"],
+      "uses": "中底、鞋墊、局部緩衝",
+      "notes": "輕量、易加工、成本選擇廣；配方與密度差異大。超臨界發泡是製程描述，不是另一種材料"
+    },
+    {
+      "id": "pu-foam",
+      "group": "foam",
+      "zh": "PU 泡棉",
+      "en": "PU Foam",
+      "sections": ["11.3"],
+      "uses": "鞋墊、鞋舌泡棉、鞋領泡棉、中底"
+    },
+    {
+      "id": "pe-foam",
+      "group": "foam",
+      "zh": "PE 泡棉",
+      "en": "PE Foam",
+      "sections": ["11.3"],
+      "uses": "鞋舌、鞋領、局部緩衝"
+    },
+    {
+      "id": "open-cell-pu-foam",
+      "group": "foam",
+      "zh": "開孔 PU 泡棉",
+      "en": "Open-cell PU Foam",
+      "sections": ["11.3"],
+      "uses": "透氣鞋墊、舒適墊層"
+    },
+    {
+      "id": "microcellular-pu",
+      "group": "foam",
+      "zh": "微孔 PU",
+      "en": "Microcellular PU",
+      "sections": ["11.3"],
+      "uses": "鞋墊及局部緩震"
+    },
+    {
+      "id": "tpu-foam",
+      "group": "foam",
+      "zh": "TPU 發泡",
+      "en": "Expanded TPU",
+      "abbr": "E-TPU",
+      "sections": ["11.3", "7.1"],
+      "uses": "中底及緩震零件",
+      "notes": "彈性與回彈特性佳，耐用性依配方而異；重量與成本需評估。超臨界發泡是製程描述，不是另一種材料"
+    },
+    {
+      "id": "peba-foam",
+      "group": "foam",
+      "zh": "PEBA 發泡",
+      "en": "Expanded PEBA",
+      "abbr": "PEBA",
+      "sections": ["11.3", "7.1"],
+      "uses": "高回彈、輕量性能中底",
+      "notes": "可做出輕量、高回彈發泡材料；成本較高"
+    },
+    {
+      "id": "tpee-foam",
+      "group": "foam",
+      "zh": "TPEE 發泡",
+      "en": "Expanded TPEE",
+      "sections": ["11.3"],
+      "uses": "特定性能中底"
+    },
+    {
+      "id": "rubber-foam",
+      "group": "foam",
+      "zh": "橡膠發泡",
+      "en": "Rubber Foam",
+      "sections": ["7.1"],
+      "uses": "特定鞋底結構",
+      "notes": "可提供彈性及耐用性，需考量重量"
+    },
+    {
+      "id": "silicone",
+      "group": "foam",
+      "zh": "矽膠",
+      "en": "Silicone",
+      "sections": ["11.3"],
+      "uses": "局部緩衝、防滑點及配件"
+    },
+    {
+      "id": "nr",
+      "group": "rubber",
+      "zh": "天然橡膠",
+      "en": "Natural Rubber",
+      "abbr": "NR",
+      "sections": ["11.4", "8.1"],
+      "uses": "大底、抓地區",
+      "notes": "彈性及抓地表現佳，配方、耐磨及耐候性需平衡"
+    },
+    {
+      "id": "sbr",
+      "group": "rubber",
+      "zh": "丁苯橡膠",
+      "en": "Styrene-butadiene Rubber",
+      "abbr": "SBR",
+      "sections": ["11.4", "8.1"],
+      "uses": "大底混煉配方",
+      "notes": "耐磨與成本可調"
+    },
+    {
+      "id": "br",
+      "group": "rubber",
+      "zh": "順丁橡膠",
+      "en": "Butadiene Rubber",
+      "abbr": "BR",
+      "sections": ["11.4", "8.1"],
+      "uses": "大底混煉配方",
+      "notes": "常與其他橡膠混煉，以調整彈性、耐磨等性能"
+    },
+    {
+      "id": "nbr",
+      "group": "rubber",
+      "zh": "丁腈橡膠",
+      "en": "Nitrile Rubber",
+      "abbr": "NBR",
+      "sections": ["11.4", "8.1"],
+      "uses": "耐油工作鞋大底",
+      "notes": "耐油性較佳"
+    },
+    {
+      "id": "epdm",
+      "group": "rubber",
+      "zh": "三元乙丙橡膠",
+      "en": "Ethylene Propylene Diene Monomer Rubber",
+      "abbr": "EPDM",
+      "sections": ["11.4"],
+      "uses": "特定耐候橡膠配件；鞋底應用依配方"
+    },
+    {
+      "id": "carbon-rubber",
+      "group": "rubber",
+      "zh": "碳素橡膠",
+      "en": "Carbon Rubber",
+      "sections": ["11.4", "8.1"],
+      "uses": "高耐磨大底區域",
+      "notes": "實際配方依供應商而異"
+    },
+    {
+      "id": "rubber-compound",
+      "group": "rubber",
+      "zh": "橡膠複合材料",
+      "en": "Rubber Compound",
+      "sections": ["11.4"],
+      "uses": "依抓地、耐磨、耐油等需求調整的大底配方"
+    },
+    {
+      "id": "carbon-fiber-composite",
+      "group": "special",
+      "zh": "碳纖維複合材料",
+      "en": "Carbon Fiber Composite",
+      "sections": ["11.5"],
+      "uses": "推進板、抗扭板"
+    },
+    {
+      "id": "fiberglass-composite",
+      "group": "special",
+      "zh": "玻璃纖維複合材料",
+      "en": "Fiberglass Composite",
+      "sections": ["11.5"],
+      "uses": "支撐板、結構板"
+    },
+    {
+      "id": "fiberboard",
+      "group": "special",
+      "zh": "纖維板",
+      "en": "Fiberboard",
+      "sections": ["11.5"],
+      "uses": "定型中底板、鞋內結構板"
+    },
+    {
+      "id": "leather-fiberboard",
+      "group": "special",
+      "zh": "皮革纖維板",
+      "en": "Leather Fiberboard",
+      "sections": ["11.5"],
+      "uses": "傳統鞋內底板"
+    },
+    {
+      "id": "thermoplastic-sheet",
+      "group": "special",
+      "zh": "熱塑性片材",
+      "en": "Thermoplastic Sheet",
+      "sections": [],
+      "uses": "鞋頭硬襯、後跟硬襯、定型襯、支撐片"
+    },
+    {
+      "id": "cork",
+      "group": "special",
+      "zh": "軟木",
+      "en": "Cork",
+      "sections": ["11.5"],
+      "uses": "鞋墊、足床及填充"
+    },
+    {
+      "id": "eptfe",
+      "group": "special",
+      "zh": "ePTFE",
+      "en": "Expanded PTFE",
+      "abbr": "ePTFE",
+      "sections": ["11.5"],
+      "uses": "防水透濕膜"
+    },
+    {
+      "id": "pu-membrane",
+      "group": "special",
+      "zh": "PU 膜",
+      "en": "PU Membrane",
+      "sections": ["11.5"],
+      "uses": "防水透濕或貼合膜"
+    },
+    {
+      "id": "tpu-film",
+      "group": "special",
+      "zh": "TPU 膜",
+      "en": "TPU Film",
+      "sections": ["11.5"],
+      "uses": "鞋面補強、貼合及防水結構"
+    },
+    {
+      "id": "hot-melt-film",
+      "group": "special",
+      "zh": "熱熔膜",
+      "en": "Hot-melt Film",
+      "sections": ["2.1"],
+      "uses": "貼合裁片、局部補強",
+      "notes": "透過熱壓貼合裁片，減少車縫及增加局部支撐；常見 TPU、PU 系"
+    },
+    {
+      "id": "reflective",
+      "group": "special",
+      "zh": "反光材料",
+      "en": "Reflective Film / Fabric",
+      "sections": ["2.1"],
+      "uses": "鞋身標誌、鞋跟及側片",
+      "notes": "提升低光環境可視性"
+    },
+    {
+      "id": "metal",
+      "group": "special",
+      "zh": "金屬",
+      "en": "Metal",
+      "sections": ["11.5"],
+      "uses": "鞋眼、鞋鉤、扣件及安全鞋護趾件"
+    },
+    {
+      "id": "synthetic-leather",
+      "group": "leather",
+      "zh": "合成皮",
+      "en": "Synthetic Leather",
+      "sections": ["2.1"],
+      "uses": "鞋頭、側片、後跟及鞋眼片",
+      "notes": "表面可做不同紋理與塗層"
+    },
+    {
+      "id": "leather",
+      "group": "leather",
+      "zh": "天然皮革",
+      "en": "Leather",
+      "sections": ["2.1"],
+      "uses": "休閒鞋、皮鞋及部分戶外鞋",
+      "notes": "具有柔軟度、耐用性及自然外觀"
+    }
+  ]
+}
