@@ -1,0 +1,84 @@
+name: 技術驗證
+
+# 技術驗證（spikes/）的實驗不是每次提交都跑：只有實驗的程式、示範鞋楦或相依套件有變時才跑，
+# 也可以在 Actions 頁面手動啟動。每一項的問題與通過標準見 docs/ROADMAP.md。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'spikes/**'
+      - 'data/lasts/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/spikes.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  maps:
+    name: 驗證二、三（楦面地圖、攤平）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-spikes-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: python -m pip install 'uv>=0.11'
+      - run: npm ci
+      - run: uv sync --locked --group spikes
+      - name: 驗證三
+        run: uv run --no-sync python -m spikes.s3_flatten_check.run
+      - name: 驗證二
+        run: uv run --no-sync python -m spikes.s2_last_charts.run
+      # 浮點數運算在不同機器上可能差在最後一位，所以這一步只記錄結果，不算沒過。
+      - name: 示範鞋楦在這台機器上重新產生，是不是逐位元組相同
+        continue-on-error: true
+        run: uv run --no-sync python -m spikes.make_demo_lasts --check
+
+  blender:
+    name: 驗證一（無畫面的 Blender）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: 還原安裝快取
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-blender-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: python -m pip install 'uv>=0.11'
+      # 「安裝」與「執行」各是一個步驟，步驟的起訖時間就是驗證一要量的數字。
+      - name: 安裝 Blender 模組與 DXF 函式庫
+        run: |
+          uv sync --locked --group blender --group spikes
+          echo "安裝快取：${{ steps.cache.outputs.cache-hit == 'true' && '有' || '沒有' }}" >> "$GITHUB_STEP_SUMMARY"
+          du -sh .venv ~/.cache/uv >> "$GITHUB_STEP_SUMMARY"
+      - name: 執行
+        run: uv run --no-sync python -m spikes.s1_headless_blender.run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s1-headless-blender
+          path: |
+            spikes/s1_headless_blender/results.json
+            spikes/s1_headless_blender/render.png
+            spikes/s1_headless_blender/*.dxf
+            spikes/s1_headless_blender/out/

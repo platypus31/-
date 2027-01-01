@@ -29,6 +29,12 @@ spikes = [
   "scipy>=1.16",
   "shapely>=2.1",
 ]
+# Blender 的 Python 模組與 DXF 函式庫。只有 blender/ 那一層與技術驗證一會用；製成核心不載入它們。
+# 體積很大（約 1 GB），平常的安裝不會裝。安裝：uv sync --group blender
+blender = [
+  "bpy>=5.2,<5.3",
+  "ezdxf>=1.4",
+]
 
 [tool.uv]
 # 鎖定檔是用 0.11 產生的；更舊的版本讀不了

@@ -1,0 +1,251 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "blender": "5.2.6 LTS",
+    "ezdxf": "1.4.5",
+    "numpy": "2.6.0",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "cpus": 4,
+    "background": true,
+    "has_screen_area": false,
+    "display": null,
+    "pass": true
+  },
+  "load_mesh": {
+    "vertices": 9910,
+    "triangles": 19816,
+    "closed": true,
+    "area_mm2": 63830.0,
+    "area_relative_difference": 3.363e-09,
+    "volume_mm3": 834400.0,
+    "volume_relative_difference": 2.826e-10,
+    "stored_position_error_mm": 1.516e-05,
+    "pass": true
+  },
+  "unwrap": {
+    "ours": {
+      "method": "盡量剛性（spikes/common/flatten.py），存在鞋楦套件裡的楦面地圖",
+      "edge_strain_rms": 0.0139,
+      "edge_strain_max": 0.1244,
+      "flipped": 0
+    },
+    "blender": {
+      "ANGLE_BASED": {
+        "seconds": 0.134,
+        "fits_unit_square": true,
+        "scale_to_mm": 311.4,
+        "mirrored": false,
+        "uv_mismatch_at_shared_vertices": 0.0,
+        "edge_strain_rms": 0.04257,
+        "edge_strain_max": 0.1463,
+        "flipped": 0
+      },
+      "CONFORMAL": {
+        "seconds": 0.068,
+        "fits_unit_square": true,
+        "scale_to_mm": 313.1,
+        "mirrored": false,
+        "uv_mismatch_at_shared_vertices": 0.0,
+        "edge_strain_rms": 0.0352,
+        "edge_strain_max": 0.1283,
+        "flipped": 0
+      },
+      "MINIMUM_STRETCH": {
+        "seconds": 0.326,
+        "fits_unit_square": true,
+        "scale_to_mm": 315.3,
+        "mirrored": false,
+        "uv_mismatch_at_shared_vertices": 0.0,
+        "edge_strain_rms": 0.01719,
+        "edge_strain_max": 0.1449,
+        "flipped": 0
+      }
+    },
+    "pass": true
+  },
+  "dxf": {
+    "pieces": {
+      "UP-001_VAMP": {
+        "points": 396,
+        "perimeter_mm": 445.4,
+        "area_mm2": 9354.0,
+        "width_mm": 153.0,
+        "height_mm": 94.49
+      },
+      "UP-003_QUARTERM": {
+        "points": 412,
+        "perimeter_mm": 468.7,
+        "area_mm2": 8220.0,
+        "width_mm": 188.9,
+        "height_mm": 68.06
+      },
+      "UP-004_QUARTER": {
+        "points": 415,
+        "perimeter_mm": 470.9,
+        "area_mm2": 8498.0,
+        "width_mm": 189.4,
+        "height_mm": 69.47
+      },
+      "UP-005_TOECAP": {
+        "points": 201,
+        "perimeter_mm": 246.6,
+        "area_mm2": 4068.0,
+        "width_mm": 101.9,
+        "height_mm": 59.97
+      },
+      "UP-008_OVERLAY": {
+        "points": 237,
+        "perimeter_mm": 187.1,
+        "area_mm2": 2184.0,
+        "width_mm": 79.75,
+        "height_mm": 35.19
+      },
+      "UP-011_COUNTER": {
+        "points": 266,
+        "perimeter_mm": 310.9,
+        "area_mm2": 4014.0,
+        "width_mm": 138.6,
+        "height_mm": 43.42
+      }
+    },
+    "files": {
+      "R12": {
+        "bytes": 174425,
+        "same_bytes_when_written_twice": true,
+        "release": "R12",
+        "units_are_mm": null,
+        "says_metric": null,
+        "text_encoding": "cp1252",
+        "layers": [
+          "CALIBRATION",
+          "CUT",
+          "LABEL",
+          "LABEL_ZH",
+          "NOTE"
+        ],
+        "structure_errors": 0,
+        "blocks": 6,
+        "all_closed": true,
+        "part_codes_survive": true,
+        "chinese_stored_as_text": false,
+        "chinese_recoverable": true,
+        "max_point_difference_mm": 0.0,
+        "max_perimeter_difference_mm": 0.0,
+        "max_area_difference_mm2": 0.0,
+        "calibration_sides_mm": [
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "pass": true
+      },
+      "R2010": {
+        "bytes": 108154,
+        "same_bytes_when_written_twice": true,
+        "release": "R2010",
+        "units_are_mm": true,
+        "says_metric": true,
+        "text_encoding": "cp1252",
+        "layers": [
+          "CALIBRATION",
+          "CUT",
+          "LABEL",
+          "LABEL_ZH",
+          "NOTE"
+        ],
+        "structure_errors": 0,
+        "blocks": 6,
+        "all_closed": true,
+        "part_codes_survive": true,
+        "chinese_stored_as_text": true,
+        "chinese_recoverable": true,
+        "max_point_difference_mm": 0.0,
+        "max_perimeter_difference_mm": 0.0,
+        "max_area_difference_mm2": 0.0,
+        "calibration_sides_mm": [
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "scene": {
+    "parts": 6,
+    "modifiers_evaluate": true,
+    "pass": true
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 48,
+    "seconds": 2.96,
+    "bytes": 400155,
+    "width": 900,
+    "height": 560,
+    "not_background": 0.2758,
+    "contrast": 0.092,
+    "pass": true
+  },
+  "gltf": {
+    "bytes": 989416,
+    "magic": "glTF",
+    "version": 2,
+    "length_matches": true,
+    "first_chunk": "JSON",
+    "meshes": 7,
+    "materials": 7,
+    "generator": "Khronos glTF Blender I/O v5.2.42",
+    "pass": true
+  },
+  "other_engines": {
+    "BLENDER_EEVEE": {
+      "works": false,
+      "exit_code": -6,
+      "last_output": [
+        "Couldn't open libEGL.so.1: libEGL.so.1: cannot open shared object file: No such file or directory",
+        "00:00.020  color_management | Using OCIO=/home/user/-/.venv/lib/python3.13/site-packages/bpy/5.2/datafiles/colormanagement/config.ocio"
+      ]
+    },
+    "BLENDER_WORKBENCH": {
+      "works": false,
+      "exit_code": -6,
+      "last_output": [
+        "Couldn't open libEGL.so.1: libEGL.so.1: cannot open shared object file: No such file or directory",
+        "00:00.020  color_management | Using OCIO=/home/user/-/.venv/lib/python3.13/site-packages/bpy/5.2/datafiles/colormanagement/config.ocio"
+      ]
+    }
+  },
+  "operators": {
+    "used": [
+      "export_scene.gltf",
+      "mesh.select_all",
+      "object.mode_set",
+      "render.render",
+      "uv.unwrap",
+      "wm.read_factory_settings"
+    ],
+    "pass": true
+  },
+  "time": {
+    "steps_s": {
+      "start_empty_scene": 0.039,
+      "read_last_package": 0.014,
+      "load_mesh": 0.037,
+      "unwrap": 0.632,
+      "flatten_parts": 2.996,
+      "dxf": 0.226,
+      "build_scene": 0.024,
+      "render": 2.999,
+      "gltf": 0.063,
+      "other_engines": 0.838
+    },
+    "total_s": 7.87,
+    "limit_s": 300.0,
+    "pass": true
+  }
+}
