@@ -179,6 +179,8 @@ def add(solid: Solid, move: Floats) -> Any:
         mesh.materials.append(slot)
     mesh.polygons.foreach_set('use_smooth', smooth)
     mesh.polygons.foreach_set('material_index', index)
+    if solid.crisp:
+        mesh.set_sharp_from_angle(angle=math.radians(40.0))
     if solid.uv is not None:
         layer = mesh.uv_layers.new(name='cloth')
         layer.data.foreach_set('uv', solid.uv[solid.triangles.reshape(-1)].reshape(-1))
@@ -399,6 +401,7 @@ PICTURES: dict[str, tuple[str, str, dict[str, Any]]] = {
 # ── 材料與車線的樣片板 ─────────────────────────────────────────────────────────
 
 TILE, TILE_PITCH, TILE_HEIGHT = 46.0, 58.0, 3.0
+TILE_ROW = 70.0  # 排與排之間比格與格之間寬：每一格底下要寫兩行字（名字、質感參數），不可以蓋到下一排
 SWATCHES: list[dict[str, Any]] = [  # 一格一種基本材料：材料類別、圖上的名字、顏色
     {'class': 'mesh', 'name': '工程網布', 'color': '#eeeeea'},
     {'class': 'knit', 'name': '針織布', 'color': '#9aa1a8'},
@@ -519,7 +522,7 @@ def swatches(target: Path, *, size: tuple[int, int] = (1500, 1260), samples: int
     _materials.clear()
     placed, fronts = [], {}
     for index, spec in enumerate(SWATCHES):
-        origin = np.array([(index % 5) * TILE_PITCH, -(index // 5) * TILE_PITCH, 0.0])
+        origin = np.array([(index % 5) * TILE_PITCH, -(index // 5) * TILE_ROW, 0.0])
         for solid in _swatch(index, spec):
             add(solid, origin)
             placed.append(solid.points + origin)

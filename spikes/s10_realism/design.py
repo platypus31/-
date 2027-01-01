@@ -300,6 +300,24 @@ def build(element: str = 'a') -> dict[str, Any]:
         made['mud'] = sketch.through(
             f'e_mud{tag}', side, [counter_f, *tops, bumper_f], tension=0.3, square_ends=False
         )
+        # ── 前掌側飾片：從鞋眼片前段底下往前下方掃到楦底線，蓋住鞋面前片與鞋身片的接縫。
+        # 上緣藏在鞋眼片底下；往鞋頭鼓出去的前緣做雕花沖孔；後緣順著中足支撐片的前緣走、中間留一道網布，
+        # 兩片不疊在一起（疊在一起的話，上面那片熱貼膜會被底下的邊頂出一條稜線，看起來像多一條飾條）
+        wing_f1 = sketch.on_line(f'p_wingf1{tag}', feather, 0.285)
+        wing_f2 = sketch.on_line(f'p_wingf2{tag}', feather, 0.452)
+        wing_t1 = sketch.beside(f'p_wingt1{tag}', side, 'front-center', 0.555, 19.0)
+        wing_t2 = sketch.beside(f'p_wingt2{tag}', side, 'front-center', 0.44, 9.0)
+        top_edge = (sketch.where(wing_t2, side) - sketch.where(wing_t1, side)) * 0.33
+        made['wing'] = [
+            sketch.along(f'e_wingb{tag}', feather, wing_f1, wing_f2),
+            sketch.curve(
+                f'e_wingr{tag}', side, wing_f2, wing_t1, np.array([-13.0, 14.0]), np.array([-2.0, -30.0])
+            ),
+            sketch.curve(f'e_wingt{tag}', side, wing_t1, wing_t2, top_edge, -top_edge),
+            sketch.curve(
+                f'e_wingf{tag}', side, wing_t2, wing_f1, np.array([7.0, -22.0]), np.array([9.0, 24.0])
+            ),
+        ]
         edges[tag] = made
 
     # ── 後中線上的邊
@@ -446,6 +464,15 @@ def build(element: str = 'a') -> dict[str, Any]:
         'boundary': loop(*forward(lat['strip']), *backward(med['strip'])),
     }
 
+    for (_side, tag), label in zip(SIDES, ('18', '19'), strict=True):
+        parts[f'part_wing{tag}'] = {
+            'code': 'UP-008',
+            'name': '前掌側飾片',
+            'label': label,
+            'layer': 2,
+            'boundary': loop(*forward(edges[tag]['wing'])),
+        }
+
     groups = side_element(sketch, parts, element)
 
     def rounded(value: Any) -> Any:
@@ -489,6 +516,8 @@ def build(element: str = 'a') -> dict[str, Any]:
         'part_mudl': ('m_clear', '#b9c1c8'),
         'part_mudm': ('m_clear', '#b9c1c8'),
         'part_strip': ('m_reflect', '#c9ced3'),
+        'part_wingl': ('m_micro', '#d3d0c6'),
+        'part_wingm': ('m_micro', '#d3d0c6'),
     }
     navy, slate, cream, lime = '#2b3140', '#4a5266', '#ddd8cb', '#c8f03c'
     second = {
@@ -507,6 +536,8 @@ def build(element: str = 'a') -> dict[str, Any]:
         'part_mudl': ('m_micro', '#59617a'),
         'part_mudm': ('m_micro', '#59617a'),
         'part_strip': ('m_reflect', '#c9ced3'),
+        'part_wingl': ('m_micro', '#59617a'),
+        'part_wingm': ('m_micro', '#59617a'),
     }
     for part_id, part in parts.items():
         if part.get('group'):
@@ -620,6 +651,92 @@ def side_element(sketch: Sketch, parts: dict[str, Any], element: str) -> dict[st
     return {'g_sidel': {'name': f'{label}（外側）'}, 'g_sidem': {'name': f'{label}（內側）'}}
 
 
+# 大底的紋路：分成六區，每一區是連續的橡膠塊，各刻一種紋路。這是「依區塊設計」的資料寫法，
+# 要換圖案就改這裡的數字，不必動程式。位置是鞋底的前後方向（後跟在 0 附近，鞋頭約 285），單位 mm。
+TREAD: dict[str, Any] = {
+    'edge': 2.0,  # 橡膠塊離鞋底的邊多遠
+    'depth': 1.8,  # 紋路刻多深。橡膠塊本身是 sole.lug 那麼厚，所以溝底還是同一塊膠
+    'gap': 3.0,  # 區與區之間的溝寬
+    'round': 2.4,  # 橡膠塊的轉角半徑
+    'smallest': 5.0,  # 刻完紋路以後，比這個面積小的碎塊不留（mm²）
+    # 橫向的分界線。at：中線上的位置；lean：內側往前、外側往後各多少；bow：中間比兩邊往前多少
+    'cuts': {
+        'heel': {'at': 88.0, 'lean': 4.0, 'bow': -9.0},
+        'ball': {'at': 150.0, 'lean': 10.0, 'bow': -6.0},
+        'toe': {'at': 240.0, 'lean': 7.0, 'bow': 10.0},
+    },
+    # 中線的導引溝，後跟中間再挖寬成一個凹槽（後跟的橡膠變成馬蹄形）
+    'guide': {'from': 26.0, 'to': 234.0, 'width': 4.2, 'cavity': {'from': 36.0, 'to': 96.0, 'width': 18.0}},
+    # 前掌的彎曲溝：從一邊通到另一邊
+    'flex': [
+        {'at': 180.0, 'lean': 9.0, 'bow': -1.0, 'width': 3.2},
+        {'at': 211.0, 'lean': 8.0, 'bow': 5.0, 'width': 3.2},
+    ],
+    'zones': [
+        {
+            'id': 'toe',
+            'name': '鞋頭區',
+            'between': ['toe', None],
+            'side': 'both',
+            'compound': 'wear',
+            'pattern': {'kind': 'arc', 'pitch': 5.0, 'groove': 1.5, 'lean': 7.0, 'bow': 10.0},
+        },
+        {
+            'id': 'fore-lateral',
+            'name': '前掌外側',
+            'between': ['ball', 'toe'],
+            'side': 'lateral',
+            'pattern': {
+                'kind': 'herringbone',
+                'pitch': 6.6,
+                'groove': 1.5,
+                'zig': 2.4,
+                'every': 11.0,
+                'lean': 9.0,
+                'bow': 2.0,
+            },
+        },
+        {
+            'id': 'fore-medial',
+            'name': '前掌內側',
+            'between': ['ball', 'toe'],
+            'side': 'medial',
+            'pattern': {
+                'kind': 'herringbone',
+                'pitch': 6.6,
+                'groove': 1.5,
+                'zig': 2.4,
+                'every': 11.0,
+                'lean': 9.0,
+                'bow': 2.0,
+            },
+        },
+        {
+            'id': 'mid-lateral',
+            'name': '中足外側',
+            'between': ['heel', 'ball'],
+            'side': 'lateral',
+            'pattern': {'kind': 'wave', 'pitch': 6.0, 'groove': 1.4, 'swing': 1.6, 'every': 20.0},
+        },
+        {
+            'id': 'heel-lateral',
+            'name': '後跟外側',
+            'between': [None, 'heel'],
+            'side': 'lateral',
+            'compound': 'wear',
+            'pattern': {'kind': 'chevron', 'pitch': 8.0, 'groove': 2.0, 'vee': 12.0},
+        },
+        {
+            'id': 'heel-medial',
+            'name': '後跟內側',
+            'between': [None, 'heel'],
+            'side': 'medial',
+            'pattern': {'kind': 'chevron', 'pitch': 8.0, 'groove': 2.0, 'vee': 12.0},
+        },
+    ],
+}
+
+
 def extras() -> dict[str, Any]:
     """設計檔還放不進去的東西。每一塊對應一組格式定版前要補的欄位（README 的表）。
 
@@ -649,6 +766,8 @@ def extras() -> dict[str, Any]:
                 'lace': {'color': '#ddd8cb', 'tip': '#1b1e24'},
                 'eyelets': {'color': '#1b1e24'},
                 'prints': {'color': '#c8f03c'},
+                'tacks': {'color': '#c8f03c'},
+                'stitching': {'rows': {'part_mudl': {'color': '#c8f03c'}, 'part_mudm': {'color': '#c8f03c'}}},
                 'sole': {
                     'colors': {
                         'upper': '#ddd8cb',
@@ -671,15 +790,81 @@ def extras() -> dict[str, Any]:
             'thread': {'length': 2.6, 'gap': 0.8, 'radius': 0.28, 'name': '聚酯縫線'},
             'rows': {
                 'part_eyestay': [{'inset': 2.0, 'style': 'straight'}, {'inset': 4.4, 'style': 'straight'}],
-                'part_counter': [{'inset': 2.0, 'style': 'straight'}, {'inset': 4.4, 'style': 'straight'}],
+                # 後跟外覆片：邊上雙針，裡面四道順著外形走的壓紋
+                'part_counter': [
+                    {'inset': 2.0, 'style': 'straight'},
+                    {'inset': 4.4, 'style': 'straight'},
+                    *({'inset': inset, 'style': 'emboss', 'width': 1.0} for inset in (8.5, 12.0, 15.5, 19.0)),
+                ],
                 'part_collar': [{'inset': 2.2, 'style': 'straight'}],
                 'part_label': [{'inset': 1.4, 'style': 'straight'}],
                 'part_tab': [{'inset': 1.6, 'style': 'straight'}],
                 'part_quarterl': [{'inset': 2.2, 'style': 'straight'}],
                 'part_quarterm': [{'inset': 2.2, 'style': 'straight'}],
                 'part_strip': [{'inset': 2.4, 'style': 'zigzag'}],
+                # 前掌側飾片：邊上一道車線，前緣再往裡一道飾線，兩道之間是雕花沖孔
+                **{
+                    f'part_wing{tag}': [
+                        {'inset': 2.0, 'style': 'straight'},
+                        {'inset': 8.6, 'style': 'straight', 'edges': [f'e_wingf{tag}']},
+                    ]
+                    for _, tag in SIDES
+                },
+                # 擋泥片的上緣：一條凸起來的熱熔膠條，順著波浪走
+                **{
+                    f'part_mud{tag}': [
+                        {
+                            'inset': 0.9,
+                            'style': 'bead',
+                            'width': 1.3,
+                            'color': accent,
+                            'edges': [f'e_mud{tag}{k}' for k in range(1, 7)],
+                        }
+                    ]
+                    for _, tag in SIDES
+                },
             },
         },
+        # 壓紋花樣：一整片同色的菱格，壓在前掌側飾片上（離邊遠一點，不壓到雕花與飾線）
+        'patterns': [
+            {
+                'part': f'part_wing{tag}',
+                'kind': 'diamond',
+                'pitch': 6.5,
+                'angle': 58.0,
+                'keep_off': 10.6,
+                'width': 0.8,
+            }
+            for _, tag in SIDES
+        ],
+        # 套結：受力的地方來回密車的一小段，用對比色的線
+        'tacks': {
+            'length': 7.0,
+            'width': 1.7,
+            'color': accent,
+            # 鞋眼片的後上角放不下：頂端的鞋眼離後緣只有 6.5 mm，中間還有兩道車線。
+            # 拉環跨過後跟中線，左右各車半段，合起來是橫過織帶的一道
+            'at': [
+                {'part': 'part_eyestay', 'line': 'front-center', 't': 0.385, 'depth': 4.0},  # 鞋舌口
+                {
+                    'part': 'part_tab',
+                    'line': 'back-center',
+                    't': 0.625,
+                    'depth': 2.7,
+                    'length': 4.6,
+                },  # 拉環下端
+                {
+                    'part': 'part_tab',
+                    'line': 'back-center',
+                    't': 0.75,
+                    'depth': 2.7,
+                    'length': 4.6,
+                },  # 拉環上端
+            ],
+        },
+        # 色號：設計檔的顏色只有色值；色卡（色彩系統、色號、名字、近似色值）是旁邊的一份 CSV。
+        # tolerance 是色差 ΔE 的上限，超過就不寫色號。專案裡只有自己編的示範色卡，見 colors.py
+        'colors': {'card': 'swatches.example.csv', 'tolerance': 2.0},
         # 做法：零件怎麼固定在下面那一層
         'joining': {
             'part_bumper': '熱貼',
@@ -707,7 +892,18 @@ def extras() -> dict[str, Any]:
                 'step': 0.025,
                 'depths': [6.0, 12.5, 19.0, 25.5],
                 'radius': 0.95,
-            }
+            },
+            # 雕花：前掌側飾片的前緣，一大兩小輪流
+            *(
+                {
+                    'part': f'part_wing{tag}',
+                    'edge': f'e_wingf{tag}',
+                    'inset': 5.3,
+                    'step': 2.9,
+                    'radius': [1.0, 0.5, 0.5],
+                }
+                for _, tag in SIDES
+            ),
         ],
         # 印刷：鞋身後段的漸層網點，從中足往後跟變小
         'prints': [
@@ -726,8 +922,8 @@ def extras() -> dict[str, Any]:
         # 鞋底：還沒有鞋底套件，外形由這幾個數字決定
         'sole': {
             'forefoot': 22.0,  # 前掌的總厚度（含大底）
-            'outsole': 3.8,  # 大底的總厚度（含紋路）
-            'lug': 2.3,  # 紋路的深度
+            'outsole': 4.2,  # 大底的總厚度（底片加橡膠塊）
+            'lug': 3.0,  # 橡膠塊的厚度（紋路刻在上面，深度在 tread.depth）
             'rocker_from': 178.0,  # 從這裡往鞋頭開始翹
             'rocker': 26.0,
             'bevel_from': 46.0,  # 後跟的斜切
@@ -737,11 +933,11 @@ def extras() -> dict[str, Any]:
                 'upper': '#f6f5f1',
                 'lower': '#c2c8ce',
                 'outsole': '#2a2c30',
-                'wear': '#3a3d42',
+                'wear': accent,
                 'shank': accent,
                 'insole': '#3b4048',
             },
-            'tread': {'pitch': 8.6, 'gap': 2.2, 'flex_every': 24.0, 'flex_width': 3.2, 'edge': 2.6},
+            'tread': TREAD,
         },
         # 夾在中間、從外面看不到的硬件
         'inner': {

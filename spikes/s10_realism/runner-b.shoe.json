@@ -426,6 +426,50 @@
         110.685,
         97.674
       ]
+    },
+    "p_wingf1l": {
+      "on": "feather-lateral",
+      "t": 0.285
+    },
+    "p_wingf1m": {
+      "on": "feather-medial",
+      "t": 0.285
+    },
+    "p_wingf2l": {
+      "on": "feather-lateral",
+      "t": 0.452
+    },
+    "p_wingf2m": {
+      "on": "feather-medial",
+      "t": 0.452
+    },
+    "p_wingt1l": {
+      "on": "lateral",
+      "at": [
+        163.192,
+        66.491
+      ]
+    },
+    "p_wingt1m": {
+      "on": "medial",
+      "at": [
+        157.211,
+        59.556
+      ]
+    },
+    "p_wingt2l": {
+      "on": "lateral",
+      "at": [
+        190.313,
+        64.56
+      ]
+    },
+    "p_wingt2m": {
+      "on": "medial",
+      "at": [
+        185.136,
+        56.765
+      ]
     }
   },
   "edges": {
@@ -1405,6 +1449,94 @@
         -3.131,
         -2.143
       ]
+    },
+    "e_wingbl": {
+      "on": "feather-lateral",
+      "from": "p_wingf1l",
+      "to": "p_wingf2l"
+    },
+    "e_wingbm": {
+      "on": "feather-medial",
+      "from": "p_wingf1m",
+      "to": "p_wingf2m"
+    },
+    "e_wingfl": {
+      "on": "lateral",
+      "from": "p_wingt2l",
+      "to": "p_wingf1l",
+      "h1": [
+        7.0,
+        -22.0
+      ],
+      "h2": [
+        9.0,
+        24.0
+      ]
+    },
+    "e_wingfm": {
+      "on": "medial",
+      "from": "p_wingt2m",
+      "to": "p_wingf1m",
+      "h1": [
+        7.0,
+        -22.0
+      ],
+      "h2": [
+        9.0,
+        24.0
+      ]
+    },
+    "e_wingrl": {
+      "on": "lateral",
+      "from": "p_wingf2l",
+      "to": "p_wingt1l",
+      "h1": [
+        -13.0,
+        14.0
+      ],
+      "h2": [
+        -2.0,
+        -30.0
+      ]
+    },
+    "e_wingrm": {
+      "on": "medial",
+      "from": "p_wingf2m",
+      "to": "p_wingt1m",
+      "h1": [
+        -13.0,
+        14.0
+      ],
+      "h2": [
+        -2.0,
+        -30.0
+      ]
+    },
+    "e_wingtl": {
+      "on": "lateral",
+      "from": "p_wingt1l",
+      "to": "p_wingt2l",
+      "h1": [
+        8.95,
+        -0.638
+      ],
+      "h2": [
+        -8.95,
+        0.638
+      ]
+    },
+    "e_wingtm": {
+      "on": "medial",
+      "from": "p_wingt1m",
+      "to": "p_wingt2m",
+      "h1": [
+        9.215,
+        -0.921
+      ],
+      "h2": [
+        -9.215,
+        0.921
+      ]
     }
   },
   "parts": {
@@ -2033,6 +2165,54 @@
           "dir": -1
         }
       ]
+    },
+    "part_wingl": {
+      "code": "UP-008",
+      "name": "前掌側飾片",
+      "label": "18",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_wingbl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingrl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingtl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingfl",
+          "dir": 1
+        }
+      ]
+    },
+    "part_wingm": {
+      "code": "UP-008",
+      "name": "前掌側飾片",
+      "label": "19",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_wingbm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingrm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingtm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingfm",
+          "dir": 1
+        }
+      ]
     }
   },
   "groups": {
@@ -2114,6 +2294,14 @@
         "part_vamp": {
           "material": "m_mesh",
           "color": "#eeeeea"
+        },
+        "part_wingl": {
+          "material": "m_micro",
+          "color": "#d3d0c6"
+        },
+        "part_wingm": {
+          "material": "m_micro",
+          "color": "#d3d0c6"
         }
       }
     },
@@ -2187,6 +2375,14 @@
         "part_vamp": {
           "material": "m_knitbody",
           "color": "#2b3140"
+        },
+        "part_wingl": {
+          "material": "m_micro",
+          "color": "#59617a"
+        },
+        "part_wingm": {
+          "material": "m_micro",
+          "color": "#59617a"
         }
       }
     }

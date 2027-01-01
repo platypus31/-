@@ -1,67 +1,289 @@
 {
   "spike": "十 寫實度",
-  "round": 2,
-  "status": "第二輪做完。專案擁有者對第一輪的判定：設計稿的格式與成品作為第一版可以，精彩與完整的程度不夠",
+  "round": 3,
+  "status": "第三輪做完。專案擁有者對第二輪的意見：側飾紋與花樣再多一點；鞋底不要一顆一顆的圓粒，要照區塊連續分布、圖案照美感調；顏色要能用色卡的色號",
   "design_files": {
     "runner.shoe.json": {
       "errors": 0,
       "warnings": 0,
-      "points": 75,
-      "edges": 91,
-      "parts": 17,
+      "points": 83,
+      "edges": 99,
+      "parts": 19,
       "materials": 12,
       "colorways": 2,
-      "bytes": 39894
+      "bytes": 43261
     },
     "runner-b.shoe.json": {
       "errors": 0,
       "warnings": 0,
-      "points": 69,
-      "edges": 85,
-      "parts": 17,
+      "points": 77,
+      "edges": 93,
+      "parts": 19,
       "materials": 12,
       "colorways": 2,
-      "bytes": 37558
+      "bytes": 40925
     }
   },
   "last": {
     "id": "last_democ",
     "note": "慢跑鞋型的示範鞋楦（程式產生）：後跟墊高、鞋頭翹度、腳背較高。仍然不是真實鞋楦",
-    "collar_top_mm": 89.8
+    "collar_top_mm": 90.4
   },
   "components": {
     "required": 18,
-    "count": 30,
-    "upper_parts_in_the_file": 17,
+    "count": 32,
+    "upper_parts_in_the_file": 19,
     "sandwiched": [
       "後跟硬襯",
       "鞋頭硬襯",
       "針車中底布"
     ],
     "by_system": {
-      "鞋面系統": 28.7,
-      "鞋頭系統": 3.4,
-      "後跟系統": 11.0,
-      "中足支撐系統": 3.1,
+      "鞋面系統": 29.0,
+      "鞋頭系統": 3.5,
+      "後跟系統": 11.1,
+      "中足支撐系統": 6.7,
       "內部承托系統": 10.3,
-      "中底系統": 106.8,
-      "大底系統": 61.2,
-      "配件": 2.7,
-      "接合與製程": 0.3
+      "中底系統": 103.7,
+      "大底系統": 72.4,
+      "配件": 2.9,
+      "接合與製程": 0.4
     }
   },
   "geometry": {
-    "objects": 42,
-    "triangles": 224054,
-    "build_seconds": 2.8,
-    "tread_blocks": 291,
-    "estimated_grams": 227.6
+    "objects": 54,
+    "triangles": 298634,
+    "build_seconds": 5.7,
+    "tread_blocks": 82,
+    "tread_zones": [
+      {
+        "id": "toe",
+        "name": "鞋頭區",
+        "pattern": "arc",
+        "compound": "wear",
+        "pods": 1,
+        "blocks": 7,
+        "rubber_mm2": 1971
+      },
+      {
+        "id": "fore-lateral",
+        "name": "前掌外側",
+        "pattern": "herringbone",
+        "compound": "outsole",
+        "pods": 3,
+        "blocks": 22,
+        "rubber_mm2": 3811
+      },
+      {
+        "id": "fore-medial",
+        "name": "前掌內側",
+        "pattern": "herringbone",
+        "compound": "outsole",
+        "pods": 3,
+        "blocks": 20,
+        "rubber_mm2": 3522
+      },
+      {
+        "id": "mid-lateral",
+        "name": "中足外側",
+        "pattern": "wave",
+        "compound": "outsole",
+        "pods": 1,
+        "blocks": 9,
+        "rubber_mm2": 1534
+      },
+      {
+        "id": "heel-lateral",
+        "name": "後跟外側",
+        "pattern": "chevron",
+        "compound": "wear",
+        "pods": 1,
+        "blocks": 12,
+        "rubber_mm2": 2049
+      },
+      {
+        "id": "heel-medial",
+        "name": "後跟內側",
+        "pattern": "chevron",
+        "compound": "outsole",
+        "pods": 1,
+        "blocks": 12,
+        "rubber_mm2": 2098
+      }
+    ],
+    "estimated_grams": 239.8
   },
   "laces": {
-    "lace_points_over_the_tongue": 5574,
-    "share_above_the_tongue": 0.9044,
-    "lowest_clearance_mm": -1.87,
-    "typical_clearance_mm": 1.53
+    "lace_points_over_the_tongue": 5799,
+    "share_above_the_tongue": 1.0,
+    "lowest_clearance_mm": 0.41,
+    "typical_clearance_mm": 2.76
+  },
+  "layers": {
+    "cw_a": {
+      "overlapping_pairs": 42,
+      "samples": 156808,
+      "samples_below": 0,
+      "lowest_gap_mm": 0.35,
+      "lowest_gap_at": "反光片在後跟外覆片上面（lateral）"
+    },
+    "cw_b": {
+      "overlapping_pairs": 42,
+      "samples": 156808,
+      "samples_below": 0,
+      "lowest_gap_mm": 0.29,
+      "lowest_gap_at": "鞋舌標在鞋舌主體上面（medial）"
+    }
+  },
+  "sole_from_below": {
+    "cells_under_the_outsole_sheet": 351835,
+    "cell_mm": 0.25,
+    "midsole_showing_mm2": 0.0
+  },
+  "decoration": {
+    "vamp_perforations": 60,
+    "brogue_holes": 32,
+    "print_dots": 217,
+    "embossed_lines": 4,
+    "embossed_pattern_lines": 21,
+    "hot_melt_beads": 2,
+    "bar_tacks": 3,
+    "overlay_parts": [
+      "10 後跟拉環",
+      "11 反光片",
+      "12 反光片",
+      "13 中足支撐片",
+      "14 中足支撐片",
+      "15 擋泥片",
+      "16 擋泥片",
+      "17 後跟中線片",
+      "18 前掌側飾片",
+      "19 前掌側飾片",
+      "4 鞋舌主體",
+      "5 鞋舌標",
+      "6 鞋眼片",
+      "7 鞋口／鞋領",
+      "8 鞋頭防撞片",
+      "9 後跟外覆片"
+    ]
+  },
+  "colors": {
+    "card": "swatches.example.csv",
+    "system": "示範色卡",
+    "swatches": 24,
+    "tolerance_delta_e": 2.0,
+    "note": "示範色卡是自己編的，不是任何一家的色票。各家色票的對照表有授權，不進版本庫；自己的色卡存成同樣格式的 CSV 放在 private/，用 colors.py 對",
+    "matched": {
+      "cw_a A 白底橘": [
+        {
+          "color": "#23262b",
+          "system": "示範色卡",
+          "code": "D-016",
+          "name": "墨黑",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#9aa1a8",
+          "system": "示範色卡",
+          "code": "D-013",
+          "name": "中灰",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#b9c1c8",
+          "system": "示範色卡",
+          "code": "D-012",
+          "name": "冰灰",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#eeeeea",
+          "system": "示範色卡",
+          "code": "D-001",
+          "name": "米白",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#c9ced3",
+          "system": "示範色卡",
+          "code": "D-010",
+          "name": "銀灰",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#e4572e",
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#d3d0c6",
+          "system": "示範色卡",
+          "code": "D-006",
+          "name": "燕麥",
+          "delta_e": 0.0
+        }
+      ],
+      "cw_b B 深藍針織": [
+        {
+          "color": "#1b1e24",
+          "system": "示範色卡",
+          "code": "D-018",
+          "name": "深黑",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#3a4152",
+          "system": "示範色卡",
+          "code": "D-022",
+          "name": "夜藍",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#ddd8cb",
+          "system": "示範色卡",
+          "code": "D-005",
+          "name": "奶油",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#4a5266",
+          "system": "示範色卡",
+          "code": "D-020",
+          "name": "石板藍",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#59617a",
+          "system": "示範色卡",
+          "code": "D-021",
+          "name": "霧藍",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#2b3140",
+          "system": "示範色卡",
+          "code": "D-019",
+          "name": "深藍",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#c9ced3",
+          "system": "示範色卡",
+          "code": "D-010",
+          "name": "銀灰",
+          "delta_e": 0.0
+        },
+        {
+          "color": "#c8f03c",
+          "system": "示範色卡",
+          "code": "D-024",
+          "name": "螢光萊姆",
+          "delta_e": 0.0
+        }
+      ]
+    }
   },
   "settings_beside_the_file": {
     "file": "runner.extras.json",
@@ -70,6 +292,9 @@
       "colorways",
       "padding",
       "stitching",
+      "patterns",
+      "tacks",
+      "colors",
       "joining",
       "eyelets",
       "lace",
@@ -78,7 +303,7 @@
       "sole",
       "inner"
     ],
-    "bytes": 5031
+    "bytes": 11037
   },
   "material_classes_with_a_look": [
     "eva-foam",
@@ -110,13 +335,14 @@
       "top",
       "bottom"
     ],
-    "rows": 30,
-    "estimated_grams": 227.6,
+    "rows": 32,
+    "estimated_grams": 239.8,
     "perforations": 60,
     "print_dots": 217,
-    "tread_blocks": 291,
-    "svg_bytes": 1201289,
-    "png_bytes": 916079
+    "tread_blocks": 82,
+    "tread_zones": 6,
+    "svg_bytes": 1209772,
+    "png_bytes": 1039043
   },
   "sheet_second_colorway": {
     "file": "sheet-cw.png",
@@ -126,26 +352,27 @@
       "top",
       "bottom"
     ],
-    "rows": 30,
-    "estimated_grams": 234.5,
+    "rows": 32,
+    "estimated_grams": 246.8,
     "perforations": 60,
     "print_dots": 217,
-    "tread_blocks": 291,
+    "tread_blocks": 82,
+    "tread_zones": 6,
     "svg_bytes": null,
-    "png_bytes": 905443
+    "png_bytes": 1032605
   },
   "swap": {
     "edges_outside_the_element_unchanged": [
-      77,
-      77
+      85,
+      85
     ],
     "parts_outside_the_element_unchanged": [
-      15,
-      15
+      17,
+      17
     ],
     "points_outside_the_element_unchanged": [
-      61,
-      61
+      69,
+      69
     ],
     "element_parts": {
       "a": [
@@ -161,155 +388,155 @@
   "materials_board": {
     "file": "materials.jpg",
     "tiles": 20,
-    "bytes": 205784
+    "bytes": 206525
   },
   "teardown": {
     "file": "teardown.jpg",
     "record": "teardown.json",
-    "components": 30,
-    "numbered_on_the_picture": 25,
+    "components": 32,
+    "numbered_on_the_picture": 27,
     "systems": {
-      "鞋面系統": 28.7,
-      "鞋頭系統": 3.4,
-      "後跟系統": 11.0,
-      "中足支撐系統": 3.1,
+      "鞋面系統": 29.0,
+      "鞋頭系統": 3.5,
+      "後跟系統": 11.1,
+      "中足支撐系統": 6.7,
       "內部承托系統": 10.3,
-      "中底系統": 106.8,
-      "大底系統": 61.2,
-      "配件": 2.7,
-      "接合與製程": 0.3
+      "中底系統": 103.7,
+      "大底系統": 72.4,
+      "配件": 2.9,
+      "接合與製程": 0.4
     },
-    "estimated_grams": 227.6,
-    "bytes": 431621
+    "estimated_grams": 239.8,
+    "bytes": 455773
   },
   "compare": {
-    "file": "round1-vs-round2.jpg",
-    "bytes": 171088
+    "file": "rounds.jpg",
+    "bytes": 187085
   },
   "blender": {
     "blend": "runner.blend",
-    "blend_bytes": 5748155,
-    "objects": 42,
+    "blend_bytes": 7306786,
+    "objects": 54,
     "collections": {
       "鞋頭系統": 2,
-      "鞋面系統": 14,
-      "後跟系統": 4,
+      "鞋面系統": 18,
+      "後跟系統": 5,
       "配件": 6,
-      "接合與製程": 8,
+      "中足支撐系統": 3,
+      "接合與製程": 11,
       "內部承托系統": 2,
       "中底系統": 2,
-      "大底系統": 3,
-      "中足支撐系統": 1
+      "大底系統": 5
     },
     "glb": "runner.glb",
-    "glb_bytes": 6554220,
-    "seconds": 3.6
+    "glb_bytes": 8153520,
+    "seconds": 6.8
   },
   "renders": {
     "hero": {
       "file": "render-hero.jpg",
-      "objects": 39,
-      "triangles": 210810,
-      "materials": 24,
+      "objects": 51,
+      "triangles": 285390,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.1,
-      "seconds": 74.3,
-      "bytes": 133178
+      "build_seconds": 6.2,
+      "seconds": 83.1,
+      "bytes": 129072
     },
     "apart": {
       "file": "render-exploded.jpg",
-      "objects": 42,
-      "triangles": 224054,
-      "materials": 27,
+      "objects": 54,
+      "triangles": 298634,
+      "materials": 31,
       "samples": 96,
       "size": [
         1500,
         1300
       ],
       "denoised": true,
-      "build_seconds": 3.3,
-      "seconds": 108.6,
-      "bytes": 119832
+      "build_seconds": 6.3,
+      "seconds": 113.0,
+      "bytes": 115171
     },
     "top": {
       "file": "render-top.jpg",
-      "objects": 39,
-      "triangles": 210810,
-      "materials": 24,
+      "objects": 51,
+      "triangles": 285390,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.2,
-      "seconds": 77.6,
-      "bytes": 124126
+      "build_seconds": 6.1,
+      "seconds": 78.9,
+      "bytes": 120998
     },
     "bottom": {
       "file": "render-bottom.jpg",
-      "objects": 39,
-      "triangles": 210810,
-      "materials": 24,
+      "objects": 51,
+      "triangles": 285390,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.1,
-      "seconds": 77.8,
-      "bytes": 102057
+      "build_seconds": 6.4,
+      "seconds": 77.4,
+      "bytes": 111928
     },
     "medial": {
       "file": "render-medial.jpg",
-      "objects": 39,
-      "triangles": 210810,
-      "materials": 24,
+      "objects": 51,
+      "triangles": 285390,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.3,
-      "seconds": 78.2,
-      "bytes": 128359
+      "build_seconds": 6.2,
+      "seconds": 81.1,
+      "bytes": 125642
     },
     "hero-b": {
       "file": "render-hero-b.jpg",
-      "objects": 39,
-      "triangles": 208346,
-      "materials": 24,
+      "objects": 51,
+      "triangles": 280878,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.1,
-      "seconds": 94.8,
-      "bytes": 129688
+      "build_seconds": 5.9,
+      "seconds": 76.8,
+      "bytes": 125272
     },
     "hero-cw": {
       "file": "render-hero-cw.jpg",
-      "objects": 39,
-      "triangles": 210906,
-      "materials": 25,
+      "objects": 51,
+      "triangles": 285438,
+      "materials": 28,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 3.1,
-      "seconds": 78.0,
-      "bytes": 121814
+      "build_seconds": 6.2,
+      "seconds": 74.7,
+      "bytes": 124119
     }
   },
   "checks": {
@@ -318,9 +545,13 @@
     "every_part_has_thickness": true,
     "every_material_class_has_its_own_look": true,
     "swap_leaves_everything_else_untouched": true,
-    "laces_sit_above_the_tongue": false,
-    "outsole_has_a_tread": true,
+    "laces_sit_above_the_tongue": true,
+    "outsole_tread_is_zoned_and_drains": true,
+    "overlays_clear_what_is_under_them": true,
+    "midsole_stays_behind_the_outsole": true,
     "side_has_decoration": true,
+    "every_color_has_a_code": true,
+    "broken_swatch_card_is_rejected": true,
     "estimated_weight_is_plausible": true,
     "blender_file_has_every_piece": true
   }

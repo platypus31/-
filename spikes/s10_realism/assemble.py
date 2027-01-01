@@ -33,6 +33,7 @@ ROOT = HERE.parent.parent
 FEATHER = {'lateral': 'feather-lateral', 'medial': 'feather-medial'}
 
 RAMP = 1.2  # 上面的片跨過底下那片的邊時，用這麼寬的斜坡爬上去
+ON_THE_EDGE = 1e-6  # 離零件的邊這麼近就算在邊上（公釐）。切三角形算出來的點會差在最後幾位
 
 
 def load_shoe(name: str) -> dict[str, Any]:
@@ -72,6 +73,7 @@ class Solid:
     hidden: bool = False  # 夾在中間，組起來以後從外面看不到
     density: float = 0.0  # g/cm³，估重量用
     foam: float = 0.0  # 泡棉的密度。有泡棉的零件，面布以外的體積算泡棉
+    crisp: bool = False  # 邊是硬的：算圖時面與面之間的轉角不要抹圓（切成窄條的面抹圓了會出現一條一條的明暗）
 
     def volume(self) -> float:
         """立方公釐。打孔、印刷這種只有一個面的東西是 0。"""
@@ -124,7 +126,10 @@ class Shoe3D:
                 shapely.prepare(shape)
         self.outline = {part_id: self._true_boundary(part_id) for part_id in shoe['parts']}
         self.thread = self.extras['stitching']['thread']
-        self._stitches: dict[str, list[tuple[Floats, Floats, str]]] = {}
+        self._stitches: dict[str, list[tuple[Floats, Floats, str, dict[str, Any]]]] = {}
+        self._under_laces: Floats | None = None
+        self._patterns: dict[str, list[tuple[Floats, Floats, dict[str, Any]]]] = {}
+        self._flat: dict[tuple[str, str], Floats] = {}
 
     # ── 地圖上的點 → 3D ──
 
@@ -163,22 +168,36 @@ class Shoe3D:
     # ── 高度：每一片疊在底下那些片的上面 ──
 
     def under(self, part_id: str, side: str, uv: Floats) -> Floats:
-        """這個零件底下已經疊了多高：層次比它低的零件在這個位置的外表面。"""
+        """這個零件底下已經疊了多高：層次比它低的零件在這個位置的外表面。
+
+        在底下那片的範圍裡，一定比它高；出了它的邊，在 RAMP 的距離內慢慢降下來，上面的片才不會折出鋸齒。
+        第二輪是在底下那片的邊「裡面」降，結果底下那片比上面那片厚的時候（配色 B 的擋泥片），
+        底下那片的邊會從上面那片穿出來，圖上多一條深色的線。
+
+        剛好在底下那片的邊上的點也算在裡面。跨過中線的零件在每張地圖上都是沿著中線切開的，
+        它的頂點有一整排就在中線上；不算的話那一排不會墊高，零件會沿著中線陷進底下那片（鞋舌標陷進鞋舌）。
+        """
         layer = self.shoe['parts'][part_id]['layer']
         height = np.zeros(len(uv))
         dots = shapely.points(uv)
         for other, data in self.shoe['parts'].items():
             if data['layer'] >= layer or side not in self.shapes[other]:
                 continue
-            inside = shapely.contains(self.shapes[other][side], dots)
-            if not inside.any():
-                continue
-            top = self.top_height(other, side, uv[inside]) + 0.05
+            inside = shapely.dwithin(self.shapes[other][side], dots, ON_THE_EDGE)
+            if inside.any():
+                top = self.top_height(other, side, uv[inside]) + 0.05
+                height[inside] = np.maximum(height[inside], top)
             edge = self.outline[other][side]
-            if not edge.is_empty:  # 靠近底下那片的邊時慢慢降下來，上面的片才不會折出鋸齒
-                near = np.clip(shapely.distance(dots[inside], edge) / RAMP, 0, 1)
-                top = top * near * near * (3 - 2 * near)
-            height[inside] = np.maximum(height[inside], top)
+            if edge.is_empty:
+                continue
+            away = shapely.distance(dots, edge)
+            near = ~inside & (away < RAMP)
+            if not near.any():
+                continue
+            foot = shapely.get_coordinates(shapely.shortest_line(dots[near], edge)).reshape(-1, 2, 2)[:, 1]
+            still = 1 - away[near] / RAMP
+            top = (self.top_height(other, side, foot) + 0.05) * still * still * (3 - 2 * still)
+            height[near] = np.maximum(height[near], top)
         return height
 
     def padding(self, part_id: str, side: str, uv: Floats) -> Floats:
@@ -208,15 +227,51 @@ class Shoe3D:
 
     # ── 零件 ──
 
+    def lower_shapes(self, part_id: str, side: str) -> list[Any]:
+        """疊在這個零件底下、而且和它有重疊的那些片，在這張地圖上的範圍。"""
+        layer = self.shoe['parts'][part_id]['layer']
+        shape = self.shapes[part_id][side]
+        return [
+            self.shapes[other][side]
+            for other, data in self.shoe['parts'].items()
+            if data['layer'] < layer
+            and side in self.shapes[other]
+            and shape.intersects(self.shapes[other][side])
+        ]
+
+    def part_flat(self, part_id: str, side: str) -> Floats:
+        """零件在一張地圖上切成的三角形（地圖座標，還沒翻面）。
+
+        沿著底下那些片的邊切開：三角形不跨過那些邊，上面的片才會在邊上整個墊高。
+        不切的話，一個三角形一頭在底下那片裡面（墊高了）、一頭在外面（沒墊高），中間是斜的，
+        底下那片的邊就從斜面穿出來。第三輪的配色 B 看得到：萊姆色的支撐片上有一條鋸齒狀的深色線。
+        """
+        key = (part_id, side)
+        if key not in self._flat:
+            part = self.shoe['parts'][part_id]
+            region = shapely.Polygon(self.regions[part_id][side])
+            pieces = split_by(region, self.lower_shapes(part_id, side))
+            flat = np.vstack([flat_triangles(self.space.data.charts[side], piece) for piece in pieces])
+            if self.extras['padding'].get(part_id) or part['layer'] >= 3:
+                flat = subdivide(flat)
+            self._flat[key] = flat
+        return self._flat[key]
+
     def sheet_solid(
-        self, regions: dict[str, Any], heights: Any, rounds: int
+        self, regions: dict[str, Any], heights: Any, rounds: int, flats: dict[str, Floats] | None = None
     ) -> tuple[Floats, Ints, Ints, Floats, Floats]:
-        """地圖上的一塊範圍做成一片有厚度的殼。heights(side, uv) 回傳裡面與外面各離楦面多高。"""
+        """地圖上的一塊範圍做成一片有厚度的殼。heights(side, uv) 回傳裡面與外面各離楦面多高。
+
+        flats 是已經切好的三角形（見 part_flat）；沒有給就照 regions 現切、細分 rounds 次。
+        """
         all_uv, all_side = [], []
         for side, region in regions.items():
-            flat = flat_triangles(self.space.data.charts[side], region)
-            for _ in range(rounds):
-                flat = subdivide(flat)
+            if flats is not None:
+                flat = flats[side]
+            else:
+                flat = flat_triangles(self.space.data.charts[side], region)
+                for _ in range(rounds):
+                    flat = subdivide(flat)
             if side == 'medial':  # 內側的地圖是翻面的
                 flat = flat[:, ::-1, :]
             all_uv.append(flat.reshape(-1, 2))
@@ -250,7 +305,8 @@ class Shoe3D:
         points, faces, kinds, uv, normal = self.sheet_solid(
             {side: shapely.Polygon(polygon) for side, polygon in self.regions[part_id].items()},
             heights,
-            1 if pad or part['layer'] >= 3 else 0,
+            0,
+            flats={side: self.part_flat(part_id, side) for side in self.regions[part_id]},
         )
         return Solid(
             name=part_id,
@@ -325,17 +381,22 @@ class Shoe3D:
 
     # ── 車線 ──
 
-    def stitch_paths(self, part_id: str) -> list[tuple[Floats, Floats, str]]:
-        """這個零件上每一道車線的路徑、那裡的法線與針法。被上面的零件蓋住的、貼著楦底線的不車。"""
+    def stitch_paths(self, part_id: str) -> list[tuple[Floats, Floats, str, dict[str, Any]]]:
+        """這個零件上每一道沿著邊走的線：路徑、那裡的法線、做法與那一道的設定。
+
+        做法有四種：straight（車線）、zigzag（人字車）、bead（熱熔膠條，凸起來的一條）、emboss（壓紋，壓下去的一道）。
+        被上面的零件蓋住的、貼著楦底線的不做。row 有 edges 的話，只做靠近那幾條邊的那一段。
+        """
         if part_id in self._stitches:
             return self._stitches[part_id]
         part = self.shoe['parts'][part_id]
         rows = self.extras['stitching']['rows'].get(part_id, [])
-        paths: list[tuple[Floats, Floats, str]] = []
+        paths: list[tuple[Floats, Floats, str, dict[str, Any]]] = []
         self._stitches[part_id] = paths
         if not rows:
             return paths
         above = [other for other, data in self.shoe['parts'].items() if data['layer'] > part['layer']]
+        lift = {'bead': 0.26, 'emboss': 0.03}
         for side in self.regions[part_id]:
             region = self.shapes[part_id][side]
             feather = shapely.LineString(self.space.line_uv[(FEATHER[side], side)])
@@ -344,6 +405,16 @@ class Shoe3D:
             )
             for row in rows:
                 inset, style = row['inset'], row.get('style', 'straight')
+                only = None
+                if row.get('edges'):
+                    lines = [
+                        shapely.LineString(self.space.on_map(self.shoe, name, side))
+                        for name in row['edges']
+                        if self.shoe['edges'][name]['on'] == side
+                    ]
+                    if not lines:
+                        continue
+                    only = shapely.union_all(lines)
                 for ring in rings(region.buffer(-inset)):
                     line = shapely.LineString(ring)
                     spots = np.arange(0.0, line.length, 0.25)
@@ -354,41 +425,179 @@ class Shoe3D:
                         & (shapely.distance(dots, feather) > 5.0)
                         & ~shapely.contains(hidden, dots)
                     )
+                    if only is not None:
+                        keep &= shapely.distance(dots, only) < inset + 0.3
                     for run in runs(keep):
                         if len(run) * 0.25 < self.thread['length'] * 2:
                             continue
                         along = zigzag(uv[run], 1.1, 1.8) if style == 'zigzag' else uv[run]
-                        height = self.top_height(part_id, side, along) + self.thread['radius'] * 0.35
-                        paths.append((self.lift(side, along, height), self.normal_at(side, along), style))
+                        height = self.top_height(part_id, side, along) + lift.get(
+                            style, self.thread['radius'] * 0.35
+                        )
+                        paths.append(
+                            (self.lift(side, along, height), self.normal_at(side, along), style, row)
+                        )
         return paths
 
-    def stitches(self, part_id: str) -> Solid | None:
+    def stitches(self, part_id: str) -> list[Solid]:
+        """車線是一段一段的線，膠條與壓紋是連續的一條。三種各做成一個物件，顏色與材質不一樣。"""
         part = self.shoe['parts'][part_id]
         radius = self.thread['radius']
-        tubes = []
-        for path, normal, style in self.stitch_paths(part_id):
-            if style == 'zigzag':
-                tubes.append((path, normal))
+        material, color = self.assign[part_id]
+        thread, bead, emboss = [], [], []
+        bead_color = None
+        for path, normal, style, row in self.stitch_paths(part_id):
+            if style == 'bead':
+                width = row.get('width', 1.2) / 2
+                bead.append(tube(path, normal, width, 0.3, 8, closed=True))
+                bead_color = row.get('color', color)
+            elif style == 'emboss':
+                emboss.append(tube(path, normal, row.get('width', 0.9) / 2, 0.05, 6, closed=True))
+            elif style == 'zigzag':
+                thread.append(tube(path, normal, radius, radius, 6, closed=True))
             else:
-                tubes += dashes(path, normal, self.thread['length'], self.thread['gap'], radius)
-        if not tubes:
-            return None
-        points, triangles = merge(
-            [tube(path, normal, radius, radius, 6, closed=True) for path, normal in tubes]
-        )
-        return Solid(
-            name=f'stitch_{part_id}',
-            kind='stitch',
-            label='車線',
-            points=points,
-            triangles=triangles,
-            material='thread',
-            color=thread_color(self.assign[part_id][1]),
-            layer=float(part['layer']) + 0.5,
-            owner=part_id,
-            code='AS-006',
-            density=1.1,
-        )
+                thread += [
+                    tube(piece, piece_normal, radius, radius, 6, closed=True)
+                    for piece, piece_normal in dashes(
+                        path, normal, self.thread['length'], self.thread['gap'], radius
+                    )
+                ]
+        made = []
+        for name, kind, label, pieces, kind_material, kind_color, code, density in (
+            (f'stitch_{part_id}', 'stitch', '車線', thread, 'thread', thread_color(color), 'AS-006', 1.1),
+            (f'bead_{part_id}', 'trim', '熱熔膠條', bead, 'tpu', bead_color or color, 'AS-009', 1.15),
+            (f'emboss_{part_id}', 'emboss', '壓紋', emboss, material['class'], pressed(color), None, 0.0),
+        ):
+            if not pieces:
+                continue
+            points, triangles = merge(pieces)
+            made.append(
+                Solid(
+                    name=name,
+                    kind=kind,
+                    label=label,
+                    points=points,
+                    triangles=triangles,
+                    material=kind_material,
+                    color=kind_color,
+                    layer=float(part['layer']) + 0.5,
+                    owner=part_id,
+                    code=code,
+                    density=density,
+                )
+            )
+        return made
+
+    def pattern_paths(self, part_id: str) -> list[tuple[Floats, Floats, dict[str, Any]]]:
+        """壓在這個零件上的花樣（目前只有菱格）：每一條線的路徑與法線。被上面的零件蓋住的地方不壓。"""
+        if part_id in self._patterns:
+            return self._patterns[part_id]
+        paths: list[tuple[Floats, Floats, dict[str, Any]]] = []
+        self._patterns[part_id] = paths
+        for spec in self.extras.get('patterns', []):
+            if spec['part'] != part_id:
+                continue
+            for side in self.shapes[part_id]:
+                area = self.visible(part_id, side, spec['keep_off'])
+                if area.is_empty:
+                    continue
+                x0, y0, x1, y1 = area.bounds
+                middle = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
+                reach = float(np.hypot(x1 - x0, y1 - y0)) / 2 + spec['pitch']
+                for angle in (spec['angle'], -spec['angle']):
+                    along = np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle))])
+                    across = np.array([-along[1], along[0]])
+                    for offset in np.arange(-reach, reach, spec['pitch']):
+                        base = middle + across * offset
+                        line = shapely.LineString([base - along * reach, base + along * reach])
+                        for piece in shapely.get_parts(line.intersection(area)):
+                            if piece.geom_type != 'LineString' or piece.length < 2.5:
+                                continue
+                            uv = np.array(
+                                [piece.interpolate(s).coords[0] for s in np.arange(0.0, piece.length, 0.6)]
+                            )
+                            height = self.top_height(part_id, side, uv) + 0.03
+                            paths.append((self.lift(side, uv, height), self.normal_at(side, uv), spec))
+        return paths
+
+    def patterns(self) -> list[Solid]:
+        made = []
+        for part_id in self.shoe['parts']:
+            pieces = [
+                tube(path, normal, spec.get('width', 0.8) / 2, 0.05, 6, closed=True)
+                for path, normal, spec in self.pattern_paths(part_id)
+                if len(path) > 2
+            ]
+            if not pieces:
+                continue
+            points, triangles = merge(pieces)
+            material, color = self.assign[part_id]
+            made.append(
+                Solid(
+                    f'pattern_{part_id}',
+                    'emboss',
+                    '壓紋花樣',
+                    points,
+                    triangles,
+                    material['class'],
+                    pressed(color),
+                    float(self.shoe['parts'][part_id]['layer']) + 0.4,
+                    owner=part_id,
+                )
+            )
+        return made
+
+    def tacks(self) -> list[Solid]:
+        """套結：受力的地方來回密車的一小段（鞋舌口、拉環的兩端）。用對比色的線，也是一種裝飾。
+
+        放不進零件的套結直接報錯，不默默跳過：跳過的話，圖上少一處，材料清單與說明卻照寫。
+        """
+        self.tack_paths: list[tuple[str, Floats, Floats]] = []
+        self.tack_places = 0
+        spec = self.extras.get('tacks')
+        if not spec:
+            return []
+        pieces = []
+        for tack in spec['at']:
+            part_id, line = tack['part'], tack['line']
+            length = tack.get('length', spec['length'])
+            self.tack_places += 1
+            for side in self.shapes[part_id]:
+                center = self.beside(side, line, tack['t'], tack['depth'])
+                inward = unit(self.beside(side, line, tack['t'], tack['depth'] + 1.0) - center)
+                along = np.array([-inward[1], inward[0]]) if tack.get('along') else inward
+                reach = np.linspace(-length / 2, length / 2, 40)
+                uv = zigzag(center + along * reach[:, None], spec['width'] / 2, 0.75)
+                if not shapely.contains(self.shapes[part_id][side], shapely.points(uv)).all():
+                    raise ValueError(
+                        f'套結放不進零件 {part_id}（{side}，{line} t={tack["t"]}、離線 {tack["depth"]} mm）：'
+                        '超出零件的邊，請改位置或長度'
+                    )
+                height = self.top_height(part_id, side, uv) + self.thread['radius'] * 0.5
+                path, normal = self.lift(side, uv, height), self.normal_at(side, uv)
+                self.tack_paths.append((part_id, path, normal))
+                pieces.append(
+                    tube(path, normal, self.thread['radius'], self.thread['radius'], 6, closed=True)
+                )
+                if tack['depth'] == 0.0:  # 在中線上的只做一次
+                    break
+        if not pieces:
+            return []
+        points, triangles = merge(pieces)
+        return [
+            Solid(
+                'tacks',
+                'stitch',
+                '套結',
+                points,
+                triangles,
+                'thread',
+                spec['color'],
+                9.0,
+                code='AS-006',
+                density=1.1,
+            )
+        ]
 
     # ── 打孔與印刷 ──
 
@@ -428,6 +637,26 @@ class Shoe3D:
         made = []
         for spec in self.extras['perforations']:
             spots = []
+            if 'edge' in spec:  # 雕花：沿著零件的某一條邊排一列，大小孔照 radius 的順序輪流
+                edge = self.shoe['edges'][spec['edge']]
+                side = edge['on']
+                line = shapely.LineString(self.space.on_map(self.shoe, spec['edge'], side))
+                area = self.visible(spec['part'], side, 1.6)
+                row = shapely.LineString(
+                    max(rings(self.shapes[spec['part']][side].buffer(-spec['inset'])), key=len)
+                )
+                along = np.arange(0.0, row.length, spec['step'])
+                uv = np.array([row.interpolate(s).coords[0] for s in along])
+                radius = np.array([spec['radius'][k % len(spec['radius'])] for k in range(len(uv))])
+                dots = shapely.points(uv)
+                keep = (shapely.distance(dots, line) < spec['inset'] + 0.3) & shapely.contains(area, dots)
+                spots.append((side, uv[keep], radius[keep]))
+                solid = self.dots(
+                    f'brogue_{spec["part"]}', 'perforation', '雕花沖孔', spec['part'], spots, '#101112'
+                )
+                if solid is not None:
+                    made.append(solid)
+                continue
             for side in self.shapes[spec['part']]:
                 area = self.visible(spec['part'], side, 2.4)
                 uv = np.array(
@@ -597,6 +826,38 @@ class Shoe3D:
             )
         return made
 
+    def under_the_laces(self) -> Floats:
+        """鞋帶底下會碰到的表面：鞋舌、鞋舌標與鞋眼片外面那一面的點。"""
+        if self._under_laces is None:
+            found = []
+            for part_id in ('part_tongue', 'part_label', 'part_eyestay'):
+                solid = self.part(part_id)
+                assert solid.faces is not None
+                found.append(solid.points[np.unique(solid.triangles[solid.faces == 0])])
+            self._under_laces = np.vstack(found)
+        return self._under_laces
+
+    def clear_above(self, on_last: Floats, outward: Floats, extra: float) -> Floats:
+        """楦面上的這幾個點要沿著 outward 抬多高，才會在鞋舌、鞋舌標與鞋眼片的上面再多 extra。
+
+        表面上的點是網格的頂點，幾公釐才有一個，所以每一點取附近最近的幾個頂點裡最高的那一個，
+        再往上包成一條平順的線（平均之後不可以比原來低）。
+        """
+        surface = self.under_the_laces()
+        first = unit(np.cross(outward, np.array([1.0, 0.0, 0.0])))
+        second = np.cross(outward, first)
+        tree = cKDTree(np.column_stack([surface @ first, surface @ second]))
+        _, found = tree.query(
+            np.column_stack([on_last @ first, on_last @ second]), k=8, distance_upper_bound=7.0
+        )
+        missing = found >= len(surface)
+        heights = np.einsum('ijk,k->ij', surface[np.where(missing, 0, found)] - on_last[:, None, :], outward)
+        top = np.where(missing, -np.inf, heights).max(axis=1)
+        need = np.where(np.isfinite(top), top + extra, 0.0)
+        for _ in range(4):
+            need = np.maximum(need, np.convolve(np.pad(need, 3, mode='edge'), np.ones(7) / 7, mode='valid'))
+        return np.asarray(need)
+
     def tongue_top(self) -> float:
         """鞋舌最厚的地方離楦面多高。"""
         return float(self.extras['padding']['part_tongue']['peak'] + self.stock['part_tongue']['thickness'])
@@ -610,6 +871,12 @@ class Shoe3D:
             if distance is not None:
                 placed[index] = origin + outward * (distance + cover[index])
         return placed
+
+    def above(self, points: Floats, outward: Floats, cover: Floats, extra: float) -> Floats:
+        """把一串點放到楦面外 cover 的高度，而且不可以比底下的鞋舌、鞋眼片低。"""
+        on_last = self.on_top(points, outward, np.zeros(len(points)))
+        high = np.maximum(cover, self.clear_above(on_last, outward, extra))
+        return np.asarray(on_last + outward * high[:, None])
 
     def over_the_instep(
         self, start: Floats, n_start: Floats, end: Floats, n_end: Floats, over: float
@@ -628,6 +895,10 @@ class Shoe3D:
         flat = at_ends[0] + (at_ends[1] - at_ends[0]) * s
         middle = np.sin(np.pi * s) ** 0.7
         cover = flat * (1 - middle) + (self.tongue_top() + 0.3 + over + thick / 2) * middle
+        # 上面是估的。再對一次：每一點都要比正下方的鞋舌、鞋眼片高出半條鞋帶的厚度，
+        # 不然鞋帶剛離開鞋眼、爬上鞋舌泡棉的那一段會埋進鞋舌裡（第二輪有一成的點是這樣）
+        need = self.clear_above(on_last, outward, thick / 2 + 0.35 + over)
+        cover = np.maximum(cover, need)
         path = smooth(on_last + outward * cover[:, None], 2)
         path[0], path[-1] = start - outward * 1.2, end - outward * 1.2  # 兩端鑽進鞋眼
         path[1], path[-2] = start + outward * 0.1, end + outward * 0.1
@@ -647,6 +918,7 @@ class Shoe3D:
             forward = -forward
         knot = (left + right) / 2
         base = self.tongue_top() + spec['thick'] * 1.6 + 0.5  # 在最上面那一道鞋帶上面
+        clear = spec['thick'] * 1.5 + 0.5  # 圈與帶頭壓在交叉的鞋帶上面，所以比鞋舌多高出一條鞋帶
         pieces, tips = [], []
         theta = np.linspace(0, 1, 44)
         tau = np.linspace(0, 1, 34)
@@ -656,7 +928,7 @@ class Shoe3D:
                 + across * (sign * 17.0 * np.sin(np.pi * theta))[:, None]
                 + forward * (4.6 * np.sin(2 * np.pi * theta) * sign + 7.0 * np.sin(np.pi * theta))[:, None]
             )
-            path = smooth(self.on_top(loop, outward, base - 1.8 * np.sin(np.pi * theta)), 1)
+            path = smooth(self.above(loop, outward, base - 1.8 * np.sin(np.pi * theta), clear), 1)
             pieces.append(
                 tube(
                     path,
@@ -673,7 +945,7 @@ class Shoe3D:
                 + across * (sign * (3.0 + 11.0 * tau))[:, None]
                 + forward * (2.0 + 30.0 * tau**1.15)[:, None]
             )
-            path = smooth(self.on_top(end, outward, base + 0.8 - 2.6 * tau), 1)
+            path = smooth(self.above(end, outward, base + 0.8 - 2.6 * tau, clear), 1)
             normal = np.tile(outward, (len(path), 1))
             pieces.append(tube(path[:-6], normal[:-6], half_width, half_thick, 10, closed=True, with_uv=True))
             tips.append(tube(path[-8:], normal[-8:], half_width * 0.6, half_thick * 1.3, 10, closed=True))
@@ -770,6 +1042,12 @@ class Shoe3D:
             return np.column_stack([flat + outward * np.asarray(extend).reshape(-1, 1), z])
 
         split_z = rim_out[:, 2] - span * split
+
+        def low_at(extend: Floats) -> Floats:
+            """中底的底面在往外推了 extend 的那一圈上有多高。要用那一圈真正的前後位置來算：
+            鞋頭與後跟的尖端往外推了以後，位置和楦底線差好幾公釐，鞋底在那裡又是翹起來的。"""
+            return floor((flat + outward * np.asarray(extend).reshape(-1, 1))[:, 0]) + spec['outsole']
+
         upper_rings = [
             ring(-3.5, edge[:, 2] - 0.3),
             rim_in,
@@ -780,8 +1058,8 @@ class Shoe3D:
         lower_rings = [
             ring(bulge - 1.5, split_z - 0.01),
             ring(bulge + 1.0 + flute, rim_out[:, 2] - span * (split + 0.10)),
-            ring(bulge + 0.7 + flute * 0.7, mid_low + span * 0.12),
-            ring(bulge - 0.8, mid_low),
+            ring(bulge + 0.7 + flute * 0.7, low_at(bulge + 0.7 + flute * 0.7) + span * 0.12),
+            ring(bulge - 0.8, low_at(bulge - 0.8)),
         ]
         insole_rings = [
             ring(-4.2, edge[:, 2] + 0.1),
@@ -843,7 +1121,8 @@ class Shoe3D:
                 False,
             ),
         ):
-            points, triangles = loft(rings_)
+            # 中底下層的底面貼著大底的底片，要跟著彎的底面走，不能從底片露出來
+            points, triangles = loft(rings_, bands=5.0 if name == 'midsole_lower' else 0.0)
             uv = (
                 points[:, :2].copy()
                 if kind in ('insole', 'inner')
@@ -875,7 +1154,6 @@ class Shoe3D:
         for at in np.linspace(x_min + 22, x_max - 22, 48):
             cut = outline.intersection(shapely.LineString([(at, y_low), (at, y_high)]))
             center.append((at, (cut.bounds[1] + cut.bounds[3]) / 2))
-        spine = shapely.LineString(center)
         mid_y = np.array(center)
         arch = shapely.box(104.0, float(np.interp(127.0, mid_y[:, 0], mid_y[:, 1])) - 3.0, 152.0, y_high)
         window_shape = outline.intersection(arch).buffer(-5).buffer(5)
@@ -891,7 +1169,7 @@ class Shoe3D:
         def tread_bottom(xy: Floats) -> Floats:
             return floor(xy[:, 0])
 
-        pieces = [prism(piece, web_top, web_bottom, 4.0) for piece in polygons(web)]
+        pieces = [prism(piece, web_top, web_bottom, 4.0, banded=True) for piece in polygons(web)]
         points, triangles = merge(pieces)
         solids.append(
             Solid(
@@ -906,55 +1184,48 @@ class Shoe3D:
                 uv=points[:, :2].copy(),
                 code='OS-001',
                 density=1.12,
+                crisp=True,
             )
         )
-        grooves = [spine.buffer(2.1)]
-        for at in np.arange(166.0, x_max - 18, tread['flex_every']):
-            grooves.append(
-                shapely.LineString([(at - 7, y_low), (at + 7, y_high)]).buffer(tread['flex_width'] / 2)
-            )
-        grooves.append(shapely.LineString([(70.0, y_low), (58.0, y_high)]).buffer(tread['flex_width'] / 2))
-        ground_area = web.buffer(-tread['edge']).difference(shapely.union_all(grooves))
-        shapely.prepare(ground_area)
-        pitch = tread['pitch']
-        radius = (pitch - tread['gap']) / 2 / np.cos(np.pi / 6)
-        corners = radius * np.array([[np.cos(a), np.sin(a)] for a in np.pi / 6 + np.arange(6) * np.pi / 3])
-        whole = shapely.Polygon(corners).area
-        main, wear = [], []
-        for row, y in enumerate(np.arange(y_low, y_high, pitch * 0.866)):
-            for at in np.arange(x_min - pitch, x_max + pitch, pitch):
-                spot = np.array([at + (pitch / 2 if row % 2 else 0.0), y])
-                block = shapely.Polygon(corners + spot)
-                if not shapely.intersects(ground_area, block):
-                    continue
-                for piece in polygons(ground_area.intersection(block)):
-                    if piece.area < whole * 0.42:
-                        continue
-                    heel_side = spot[0] < 92 and spot[1] < float(np.interp(spot[0], mid_y[:, 0], mid_y[:, 1]))
-                    (wear if heel_side else main).append(
-                        prism(piece.simplify(0.05), web_bottom, tread_bottom)
-                    )
-        self.tread_count = len(main) + len(wear)
-        for name, label, blocks, color, code in (
-            ('outsole_tread', '大底紋路', main, colors['outsole'], 'OS-005'),
-            ('outsole_wear', '大底耐磨區', wear, colors['wear'], 'OS-007'),
+        layout = tread_layout(web.buffer(-tread['edge']), mid_y, tread)
+        self.tread_zones = layout
+        self.tread_count = sum(len(zone['blocks']) for zone in layout)
+        depth = tread['depth']
+
+        def groove_floor(xy: Floats) -> Floats:
+            return floor(xy[:, 0]) + depth
+
+        # 每一區：一整塊連續的橡膠（pod），底面再刻紋路。紋路刻得比橡膠塊淺，所以溝底還是同一塊膠
+        for compound, pod_name, block_name, label, code in (
+            ('outsole', 'outsole_tread', 'tread_blocks', '大底橡膠塊', 'OS-005'),
+            ('wear', 'outsole_wear', 'wear_blocks', '大底耐磨區', 'OS-007'),
         ):
-            points, triangles = merge(blocks)
-            solids.append(
-                Solid(
-                    name,
-                    'outsole',
-                    label,
-                    points,
-                    triangles,
-                    'rubber-compound',
-                    color,
-                    -2.2,
-                    uv=points[:, :2].copy(),
-                    code=code,
-                    density=1.15,
+            zones = [zone for zone in layout if zone['compound'] == compound]
+            pods = [prism(pod, web_bottom, groove_floor, 4.0) for zone in zones for pod in zone['pods']]
+            blocks = [
+                prism(block, groove_floor, tread_bottom, 4.0) for zone in zones for block in zone['blocks']
+            ]
+            for name, kind, title, pieces_, layer, owner in (
+                (pod_name, 'outsole', label, pods, -2.1, None),
+                (block_name, 'tread', f'{label}的紋路', blocks, -2.2, pod_name),
+            ):
+                points, triangles = merge(pieces_)
+                solids.append(
+                    Solid(
+                        name,
+                        kind,
+                        title,
+                        points,
+                        triangles,
+                        'rubber-compound',
+                        colors[compound],
+                        layer,
+                        uv=points[:, :2].copy(),
+                        owner=owner,
+                        code=code,
+                        density=1.15,
+                    )
                 )
-            )
         # ── 中足抗扭片：一片硬的 TPU，從窗裡看得到，上面兩條補強肋
         plate = window_shape.buffer(-3.2)
         thickness = self.extras['inner']['shank']['thickness']
@@ -1000,7 +1271,10 @@ class Shoe3D:
 
     def build(self) -> list[Solid]:
         solids = [self.part(part_id) for part_id in self.shoe['parts']]
-        solids += [s for s in (self.stitches(part_id) for part_id in self.shoe['parts']) if s is not None]
+        for part_id in self.shoe['parts']:
+            solids += self.stitches(part_id)
+        solids += self.patterns()
+        solids += self.tacks()
         solids += self.perforations()
         solids += self.prints()
         centers, normals, eyelets = self.eyelets()
@@ -1061,6 +1335,14 @@ def weight(solid: Solid) -> float:
     return volume * solid.density / 1000
 
 
+def pressed(color: str) -> str:
+    """壓紋的那一道看起來的顏色：深色的料壓下去會反一點光，淺色的料會暗一點。"""
+    r, g, b = (int(color[k : k + 2], 16) / 255 for k in (1, 3, 5))
+    dark = 0.299 * r + 0.587 * g + 0.114 * b < 0.45
+    mixed = [c + (1 - c) * 0.2 if dark else c * 0.8 for c in (r, g, b)]
+    return '#' + ''.join(f'{round(c * 255):02x}' for c in mixed)
+
+
 def thread_color(under: str) -> str:
     """深色的零件用淺色線，淺色的零件用灰線。"""
     r, g, b = (int(under[i : i + 2], 16) / 255 for i in (1, 3, 5))
@@ -1102,6 +1384,24 @@ def flat_triangles(chart: Any, region: Any) -> Floats:
                     flat = flat[::-1]
                 pieces.append(flat[None, :, :])
     return np.vstack(pieces)
+
+
+def split_by(region: Any, shapes: list[Any]) -> list[Any]:
+    """把一塊範圍沿著幾個形狀的邊切開：每切一次，分成在那個形狀裡面的與外面的。
+
+    用的是多邊形的交集與差集。先試過「把那些形狀的邊線當刀、重新圍出多邊形」，
+    但線的端點只要離範圍的邊差一點點（浮點數的最後幾位）就接不上，整塊都不會被切開。
+    """
+    pieces = [region]
+    for shape in shapes:
+        cut: list[Any] = []
+        for piece in pieces:
+            for part in (piece.intersection(shape), piece.difference(shape)):
+                cut += [polygon for polygon in polygons(part) if polygon.area > 1e-9]
+        pieces = cut
+    if abs(sum(piece.area for piece in pieces) - region.area) > 1e-6 * max(region.area, 1.0):
+        raise ValueError('切開之後的面積和原來的不一樣')
+    return pieces
 
 
 def polygons(geometry: Any) -> list[Any]:
@@ -1183,8 +1483,30 @@ def zigzag(path: Floats, amplitude: float, pitch: float) -> Floats:
     return np.asarray(points + across * (amplitude * sign)[:, None])
 
 
-def prism(polygon: Any, top: Any, bottom: Any, step: float = 0.0) -> tuple[Floats, Ints]:
-    """一個平面上的外形往下拉成一塊。頂面與底面的高度各由一個函式決定（傳入 xy，回傳 z）。"""
+def bands(polygon: Any, width: float) -> list[Any]:
+    """把一個外形切成前後方向一條一條的（每條寬 width）。切線對齊 width 的整數倍，不同的零件會切在同樣的位置。
+
+    鞋底的面前後是彎的、左右是平的。頂面與底面的三角形前後拉得太長，中間就是直的，
+    和彎的面差到一公釐以上：大底的底片因此比中底高，中底從底片露出來。
+    """
+    x_low, y_low, x_high, y_high = polygon.bounds
+    if x_high - x_low <= width:
+        return [polygon]
+    pieces = []
+    for left in np.arange(np.floor(x_low / width) * width, x_high, width):
+        strip = polygon.intersection(shapely.box(left, y_low - 1.0, left + width, y_high + 1.0))
+        pieces += [piece for piece in polygons(strip) if piece.area > 1e-9]
+    return pieces
+
+
+def prism(
+    polygon: Any, top: Any, bottom: Any, step: float = 0.0, banded: bool = False
+) -> tuple[Floats, Ints]:
+    """一個平面上的外形往下拉成一塊。頂面與底面的高度各由一個函式決定（傳入 xy，回傳 z）。
+
+    step 大於 0 時，邊上每 step 加一個點。banded 是 True 時，頂面與底面也切成 step 寬的窄條再分三角形
+    （見 bands）；只有又寬又要貼著彎面的那一片需要（大底的底片），小塊的橡膠不必。
+    """
     polygon = shapely.geometry.polygon.orient(polygon.segmentize(step) if step else polygon, 1.0)
     xy: list[tuple[float, float]] = []
     index: dict[tuple[float, float], int] = {}
@@ -1201,12 +1523,13 @@ def prism(polygon: Any, top: Any, bottom: Any, step: float = 0.0) -> tuple[Float
         ids = [vertex(point) for point in np.asarray(ring.coords)[:-1]]
         rim += list(zip(ids, ids[1:] + ids[:1], strict=True))
     caps = []
-    for triangle in shapely.constrained_delaunay_triangles(polygon).geoms:
-        flat = np.array(triangle.exterior.coords)[:3]
-        edge_a, edge_b = flat[1] - flat[0], flat[2] - flat[0]
-        if edge_a[0] * edge_b[1] - edge_a[1] * edge_b[0] < 0:
-            flat = flat[::-1]
-        caps.append([vertex(point) for point in flat])
+    for piece in bands(polygon, step) if banded and step else [polygon]:
+        for triangle in shapely.constrained_delaunay_triangles(piece).geoms:
+            flat = np.array(triangle.exterior.coords)[:3]
+            edge_a, edge_b = flat[1] - flat[0], flat[2] - flat[0]
+            if edge_a[0] * edge_b[1] - edge_a[1] * edge_b[0] < 0:
+                flat = flat[::-1]
+            caps.append([vertex(point) for point in flat])
     flat_points = np.array(xy)
     count = len(flat_points)
     points = np.vstack(
@@ -1220,6 +1543,109 @@ def prism(polygon: Any, top: Any, bottom: Any, step: float = 0.0) -> tuple[Float
         [[a, a + count, b + count] for a, b in rim] + [[a, b + count, b] for a, b in rim], dtype=np.int64
     )
     return points, np.vstack([cap, cap[:, ::-1] + count, sides])
+
+
+def tread_layout(ground: Any, center: Floats, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """大底的紋路：分成幾區，每一區是連續的橡膠塊，上面刻自己的紋路。
+
+    ground 是可以放橡膠的範圍（鞋底外形往內縮一點、扣掉中足的窗），center 是鞋底中線上的點。
+    區與區用橫向的分界線切開；彎曲溝、中線的導引溝把一區再切成幾塊。紋路的溝一律從橡膠塊的
+    一邊通到另一邊，不留封閉的凹洞（水排不出去）。回傳每一區的橡膠塊（pods）與刻完紋路剩下的凸塊（blocks）。
+    """
+    x_low, y_low, x_high, y_high = (
+        value + pad for value, pad in zip(ground.bounds, (-8, -8, 8, 8), strict=True)
+    )
+    middle, half = (y_low + y_high) / 2, (y_high - y_low) / 2
+
+    def across(
+        at: float,
+        lean: float = 0.0,
+        bow: float = 0.0,
+        vee: float = 0.0,
+        zig: float = 0.0,
+        every: float = 12.0,
+    ) -> Floats:
+        """一條橫跨鞋底的線。lean：內側比外側往前多少；bow：中間比兩邊往前多少；vee：中間往前尖多少；zig：鋸齒的振幅。"""
+        ys = np.arange(y_low, y_high + every / 2, every / 2) if zig else np.linspace(y_low, y_high, 97)
+        s = (ys - middle) / half
+        x = at + lean * s + bow * (1 - s**2) + vee * (1 - np.abs(s))
+        if zig:
+            x = x + zig * np.where(np.arange(len(ys)) % 2, 1.0, -1.0)
+        return np.column_stack([x, ys])
+
+    def along(at: float, swing: float = 0.0, every: float = 18.0) -> Floats:
+        """一條順著鞋底走的線，可以是波浪。"""
+        xs = np.linspace(x_low, x_high, 241)
+        offset = np.interp(xs, center[:, 0], center[:, 1])
+        return np.column_stack([xs, at + offset + swing * np.sin(2 * np.pi * xs / every)])
+
+    def cut(name: str | None, fallback: float) -> Floats:
+        if name is None:
+            return np.column_stack([np.full(97, fallback), np.linspace(y_low, y_high, 97)])
+        return across(**spec['cuts'][name])
+
+    spine = np.vstack([[x_low, center[0, 1]], center, [x_high, center[-1, 1]]])
+    halves = {
+        'lateral': shapely.Polygon([(x_low, y_low), (x_high, y_low), *spine[::-1]]),
+        'medial': shapely.Polygon([(x_low, y_high), (x_high, y_high), *spine[::-1]]),
+        'both': shapely.box(x_low, y_low, x_high, y_high),
+    }
+    guide = spec['guide']
+    channels = []
+    for run in (guide, guide.get('cavity')):
+        if run:
+            inside = center[(center[:, 0] >= run['from']) & (center[:, 0] <= run['to'])]
+            channels.append(shapely.LineString(inside).buffer(run['width'] / 2))
+    for flex in spec['flex']:
+        line = across(flex['at'], flex.get('lean', 0.0), flex.get('bow', 0.0))
+        channels.append(shapely.LineString(line).buffer(flex['width'] / 2))
+    channel = shapely.union_all(channels)
+    gap, corner = spec['gap'] / 2, spec['round']
+    zones = []
+    for zone in spec['zones']:
+        rear, front = zone['between']
+        band = shapely.Polygon(np.vstack([cut(rear, x_low), cut(front, x_high)[::-1]])).buffer(0)
+        shape = ground.intersection(band).intersection(halves[zone['side']]).difference(channel)
+        shape = shape.buffer(-(gap + corner)).buffer(corner)
+        pods = [pod for pod in polygons(shape) if pod.area > 60]
+        pattern = zone['pattern']
+        kind, width = pattern['kind'], pattern['groove']
+        lines: list[Floats] = []
+        if kind in ('arc', 'herringbone', 'chevron', 'bars', 'blocks'):
+            keys = {key: pattern[key] for key in ('lean', 'bow', 'vee', 'zig', 'every') if key in pattern}
+            grow = pattern.get('grow', 0.0)  # 每往前一條，弧度多彎一點（鞋頭的弧紋用）
+            for index, at in enumerate(np.arange(x_low - 60, x_high + 60, pattern['pitch'])):
+                more = {**keys, 'bow': keys.get('bow', 0.0) + grow * index} if grow else keys
+                lines.append(across(float(at), **more))
+        if kind in ('wave', 'blocks'):
+            step = pattern.get('along', pattern['pitch'])
+            for at in np.arange(-half, half, step):
+                lines.append(along(float(at), pattern.get('swing', 0.0), pattern.get('every', 18.0)))
+        grooves = shapely.union_all(
+            [
+                shapely.LineString(line).buffer(width / 2, cap_style='flat', join_style='mitre')
+                for line in lines
+            ]
+        )
+        blocks = []
+        for pod in pods:
+            blocks += [
+                block.simplify(0.04)
+                for block in polygons(pod.difference(grooves))
+                if block.area > spec.get('smallest', 4.0)
+            ]
+        zones.append(
+            {
+                'id': zone['id'],
+                'name': zone['name'],
+                'compound': zone.get('compound', 'outsole'),
+                'pattern': kind,
+                'pods': pods,
+                'blocks': blocks,
+                'closed_pockets': sum(len(block.interiors) for block in blocks),
+            }
+        )
+    return zones
 
 
 def smooth(values: Floats, reach: int, *, loop: bool = False) -> Floats:
@@ -1332,8 +1758,47 @@ def ray(origin: Floats, direction: Floats, a: Floats, b: Floats, c: Floats) -> f
     return float(t[hit].max()) if hit.any() else None
 
 
-def loft(rings_: list[Floats]) -> tuple[Floats, Ints]:
-    """幾圈點數相同的環，一圈接一圈連起來，頭尾各用一片蓋子封住。"""
+def banded_cap(ring_: Floats, first: int, following: int, width: float) -> tuple[Floats, list[list[int]]]:
+    """封住一圈環的蓋子，切成前後方向很窄的一條一條再分三角形。
+
+    鞋底的底面前後是彎的（前掌翹起來），左右是平的。蓋子的三角形如果前後拉得很長，
+    中間就是直的，和彎的底面差到一公釐以上。大底的底片也是同樣的毛病（見 bands），
+    兩邊各歪各的，中底下層就有兩小塊從底片露出來，底面圖上是兩個白點。
+    切成窄條之後，每個三角形前後最多 width 公釐，和彎的底面差不到 0.01 mm。
+    條與條的分界落在環的邊上，那些新的點的高度取那條邊上的內插，所以和側牆之間沒有縫。
+    """
+    flat = ring_[:, :2]
+    outline = shapely.Polygon(flat)
+    closed = np.vstack([flat, flat[:1]])
+    around = shapely.LineString(closed)
+    travelled = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1))])
+    heights = np.concatenate([ring_[:, 2], ring_[:1, 2]])
+    lookup = {tuple(np.round(p, 6)): first + i for i, p in enumerate(flat)}
+    added: list[tuple[float, float, float]] = []
+    faces: list[list[int]] = []
+    for piece in bands(outline, width):
+        for triangle in shapely.constrained_delaunay_triangles(piece).geoms:
+            corners = np.array(triangle.exterior.coords)[:3]
+            edge_a, edge_b = corners[1] - corners[0], corners[2] - corners[0]
+            if edge_a[0] * edge_b[1] - edge_a[1] * edge_b[0] > 0:  # 底面朝下：從上面看是順時針
+                corners = corners[::-1]
+            face = []
+            for corner in corners:
+                key = tuple(np.round(corner, 6))
+                if key not in lookup:
+                    at = around.project(shapely.Point(corner))
+                    lookup[key] = following + len(added)
+                    added.append((corner[0], corner[1], float(np.interp(at, travelled, heights))))
+                face.append(lookup[key])
+            faces.append(face)
+    return np.array(added, dtype=float).reshape(-1, 3), faces
+
+
+def loft(rings_: list[Floats], bands: float = 0.0) -> tuple[Floats, Ints]:
+    """幾圈點數相同的環，一圈接一圈連起來，頭尾各用一片蓋子封住。
+
+    bands 大於 0 時，最後一圈的蓋子切成這麼寬的窄條（見 banded_cap）。
+    """
     count = len(rings_[0])
     points = np.vstack(rings_)
     faces = []
@@ -1344,6 +1809,11 @@ def loft(rings_: list[Floats]) -> tuple[Floats, Ints]:
         faces.append(np.stack([low + k, low + k2, high + k2], axis=1))
         faces.append(np.stack([low + k, high + k2, high + k], axis=1))
     for row, flip in ((0, True), (len(rings_) - 1, False)):
+        if bands > 0 and not flip:
+            added, cap = banded_cap(rings_[row], row * count, len(points), bands)
+            points = np.vstack([points, added])
+            faces.append(np.array(cap, dtype=np.int64))
+            continue
         outline = shapely.Polygon(rings_[row][:, :2])
         lookup = {tuple(np.round(p, 6)): i for i, p in enumerate(rings_[row][:, :2])}
         for triangle in shapely.constrained_delaunay_triangles(outline).geoms:

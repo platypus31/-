@@ -12,21 +12,28 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import shapely
 from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial import cKDTree
 
-from spikes.s10_realism import design, render, sheet
+from spikes.s10_realism import colors, design, render, sheet
 from spikes.s10_realism.assemble import Shoe3D, Solid, load_shoe
 
 HERE = design.HERE
 ROOT = design.ROOT
 FILES = ('runner.shoe.json', 'runner-b.shoe.json')
 REQUIRED_COMPONENTS = 18
-FIRST_ROUND = '63ebade'  # 第一輪的圖在這個提交裡，拿來做前後對照
+EARLIER_ROUNDS = (  # 前兩輪的圖在這兩個提交裡，拿來做前後對照
+    ('63ebade', '第一輪：平底鞋型的鞋楦、鞋帶埋在鞋舌裡、鞋底沒有紋路'),
+    ('434fd4c', '第二輪：慢跑鞋型的鞋楦、分層的鞋底、一顆一顆的鞋紋'),
+)
+THIS_ROUND = '第三輪：側飾片、雕花、壓紋、膠條、套結；鞋底分區刻紋'
 FONT = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
 
 
@@ -79,33 +86,199 @@ def laces_over_the_tongue(shoe3d: Shoe3D, solids: list[Solid]) -> dict[str, Any]
     }
 
 
-def compare() -> dict[str, Any] | None:
-    """第一輪與第二輪的整鞋圖並排，看得出改了什麼。"""
-    done = subprocess.run(
-        ['git', 'show', f'{FIRST_ROUND}:spikes/s10_realism/render-hero.jpg'],
-        capture_output=True,
-        check=False,
-        cwd=ROOT,
-    )
-    if done.returncode != 0:
-        return None
-    before = Image.open(io.BytesIO(done.stdout)).convert('RGB')
-    after = Image.open(HERE / 'render-hero.jpg').convert('RGB')
-    wide, tall, band = 1100, int(1100 * before.height / before.width), 64
-    canvas = Image.new('RGB', (wide * 2 + 12, tall + band), '#ffffff')
-    font = ImageFont.truetype(FONT, 30)
-    draw = ImageDraw.Draw(canvas)
-    for index, (image, title) in enumerate(
-        (
-            (before, '第一輪：平底鞋型的示範鞋楦、鞋帶埋在鞋舌裡、鞋底沒有紋路'),
-            (after, '第二輪：慢跑鞋型的示範鞋楦、側面的裝飾、分層的鞋底與鞋紋'),
+def on_mesh(flat: np.ndarray, heights: np.ndarray, samples: np.ndarray) -> np.ndarray:
+    """一片網格（地圖上的三角形，每個頂點一個高度）在幾個位置的高度：三角形裡面用線性內插。找不到三角形的是 nan。"""
+    found = np.full(len(samples), np.nan)
+    _, near = cKDTree(flat.mean(axis=1)).query(samples, k=min(24, len(flat)))
+    near = near.reshape(len(samples), -1)
+    for column in range(near.shape[1]):
+        triangle = flat[near[:, column]]
+        a, b, c = triangle[:, 0], triangle[:, 1], triangle[:, 2]
+        ab, ac, ap = b - a, c - a, samples - a
+        area = ab[:, 0] * ac[:, 1] - ac[:, 0] * ab[:, 1]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            u = (ap[:, 0] * ac[:, 1] - ac[:, 0] * ap[:, 1]) / area
+            v = (ab[:, 0] * ap[:, 1] - ap[:, 0] * ab[:, 1]) / area
+        hit = np.isnan(found) & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1 + 1e-7)
+        height = heights[near[:, column]]
+        found[hit] = (height[:, 0] * (1 - u - v) + height[:, 1] * u + height[:, 2] * v)[hit]
+    return found
+
+
+def layers_in_order(shoe3d: Shoe3D) -> dict[str, Any]:
+    """疊在上面的零件，是不是到處都比底下那片高。量的是真正的網格，不是算高度的公式。
+
+    第二輪的配色 B 有一條多出來的深色線：擋泥片比支撐片厚，它的邊從支撐片底下穿出來。這一項就是為它加的。
+    一開始只拿公式在格點上比，結果兩種錯都沒抓到：三角形一頭墊高、一頭沒墊高，底下那片的邊從斜面穿出來；
+    跨過中線的零件沿著中線那一排頂點沒有墊高。所以改成在兩片各自的三角形上內插之後再比，
+    位置取兩片重疊的範圍（每 0.5 mm 一格）加上底下那片的邊（每 0.25 mm 一點）。
+    """
+    parts = shoe3d.shoe['parts']
+    surface: dict[tuple[str, str], tuple[np.ndarray, np.ndarray]] = {}
+
+    def mesh(part_id: str, side: str) -> tuple[np.ndarray, np.ndarray]:
+        if (part_id, side) not in surface:
+            flat = shoe3d.part_flat(part_id, side)
+            heights = shoe3d.top_height(part_id, side, flat.reshape(-1, 2)).reshape(-1, 3)
+            surface[part_id, side] = (flat, heights)
+        return surface[part_id, side]
+
+    pairs, samples_total, below, worst, where = 0, 0, 0, float('inf'), ''
+    for upper, above in parts.items():
+        for lower, under in parts.items():
+            if under['layer'] >= above['layer']:
+                continue
+            for side in shoe3d.shapes[upper]:
+                if side not in shoe3d.shapes[lower]:
+                    continue
+                both = shoe3d.shapes[upper][side].intersection(shoe3d.shapes[lower][side])
+                if both.area < 4.0:
+                    continue
+                x0, y0, x1, y1 = both.bounds
+                grid = np.array([(x, y) for x in np.arange(x0, x1, 0.5) for y in np.arange(y0, y1, 0.5)])
+                grid = grid[shapely.contains(both, shapely.points(grid))]
+                rim = shoe3d.outline[lower][side].intersection(shoe3d.shapes[upper][side])
+                along = [rim.interpolate(step).coords[0] for step in np.arange(0.0, rim.length, 0.25)]
+                spots = np.vstack([grid.reshape(-1, 2), np.array(along).reshape(-1, 2)])
+                if not len(spots):
+                    continue
+                gap = on_mesh(*mesh(upper, side), spots) - on_mesh(*mesh(lower, side), spots)
+                gap = gap[~np.isnan(gap)]
+                if not len(gap):
+                    continue
+                pairs += 1
+                samples_total += len(gap)
+                below += int((gap < 0).sum())
+                if float(gap.min()) < worst:
+                    worst = float(gap.min())
+                    where = f'{parts[upper]["name"]}在{parts[lower]["name"]}上面（{side}）'
+    return {
+        'overlapping_pairs': pairs,
+        'samples': samples_total,
+        'samples_below': below,
+        'lowest_gap_mm': round(worst, 2),
+        'lowest_gap_at': where,
+    }
+
+
+def lowest(solid: Solid, origin: tuple[float, float], shape: tuple[int, int], cell: float) -> np.ndarray:
+    """從正下方往上看，一個實體在每一格最低的高度。看不到它的那一格是無限大。"""
+    found = np.full(shape, np.inf)
+    for a, b, c in solid.points[solid.triangles]:
+        low = np.maximum(np.floor((np.minimum(np.minimum(a, b), c)[:2] - origin) / cell).astype(int), 0)
+        high = (
+            np.minimum(np.ceil((np.maximum(np.maximum(a, b), c)[:2] - origin) / cell).astype(int), shape) - 1
         )
-    ):
+        if (high < low).any():
+            continue
+        columns, rows = np.meshgrid(
+            np.arange(low[0], high[0] + 1), np.arange(low[1], high[1] + 1), indexing='ij'
+        )
+        x, y = origin[0] + (columns + 0.5) * cell, origin[1] + (rows + 0.5) * cell
+        ab, ac = b[:2] - a[:2], c[:2] - a[:2]
+        area = ab[0] * ac[1] - ac[0] * ab[1]
+        if abs(area) < 1e-12:
+            continue
+        u = ((x - a[0]) * ac[1] - ac[0] * (y - a[1])) / area
+        v = (ab[0] * (y - a[1]) - (x - a[0]) * ab[1]) / area
+        hit = (u >= 0) & (v >= 0) & (u + v <= 1)
+        height = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
+        block = found[low[0] : high[0] + 1, low[1] : high[1] + 1]
+        block[hit] = np.minimum(block[hit], height[hit])
+    return found
+
+
+def sole_from_below(solids: list[Solid]) -> dict[str, Any]:
+    """從底下看鞋底：大底的底片蓋住的地方，最先看到的不可以是中底。
+
+    第三輪的底面圖上有兩個白點，是中底下層從底片露出來。原因是底片的三角形前後拉得太長，
+    在前掌翹起來的地方比彎的底面高了一公釐多。這一項把鞋底切成 0.25 mm 的格子，一格一格比。
+    """
+    by_name = {solid.name: solid for solid in solids}
+    every = np.vstack([by_name[name].points for name in ('midsole_lower', 'outsole')])
+    cell = 0.25
+    origin = (float(every[:, 0].min()) - 1.0, float(every[:, 1].min()) - 1.0)
+    shape = (
+        int((every[:, 0].max() - origin[0] + 1.0) / cell) + 1,
+        int((every[:, 1].max() - origin[1] + 1.0) / cell) + 1,
+    )
+    sheet = lowest(by_name['outsole'], origin, shape, cell)
+    covered = np.isfinite(sheet)
+    showing = 0
+    for name in ('midsole_upper', 'midsole_lower'):
+        showing += int((covered & (lowest(by_name[name], origin, shape, cell) < sheet)).sum())
+    return {
+        'cells_under_the_outsole_sheet': int(covered.sum()),
+        'cell_mm': cell,
+        'midsole_showing_mm2': round(showing * cell * cell, 2),
+    }
+
+
+def decoration(shoe3d: Shoe3D, solids: list[Solid]) -> dict[str, Any]:
+    """側面與鞋面上的裝飾各有多少，依做法分。"""
+    rows = shoe3d.extras['stitching']['rows']
+    return {
+        'vamp_perforations': sum(len(s.triangles) // 10 for s in solids if s.name.startswith('perf_')),
+        'brogue_holes': sum(len(s.triangles) // 10 for s in solids if s.name.startswith('brogue_')),
+        'print_dots': sum(len(s.triangles) // 10 for s in solids if s.kind == 'print'),
+        'embossed_lines': sum(1 for part in rows.values() for row in part if row.get('style') == 'emboss'),
+        'embossed_pattern_lines': sum(len(shoe3d.pattern_paths(part_id)) for part_id in shoe3d.shoe['parts']),
+        'hot_melt_beads': sum(1 for s in solids if s.name.startswith('bead_')),
+        'bar_tacks': shoe3d.tack_places,
+        'overlay_parts': sorted(
+            f'{part["label"]} {part["name"]}' for part in shoe3d.shoe['parts'].values() if part['layer'] >= 2
+        ),
+    }
+
+
+def broken_card_is_rejected() -> bool:
+    """色卡寫錯（色值少了 #、色號重複）要被擋下來，不能悄悄略過那幾行。"""
+    with tempfile.TemporaryDirectory() as folder:
+        card = Path(folder) / 'broken.csv'
+        card.write_text(
+            'system,code,name,hex\n示範色卡,X-1,橘,e4572e\n示範色卡,X-2,白,#ffffff\n', encoding='utf-8'
+        )
+        try:
+            colors.read_swatches(card)
+        except ValueError:
+            pass
+        else:
+            return False
+        card.write_text(
+            'system,code,name,hex\n示範色卡,X-1,橘,#e4572e\n示範色卡,X-1,白,#ffffff\n', encoding='utf-8'
+        )
+        try:
+            colors.read_swatches(card)
+        except ValueError:
+            return True
+        return False
+
+
+def compare() -> dict[str, Any] | None:
+    """前兩輪與這一輪的整鞋圖並排，看得出改了什麼。"""
+    pictures = []
+    for commit, title in EARLIER_ROUNDS:
+        done = subprocess.run(
+            ['git', 'show', f'{commit}:spikes/s10_realism/render-hero.jpg'],
+            capture_output=True,
+            check=False,
+            cwd=ROOT,
+        )
+        if done.returncode != 0:
+            return None
+        pictures.append((Image.open(io.BytesIO(done.stdout)).convert('RGB'), title))
+    pictures.append((Image.open(HERE / 'render-hero.jpg').convert('RGB'), THIS_ROUND))
+    first = pictures[0][0]
+    wide, tall, band = 900, int(900 * first.height / first.width), 56
+    canvas = Image.new('RGB', (wide * 3 + 24, tall + band), '#ffffff')
+    font = ImageFont.truetype(FONT, 24)
+    draw = ImageDraw.Draw(canvas)
+    for index, (image, title) in enumerate(pictures):
         left = index * (wide + 12)
         canvas.paste(image.resize((wide, tall), Image.Resampling.LANCZOS), (left, band))
-        draw.text((left + 14, 14), title, fill='#1d1f23', font=font)
-    canvas.save(HERE / 'round1-vs-round2.jpg', quality=86, optimize=True)
-    return {'file': 'round1-vs-round2.jpg', 'bytes': (HERE / 'round1-vs-round2.jpg').stat().st_size}
+        draw.text((left + 12, 14), title, fill='#1d1f23', font=font)
+    canvas.save(HERE / 'rounds.jpg', quality=86, optimize=True)
+    return {'file': 'rounds.jpg', 'bytes': (HERE / 'rounds.jpg').stat().st_size}
 
 
 def main() -> None:
@@ -121,7 +294,13 @@ def main() -> None:
     for solid in solids:
         kinds[solid.kind] = kinds.get(solid.kind, 0) + 1
     listed = sheet.bill(shoe, shoe3d, solids)
-    second = Shoe3D(shoe, colorway='cw_b').build()
+    second_shoe = Shoe3D(shoe, colorway='cw_b')
+    second = second_shoe.build()
+    listed_second = sheet.bill(shoe, second_shoe, second)
+    stacked = [layers_in_order(shoe3d), layers_in_order(second_shoe)]
+    below = sole_from_below(solids)
+    trims = decoration(shoe3d, solids)
+    swatches = colors.read_swatches(HERE / shoe3d.extras['colors']['card'])
     classes = sorted({solid.material for solid in [*solids, *second]} | {'lining'})
     grams = sum(row['grams'] for row in listed)
     laces = laces_over_the_tongue(shoe3d, solids)
@@ -137,8 +316,8 @@ def main() -> None:
         render.main_all()
     rendered = json.loads((render.OUT / 'render.json').read_text(encoding='utf-8'))
     exported = rendered.pop('export')
-    swatches = rendered.pop('materials')
-    drawn['materials'] = sheet.board(swatches)
+    tiles = rendered.pop('materials')
+    drawn['materials'] = sheet.board(tiles)
     drawn['teardown'] = sheet.teardown(FILES[0], rendered['apart'])
     for entry in rendered.values():
         source = render.OUT / entry['file']
@@ -164,15 +343,31 @@ def main() -> None:
             )
         ),
         'laces_sit_above_the_tongue': laces['share_above_the_tongue'] >= 0.99,
-        'outsole_has_a_tread': shoe3d.tread_count >= 150,
-        'side_has_decoration': drawn['sheet']['perforations'] >= 30 and drawn['sheet']['print_dots'] >= 100,
+        # 大底的紋路照區塊分：至少五區、每區至少三個凸塊、沒有一條溝是封閉的（水排得出去）
+        'outsole_tread_is_zoned_and_drains': len(shoe3d.tread_zones) >= 5
+        and all(len(zone['blocks']) >= 3 and zone['closed_pockets'] == 0 for zone in shoe3d.tread_zones),
+        # 疊在上面的零件到處都比底下那片高（兩個配色都算，因為材料的厚度不一樣）
+        'overlays_clear_what_is_under_them': all(found['lowest_gap_mm'] > 0 for found in stacked),
+        'midsole_stays_behind_the_outsole': below['midsole_showing_mm2'] == 0.0,
+        # 側面的裝飾：打孔、印刷之外，雕花、壓紋、菱格、膠條、套結每一種做法都真的做出來了
+        'side_has_decoration': trims['vamp_perforations'] >= 30
+        and trims['print_dots'] >= 100
+        and trims['brogue_holes'] >= 20
+        and trims['embossed_lines'] >= 4
+        and trims['embossed_pattern_lines'] >= 10
+        and trims['hot_melt_beads'] >= 2
+        and trims['bar_tacks'] >= 3,
+        # 兩個配色的每一列材料都對得到色號；寫錯的色卡會被擋下來
+        'every_color_has_a_code': all(row['color_ref'] for row in [*listed, *listed_second]),
+        'broken_swatch_card_is_rejected': broken_card_is_rejected(),
         'estimated_weight_is_plausible': 180.0 <= grams <= 330.0,
         'blender_file_has_every_piece': exported['objects'] == len(solids) and exported['blend_bytes'] > 0,
     }
     results = {
         'spike': '十 寫實度',
-        'round': 2,
-        'status': '第二輪做完。專案擁有者對第一輪的判定：設計稿的格式與成品作為第一版可以，精彩與完整的程度不夠',
+        'round': 3,
+        'status': '第三輪做完。專案擁有者對第二輪的意見：側飾紋與花樣再多一點；鞋底不要一顆一顆的圓粒，'
+        '要照區塊連續分布、圖案照美感調；顏色要能用色卡的色號',
         'design_files': files,
         'last': {
             'id': shoe['last']['id'],
@@ -191,9 +386,38 @@ def main() -> None:
             'triangles': int(sum(len(solid.triangles) for solid in solids)),
             'build_seconds': round(build_seconds, 1),
             'tread_blocks': shoe3d.tread_count,
+            'tread_zones': [
+                {
+                    'id': zone['id'],
+                    'name': zone['name'],
+                    'pattern': zone['pattern'],
+                    'compound': zone['compound'],
+                    'pods': len(zone['pods']),
+                    'blocks': len(zone['blocks']),
+                    'rubber_mm2': round(sum(pod.area for pod in zone['pods'])),
+                }
+                for zone in shoe3d.tread_zones
+            ],
             'estimated_grams': round(grams, 1),
         },
         'laces': laces,
+        'layers': {'cw_a': stacked[0], 'cw_b': stacked[1]},
+        'sole_from_below': below,
+        'decoration': trims,
+        'colors': {
+            'card': shoe3d.extras['colors']['card'],
+            'system': swatches[0]['system'],
+            'swatches': len(swatches),
+            'tolerance_delta_e': shoe3d.extras['colors']['tolerance'],
+            'note': '示範色卡是自己編的，不是任何一家的色票。各家色票的對照表有授權，不進版本庫；'
+            '自己的色卡存成同樣格式的 CSV 放在 private/，用 colors.py 對',
+            'matched': {
+                colorway: [
+                    {key: row[key] for key in ('color', 'system', 'code', 'name', 'delta_e')} for row in rows
+                ]
+                for colorway, rows in colors.match(shoe, swatches).items()
+            },
+        },
         'settings_beside_the_file': {
             'file': 'runner.extras.json',
             'sections': [key for key in shoe3d.extras if key != 'note'],

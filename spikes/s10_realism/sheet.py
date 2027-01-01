@@ -23,6 +23,7 @@ from matplotlib.patches import Circle, PathPatch, Rectangle
 from matplotlib.path import Path as MplPath
 
 from spikes.common.mesh import Floats
+from spikes.s10_realism import colors
 from spikes.s10_realism.assemble import (
     SYSTEMS,
     Shoe3D,
@@ -58,26 +59,39 @@ HATCH = {  # 材料類別 → 圖上的紋理
     'nylon': '+++++',
     'lining': '-----',
 }
-EXTRAS = {  # 不在設計檔裡的東西：圖上的編號與材料清單要寫的字（編號、零件、材料、做法）
-    'laces': ('18', 'AC-001 鞋帶', '聚酯扁帶 5 mm', '穿 6 對孔，打結'),
-    'eyelet_rings': ('19', 'AC-003 鞋帶孔', '沖孔，TPU 圈', '每側 6 個'),
-    'insole': ('20', 'IN-001 可拆式鞋墊', '針織布面，開孔 PU 泡棉', '可取出'),
-    'midsole_upper': ('21', 'MD-002 中底上層', 'EVA 泡棉（軟）', '模製，側牆包覆'),
-    'midsole_lower': ('22', 'MD-003 中底下層', 'EVA 泡棉（硬）', '模製，側牆直溝'),
-    'shank': ('23', 'MD-009 中足抗扭片', 'TPU 射出', '嵌在中底底面'),
-    'outsole': ('24', 'OS-001 大底主體', '橡膠底片 1.5 mm', '貼合，中足開窗'),
-    'outsole_tread': ('25', 'OS-005 大底紋路', '橡膠，六角顆粒', '深 2.3，彎曲溝 5 道'),
-    'outsole_wear': ('26', 'OS-007 大底耐磨區', '耐磨橡膠', '後跟外側'),
-    'heel_stiffener': ('27', 'UR-003 後跟硬襯', '熱塑片 1.0 mm', '夾在中間，圖上看不到'),
-    'toe_puff': ('28', 'UR-001 鞋頭硬襯', '熱塑片 0.6 mm', '夾在中間，圖上看不到'),
-    'strobel': ('29', 'IN-002 針車中底布', '不織布 1.0 mm', '車在鞋面底緣'),
+EXTRAS = {  # 不在設計檔裡的東西：材料清單要寫的字（零件、材料、做法）。編號接在設計檔的零件後面
+    'laces': ('AC-001 鞋帶', '聚酯扁帶 5 mm', '穿 6 對孔，打結'),
+    'eyelet_rings': ('AC-003 鞋帶孔', '沖孔，TPU 圈', '每側 6 個'),
+    'insole': ('IN-001 可拆式鞋墊', '針織布面，開孔 PU 泡棉', '可取出'),
+    'midsole_upper': ('MD-002 中底上層', 'EVA 泡棉（軟）', '模製，側牆包覆'),
+    'midsole_lower': ('MD-003 中底下層', 'EVA 泡棉（硬）', '模製，側牆直溝'),
+    'shank': ('MD-009 中足抗扭片', 'TPU 射出', '嵌在中底底面'),
+    'outsole': ('OS-001 大底主體', '橡膠底片 1.2 mm', '貼合，中足開窗'),
+    'outsole_tread': ('OS-005 大底橡膠塊', '橡膠，分區刻紋', '前掌人字紋、中足波浪紋、後跟 V 形紋'),
+    'outsole_wear': ('OS-007 大底耐磨區', '耐磨橡膠，分區刻紋', '鞋頭弧紋、後跟外側 V 形紋'),
+    'heel_stiffener': ('UR-003 後跟硬襯', '熱塑片 1.0 mm', '夾在中間，圖上看不到'),
+    'toe_puff': ('UR-001 鞋頭硬襯', '熱塑片 0.6 mm', '夾在中間，圖上看不到'),
+    'strobel': ('IN-002 針車中底布', '不織布 1.0 mm', '車在鞋面底緣'),
 }
 CLASS_NAMES = {'tpu-film': '熱貼', 'reflective': '熱貼'}
+PATTERN_NAMES = {
+    'arc': '弧紋',
+    'herringbone': '人字紋',
+    'chevron': ' V 形紋',
+    'bars': '橫條紋',
+    'wave': '波浪紋',
+    'blocks': '方塊紋',
+}
 
 
 def darker(color: str, keep: float) -> tuple[float, float, float]:
     r, g, b = matplotlib.colors.to_rgb(color)
     return (r * keep, g * keep, b * keep)
+
+
+def lighter(color: str, mix: float) -> tuple[float, float, float]:
+    r, g, b = matplotlib.colors.to_rgb(color)
+    return (r + (1 - r) * mix, g + (1 - g) * mix, b + (1 - b) * mix)
 
 
 def patch(geometry: Any, **style: Any) -> PathPatch | None:
@@ -140,7 +154,7 @@ class View:
 
     def order(self, solids: list[Solid]) -> list[Solid]:
         """先畫的在下面。側面圖上鞋底的側牆包住鞋面，所以鞋底最後畫；上方圖則是鞋底在最下面。"""
-        drawn = [s for s in solids if s.kind not in ('stitch',) and not s.hidden]
+        drawn = [s for s in solids if s.kind not in ('stitch', 'trim', 'emboss') and not s.hidden]
         if self.name == 'top':
             return sorted(drawn, key=lambda s: s.layer)
         if self.name == 'bottom':  # 從底下看：只有鞋底，離地最近的最後畫
@@ -162,16 +176,19 @@ class View:
             self.shapes[solid.name] = shape.difference(covered) if not covered.is_empty else shape
         for solid, shape in below:
             line = 0.55 if solid.kind in ('midsole', 'outsole') else 0.4
-            if solid.kind in ('eyelet', 'perforation') or solid.name.startswith('outsole_'):
-                line = 0.25
+            rubber = solid.kind == 'tread' or solid.name.startswith('outsole_')
+            if solid.kind in ('eyelet', 'perforation') or rubber:
+                line = 0.25 if solid.kind != 'tread' else 0.0
             if solid.kind == 'print':
                 line = 0.0
-            fill = patch(shape, facecolor=solid.color, edgecolor='none', zorder=2)
+            # 底面圖上，紋路的凸塊畫得比橡膠塊亮一點，溝（露出來的橡膠塊）就看得出來
+            shade = lighter(solid.color, 0.24) if solid.kind == 'tread' else solid.color
+            fill = patch(shape, facecolor=shade, edgecolor='none', zorder=2)
             if fill is None:
                 continue
             ax.add_patch(fill)
             hatch = HATCH.get(solid.material)
-            if hatch and not solid.name.startswith('outsole_'):
+            if hatch and not rubber:
                 plt.rcParams['hatch.linewidth'] = 0.35
                 texture = patch(
                     shape,
@@ -183,14 +200,16 @@ class View:
                 )
                 if texture is not None:
                     ax.add_patch(texture)
-            ink = '#9aa1a8' if solid.name.startswith('outsole_') and self.name == 'bottom' else INK
+            ink = '#9aa1a8' if rubber and self.name == 'bottom' else INK
             edge = patch(shape, facecolor='none', edgecolor=ink, linewidth=line, joinstyle='round', zorder=2)
             if edge is not None and line:
                 ax.add_patch(edge)
             if solid.kind == 'part':
                 self.stitching(ax, shoe3d, solid)
+        self.tacks(ax, shoe3d)
 
     def stitching(self, ax: Axes, shoe3d: Shoe3D, solid: Solid) -> None:
+        """零件上沿著邊走的線：車線是虛線，人字車是細實線，熱熔膠條是有顏色的粗線，壓紋是比底色深一點的細線。"""
         thread = shoe3d.thread
         dash = (
             0,
@@ -199,22 +218,43 @@ class View:
                 thread['gap'] * self.scale * POINTS_PER_MM / 0.45,
             ),
         )
-        color = '#f2f0e8' if matplotlib.colors.to_rgb(solid.color)[0] < 0.5 else '#6c737b'
-        for path, normal, style in shoe3d.stitch_paths(solid.name):
-            seen = self.facing(normal)
-            flat = self.on_paper(path)
-            start = 0
-            for index in range(1, len(flat) + 1):
-                if index == len(flat) or not seen[index] or not seen[index - 1]:
-                    if index - start > 3 and seen[start]:
-                        ax.plot(
-                            *flat[start:index].T,
-                            color=color,
-                            linewidth=0.3 if style == 'zigzag' else 0.45,
-                            linestyle='-' if style == 'zigzag' else dash,
-                            zorder=3,
-                        )
-                    start = index
+        dark = matplotlib.colors.to_rgb(solid.color)[0] < 0.5
+        color: Any = '#f2f0e8' if dark else '#6c737b'
+        for path, normal, style, row in shoe3d.stitch_paths(solid.name):
+            width, line, ink = 0.45, dash, color
+            if style == 'zigzag':
+                width, line = 0.3, '-'
+            elif style == 'bead':
+                width, line = row.get('width', 1.2) * self.scale * POINTS_PER_MM, '-'
+                ink = row.get('color', solid.color)
+            elif style == 'emboss':
+                width, line = 0.55, '-'
+                ink = lighter(solid.color, 0.22) if dark else darker(solid.color, 0.8)
+            self.line(ax, path, normal, color=ink, linewidth=width, linestyle=line)
+        pressed = lighter(solid.color, 0.22) if dark else darker(solid.color, 0.82)
+        for path, normal, _spec in shoe3d.pattern_paths(solid.name):
+            self.line(ax, path, normal, color=pressed, linewidth=0.45, linestyle='-')
+
+    def tacks(self, ax: Axes, shoe3d: Shoe3D) -> None:
+        """套結：一小段來回密車的線，用對比色。被上面的零件蓋住的不畫。"""
+        spec = shoe3d.extras.get('tacks')
+        for part_id, path, normal in getattr(shoe3d, 'tack_paths', []):
+            shown = self.shapes.get(part_id)
+            middle = self.on_paper(path[len(path) // 2 : len(path) // 2 + 1])[0]
+            if shown is None or not shown.buffer(0.3).contains(shapely.Point(middle)):
+                continue
+            self.line(ax, path, normal, color=spec['color'], linewidth=0.5, linestyle='-')
+
+    def line(self, ax: Axes, path: Floats, normal: Floats, **style: Any) -> None:
+        """畫一條貼在表面上的線，只畫朝向看的人的那幾段。"""
+        seen = self.facing(normal)
+        flat = self.on_paper(path)
+        start = 0
+        for index in range(1, len(flat) + 1):
+            if index == len(flat) or not seen[index] or not seen[index - 1]:
+                if index - start > 3 and seen[start]:
+                    ax.plot(*flat[start:index].T, zorder=3, solid_capstyle='round', **style)
+                start = index
 
 
 def callouts(ax: Axes, view: View, items: list[tuple[str, str]], *, above: set[str]) -> None:
@@ -253,6 +293,38 @@ THICK = {  # 不是片狀材料的東西，拆解紀錄上寫的厚度（公釐�
 }
 
 
+ATTACHED = {'laces': ('lace_tips',), 'outsole_tread': ('tread_blocks',), 'outsole_wear': ('wear_blocks',)}
+
+
+def extra_numbers(shoe: dict[str, Any]) -> dict[str, str]:
+    """不在設計檔裡的東西的編號：接在設計檔裡最大的零件編號後面。最後一個（'thread'）是車縫線。"""
+    first = max(int(part['label']) for part in shoe['parts'].values()) + 1
+    return {name: str(first + index) for index, name in enumerate([*EXTRAS, 'thread'])}
+
+
+def how_made(part_id: str, part: dict[str, Any], extras: dict[str, Any]) -> str:
+    """材料清單上「做法」那一格：怎麼固定，加上這一片上面的裝飾做法。"""
+    rows = extras['stitching']['rows'].get(part_id, [])
+    sewn = [row for row in rows if row.get('style', 'straight') in ('straight', 'zigzag')]
+    said = []
+    if sewn:
+        word = '人字車' if sewn[0].get('style') == 'zigzag' else '車縫'
+        said.append(f'{word}，離邊 ' + '、'.join(f'{row["inset"]:g}' for row in sewn))
+    else:
+        said.append(extras['joining'].get(part_id, '底層' if part['layer'] == 1 else '車縫'))
+    embossed = sum(1 for row in rows if row.get('style') == 'emboss')
+    if embossed:
+        said.append(f'壓紋 {embossed} 道')
+    for row in rows:
+        if row.get('style') == 'bead':
+            said.append(f'上緣熱熔膠條 {row.get("width", 1.2):g}')
+    if any(spec['part'] == part_id and 'edge' in spec for spec in extras['perforations']):
+        said.append('雕花沖孔')
+    if any(spec['part'] == part_id for spec in extras.get('patterns', [])):
+        said.append('菱格壓紋')
+    return '；'.join(said)
+
+
 def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict[str, Any]]:
     """一雙鞋的零件清單：編號、代號、材料、厚度、做法、估計的重量（體積乘密度，只是估算）。
 
@@ -261,16 +333,12 @@ def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict
     colorway = shoe['colorways'][shoe3d.colorway]['assign']
     by_name = {solid.name: solid for solid in solids}
     extras = shoe3d.extras
-    stitched, joined = extras['stitching']['rows'], extras['joining']
+    numbers = extra_numbers(shoe)
     rows: list[dict[str, Any]] = []
     for part_id, part in sorted(shoe['parts'].items(), key=lambda item: int(item[1]['label'])):
         chosen = colorway[part_id]
         material = shoe['materials'][chosen['material']]
-        if part_id in stitched:
-            word = '人字車' if stitched[part_id][0].get('style') == 'zigzag' else '車縫'
-            how = f'{word}，離邊 ' + '、'.join(f'{row["inset"]:g}' for row in stitched[part_id])
-        else:
-            how = joined.get(part_id, '底層' if part['layer'] == 1 else '車縫')
+        how = how_made(part_id, part, extras)
         padded = extras['padding'].get(part_id)
         rows.append(
             {
@@ -290,7 +358,7 @@ def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict
                 'hidden': False,
             }
         )
-    for name, (number, label, material_name, how) in EXTRAS.items():
+    for name, (label, material_name, how) in EXTRAS.items():
         solid = by_name[name]
         code, _, plain = label.partition(' ')
         thick: Any = extras
@@ -298,7 +366,7 @@ def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict
             thick = thick[key]
         rows.append(
             {
-                'number': number,
+                'number': numbers[name],
                 'solid': name,
                 'code': code,
                 'name': plain,
@@ -310,14 +378,14 @@ def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict
                 'how': how,
                 'layer': solid.layer,
                 'group': None,
-                'grams': weight(solid) + (weight(by_name['lace_tips']) if name == 'laces' else 0.0),
+                'grams': weight(solid) + sum(weight(by_name[extra]) for extra in ATTACHED.get(name, ())),
                 'hidden': solid.hidden,
             }
         )
     thread = shoe3d.thread
     rows.append(
         {
-            'number': '30',
+            'number': numbers['thread'],
             'solid': None,
             'code': 'AS-006',
             'name': '車縫線',
@@ -326,17 +394,31 @@ def bill(shoe: dict[str, Any], shoe3d: Shoe3D, solids: list[Solid]) -> list[dict
             'color': '#f2f0e8',
             'thickness': None,
             'padding': None,
-            'how': f'針距 {thread["length"]:g}',
+            'how': f'針距 {thread["length"]:g}；受力處打套結',
             'layer': None,
             'group': None,
             'grams': sum(weight(solid) for solid in solids if solid.kind == 'stitch'),
             'hidden': False,
         }
     )
+    swatches = colors.read_swatches(HERE / extras['colors']['card'])
     for row in rows:
         row['system'] = system_of(row['code'])
+        # 色號：色卡上最接近的一格。色差太大就不寫色號，只留色值，免得印出一個其實不像的色號
+        found = colors.nearest(row['color'], swatches)
+        row['color_ref'] = found if found['delta_e'] <= extras['colors']['tolerance'] else None
         row['zone'] = catalog_entry(row['code']).get('zone')
     return rows
+
+
+def fitted(text: str, size: float, room: float, least: float = 4.5) -> float:
+    """一段字要放進 room 公釐寬的格子，該用多大的字。放得下就用原來的大小，放不下就等比例縮小。
+
+    寬度是估的：中文字算一個字寬，英數與半形符號算 0.56 個。
+    """
+    ems = sum(1.0 if ord(char) > 0x2E7F else 0.56 for char in text)
+    wide = ems * size / 72 * 25.4
+    return size if wide <= room else max(least, size * room / wide)
 
 
 def parts_table(ax: Axes, rows: list[dict[str, Any]], x: float, y: float, width: float) -> None:
@@ -365,10 +447,19 @@ def parts_table(ax: Axes, rows: list[dict[str, Any]], x: float, y: float, width:
         ax.add_patch(
             Rectangle((x + 94.5, row_y - 1.6), 4.6, 3.2, facecolor=row['color'], edgecolor=INK, linewidth=0.3)
         )
+        ref = row.get('color_ref')
         ax.text(
-            x + 100.4, row_y, row['color'], fontsize=4.8, color=INK, va='center', family='DejaVu Sans Mono'
+            x + 100.4,
+            row_y,
+            ref['code'] if ref else row['color'],
+            fontsize=4.8,
+            color=INK,
+            va='center',
+            family='DejaVu Sans Mono',
         )
-        ax.text(x + 114.5, row_y, row['how'], fontsize=5.6, color=INK, va='center')
+        # 做法寫得長的（車線加三種裝飾）縮小字級，不能蓋到右邊的重量
+        how_size = fitted(row['how'], 5.6, width - 114.5 - 9.5)
+        ax.text(x + 114.5, row_y, row['how'], fontsize=how_size, color=INK, va='center')
         ax.text(
             x + width - 2.0, row_y, f'{row["grams"]:.1f}', fontsize=5.8, color=INK, va='center', ha='right'
         )
@@ -424,7 +515,7 @@ def sheet(shoe_file: str, stem: str, colorway: str | None = None, *, vector: boo
     )
     ax.plot([6, 414], [268, 268], color=INK, linewidth=0.5)
     numbers = {part_id: part['label'] for part_id, part in shoe['parts'].items()}
-    numbers.update({name: number for name, (number, *_rest) in EXTRAS.items()})
+    numbers.update(extra_numbers(shoe))
     views = {
         'lateral': View('lateral', (126, 194), 0.70, seen),
         'medial': View('medial', (70, 80), 0.40, seen),
@@ -467,17 +558,30 @@ def sheet(shoe_file: str, stem: str, colorway: str | None = None, *, vector: boo
     listed = bill(shoe, shoe3d, solids)
     rows, grams = len(listed), sum(row['grams'] for row in listed)
     parts_table(ax, listed, 254, 263, 156)
-    holes = sum(len(s.triangles) // 10 for s in solids if s.kind == 'perforation')
+    holes = sum(len(s.triangles) // 10 for s in solids if s.name.startswith('perf_'))
+    brogue = sum(len(s.triangles) // 10 for s in solids if s.name.startswith('brogue_'))
+    rows_of = shoe3d.extras['stitching']['rows']
+    coded = sum(1 for row in listed if row['color_ref'])
+    card = next((row['color_ref']['system'] for row in listed if row['color_ref']), '色卡')
+    embossed = sum(1 for row in rows_of.get('part_counter', []) if row.get('style') == 'emboss')
     dots = sum(len(s.triangles) // 10 for s in solids if s.kind == 'print')
     notes = [
         f'估計重量 {grams:.0f} g（單隻，體積乘密度；不含內裡、膠與補強襯，只是估算）。',
         f'車線：圖上的虛線，每一針 {shoe3d.thread["length"]:g} mm、間隔 {shoe3d.thread["gap"]:g} mm；細實線是人字車。'
-        f'打孔：鞋面前片 {holes} 個，直徑 1.9 mm。印刷：鞋身漸層網點 {dots} 點。大底紋路 {shoe3d.tread_count} 顆。',
+        f'打孔：鞋面前片 {holes} 個，直徑 1.9 mm。印刷：鞋身漸層網點 {dots} 點。',
+        f'裝飾做法：前掌側飾片前緣雕花沖孔 {brogue} 個（一大兩小），裡面再車一道飾線，片面壓菱格；後跟外覆片壓紋 {embossed} 道；'
+        '擋泥片上緣一條熱熔膠條；鞋舌口與拉環的上下兩端打對比色的套結。',
+        '大底分 '
+        + f'{len(shoe3d.tread_zones)} 區，每區是連續的橡膠塊：'
+        + '、'.join(f'{zone["name"]}{PATTERN_NAMES[zone["pattern"]]}' for zone in shoe3d.tread_zones)
+        + f'。紋深 {shoe3d.extras["sole"]["tread"]["depth"]:g} mm，溝都通到橡膠塊的邊。',
+        f'色號：顏色欄是「{card}」上的色號（共 {coded} 列對得到）。這是自己編的示範色卡，不是任何一家的色票；'
+        '換成自己的色卡見 colors.py。螢幕上的顏色是近似值，以實體色票為準。',
         '示範用，不可直接打樣：鞋楦是程式產生的示範鞋楦；鞋底的外形、厚度、車線、鞋眼與鞋帶來自設計檔旁邊的設定檔，'
         '設計檔的格式還放不進去。',
     ]
     for index, note in enumerate(notes):
-        ax.text(12, 19.5 - index * 4.6, note, fontsize=6.0, color=INK)
+        ax.text(12, 33.3 - index * 4.6, note, fontsize=6.0, color=INK)
     save(figure, stem, vector=vector)
     return {
         'file': f'{stem}.svg' if vector else f'{stem}.png',
@@ -487,6 +591,7 @@ def sheet(shoe_file: str, stem: str, colorway: str | None = None, *, vector: boo
         'perforations': holes,
         'print_dots': dots,
         'tread_blocks': shoe3d.tread_count,
+        'tread_zones': len(shoe3d.tread_zones),
         'svg_bytes': (HERE / f'{stem}.svg').stat().st_size if vector else None,
         'png_bytes': (HERE / f'{stem}.png').stat().st_size,
     }
@@ -582,9 +687,13 @@ def teardown(shoe_file: str, rendered: dict[str, Any]) -> dict[str, Any]:
     ax.text(12, 249.5, f'拆解圖：{shoe["name"]}', fontsize=12, color=INK, va='center', zorder=4)
     # 編號：圖上每一件的位置連到兩側的圓圈
     sides: dict[bool, list[tuple[float, float, str]]] = {True: [], False: []}
+    unmarked = []  # 編號要從這一次的清單取，不能寫死：多一個零件，後面的編號全部會往後移
     for row in listed:
         spot = rendered['anchors'].get(row['solid'] or '')
-        if spot is None or row['solid'] in SIDE_HIDDEN:
+        if row['solid'] in SIDE_HIDDEN:
+            unmarked.append(row['number'])
+            continue
+        if spot is None:
             continue
         at = (left + spot[0] * wide, bottom + spot[1] * tall)
         sides[spot[0] < 0.5].append((at[1], at[0], row['number']))
@@ -673,10 +782,12 @@ def teardown(shoe_file: str, rendered: dict[str, Any]) -> dict[str, Any]:
         )
     )
     grams = sum(row['grams'] for row in listed)
+    sandwiched = [row['number'] for row in listed if row['hidden']]
     notes = [
         f'估計重量合計 {grams:.0f} g（單隻）。每個數字都是「估計」：厚度來自設定，重量是體積乘密度，沒有一個是量出來的。',
         '拆真的鞋的時候用同一份紀錄：每一件改填量到的厚度與秤到的重量，並註明是量的、估的還是猜的；照片與來源只留在私有資料夾。',
-        '內側的鞋身片、擋泥片、支撐片、反光片（3、12、14、16）被擋住，圖上沒有標。夾層的三件（27、28、29）只在拆開後看得到。',
+        f'內側的鞋身片、擋泥片、支撐片、反光片（{"、".join(unmarked)}）被擋住，圖上沒有標。'
+        f'夾層的 {len(sandwiched)} 件（{"、".join(sandwiched)}）只在拆開後看得到。',
     ]
     for index, note in enumerate(notes):
         ax.text(12, 30.0 - index * 5.2, note, fontsize=6.2, color=INK, zorder=4)
@@ -702,7 +813,14 @@ def teardown(shoe_file: str, rendered: dict[str, Any]) -> dict[str, Any]:
                 'zone': row['zone'],
                 'layer': row['layer'],
                 'sandwiched': row['hidden'],
-                'material': {'class': row['material_class'], 'name': row['material'], 'color': row['color']},
+                'material': {
+                    'class': row['material_class'],
+                    'name': row['material'],
+                    'color': row['color'],
+                    'color_ref': None
+                    if row['color_ref'] is None
+                    else {key: row['color_ref'][key] for key in ('system', 'code', 'name')},
+                },
                 'thickness': None
                 if row['thickness'] is None
                 else {'value': row['thickness'], 'unit': 'mm', 'basis': 'estimated'},

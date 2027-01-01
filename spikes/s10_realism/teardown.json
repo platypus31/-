@@ -28,7 +28,12 @@
       "material": {
         "class": "mesh",
         "name": "工程網布",
-        "color": "#eeeeea"
+        "color": "#eeeeea",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-001",
+          "name": "米白"
+        }
       },
       "thickness": {
         "value": 1.2,
@@ -56,7 +61,12 @@
       "material": {
         "class": "mesh",
         "name": "工程網布",
-        "color": "#eeeeea"
+        "color": "#eeeeea",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-001",
+          "name": "米白"
+        }
       },
       "thickness": {
         "value": 1.2,
@@ -84,7 +94,12 @@
       "material": {
         "class": "mesh",
         "name": "工程網布",
-        "color": "#eeeeea"
+        "color": "#eeeeea",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-001",
+          "name": "米白"
+        }
       },
       "thickness": {
         "value": 1.2,
@@ -112,7 +127,12 @@
       "material": {
         "class": "knit",
         "name": "針織布（鞋舌、鞋領面布）",
-        "color": "#9aa1a8"
+        "color": "#9aa1a8",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-013",
+          "name": "中灰"
+        }
       },
       "thickness": {
         "value": 1.4,
@@ -125,7 +145,7 @@
         "basis": "estimated"
       },
       "weight": {
-        "value": 1.43,
+        "value": 1.38,
         "unit": "g",
         "basis": "estimated"
       },
@@ -144,7 +164,12 @@
       "material": {
         "class": "polyester",
         "name": "織標",
-        "color": "#23262b"
+        "color": "#23262b",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-016",
+          "name": "墨黑"
+        }
       },
       "thickness": {
         "value": 0.6,
@@ -172,7 +197,12 @@
       "material": {
         "class": "synthetic-leather",
         "name": "合成皮 1.2 mm",
-        "color": "#23262b"
+        "color": "#23262b",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-016",
+          "name": "墨黑"
+        }
       },
       "thickness": {
         "value": 1.2,
@@ -181,7 +211,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 3.13,
+        "value": 3.16,
         "unit": "g",
         "basis": "estimated"
       },
@@ -200,7 +230,12 @@
       "material": {
         "class": "knit",
         "name": "針織布（鞋舌、鞋領面布）",
-        "color": "#9aa1a8"
+        "color": "#9aa1a8",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-013",
+          "name": "中灰"
+        }
       },
       "thickness": {
         "value": 1.4,
@@ -213,7 +248,7 @@
         "basis": "estimated"
       },
       "weight": {
-        "value": 2.79,
+        "value": 2.69,
         "unit": "g",
         "basis": "estimated"
       },
@@ -232,7 +267,12 @@
       "material": {
         "class": "tpu-film",
         "name": "TPU 膜 0.5 mm（熱貼）",
-        "color": "#23262b"
+        "color": "#23262b",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-016",
+          "name": "墨黑"
+        }
       },
       "thickness": {
         "value": 0.5,
@@ -241,7 +281,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 1.66,
+        "value": 1.71,
         "unit": "g",
         "basis": "estimated"
       },
@@ -260,7 +300,12 @@
       "material": {
         "class": "synthetic-leather",
         "name": "合成皮 1.2 mm",
-        "color": "#23262b"
+        "color": "#23262b",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-016",
+          "name": "墨黑"
+        }
       },
       "thickness": {
         "value": 1.2,
@@ -269,11 +314,11 @@
       },
       "padding": null,
       "weight": {
-        "value": 4.61,
+        "value": 4.64,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "車縫，離邊 2、4.4",
+      "joining": "車縫，離邊 2、4.4；壓紋 4 道",
       "element": null,
       "evidence": []
     },
@@ -288,7 +333,12 @@
       "material": {
         "class": "webbing",
         "name": "織帶 12 mm",
-        "color": "#e4572e"
+        "color": "#e4572e",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘"
+        }
       },
       "thickness": {
         "value": 1.1,
@@ -297,7 +347,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 0.28,
+        "value": 0.29,
         "unit": "g",
         "basis": "estimated"
       },
@@ -316,7 +366,12 @@
       "material": {
         "class": "reflective",
         "name": "反光膜 0.3 mm（熱貼）",
-        "color": "#c9ced3"
+        "color": "#c9ced3",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-010",
+          "name": "銀灰"
+        }
       },
       "thickness": {
         "value": 0.3,
@@ -344,7 +399,12 @@
       "material": {
         "class": "reflective",
         "name": "反光膜 0.3 mm（熱貼）",
-        "color": "#c9ced3"
+        "color": "#c9ced3",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-010",
+          "name": "銀灰"
+        }
       },
       "thickness": {
         "value": 0.3,
@@ -365,14 +425,19 @@
       "number": "13",
       "type": "UR-006",
       "name": "中足支撐片",
-      "system": "upper",
+      "system": "midfoot-support",
       "zone": "midfoot",
       "layer": 4,
       "sandwiched": false,
       "material": {
         "class": "tpu-film",
         "name": "TPU 膜 0.5 mm（熱貼）",
-        "color": "#e4572e"
+        "color": "#e4572e",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘"
+        }
       },
       "thickness": {
         "value": 0.5,
@@ -381,7 +446,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 1.96,
+        "value": 1.97,
         "unit": "g",
         "basis": "estimated"
       },
@@ -393,14 +458,19 @@
       "number": "14",
       "type": "UR-006",
       "name": "中足支撐片",
-      "system": "upper",
+      "system": "midfoot-support",
       "zone": "midfoot",
       "layer": 4,
       "sandwiched": false,
       "material": {
         "class": "tpu-film",
         "name": "TPU 膜 0.5 mm（熱貼）",
-        "color": "#e4572e"
+        "color": "#e4572e",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘"
+        }
       },
       "thickness": {
         "value": 0.5,
@@ -409,7 +479,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 1.65,
+        "value": 1.67,
         "unit": "g",
         "basis": "estimated"
       },
@@ -428,7 +498,12 @@
       "material": {
         "class": "tpu-film",
         "name": "半透明 TPU 膜 0.4 mm（熱貼）",
-        "color": "#b9c1c8"
+        "color": "#b9c1c8",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-012",
+          "name": "冰灰"
+        }
       },
       "thickness": {
         "value": 0.4,
@@ -437,11 +512,11 @@
       },
       "padding": null,
       "weight": {
-        "value": 0.96,
+        "value": 1.03,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "熱貼",
+      "joining": "熱貼；上緣熱熔膠條 1.3",
       "element": null,
       "evidence": []
     },
@@ -456,7 +531,12 @@
       "material": {
         "class": "tpu-film",
         "name": "半透明 TPU 膜 0.4 mm（熱貼）",
-        "color": "#b9c1c8"
+        "color": "#b9c1c8",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-012",
+          "name": "冰灰"
+        }
       },
       "thickness": {
         "value": 0.4,
@@ -465,11 +545,11 @@
       },
       "padding": null,
       "weight": {
-        "value": 0.96,
+        "value": 1.02,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "熱貼",
+      "joining": "熱貼；上緣熱熔膠條 1.3",
       "element": null,
       "evidence": []
     },
@@ -484,7 +564,12 @@
       "material": {
         "class": "reflective",
         "name": "反光膜 0.3 mm（熱貼）",
-        "color": "#c9ced3"
+        "color": "#c9ced3",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-010",
+          "name": "銀灰"
+        }
       },
       "thickness": {
         "value": 0.3,
@@ -493,7 +578,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 0.08,
+        "value": 0.09,
         "unit": "g",
         "basis": "estimated"
       },
@@ -503,6 +588,72 @@
     },
     {
       "number": "18",
+      "type": "UP-008",
+      "name": "前掌側飾片",
+      "system": "upper",
+      "zone": "midfoot",
+      "layer": 2,
+      "sandwiched": false,
+      "material": {
+        "class": "microfiber",
+        "name": "超纖絨面 1.0 mm",
+        "color": "#d3d0c6",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-006",
+          "name": "燕麥"
+        }
+      },
+      "thickness": {
+        "value": 1.0,
+        "unit": "mm",
+        "basis": "estimated"
+      },
+      "padding": null,
+      "weight": {
+        "value": 2.05,
+        "unit": "g",
+        "basis": "estimated"
+      },
+      "joining": "車縫，離邊 2、8.6；雕花沖孔；菱格壓紋",
+      "element": null,
+      "evidence": []
+    },
+    {
+      "number": "19",
+      "type": "UP-008",
+      "name": "前掌側飾片",
+      "system": "upper",
+      "zone": "midfoot",
+      "layer": 2,
+      "sandwiched": false,
+      "material": {
+        "class": "microfiber",
+        "name": "超纖絨面 1.0 mm",
+        "color": "#d3d0c6",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-006",
+          "name": "燕麥"
+        }
+      },
+      "thickness": {
+        "value": 1.0,
+        "unit": "mm",
+        "basis": "estimated"
+      },
+      "padding": null,
+      "weight": {
+        "value": 1.85,
+        "unit": "g",
+        "basis": "estimated"
+      },
+      "joining": "車縫，離邊 2、8.6；雕花沖孔；菱格壓紋",
+      "element": null,
+      "evidence": []
+    },
+    {
+      "number": "20",
       "type": "AC-001",
       "name": "鞋帶",
       "system": "accessory",
@@ -512,7 +663,12 @@
       "material": {
         "class": "lace",
         "name": "聚酯扁帶 5 mm",
-        "color": "#f4f2ec"
+        "color": "#f4f2ec",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-003",
+          "name": "本白"
+        }
       },
       "thickness": {
         "value": 1.5,
@@ -521,7 +677,7 @@
       },
       "padding": null,
       "weight": {
-        "value": 2.37,
+        "value": 2.49,
         "unit": "g",
         "basis": "estimated"
       },
@@ -530,7 +686,7 @@
       "evidence": []
     },
     {
-      "number": "19",
+      "number": "21",
       "type": "AC-003",
       "name": "鞋帶孔",
       "system": "accessory",
@@ -540,7 +696,12 @@
       "material": {
         "class": "tpu",
         "name": "沖孔，TPU 圈",
-        "color": "#3a3d42"
+        "color": "#3a3d42",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-014",
+          "name": "鐵灰"
+        }
       },
       "thickness": null,
       "padding": null,
@@ -554,7 +715,7 @@
       "evidence": []
     },
     {
-      "number": "20",
+      "number": "22",
       "type": "IN-001",
       "name": "可拆式鞋墊",
       "system": "insole",
@@ -564,7 +725,12 @@
       "material": {
         "class": "knit",
         "name": "針織布面，開孔 PU 泡棉",
-        "color": "#3b4048"
+        "color": "#3b4048",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-015",
+          "name": "炭灰"
+        }
       },
       "thickness": null,
       "padding": null,
@@ -578,7 +744,7 @@
       "evidence": []
     },
     {
-      "number": "21",
+      "number": "23",
       "type": "MD-002",
       "name": "中底上層",
       "system": "midsole",
@@ -588,12 +754,17 @@
       "material": {
         "class": "eva-foam",
         "name": "EVA 泡棉（軟）",
-        "color": "#f6f5f1"
+        "color": "#f6f5f1",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-002",
+          "name": "暖白"
+        }
       },
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 25.24,
+        "value": 24.63,
         "unit": "g",
         "basis": "estimated"
       },
@@ -602,7 +773,7 @@
       "evidence": []
     },
     {
-      "number": "22",
+      "number": "24",
       "type": "MD-003",
       "name": "中底下層",
       "system": "midsole",
@@ -612,12 +783,17 @@
       "material": {
         "class": "eva-foam",
         "name": "EVA 泡棉（硬）",
-        "color": "#c2c8ce"
+        "color": "#c2c8ce",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-011",
+          "name": "霧灰"
+        }
       },
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 81.58,
+        "value": 79.06,
         "unit": "g",
         "basis": "estimated"
       },
@@ -626,7 +802,7 @@
       "evidence": []
     },
     {
-      "number": "23",
+      "number": "25",
       "type": "MD-009",
       "name": "中足抗扭片",
       "system": "midfoot-support",
@@ -636,7 +812,12 @@
       "material": {
         "class": "tpu",
         "name": "TPU 射出",
-        "color": "#e4572e"
+        "color": "#e4572e",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘"
+        }
       },
       "thickness": {
         "value": 1.6,
@@ -654,7 +835,7 @@
       "evidence": []
     },
     {
-      "number": "24",
+      "number": "26",
       "type": "OS-001",
       "name": "大底主體",
       "system": "outsole",
@@ -663,13 +844,18 @@
       "sandwiched": false,
       "material": {
         "class": "rubber-compound",
-        "name": "橡膠底片 1.5 mm",
-        "color": "#2a2c30"
+        "name": "橡膠底片 1.2 mm",
+        "color": "#2a2c30",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-017",
+          "name": "橡膠黑"
+        }
       },
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 36.94,
+        "value": 29.55,
         "unit": "g",
         "basis": "estimated"
       },
@@ -678,59 +864,69 @@
       "evidence": []
     },
     {
-      "number": "25",
+      "number": "27",
       "type": "OS-005",
-      "name": "大底紋路",
+      "name": "大底橡膠塊",
       "system": "outsole",
       "zone": "whole",
-      "layer": -2.2,
+      "layer": -2.1,
       "sandwiched": false,
       "material": {
         "class": "rubber-compound",
-        "name": "橡膠，六角顆粒",
-        "color": "#2a2c30"
+        "name": "橡膠，分區刻紋",
+        "color": "#2a2c30",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-017",
+          "name": "橡膠黑"
+        }
       },
       "thickness": {
-        "value": 2.3,
+        "value": 3.0,
         "unit": "mm",
         "basis": "estimated"
       },
       "padding": null,
       "weight": {
-        "value": 20.11,
+        "value": 31.28,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "深 2.3，彎曲溝 5 道",
+      "joining": "前掌人字紋、中足波浪紋、後跟 V 形紋",
       "element": null,
       "evidence": []
     },
     {
-      "number": "26",
+      "number": "28",
       "type": "OS-007",
       "name": "大底耐磨區",
       "system": "outsole",
       "zone": "any",
-      "layer": -2.2,
+      "layer": -2.1,
       "sandwiched": false,
       "material": {
         "class": "rubber-compound",
-        "name": "耐磨橡膠",
-        "color": "#3a3d42"
+        "name": "耐磨橡膠，分區刻紋",
+        "color": "#e4572e",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-023",
+          "name": "亮橘"
+        }
       },
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 4.15,
+        "value": 11.57,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "後跟外側",
+      "joining": "鞋頭弧紋、後跟外側 V 形紋",
       "element": null,
       "evidence": []
     },
     {
-      "number": "27",
+      "number": "29",
       "type": "UR-003",
       "name": "後跟硬襯",
       "system": "heel",
@@ -740,7 +936,12 @@
       "material": {
         "class": "stiffener",
         "name": "熱塑片 1.0 mm",
-        "color": "#c9b48a"
+        "color": "#c9b48a",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-009",
+          "name": "卡其"
+        }
       },
       "thickness": {
         "value": 1.0,
@@ -758,7 +959,7 @@
       "evidence": []
     },
     {
-      "number": "28",
+      "number": "30",
       "type": "UR-001",
       "name": "鞋頭硬襯",
       "system": "toe",
@@ -768,7 +969,12 @@
       "material": {
         "class": "stiffener",
         "name": "熱塑片 0.6 mm",
-        "color": "#d8d3c4"
+        "color": "#d8d3c4",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-008",
+          "name": "淺卡其"
+        }
       },
       "thickness": {
         "value": 0.6,
@@ -786,7 +992,7 @@
       "evidence": []
     },
     {
-      "number": "29",
+      "number": "31",
       "type": "IN-002",
       "name": "針車中底布",
       "system": "insole",
@@ -796,7 +1002,12 @@
       "material": {
         "class": "strobel",
         "name": "不織布 1.0 mm",
-        "color": "#e6e2d6"
+        "color": "#e6e2d6",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-007",
+          "name": "亞麻"
+        }
       },
       "thickness": {
         "value": 1.0,
@@ -814,7 +1025,7 @@
       "evidence": []
     },
     {
-      "number": "30",
+      "number": "32",
       "type": "AS-006",
       "name": "車縫線",
       "system": "joining",
@@ -824,36 +1035,41 @@
       "material": {
         "class": "thread",
         "name": "聚酯縫線",
-        "color": "#f2f0e8"
+        "color": "#f2f0e8",
+        "color_ref": {
+          "system": "示範色卡",
+          "code": "D-004",
+          "name": "線白"
+        }
       },
       "thickness": null,
       "padding": null,
       "weight": {
-        "value": 0.34,
+        "value": 0.38,
         "unit": "g",
         "basis": "estimated"
       },
-      "joining": "針距 2.6",
+      "joining": "針距 2.6；受力處打套結",
       "element": null,
       "evidence": []
     }
   ],
   "totals": {
     "weight": {
-      "value": 227.6,
+      "value": 239.8,
       "unit": "g",
       "basis": "estimated"
     },
     "by_system": {
-      "upper": 28.7,
-      "toe": 3.4,
-      "heel": 11.0,
-      "midfoot-support": 3.1,
+      "upper": 29.0,
+      "toe": 3.5,
+      "heel": 11.1,
+      "midfoot-support": 6.7,
       "insole": 10.3,
-      "midsole": 106.8,
-      "outsole": 61.2,
-      "accessory": 2.7,
-      "joining": 0.3
+      "midsole": 103.7,
+      "outsole": 72.4,
+      "accessory": 2.9,
+      "joining": 0.4
     }
   }
 }

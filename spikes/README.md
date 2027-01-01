@@ -12,7 +12,7 @@
 | `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
 | `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
-| `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 做完，等擁有者判定 |
+| `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 做了三輪，等擁有者看第三輪的圖 |
 
 ## 怎麼跑
 
@@ -34,7 +34,7 @@ uv sync --locked --group spikes && npx tsx spikes/s7_side_view/collect.ts
 
 跑完之後 `spikes/s7_side_view/out/index.html` 是一個可以直接用瀏覽器開的編輯頁。
 
-驗證十要 `blender` 與 `spikes` 兩組，算四張圖約 5 分鐘，不在 CI 裡：
+驗證十要 `blender` 與 `spikes` 兩組，算七張圖加一張樣片約 15 分鐘，不在 CI 裡：
 
 ```
 uv sync --locked --group blender --group spikes
@@ -58,8 +58,8 @@ uv run --no-sync python -m spikes.s10_realism.collect
 
 ## 示範鞋楦
 
-`python -m spikes.make_demo_lasts` 把兩支示範鞋楦寫到 `data/lasts/`；加上 `--check` 只比對、不寫檔。
+`python -m spikes.make_demo_lasts` 把三支示範鞋楦寫到 `data/lasts/`；加上 `--check` 只比對、不寫檔。
 
-兩支都是程式用參數算出來的外形：不是掃描，不參照任何商業鞋楦，也沒有經過版師確認。它們只用來驗證流程，**用它們做出來的紙版不能拿去打樣**。同一台機器上重新產生的結果逐位元組相同；不同機器的浮點數運算可能差在最後一位，所以這項比對沒有放進 CI。
+三支都是程式用參數算出來的外形：不是掃描，不參照任何商業鞋楦，也沒有經過版師確認。它們只用來驗證流程，**用它們做出來的紙版不能拿去打樣**。同一台機器上重新產生的結果逐位元組相同；不同機器的浮點數運算可能差在最後一位，所以這項比對沒有放進 CI。
 
 改了產生的程式之後，套件的指紋會變，綁在舊指紋上的設計檔（`s2_last_charts/example.shoe.json`）要跟著重新產生。
