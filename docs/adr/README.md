@@ -51,3 +51,7 @@
 | [0007](0007-toolchain.md) | 工具鏈：npm workspaces、TypeScript 6.0、uv、Python 3.13 | 採用 |
 | [0008](0008-catalog-classification-and-codes.md) | 零件目錄用三個獨立的分類與永不重用的編號 | 採用 |
 | [0009](0009-dependency-direction-as-a-table.md) | 依賴方向寫成一張表，由檢查工具強制 | 採用 |
+| [0010](0010-six-step-flow-thin-slice-first.md) | 流程是六步；第一個完整版本每一步只做最薄的一層 | 採用 |
+| [0011](0011-elements-in-shared-coordinates-combined-by-overlay.md) | 元素存在通用座標上，組合用疊加 | 提議（等技術驗證二） |
+| [0012](0012-operations-as-data.md) | 操作是資料；設計檔只經由操作層寫入 | 採用 |
+| [0013](0013-libraries-are-files-public-and-private.md) | 素材與材料是檔案，分公開與私有 | 採用 |

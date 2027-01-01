@@ -7,7 +7,18 @@
 | 設計 | 網頁 | 設計師 | 五面圖、爆炸圖（向量，可以逐節點微調）、設計檔 |
 | 製成 | Python 運算核心；Blender 負責 3D 與算圖 | 版師、樣品室 | 成品包：逐零件的 3D、1:1 紙版（DXF／PDF）、tech pack、零件表 |
 
-兩段之間用一個檔案格式（設計檔）接起來。整體設計見 `docs/ARCHITECTURE.md`，進度與順序見 `docs/ROADMAP.md`。
+兩段之間用一個檔案格式（設計檔）接起來。
+
+使用的流程是六步，前五步在設計段，第六步在製成段：
+
+1. **選鞋款**：應用類型或時尚類型，再依用途選（慢跑、羽球、網球……）。
+2. **拆解流行元素**：把想致敬的部位描下來，放進素材庫。
+3. **組合**：在基本架構上加入元素與自己的構想，試不同的排列組合。
+4. **依材料微調**：依合作廠商現有的材料調整。
+5. **向量圖修正**：設計師在五面圖與爆炸圖上做最後修正。
+6. **交給版師**：逐零件的 3D 與拆解圖、紙版、零件表。
+
+整體設計見 `docs/ARCHITECTURE.md`，進度與順序見 `docs/ROADMAP.md`。
 
 ## 現況
 
@@ -18,8 +29,9 @@
 | 舊版網頁（`legacy/`） | 可以用。已凍結，不再加功能 |
 | 零件與材料目錄（`data/catalog/`） | 草稿，等設計顧問確認名稱與分類 |
 | 工具鏈、依賴方向的檢查、格式定義的產生 | 完成 |
+| 鞋款分類（`data/catalog/categories.json`） | 進行中 |
 | 設計檔與鞋楦套件的格式、核心骨架 | 下一步 |
-| 設計工作區、製成核心 | 還沒開始 |
+| 六步流程的工具（設計工作區、素材庫、製成核心） | 還沒開始 |
 
 在新的設計工作區完成之前，部署出去的網站就是舊版。
 
@@ -65,7 +77,7 @@ npm run check      # 跑完所有檢查
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
 | `legacy/` | 舊版程式，整個搬進來凍結 |
 
-之後會陸續加上：`apps/design/`（設計工作區）、`packages/geom/`、`packages/model/`、`packages/draw/`、`blender/`、`fixtures/`、`data/lasts/`、`spikes/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
+之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/geom/`、`packages/model/`、`packages/library/`（素材庫）、`packages/draw/`、`blender/`、`fixtures/`、`data/lasts/`、`spikes/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
 
 ## 素材規則
 

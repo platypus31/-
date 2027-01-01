@@ -31,6 +31,11 @@ export const LAYERS = {
     uses: ['geom', 'catalog'],
     libs: ['zod'],
   },
+  library: {
+    does: '素材包的格式；元素的插入、替換與組合；換鞋楦',
+    uses: ['model', 'geom', 'catalog'],
+    libs: ['zod'],
+  },
   draw: {
     does: '把文件畫成某個視圖的圖形清單與 SVG',
     uses: ['model', 'geom', 'catalog'],

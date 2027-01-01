@@ -58,14 +58,16 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 |---|---|
 | 純數學（向量、曲線、查表） | `packages/geom/` |
 | 檔案格式、對文件的操作、復原與重做 | `packages/model/` |
+| 素材包、元素的插入與組合、換鞋楦 | `packages/library/` |
 | 把文件畫成圖形 | `packages/draw/` |
 | 畫面、滑鼠與鍵盤、存檔 | `apps/design/` |
+| 指令列：套用操作、產生組合 | `apps/cli/` |
 | 影響尺寸的計算（偏移、攤平、面積、用量）、輸出紙版與報告 | `python/shoemaker/` |
 | 要用到 Blender 才能做的事 | `blender/shoemaker_blender/` |
 
 ### 依賴方向
 
-引用只能由外往內：應用程式可以用所有套件；`draw` 用 `model`、`geom`、`catalog`；`model` 用 `geom`、`catalog`；`geom` 與 `catalog` 不依賴任何內部套件。
+引用只能由外往內：應用程式可以用所有套件；`draw` 與 `library` 各自用 `model`、`geom`、`catalog`，彼此不引用；`model` 用 `geom`、`catalog`；`geom` 與 `catalog` 不依賴任何內部套件。
 
 這條規則寫成一張表 `tools/layers.js`，程式碼檢查會照表擋下違規的引用。所以：
 
