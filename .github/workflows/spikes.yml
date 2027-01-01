@@ -73,6 +73,15 @@ jobs:
           du -sh .venv ~/.cache/uv >> "$GITHUB_STEP_SUMMARY"
       - name: 執行
         run: uv run --no-sync python -m spikes.s1_headless_blender.run
+      # 同樣的輸入要寫出同樣的檔。這一步只記錄「換一台機器是不是也一樣」，不算沒過。
+      - name: 這台機器寫出來的 DXF 和提交的是不是逐位元組相同
+        run: |
+          if git diff --quiet -- 'spikes/s1_headless_blender/*.dxf'; then
+            echo "DXF：和提交的逐位元組相同" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "DXF：和提交的不同" | tee -a "$GITHUB_STEP_SUMMARY"
+            git diff --stat -- 'spikes/s1_headless_blender/*.dxf'
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
