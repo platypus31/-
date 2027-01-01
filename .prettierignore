@@ -16,3 +16,8 @@ uv.lock
 
 # Python 由 ruff 排版
 .venv/
+
+# 技術驗證產生的資料與示範鞋楦：格式由產生它的程式決定
+spikes/**/results.json
+spikes/**/*.shoe.json
+data/lasts/

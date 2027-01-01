@@ -1,3 +1,20 @@
+# 鞋楦與 CAD 的 3D 檔預設不進專案（真實鞋楦是別人的智財）。
+# 自己做的示範鞋楦與測試用的形狀放在下面這幾個資料夾，才會被收進來。
+#
+# 這一段要放在最前面：「!資料夾/**」會把那個資料夾裡被前面的規則忽略的東西全部放回來，
+# 放在後面的話連 __pycache__ 這類暫存檔也會被放回來。後面的規則不受影響。
+*.stl
+*.obj
+*.ply
+*.3dm
+*.step
+*.stp
+*.igs
+*.iges
+!data/lasts/**
+!fixtures/**
+!spikes/**
+
 .DS_Store
 *.tmp
 
@@ -10,6 +27,7 @@ coverage/
 # Python
 .venv/
 __pycache__/
+*.py[cod]
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
@@ -22,17 +40,3 @@ __pycache__/
 # 不進專案的私有資料：研究素材、真實鞋楦、供應商資料、參考照片
 research/
 private/
-
-# 鞋楦與 CAD 的 3D 檔預設不進專案（真實鞋楦是別人的智財）。
-# 自己做的示範鞋楦與測試用的形狀放在下面這幾個資料夾，才會被收進來。
-*.stl
-*.obj
-*.ply
-*.3dm
-*.step
-*.stp
-*.igs
-*.iges
-!data/lasts/**
-!fixtures/**
-!spikes/**

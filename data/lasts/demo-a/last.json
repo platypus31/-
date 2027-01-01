@@ -1,0 +1,25 @@
+{
+  "format": "shoemaker.last",
+  "version": 0,
+  "id": "last_demoa",
+  "name": "示範鞋楦 A（運動鞋型）",
+  "origin": {
+    "kind": "demo",
+    "note": "專案自己用參數算出來的外形，只供流程示範。不是掃描的，也不參照任何商業鞋楦；用它做出來的紙版不能拿去打樣。產生的程式是 spikes/common/demo_last.py。"
+  },
+  "foot": "right",
+  "size": {
+    "system": "EU",
+    "value": "42"
+  },
+  "files": [
+    {
+      "path": "charts.json",
+      "hash": "sha256:25660e8c67044068b50df0f84ff372d9c3acefd32bd06eefa37ccd20c48c8d50"
+    },
+    {
+      "path": "surface.json",
+      "hash": "sha256:e0db0c7839d65bceb477070caf4e0590d21b4286808ee61acbf78846145b757f"
+    }
+  ]
+}

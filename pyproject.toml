@@ -21,6 +21,14 @@ dev = [
   "ruff>=0.17.8",
   "types-jsonschema>=4.26",
 ]
+# 技術驗證（spikes/）用的函式庫。核心還沒有用到；要不要變成核心的依賴，等驗證有結果再決定。
+# 安裝：uv sync --group spikes
+spikes = [
+  "matplotlib>=3.10",
+  "numpy>=2.3",
+  "scipy>=1.16",
+  "shapely>=2.1",
+]
 
 [tool.uv]
 # 鎖定檔是用 0.11 產生的；更舊的版本讀不了
@@ -75,6 +83,8 @@ ignore = [
 "python/shoemaker/cli.py" = ["T20"]
 "tools/*.py" = ["T20"]
 "fixtures/**/*.py" = ["T20"]
+# 技術驗證是實驗程式：把結果印出來；數學式照論文的符號命名
+"spikes/**/*.py" = ["T20", "N803", "N806"]
 
 [tool.mypy]
 strict = true
