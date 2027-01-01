@@ -484,4 +484,45 @@ DEMO_B = LastShape(
     heel_lean=7.0,
 )
 
+# 慢跑鞋型：楦背高、後跟有坡度、鞋頭翹、鞋頭厚。A 的楦背偏低，畫出來的鞋口像平底鞋（驗證十第二輪）。
+DEMO_C = LastShape(
+    length=282.0,
+    heel_half_width=31.5,
+    heel_round=39.0,
+    waist_at=0.42,
+    waist_medial=25.0,
+    waist_lateral=35.0,
+    ball_medial_at=0.70,
+    ball_medial=47.5,
+    ball_lateral_at=0.62,
+    ball_lateral=49.5,
+    toe_medial=41.0,
+    toe_lateral=41.0,
+    toe_round=50.0,
+    toe_exponent=2.5,
+    flare=7.0,
+    heel_height=12.0,
+    toe_spring=20.0,
+    tread_at=0.68,
+    back_height=76.0,
+    top_tilt=0.23,
+    top_front_at=0.33,
+    top_half_width=13.5,
+    instep_at=0.52,
+    instep_z=78.0,
+    ball_z=47.0,
+    toe_height=25.0,
+    toe_side_round=32.0,
+    toe_side_exponent=2.5,
+    wall_bulge_heel=4.5,
+    wall_bulge_ball=2.5,
+    wall_lean=10.0,
+    ridge_shift=4.0,
+    bottom_crown=1.5,
+    heel_bulge=4.0,
+    heel_lean=10.0,
+)
+
 DEMO_LASTS = {'demo-a': DEMO_A, 'demo-b': DEMO_B}
+# 後來加的。驗證二、三照原來那兩支跑，結果才對得上已經提交的數字。
+MORE_LASTS = {'demo-c': DEMO_C}

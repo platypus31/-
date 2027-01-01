@@ -7,6 +7,7 @@ import manifest from '../../../data/catalog/catalog.json';
 import categories from '../../../data/catalog/categories.json';
 import components from '../../../data/catalog/components.json';
 import legacyAliases from '../../../data/catalog/legacy-aliases.json';
+import library from '../../../data/catalog/library.json';
 import materialClasses from '../../../data/catalog/material-classes.json';
 import { createCatalog } from './catalog';
 
@@ -16,4 +17,5 @@ export const builtinCatalog = createCatalog({
   materialClasses,
   legacyAliases,
   categories,
+  library,
 });

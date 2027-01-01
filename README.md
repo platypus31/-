@@ -72,13 +72,15 @@ npm run check      # 跑完所有檢查
 | 路徑 | 內容 |
 |---|---|
 | `packages/` | 新架構的 TypeScript 核心套件。不碰網頁元素，可以在 Node 直接執行與測試 |
-| `packages/catalog/` | 目錄（零件、材料、鞋款）的格式、讀取與查詢 |
+| `packages/catalog/` | 目錄（零件、材料、鞋款，以及部位、庫別、結構系統三種分類）的格式、讀取與查詢 |
+| `packages/library/` | 素材包的格式（草稿）：每一筆素材共用的卡片表頭、篩選、公開的複本 |
 | `packages/geom/` | 純數學：向量、三次貝茲曲線、折線 |
 | `packages/model/` | 設計檔與鞋楦套件的格式、診斷、操作、復原與重做 |
 | `python/shoemaker/` | 製成核心（Python）。不載入 Blender |
 | `schema/` | 檔案格式的 JSON Schema、兩種語言共用的固定值與診斷清單，由 TypeScript 的定義自動產生，給 Python 用。不要手改 |
 | `fixtures/` | 兩種語言共用的案例：範例設計檔、診斷與形狀的案例、曲線的標準答案 |
-| `data/catalog/` | 目錄：110 種零件、53 個材料類別、36 種鞋款、舊版代號對照 |
+| `data/catalog/` | 目錄：110 種零件、53 個材料類別、36 種鞋款、舊版代號對照，以及部位、庫別、結構系統的分類表 |
+| `data/library/` | 素材包。`starter/` 是起始素材包：示範鞋楦，加上從舊版搬過來、還只有文字說明的素材 |
 | `data/lasts/` | 兩支示範鞋楦的套件 |
 | `spikes/` | 技術驗證的實驗程式，每一項附一頁結果。不是產品程式 |
 | `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描 |
@@ -102,10 +104,11 @@ npm run check      # 跑完所有檢查
 | `docs/ARCHITECTURE.md` | 兩段式架構、不能違反的原則、資料模型、程式結構 |
 | `docs/ROADMAP.md` | 目標、各階段要做的事與完成標準、技術驗證、舊功能的去留 |
 | `docs/adr/` | 決策紀錄：每個重要決定為什麼這樣選 |
-| `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿） |
+| `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿）、素材包（`library.md`，草稿） |
 | `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
 | `docs/catalog-review.md` | 請設計顧問確認的清單：零件、材料與鞋款分類 |
+| `docs/library-overview.md` | 素材庫總覽：各結構系統與各庫有哪些零件種類與素材、還缺什麼。由資料自動產生 |
 | `docs/LICENSING.md` | 授權的現況與還沒決定的事 |
 | `CONTRIBUTING.md` | 開發者、設計顧問與版師的協作方式 |
 

@@ -1,7 +1,8 @@
 """目錄檢查：形狀對不對、欄位之間的規則有沒有守住。
 
 形狀（有哪些欄位、型別、允許的值）依 ``schema/`` 裡的定義檢查。這裡另外檢查形狀管不到的事：
-編號連號、引用對得上、三個分類說得通、名稱不重複、鞋款分類的各張表彼此一致。
+編號連號、引用對得上、三個分類說得通、名稱不重複、鞋款分類的各張表彼此一致，
+以及每個零件的部位、庫別、結構系統彼此說得通。
 規則的說明見 ``docs/spec/catalog.md``。
 
 目錄的規則只實作在這裡一個地方。
@@ -47,6 +48,22 @@ EXPECTED_TESTS = 14
 EXPECTED_CHECKLIST = {'definition': 4, 'structure': 5, 'materials-process': 4, 'testing': 5}
 EXPECTED_PRODUCT_GROUPS = 12
 EXPECTED_LEGACY_CATEGORIES = 7
+# 部位、庫別、結構系統三張分類表各有幾個值。
+EXPECTED_LIBRARY = {'zones': 8, 'shelves': 12, 'systems': 9}
+
+# 零件的分類欄位對到 library.json 的哪一張表。
+LIBRARY_FIELDS = {'zone': 'zones', 'shelf': 'shelves', 'system': 'systems'}
+# 字典的模組已經決定庫別的地方：中底模組的零件只會在中底庫或底板與支撐件庫，其餘三個模組各對一個庫。
+MODULE_SHELVES = {
+    'E': ('insole',),
+    'F': ('midsole', 'plate'),
+    'G': ('outsole',),
+    'H': ('technique',),
+}
+# 以部位命名的結構系統：歸進去的零件，部位就要是那一段。
+SYSTEM_ZONES = {'toe': 'toe', 'heel': 'heel'}
+# 這四個庫收的是鞋楦、整雙鞋的範本、材料與配色，不是零件；零件種類不會放在這裡。
+SHELVES_WITHOUT_COMPONENTS = ('last', 'template', 'material', 'colorway')
 
 COUNT_HINT = '（有意增減的話請同時改 python/shoemaker/catalog/check.py 開頭的數字）'
 
@@ -195,6 +212,48 @@ def _check_components(
     if aliases != EXPECTED_ALIASES:
         problems.append(f'別名應有 {EXPECTED_ALIASES} 個，現在 {aliases} 個{COUNT_HINT}')
     return by_code
+
+
+def _check_library(problems: list[str], data: Entry) -> dict[str, list[str]]:
+    """部位、庫別、結構系統三張表：形狀保證每個值都合法，這裡確認每個值剛好出現一次、名稱不重複。"""
+    known: dict[str, list[str]] = {}
+    for table, expected in EXPECTED_LIBRARY.items():
+        entries: list[Entry] = data[table]
+        known[table] = [entry['id'] for entry in entries]
+        problems.extend(f'library.json：{table} 的 {dup} 重複' for dup in _duplicates(known[table]))
+        for key, label in (('zh', '中文名稱'), ('en', '英文名稱')):
+            problems.extend(
+                f'library.json：{table} 的{label}重複：{dup}' for dup in _duplicates(e[key] for e in entries)
+            )
+        if len(entries) != expected:
+            problems.append(f'library.json：{table} 應有 {expected} 個，現在 {len(entries)} 個{COUNT_HINT}')
+    return known
+
+
+def _check_classification(problems: list[str], data: Entry, known: Mapping[str, list[str]]) -> None:
+    """每個零件的部位、庫別、結構系統：值要在分類表裡，而且和模組、和彼此說得通。"""
+    module_of = {module['prefix']: module for module in data['modules']}
+    for component in data['components']:
+        where = f'{component["code"]} {component["zh"]}'
+        zone, shelf, system = component['zone'], component['shelf'], component['system']
+
+        # 分類表要涵蓋用到的每一個值，清單與總覽上才有中文名稱可以顯示。
+        for field, table in LIBRARY_FIELDS.items():
+            if component[field] not in known[table]:
+                problems.append(f'{where}：{field} 的值 {component[field]!r} 不在 library.json 的 {table} 裡')
+
+        module = module_of[component['code'][:2]]
+        allowed = MODULE_SHELVES.get(module['id'])
+        if allowed is not None and shelf not in allowed:
+            problems.append(
+                f'{where}：{module["short"]}模組（{module["id"]}）的零件，shelf 應為 {" 或 ".join(allowed)}，現在是 {shelf}'
+            )
+        if shelf in SHELVES_WITHOUT_COMPONENTS:
+            problems.append(f'{where}：{shelf} 庫收的不是零件，零件種類不能放在這裡')
+        if system in SYSTEM_ZONES and zone != SYSTEM_ZONES[system]:
+            problems.append(
+                f'{where}：system 是 {system} 時，zone 應為 {SYSTEM_ZONES[system]}，現在是 {zone}'
+            )
 
 
 def _check_material_classes(problems: list[str], data: Entry) -> set[str]:
@@ -442,6 +501,7 @@ def check(files: CatalogFiles) -> list[str]:
         ),
         *shape_problems('legacy-aliases.json', 'shoemaker.catalog.legacy-aliases', files.legacy_aliases),
         *shape_problems('categories.json', 'shoemaker.catalog.categories', files.categories),
+        *shape_problems('library.json', 'shoemaker.catalog.library', files.library),
     ]
     if problems:
         return problems
@@ -449,6 +509,7 @@ def check(files: CatalogFiles) -> list[str]:
     _check_vocab(problems, files.manifest)
     material_ids = _check_material_classes(problems, files.material_classes)
     by_code = _check_components(problems, files.manifest, files.components, material_ids)
+    _check_classification(problems, files.components, _check_library(problems, files.library))
     _check_legacy_aliases(problems, files.legacy_aliases, by_code)
 
     _check_category_vocab(problems, files.categories)

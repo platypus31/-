@@ -19,6 +19,7 @@ FILE_FIELDS = {
     'material-classes.json': 'material_classes',
     'legacy-aliases.json': 'legacy_aliases',
     'categories.json': 'categories',
+    'library.json': 'library',
 }
 
 

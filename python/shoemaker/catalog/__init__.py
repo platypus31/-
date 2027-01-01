@@ -1,7 +1,7 @@
 """零件、材料與鞋款的目錄（``data/catalog/``）。
 
-目錄回答「鞋子上有哪些種類的零件」「材料有哪些類別」與「有哪些鞋款、各自要注意什麼」。
-欄位的意義見 ``docs/spec/catalog.md``。
+目錄回答「鞋子上有哪些種類的零件」「材料有哪些類別」「有哪些鞋款、各自要注意什麼」，
+以及「零件與素材怎麼分類」（部位、庫別、結構系統）。欄位的意義見 ``docs/spec/catalog.md``。
 """
 
 import json
@@ -16,13 +16,14 @@ __all__ = ['CatalogFiles', 'read_files']
 
 @dataclass(frozen=True, slots=True)
 class CatalogFiles:
-    """目錄的五個檔案，內容是讀進來的 JSON。"""
+    """目錄的六個檔案，內容是讀進來的 JSON。"""
 
     manifest: dict[str, Any]
     components: dict[str, Any]
     material_classes: dict[str, Any]
     legacy_aliases: dict[str, Any]
     categories: dict[str, Any]
+    library: dict[str, Any]
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -41,4 +42,5 @@ def read_files(folder: Path | None = None) -> CatalogFiles:
         material_classes=_read(folder / 'material-classes.json'),
         legacy_aliases=_read(folder / 'legacy-aliases.json'),
         categories=_read(folder / 'categories.json'),
+        library=_read(folder / 'library.json'),
     )

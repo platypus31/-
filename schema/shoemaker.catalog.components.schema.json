@@ -448,6 +448,50 @@
               "none"
             ]
           },
+          "zone": {
+            "type": "string",
+            "enum": [
+              "toe",
+              "forefoot",
+              "midfoot",
+              "heel",
+              "instep",
+              "collar",
+              "whole",
+              "any"
+            ]
+          },
+          "shelf": {
+            "type": "string",
+            "enum": [
+              "last",
+              "template",
+              "upper",
+              "hard-part",
+              "midsole",
+              "plate",
+              "outsole",
+              "insole",
+              "accessory",
+              "material",
+              "colorway",
+              "technique"
+            ]
+          },
+          "system": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "toe",
+              "heel",
+              "midfoot-support",
+              "insole",
+              "midsole",
+              "outsole",
+              "accessory",
+              "joining"
+            ]
+          },
           "parent": {
             "type": "string",
             "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
@@ -535,6 +579,11 @@
             "pattern": "[^ \\t\\r\\n\\u3000]",
             "errorMessage": "不能是空白"
           },
+          "libraryReview": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
           "deprecated": {
             "type": "boolean",
             "const": true
@@ -560,6 +609,9 @@
           "role",
           "geometry",
           "visibility",
+          "zone",
+          "shelf",
+          "system",
           "commonMaterials",
           "commonMaterialsText"
         ],

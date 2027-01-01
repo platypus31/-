@@ -61,3 +61,8 @@
 | [0017](0017-flattening-as-rigid-as-possible.md) | 攤平用「盡量剛性」，誤差照這份報告算（技術驗證三的結果） | 採用 |
 | [0018](0018-blender-as-a-module-headless-cycles-only.md) | Blender 當成 Python 模組用；無畫面只用 Cycles；尺寸不經過 Blender（技術驗證一的結果） | 採用 |
 | [0019](0019-edit-on-views-through-the-chart.md) | 在視圖上編輯：視圖是地圖的另一種畫法，五個視圖都能編輯，畫面照差異更新（技術驗證七的結果） | 採用 |
+| [0020](0020-sheet-and-render-from-one-assembled-model.md) | 設計稿與算圖來自同一份組好的 3D；製鞋的資訊進設計檔（技術驗證十的結果） | 採用 |
+| [0021](0021-library-cards-and-shelves.md) | 零件庫是一種卡片、十二個貨架；零件目錄加上部位、貨架、結構系統 | 採用 |
+| [0022](0022-sole-and-inner-parts-as-packages.md) | 鞋底是套件、夾層的硬件是衍生零件，設計檔只引用 | 提議 |
+| [0023](0023-teardown-record.md) | 拆解紀錄：一雙鞋拆成零件的清單，和設計檔用同一套編號 | 提議 |
+| [0024](0024-structure-rules-and-weight-estimates.md) | 結構規則只提醒、重量只估算，不做力學模擬 | 提議 |

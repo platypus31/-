@@ -7,7 +7,10 @@ import {
   LEVELS,
   MODULES,
   ROLES,
+  SHELVES,
+  SYSTEMS,
   VISIBILITIES,
+  ZONES,
   createCatalog,
 } from '../src/index';
 import { builtinCatalog } from '../src/builtin';
@@ -15,9 +18,10 @@ import manifest from '../../../data/catalog/catalog.json';
 import categories from '../../../data/catalog/categories.json';
 import components from '../../../data/catalog/components.json';
 import legacyAliases from '../../../data/catalog/legacy-aliases.json';
+import library from '../../../data/catalog/library.json';
 import materialClasses from '../../../data/catalog/material-classes.json';
 
-const files = { manifest, components, materialClasses, legacyAliases, categories };
+const files = { manifest, components, materialClasses, legacyAliases, categories, library };
 
 /** 複製一份可以改的資料，用來做「弄壞一個地方」的測試。 */
 function copy<T>(value: T): T {
@@ -39,6 +43,9 @@ describe('內建目錄', () => {
     expect(builtinCatalog.tests).toHaveLength(14);
     expect(builtinCatalog.checklist.flatMap((group) => group.items)).toHaveLength(18);
     expect(builtinCatalog.productGroups).toHaveLength(12);
+    expect(builtinCatalog.zones).toHaveLength(8);
+    expect(builtinCatalog.shelves).toHaveLength(12);
+    expect(builtinCatalog.systems).toHaveLength(9);
   });
 
   test('資料裡的分類詞彙，和程式裡的型別是同一組值、同樣順序', () => {
@@ -56,6 +63,13 @@ describe('內建目錄', () => {
     for (const profile of builtinCatalog.categoryProfiles) {
       expect(Object.keys(profile.levels)).toEqual([...DIMENSIONS]);
     }
+  });
+
+  test('部位、庫別與結構系統，和程式裡的型別是同一組值、同樣順序', () => {
+    const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
+    expect(ids(builtinCatalog.zones)).toEqual([...ZONES]);
+    expect(ids(builtinCatalog.shelves)).toEqual([...SHELVES]);
+    expect(ids(builtinCatalog.systems)).toEqual([...SYSTEMS]);
   });
 
   test('九個模組與前綴，和程式裡的清單一致', () => {
@@ -109,6 +123,37 @@ describe('內建目錄', () => {
     // 點名到分組的
     expect(ids('snow-boot')).toContain('cold-flex');
     expect(ids('flying')).toEqual([]);
+  });
+
+  test('依庫別、結構系統、部位列出零件種類，照目錄的順序', () => {
+    const codes = (found: readonly { code: string }[]) => found.map((component) => component.code);
+    expect(codes(builtinCatalog.componentsOn('plate'))).toEqual([
+      'MD-009',
+      'MD-010',
+      'MD-011',
+      'MD-012',
+      'MD-013',
+    ]);
+    expect(codes(builtinCatalog.componentsIn('toe'))).toEqual([
+      'UP-005',
+      'UP-006',
+      'UR-001',
+      'UR-002',
+      'AC-013',
+    ]);
+    expect(codes(builtinCatalog.componentsAt('collar'))).toEqual(['TC-006', 'TC-007', 'TC-008', 'TC-010']);
+    // 鞋楦、範本、材料、配色這四個庫收的不是零件，所以一筆零件種類都沒有
+    for (const shelf of ['last', 'template', 'material', 'colorway'] as const) {
+      expect(builtinCatalog.componentsOn(shelf)).toEqual([]);
+    }
+  });
+
+  test('每個零件種類剛好在一個庫、一個結構系統、一個部位', () => {
+    const total = (groups: readonly (readonly unknown[])[]) =>
+      groups.reduce((sum, group) => sum + group.length, 0);
+    expect(total(SHELVES.map((shelf) => builtinCatalog.componentsOn(shelf)))).toBe(110);
+    expect(total(SYSTEMS.map((system) => builtinCatalog.componentsIn(system)))).toBe(110);
+    expect(total(ZONES.map((zone) => builtinCatalog.componentsAt(zone)))).toBe(110);
   });
 
   test('內容不能被修改', () => {
@@ -184,6 +229,36 @@ describe('形狀檢查', () => {
       if (first) first.zh = '  ';
     });
     expect(issues).toEqual(['legacy-aliases.json aliases.0.zh：不能是空白']);
+  });
+
+  test('零件的部位、庫別、結構系統：少了、或值不在清單裡，都會被拒絕', () => {
+    const missing = issuesOf((broken) => {
+      Reflect.deleteProperty(broken.components.components[0] ?? {}, 'shelf');
+    });
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain('components.json components.0.shelf');
+
+    const unknown = issuesOf((broken) => {
+      const first = broken.components.components[0];
+      if (first) first.zone = 'ankle';
+    });
+    expect(unknown).toHaveLength(1);
+    expect(unknown[0]).toContain('components.json components.0.zone');
+  });
+
+  test('分類表：值不在清單裡、少了範圍說明，都會被拒絕', () => {
+    const unknown = issuesOf((broken) => {
+      const first = broken.library.shelves[0];
+      if (first) first.id = 'garage';
+    });
+    expect(unknown).toHaveLength(1);
+    expect(unknown[0]).toContain('library.json shelves.0.id');
+
+    const missing = issuesOf((broken) => {
+      Reflect.deleteProperty(broken.library.systems[0] ?? {}, 'scope');
+    });
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain('library.json systems.0.scope');
   });
 
   test('鞋款分類：類型不在清單裡、矩陣少一個面向，都會被拒絕', () => {

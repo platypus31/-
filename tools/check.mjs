@@ -49,6 +49,8 @@ const GROUPS = {
       ['測試', 'uv', 'run', 'pytest', '-q'],
       ['目錄資料', 'uv', 'run', 'shoemaker', 'catalog', 'check'],
       ['目錄審核清單是最新的', 'uv', 'run', 'shoemaker', 'catalog', 'review', '--check'],
+      ['起始素材包', 'uv', 'run', 'shoemaker', 'library', 'check', 'data/library/starter'],
+      ['素材庫總覽是最新的', 'uv', 'run', 'shoemaker', 'library', 'overview', '--check'],
       ['曲線的標準答案是最新的', 'uv', 'run', 'python', 'fixtures/curves/make_reference.py', '--check'],
       ['範例設計檔', 'uv', 'run', 'shoemaker', 'shoe', 'check', ...exampleShoes],
       ['鞋楦套件', 'uv', 'run', 'shoemaker', 'last', 'check', ...lastPackages],

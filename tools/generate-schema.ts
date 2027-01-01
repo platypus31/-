@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { catalogJsonSchemas } from '@shoemaker/catalog/json-schema';
+import { libraryJsonSchemas } from '@shoemaker/library/json-schema';
 import { modelJsonSchemas, modelSharedDocuments } from '@shoemaker/model/json-schema';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -25,6 +26,7 @@ const sources: readonly {
 }[] = [
   { definedIn: 'packages/catalog/src/schema.ts', schemas: catalogJsonSchemas() },
   { definedIn: 'packages/model/src/', schemas: modelJsonSchemas() },
+  { definedIn: 'packages/library/src/schema.ts', schemas: libraryJsonSchemas() },
 ];
 
 /** 不是 JSON Schema 的共用文件（固定值、診斷清單），以檔名為鍵。 */

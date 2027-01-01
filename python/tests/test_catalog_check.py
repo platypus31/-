@@ -42,6 +42,11 @@ def shoe_test(data: Data, test_id: str) -> Data:
     return found
 
 
+def drop(data: Data, table: str, entry_id: str) -> None:
+    """從 library.json 的一張分類表拿掉一個值。"""
+    data[table].remove(next(entry for entry in data[table] if entry['id'] == entry_id))
+
+
 def retire(data: Data, code: str, replaced_by: str | None = None) -> None:
     component(data, code).update(deprecated=True, replacedBy=replaced_by)
 
@@ -52,7 +57,7 @@ def retire_pair(data: Data) -> None:
 
 
 C, M, L, G = 'components.json', 'material-classes.json', 'legacy-aliases.json', 'catalog.json'
-K = 'categories.json'
+K, B = 'categories.json', 'library.json'
 
 # （說明, 檔案, 怎麼弄壞, 問題清單裡應該出現的字）。一個案例一行，當成表格看。
 # fmt: off
@@ -238,6 +243,40 @@ CASES: list[tuple[str, str, Mutation, str]] = [
     ('舊類別有對應卻沒有代號', L, lambda d: d['categories'][0].update(category=None), 'match 是 none 時 category 要是 null'),
     ('舊類別沒有對應卻沒說明', L, lambda d: d['categories'][6].pop('note'), '沒有對應的鞋款時請用 note 說明'),
     ('刪掉有舊類別對到的鞋款', K, lambda d: d['categories'].remove(category(d, 'casual')), '舊類別 retro：對到不存在的鞋款 casual'),
+    # ── 部位、庫別、結構系統：三張分類表
+    ('部位少一個', B, lambda d: drop(d, 'zones', 'collar'), 'library.json：zones 應有 8 個，現在 7 個'),
+    ('庫別少一個', B, lambda d: drop(d, 'shelves', 'colorway'), 'library.json：shelves 應有 12 個，現在 11 個'),
+    ('結構系統少一個', B, lambda d: drop(d, 'systems', 'joining'), 'library.json：systems 應有 9 個，現在 8 個'),
+    ('部位重複', B, lambda d: d['zones'][1].update(id='toe'), 'library.json：zones 的 toe 重複'),
+    ('庫別重複', B, lambda d: d['shelves'][1].update(id='last'), 'library.json：shelves 的 last 重複'),
+    ('結構系統重複', B, lambda d: d['systems'][1].update(id='upper'), 'library.json：systems 的 upper 重複'),
+    ('部位不在清單裡', B, lambda d: d['zones'][0].update(id='ankle'), 'zones.0.id：值 "ankle" 不在允許的值裡'),
+    ('庫別的中文名稱重複', B, lambda d: d['shelves'][1].update(zh='鞋楦庫'), 'library.json：shelves 的中文名稱重複：鞋楦庫'),
+    ('結構系統的英文名稱重複', B, lambda d: d['systems'][1].update(en='Upper system'), 'library.json：systems 的英文名稱重複：Upper system'),
+    ('分類表的範圍說明空白', B, lambda d: d['systems'][0].update(scope=' '), 'systems.0.scope：不能是空白'),
+    ('分類表多一個欄位', B, lambda d: d['zones'][0].update(color='red'), 'zones.0：不認得的欄位 color'),
+    # ── 部位、庫別、結構系統：零件上的三個欄位
+    ('零件沒寫部位', C, lambda d: component(d, 'UP-002').pop('zone'), 'components.1：缺欄位 zone'),
+    ('零件沒寫庫別', C, lambda d: component(d, 'UP-002').pop('shelf'), 'components.1：缺欄位 shelf'),
+    ('零件沒寫結構系統', C, lambda d: component(d, 'UP-002').pop('system'), 'components.1：缺欄位 system'),
+    ('零件的部位不在清單裡', C, lambda d: component(d, 'UP-001').update(zone='ankle'), 'zone：值 "ankle" 不在允許的值裡'),
+    ('零件的庫別不在清單裡', C, lambda d: component(d, 'UP-001').update(shelf='garage'), 'shelf：值 "garage" 不在允許的值裡'),
+    ('零件的結構系統不在清單裡', C, lambda d: component(d, 'UP-001').update(system='lighting'), 'system：值 "lighting" 不在允許的值裡'),
+    ('零件用到的部位被拿掉', B, lambda d: drop(d, 'zones', 'collar'), "TC-006 鞋口／鞋領：zone 的值 'collar' 不在 library.json 的 zones 裡"),
+    ('零件用到的庫別被拿掉', B, lambda d: drop(d, 'shelves', 'plate'), "MD-009 中足抗扭片：shelf 的值 'plate' 不在 library.json 的 shelves 裡"),
+    ('零件用到的結構系統被拿掉', B, lambda d: drop(d, 'systems', 'joining'), "AS-001 鞋底黏著劑：system 的值 'joining' 不在 library.json 的 systems 裡"),
+    ('分類的疑問空白', C, lambda d: component(d, 'UP-002').update(libraryReview=''), 'components.1.libraryReview：不能是空白'),
+    # ── 部位、庫別、結構系統：彼此要說得通
+    ('鞋內底模組的零件放錯庫', C, lambda d: component(d, 'IN-001').update(shelf='midsole'), 'IN-001 可拆式鞋墊：鞋內底模組（E）的零件，shelf 應為 insole，現在是 midsole'),
+    ('中底模組的零件放錯庫', C, lambda d: component(d, 'MD-001').update(shelf='outsole'), 'MD-001 中底主體：中底模組（F）的零件，shelf 應為 midsole 或 plate，現在是 outsole'),
+    ('大底模組的零件放錯庫', C, lambda d: component(d, 'OS-012').update(shelf='plate'), 'OS-012 防穿刺層：大底模組（G）的零件，shelf 應為 outsole，現在是 plate'),
+    ('接合與製程模組的零件放錯庫', C, lambda d: component(d, 'AS-010').update(shelf='hard-part'), 'AS-010 鞋面定型襯：接合與製程模組（H）的零件，shelf 應為 technique，現在是 hard-part'),
+    ('鞋頭系統的零件不在鞋頭', C, lambda d: component(d, 'UR-001').update(zone='forefoot'), 'UR-001 鞋頭硬襯：system 是 toe 時，zone 應為 toe，現在是 forefoot'),
+    ('後跟系統的零件不在後跟', C, lambda d: component(d, 'UR-003').update(zone='any'), 'UR-003 後跟硬襯：system 是 heel 時，zone 應為 heel，現在是 any'),
+    ('零件放進鞋楦庫', C, lambda d: component(d, 'UP-001').update(shelf='last'), 'UP-001 鞋面前片：last 庫收的不是零件'),
+    ('零件放進範本庫', C, lambda d: component(d, 'UP-015').update(shelf='template'), 'UP-015 一體式編織鞋面：template 庫收的不是零件'),
+    ('零件放進材料庫', C, lambda d: component(d, 'UP-014').update(shelf='material'), 'UP-014 鞋面透氣網布：material 庫收的不是零件'),
+    ('零件放進配色庫', C, lambda d: component(d, 'UP-013').update(shelf='colorway'), 'UP-013 鞋身裝飾片：colorway 庫收的不是零件'),
 ]
 # fmt: on
 
@@ -249,7 +288,7 @@ def test_builtin_catalog_has_no_problems(builtin_catalog: CatalogFiles) -> None:
 def test_summary_reports_counts(builtin_catalog: CatalogFiles) -> None:
     assert (
         summary(builtin_catalog)
-        == '目錄 0.2.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種'
+        == '目錄 0.3.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種'
     )
 
 

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/catalog/src/schema.ts。",
+  "title": "shoemaker.catalog.library",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.catalog.library"
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "toe",
+              "forefoot",
+              "midfoot",
+              "heel",
+              "instep",
+              "collar",
+              "whole",
+              "any"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "en",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shelves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "last",
+              "template",
+              "upper",
+              "hard-part",
+              "midsole",
+              "plate",
+              "outsole",
+              "insole",
+              "accessory",
+              "material",
+              "colorway",
+              "technique"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "en",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "toe",
+              "heel",
+              "midfoot-support",
+              "insole",
+              "midsole",
+              "outsole",
+              "accessory",
+              "joining"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "en",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "zones",
+    "shelves",
+    "systems"
+  ],
+  "additionalProperties": false
+}

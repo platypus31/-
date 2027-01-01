@@ -266,6 +266,9 @@ def build(files: CatalogFiles) -> str:
     by_letter = {m['id']: m for m in modules}
     classes = {m['id']: m for m in material_classes}
     label = {field: {e['id']: e['zh'] for e in entries} for field, entries in manifest['vocab'].items()}
+    zone, shelf, system = (
+        {e['id']: e['zh'] for e in files.library[table]} for table in ('zones', 'shelves', 'systems')
+    )
 
     def name(code: str) -> str:
         return f'{code} {by_code[code]["zh"]}'
@@ -297,7 +300,8 @@ def build(files: CatalogFiles) -> str:
         '1. 每個零件的中文與英文名稱，是不是廠內慣用的叫法。',
         '2. 每個零件的三個分類對不對（意思見下表）。',
         '3. 「需要特別確認的問題」裡的每一題。',
-        '4. 文末「鞋款分類」一節列的問題。',
+        '4. 每個零件的部位、庫別、結構系統對不對（意思見第九題，各筆的值在逐模組清單）。',
+        '5. 文末「鞋款分類」一節列的問題。',
         '',
         '分類是用來決定程式怎麼處理一個條目：會不會出紙版、在 3D 裡長什麼樣、要不要列進零件表。',
         '這裡填的是一般情況；個別鞋款可以有不同做法。',
@@ -439,6 +443,40 @@ def build(files: CatalogFiles) -> str:
     ]
     out += _table(('編號', '名稱'), [(c['code'], f'{c["zh"]}（{c["en"]}）') for c in safety])
 
+    doubtful = [c for c in components if 'libraryReview' in c]
+    out += [
+        '',
+        f'### 九、部位、庫別與結構系統拿不準的條目（{len(doubtful)} 筆）',
+        '',
+        '每個零件另外記了三件事，素材庫用它們來分類、篩選：',
+        '',
+        '- **部位**：在鞋子的哪一段。' + '、'.join(e['zh'] for e in files.library['zones']) + '。',
+        '- **庫別**：可以重複使用的東西放在哪一個庫。'
+        + '、'.join(e['zh'] for e in files.library['shelves'])
+        + '。其中鞋楦庫、範本庫、材料庫、配色庫收的不是零件，所以沒有零件種類放在那裡。',
+        '- **結構系統**：從工程的角度看，它屬於鞋子的哪一個系統。'
+        + '、'.join(e['zh'] for e in files.library['systems'])
+        + '。',
+        '',
+        f'{len(components)} 筆裡大多數照字典的模組就能決定；下列 {len(doubtful)} 筆有兩種說得通的放法，先選了其中一種。'
+        '全部的分法可以看 `docs/library-overview.md`。',
+        '',
+    ]
+    out += _table(
+        ('編號', '名稱', '部位', '庫別', '結構系統', '想請你確認的事'),
+        [
+            (
+                c['code'],
+                f'{c["zh"]}（{c["en"]}）',
+                zone[c['zone']],
+                shelf[c['shelf']],
+                system[c['system']],
+                c['libraryReview'],
+            )
+            for c in doubtful
+        ],
+    )
+
     # ── 逐模組清單
     out += [
         '',
@@ -465,17 +503,23 @@ def build(files: CatalogFiles) -> str:
                 '角色',
                 '形狀',
                 '位置',
+                '部位',
+                '庫別',
+                '結構系統',
                 '常用材料（字典原文）',
                 '對到的材料類別',
             ),
             [
                 (
-                    c['code'] + ('＊' if 'review' in c else ''),
+                    c['code'] + ('＊' if 'review' in c or 'libraryReview' in c else ''),
                     c['zh'],
                     c['en'],
                     label['role'][c['role']],
                     cell(c, 'geometry'),
                     cell(c, 'visibility'),
+                    zone[c['zone']],
+                    shelf[c['shelf']],
+                    system[c['system']],
                     c['commonMaterialsText'],
                     '、'.join(classes[x]['zh'] for x in c['commonMaterials']) or DASH,
                 )

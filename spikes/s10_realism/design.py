@@ -1,10 +1,12 @@
-"""驗證十用的設計：畫在示範鞋楦 A 上的一雙完整的公路慢跑鞋。
+"""驗證十用的設計：畫在示範鞋楦 C（慢跑鞋型）上的一雙完整的公路慢跑鞋。
 
 產生 `runner.shoe.json`（側邊元素甲）與 `runner-b.shoe.json`（把側邊元素換成乙，其他不動）。
 兩份都是正常的設計檔（`docs/spec/shoe-file.md`），通過 `shoemaker shoe check`。
+另外產生 `runner.extras.json`：設計檔的格式還放不進去的東西（厚度、泡棉、車線、鞋眼與鞋帶、
+打孔、印刷、鞋底、夾在中間的硬件）。第一輪這些寫死在組裝的程式裡，第二輪改成一份資料，
+當作「格式定版前要補哪些欄位」的草稿。
 
 線與零件是照一般慢跑鞋的構成自己畫的，不參照任何一雙實際的鞋。
-鞋帶、鞋眼、車線、鞋底不在檔裡：格式還沒有這些欄位，見 README 的「格式要補的」。
 
 執行：uv run --group spikes python -m spikes.s10_realism.design
 """
@@ -24,11 +26,14 @@ from spikes.common.mesh import Floats
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
-LAST = ROOT / 'data' / 'lasts' / 'demo-a'
+LAST = ROOT / 'data' / 'lasts' / 'demo-c'
 SIDES = (('lateral', 'l'), ('medial', 'm'))
 FEATHER = {'l': 'feather-lateral', 'm': 'feather-medial'}
 
 Pair = tuple[float, float]
+CATALOG_VERSION = json.loads((ROOT / 'data' / 'catalog' / 'catalog.json').read_text(encoding='utf-8'))[
+    'version'
+]
 
 
 class Sketch:
@@ -69,7 +74,7 @@ class Sketch:
         behind = self.space.on_chart({'on': line, 't': max(0.0, t - step)}, side)
         along = np.asarray(ahead, dtype=float) - np.asarray(behind, dtype=float)
         normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
-        middle = np.array([130.0, 35.0])  # 地圖的中間，用來判斷哪一邊是裡面
+        middle = np.array([130.0, 45.0])  # 地圖的中間，用來判斷哪一邊是裡面
         here = np.asarray(self.space.on_chart({'on': line, 't': t}, side), dtype=float)
         return normal if float(normal @ (middle - here)) > 0 else -normal
 
@@ -164,12 +169,14 @@ def build(element: str = 'a') -> dict[str, Any]:
     throat = sketch.on_line('p_throat', 'front-center', 0.425)  # 鞋舌露出來的起點
     label_a = sketch.on_line('p_laba', 'front-center', 0.80)  # 鞋舌標
     label_b = sketch.on_line('p_labb', 'front-center', 0.91)
-    tongue_c = sketch.on_line('p_tonguec', 'front-center', 0.965)  # 鞋舌的上緣
-    counter_c = sketch.on_line('p_cntc', 'back-center', 0.52)  # 後跟外覆片的上緣
-    tab_a = sketch.on_line('p_taba', 'back-center', 0.50)  # 後跟拉環
-    tab_b = sketch.on_line('p_tabb', 'back-center', 0.79)
-    collar_low = sketch.on_line('p_collarlow', 'back-center', 0.60)  # 鞋領泡棉的下緣
-    collar_c = sketch.on_line('p_collarc', 'back-center', 0.80)  # 鞋口在後跟的高度
+    tongue_c = sketch.on_line('p_tonguec', 'front-center', 0.975)  # 鞋舌的上緣
+    strip_a = sketch.on_line('p_stripa', 'back-center', 0.13)  # 後跟中線片
+    strip_b = sketch.on_line('p_stripb', 'back-center', 0.455)
+    counter_c = sketch.on_line('p_cntc', 'back-center', 0.49)  # 後跟外覆片的上緣
+    tab_a = sketch.on_line('p_taba', 'back-center', 0.53)  # 後跟拉環
+    collar_low = sketch.on_line('p_collarlow', 'back-center', 0.63)  # 鞋領泡棉的下緣
+    tab_b = sketch.on_line('p_tabb', 'back-center', 0.84)
+    collar_c = sketch.on_line('p_collarc', 'back-center', 0.87)  # 鞋口在後跟的高度（比第一輪高）
 
     edges: dict[str, dict[str, list[str]]] = {}
     for side, tag in SIDES:
@@ -188,8 +195,8 @@ def build(element: str = 'a') -> dict[str, Any]:
         ]
 
         # ── 鞋口：由後中線往前，下凹到腳踝下方，再往上到最上面的鞋眼
-        dip = sketch.on_chart(f'p_dip{tag}', side, (36.0, 57.0))
-        rise = sketch.on_chart(f'p_rise{tag}', side, (74.0, 60.0))
+        dip = sketch.on_chart(f'p_dip{tag}', side, (40.0, 62.5))
+        rise = sketch.on_chart(f'p_rise{tag}', side, (80.0, 76.0))
         stay_top = sketch.beside(f'p_staytop{tag}', side, 'front-center', 0.925, 21.5)  # 鞋眼片的後上角
         top = sketch.beside(f'p_top{tag}', side, 'front-center', 0.885, 11.0)  # 鞋舌露出來的後上角
         made['topline'] = sketch.through(
@@ -232,14 +239,14 @@ def build(element: str = 'a') -> dict[str, Any]:
         ]
 
         # ── 鞋領泡棉的下緣：由後中線往前，收在鞋眼片的後上角
-        pad1 = sketch.on_chart(f'p_pad1{tag}', side, (34.0, 41.0))
-        pad2 = sketch.on_chart(f'p_pad2{tag}', side, (74.0, 45.0))
+        pad1 = sketch.on_chart(f'p_pad1{tag}', side, (36.0, 46.0))
+        pad2 = sketch.on_chart(f'p_pad2{tag}', side, (79.0, 59.0))
         made['pad'] = sketch.through(f'e_pad{tag}', side, [collar_low, pad1, pad2, stay_top], tension=0.28)
         sketch.edges[made['pad'][-1]]['h2'] = [-6.0, -12.0]
 
         # ── 鞋面與鞋身的接縫：由楦底線往前上方，走到鞋舌開口的邊（上面那一段被鞋眼片蓋住）
         made['seam'] = [
-            sketch.curve(f'e_seam{tag}', side, seam_f, gap2, np.array([5.0, 22.0]), np.array([-9.0, -20.0]))
+            sketch.curve(f'e_seam{tag}', side, seam_f, gap2, np.array([6.0, 26.0]), np.array([-10.0, -24.0]))
         ]
 
         # ── 鞋頭防撞片的上緣
@@ -255,7 +262,7 @@ def build(element: str = 'a') -> dict[str, Any]:
         ]
 
         # ── 後跟外覆片的上緣
-        counter1 = sketch.on_chart(f'p_cnt1{tag}', side, (26.0, 34.0))
+        counter1 = sketch.on_chart(f'p_cnt1{tag}', side, (27.0, 40.0))
         made['counter'] = sketch.through(f'e_cnt{tag}', side, [counter_f, counter1, counter_c], tension=0.36)
         sketch.edges[made['counter'][0]]['h1'] = [-3.0, 13.0]
 
@@ -270,15 +277,40 @@ def build(element: str = 'a') -> dict[str, Any]:
                 sketch.inward('p_tabb', side) * 9.0 + np.array([-0.5, -3.0]),
             )
         ]
+
+        # ── 後跟中線片：蓋住後中線接縫的一條窄片
+        made['strip'] = [
+            sketch.curve(
+                f'e_strip{tag}',
+                side,
+                strip_a,
+                strip_b,
+                sketch.inward('p_stripa', side) * 7.0 + np.array([0.0, 4.0]),
+                sketch.inward('p_stripb', side) * 7.0 + np.array([0.0, -4.0]),
+            )
+        ]
+
+        # ── 擋泥片：貼著楦底線的一條矮帶，從鞋頭防撞片到後跟外覆片，上緣是平緩的波浪
+        tops = [
+            sketch.beside(f'p_mud{index}{tag}', side, feather, t, depth)
+            for index, (t, depth) in enumerate(
+                ((0.690, 15.0), (0.585, 10.0), (0.470, 14.5), (0.360, 10.5), (0.295, 13.5))
+            )
+        ]
+        made['mud'] = sketch.through(
+            f'e_mud{tag}', side, [counter_f, *tops, bumper_f], tension=0.3, square_ends=False
+        )
         edges[tag] = made
 
-    # ── 後中線、前中線上的邊
+    # ── 後中線上的邊
     back = [
-        sketch.along('e_bc1', 'back-center', heel, tab_a),
-        sketch.along('e_bc2', 'back-center', tab_a, counter_c),
-        sketch.along('e_bc3', 'back-center', counter_c, collar_low),
-        sketch.along('e_bc4', 'back-center', collar_low, tab_b),
-        sketch.along('e_bc5', 'back-center', tab_b, collar_c),
+        sketch.along('e_bc1', 'back-center', heel, strip_a),
+        sketch.along('e_bc2', 'back-center', strip_a, strip_b),
+        sketch.along('e_bc3', 'back-center', strip_b, counter_c),
+        sketch.along('e_bc4', 'back-center', counter_c, tab_a),
+        sketch.along('e_bc5', 'back-center', tab_a, collar_low),
+        sketch.along('e_bc6', 'back-center', collar_low, tab_b),
+        sketch.along('e_bc7', 'back-center', tab_b, collar_c),
     ]
     lat, med = edges['l'], edges['m']
 
@@ -331,7 +363,7 @@ def build(element: str = 'a') -> dict[str, Any]:
         'code': 'UP-009',
         'name': '鞋眼片',
         'label': '6',
-        'layer': 4,
+        'layer': 5,
         'boundary': loop(
             *forward(lat['stay']),
             *backward(med['stay']),
@@ -364,19 +396,19 @@ def build(element: str = 'a') -> dict[str, Any]:
         'code': 'UP-011',
         'name': '後跟外覆片',
         'label': '9',
-        'layer': 3,
+        'layer': 4,
         'boundary': loop(*forward(lat['counter']), *backward(med['counter']), ('e_f4m', 1), ('e_f4l', -1)),
     }
     parts['part_tab'] = {
         'code': 'TC-009',
         'name': '後跟拉環',
         'label': '10',
-        'layer': 5,
+        'layer': 6,
         'boundary': loop(*forward(lat['tab']), *backward(med['tab'])),
     }
 
     for (side, tag), label in zip(SIDES, ('11', '12'), strict=True):
-        corners = [(-5.0, 27.0), (15.0, 22.5), (17.0, 29.0), (-3.0, 33.5)]
+        corners = [(-4.0, 31.0), (16.0, 26.5), (18.0, 33.0), (-2.0, 37.5)]
         for index, corner in enumerate(corners, start=1):
             sketch.on_chart(f'p_r{index}{tag}', side, corner)
         ring = [
@@ -394,9 +426,25 @@ def build(element: str = 'a') -> dict[str, Any]:
             'code': 'AC-010',
             'name': '反光片',
             'label': label,
-            'layer': 4,
+            'layer': 5,
             'boundary': loop(*forward(ring)),
         }
+
+    for (_side, tag), label in zip(SIDES, ('15', '16'), strict=True):
+        parts[f'part_mud{tag}'] = {
+            'code': 'UP-007',
+            'name': '擋泥片',
+            'label': label,
+            'layer': 3,
+            'boundary': loop(*forward(edges[tag]['feather'][1:3]), *forward(edges[tag]['mud'])),
+        }
+    parts['part_strip'] = {
+        'code': 'UP-012',
+        'name': '後跟中線片',
+        'label': '17',
+        'layer': 5,
+        'boundary': loop(*forward(lat['strip']), *backward(med['strip'])),
+    }
 
     groups = side_element(sketch, parts, element)
 
@@ -417,6 +465,12 @@ def build(element: str = 'a') -> dict[str, Any]:
         'm_webbing': {'class': 'webbing', 'name': '織帶 12 mm'},
         'm_label': {'class': 'polyester', 'name': '織標'},
         'm_reflect': {'class': 'reflective', 'name': '反光膜 0.3 mm（熱貼）'},
+        'm_clear': {'class': 'tpu-film', 'name': '半透明 TPU 膜 0.4 mm（熱貼）'},
+        # 第二套配色用的：同一雙鞋換一批基本材料，看材料換了以後圖跟著換
+        'm_knitbody': {'class': 'knit', 'name': '工程針織布（鞋身）'},
+        'm_micro': {'class': 'microfiber', 'name': '超纖絨面 1.0 mm'},
+        'm_leather': {'class': 'leather', 'name': '牛皮 1.3 mm'},
+        'm_nylon': {'class': 'nylon', 'name': '尼龍平織布'},
     }
     white, ink, accent, gray = '#eeeeea', '#23262b', '#e4572e', '#9aa1a8'
     assign = {
@@ -432,10 +486,32 @@ def build(element: str = 'a') -> dict[str, Any]:
         'part_tab': ('m_webbing', accent),
         'part_reflectl': ('m_reflect', '#c9ced3'),
         'part_reflectm': ('m_reflect', '#c9ced3'),
+        'part_mudl': ('m_clear', '#b9c1c8'),
+        'part_mudm': ('m_clear', '#b9c1c8'),
+        'part_strip': ('m_reflect', '#c9ced3'),
+    }
+    navy, slate, cream, lime = '#2b3140', '#4a5266', '#ddd8cb', '#c8f03c'
+    second = {
+        'part_vamp': ('m_knitbody', navy),
+        'part_quarterl': ('m_knitbody', navy),
+        'part_quarterm': ('m_knitbody', navy),
+        'part_tongue': ('m_nylon', slate),
+        'part_label': ('m_label', cream),
+        'part_eyestay': ('m_micro', slate),
+        'part_collar': ('m_knit', '#3a4152'),
+        'part_bumper': ('m_film', '#1b1e24'),
+        'part_counter': ('m_leather', cream),
+        'part_tab': ('m_webbing', lime),
+        'part_reflectl': ('m_reflect', '#c9ced3'),
+        'part_reflectm': ('m_reflect', '#c9ced3'),
+        'part_mudl': ('m_micro', '#59617a'),
+        'part_mudm': ('m_micro', '#59617a'),
+        'part_strip': ('m_reflect', '#c9ced3'),
     }
     for part_id, part in parts.items():
         if part.get('group'):
             assign[part_id] = ('m_film', accent)
+            second[part_id] = ('m_film', lime)
     last = json.loads((LAST / 'last.json').read_text(encoding='utf-8'))
     return {
         'format': 'shoemaker.shoe',
@@ -448,26 +524,33 @@ def build(element: str = 'a') -> dict[str, Any]:
             'id': last['id'],
             'hash': 'sha256:' + hashlib.sha256((LAST / 'last.json').read_bytes()).hexdigest(),
         },
-        'catalog': {'version': '0.2.0'},
+        'catalog': {'version': CATALOG_VERSION},
         'points': rounded(dict(sorted(sketch.points.items()))),
         'edges': rounded(dict(sorted(sketch.edges.items()))),
         'parts': dict(sorted(parts.items())),
         'groups': groups,
         'colorways': {
             'cw_a': {
-                'name': 'A',
+                'name': 'A 白底橘',
                 'assign': {
                     part_id: {'material': material, 'color': color}
                     for part_id, (material, color) in sorted(assign.items())
                 },
-            }
+            },
+            'cw_b': {
+                'name': 'B 深藍針織',
+                'assign': {
+                    part_id: {'material': material, 'color': color}
+                    for part_id, (material, color) in sorted(second.items())
+                },
+            },
         },
         'materials': materials,
     }
 
 
 def side_element(sketch: Sketch, parts: dict[str, Any], element: str) -> dict[str, Any]:
-    """側邊的元素：兩側各一片疊在鞋身上的外覆片。甲是中足支撐片，乙是沿著鞋底的擋泥片。
+    """側邊的元素：兩側各一片疊在鞋身上的外覆片。甲是中足支撐片，乙是偏後的側向支撐片。
 
     兩種都是常見的結構件，外形是自己畫的。側邊的條紋、弧線這類會讓人認出品牌的圖形不畫（素材規則）。
     元素只疊在鞋身上、不改底下的線，所以換元素不必動其他零件。
@@ -477,49 +560,197 @@ def side_element(sketch: Sketch, parts: dict[str, Any], element: str) -> dict[st
         feather = FEATHER[tag]
         group = f'g_side{tag}'
         if element == 'a':
-            # 中足支撐片：下寬上窄，兩條側邊往裡收，上端伸到鞋眼片底下（被鞋眼片蓋住）
+            # 中足支撐片：下面一整片貼著鞋底，往上分成兩支，各自伸到鞋眼片底下（被鞋眼片蓋住）。
+            # 兩支之間露出底下的網布，拉鞋帶的時候力量分兩路傳到鞋底。
             a = sketch.on_line(f'p_sa{tag}', feather, 0.470)
             b = sketch.on_line(f'p_sb{tag}', feather, 0.700)
-            c = sketch.beside(f'p_sc{tag}', side, 'front-center', 0.790, 20.0)
-            d = sketch.beside(f'p_sd{tag}', side, 'front-center', 0.585, 19.0)
-            across = (sketch.where(d, side) - sketch.where(c, side)) * 0.33
+            c1 = sketch.beside(f'p_sc{tag}', side, 'front-center', 0.805, 20.0)
+            c2 = sketch.beside(f'p_sc2{tag}', side, 'front-center', 0.740, 20.0)
+            notch = sketch.beside(f'p_sn{tag}', side, 'front-center', 0.690, 47.0)
+            d1 = sketch.beside(f'p_sd1{tag}', side, 'front-center', 0.645, 19.5)
+            d2 = sketch.beside(f'p_sd{tag}', side, 'front-center', 0.580, 19.0)
+            at = {name: sketch.where(name, side) for name in (c1, c2, notch, d1, d2)}
+            turn = (at[d1] - at[c2]) / float(np.linalg.norm(at[d1] - at[c2])) * 6.0
             outline = [
                 sketch.along(f'e_sa{tag}', feather, a, b, group),
-                sketch.curve(f'e_sb{tag}', side, b, c, np.array([22.0, 9.0]), np.array([-3.0, -26.0]), group),
-                sketch.curve(f'e_sc{tag}', side, c, d, across, -across, group),
                 sketch.curve(
-                    f'e_sd{tag}', side, d, a, np.array([-2.0, -24.0]), np.array([-12.0, 12.0]), group
+                    f'e_sb{tag}', side, b, c1, np.array([24.0, 11.0]), np.array([-3.0, -32.0]), group
+                ),
+                sketch.curve(
+                    f'e_sc{tag}', side, c1, c2, (at[c2] - at[c1]) * 0.33, (at[c1] - at[c2]) * 0.33, group
+                ),
+                sketch.curve(f'e_sn1{tag}', side, c2, notch, (at[notch] - at[c2]) * 0.45, -turn, group),
+                sketch.curve(f'e_sn2{tag}', side, notch, d1, turn, (at[notch] - at[d1]) * 0.45, group),
+                sketch.curve(
+                    f'e_sd1{tag}', side, d1, d2, (at[d2] - at[d1]) * 0.33, (at[d1] - at[d2]) * 0.33, group
+                ),
+                sketch.curve(
+                    f'e_sd{tag}', side, d2, a, np.array([-2.0, -30.0]), np.array([-13.0, 14.0]), group
                 ),
             ]
             code, name = 'UR-006', '中足支撐片'
         else:
-            # 擋泥片：貼著楦底線的一條矮帶，從鞋頭防撞片後面到後跟外覆片前面，上緣是一條平緩的波浪
-            a = sketch.on_line(f'p_sa{tag}', feather, 0.215)
-            b = sketch.on_line(f'p_sb{tag}', feather, 0.790)
-            tops = [
-                sketch.beside(f'p_sc{index}{tag}', side, feather, t, depth)
-                for index, (t, depth) in enumerate(
-                    ((0.725, 20.0), (0.615, 13.5), (0.500, 17.5), (0.385, 13.0), (0.285, 19.0))
-                )
-            ]
+            # 側向支撐片：位置偏後，往前上方斜，前緣往裡凹，上端收在鞋眼片後段底下
+            a = sketch.on_line(f'p_sa{tag}', feather, 0.540)
+            b = sketch.on_line(f'p_sb{tag}', feather, 0.745)
+            c = sketch.beside(f'p_sc{tag}', side, 'front-center', 0.880, 19.0)
+            d = sketch.beside(f'p_sd{tag}', side, 'front-center', 0.760, 19.5)
+            across = (sketch.where(d, side) - sketch.where(c, side)) * 0.33
             outline = [
                 sketch.along(f'e_sa{tag}', feather, a, b, group),
-                *sketch.through(
-                    f'e_sb{tag}', side, [b, *tops, a], tension=0.3, square_ends=False, group=group
+                sketch.curve(
+                    f'e_sb{tag}', side, b, c, np.array([10.0, 26.0]), np.array([-16.0, -22.0]), group
+                ),
+                sketch.curve(f'e_sc{tag}', side, c, d, across, -across, group),
+                sketch.curve(
+                    f'e_sd{tag}', side, d, a, np.array([-20.0, -16.0]), np.array([4.0, 30.0]), group
                 ),
             ]
-            code, name = 'UP-007', '擋泥片'
+            code, name = 'UR-005', '側向支撐片'
         parts[f'part_side{tag}'] = {
             'code': code,
             'name': name,
             'label': str(number),
-            'layer': 3,
+            'layer': 4,
             'group': group,
             'boundary': loop(*forward(outline)),
         }
         number += 1
-    label = '中足支撐片' if element == 'a' else '擋泥片'
+    label = '中足支撐片' if element == 'a' else '側向支撐片'
     return {'g_sidel': {'name': f'{label}（外側）'}, 'g_sidem': {'name': f'{label}（內側）'}}
+
+
+def extras() -> dict[str, Any]:
+    """設計檔還放不進去的東西。每一塊對應一組格式定版前要補的欄位（README 的表）。
+
+    數字是照一般慢跑鞋的做法填的示範值，不是哪一家工廠的規格；版師訂的搭接量、針距要換成他們的。
+    """
+    accent, ink = '#e4572e', '#23262b'
+    return {
+        'note': '驗證十的草稿：設計檔格式還沒有這些欄位，先放在旁邊的檔裡。單位 mm。',
+        # 材料的厚度與密度：厚度決定 3D 的層次，密度用來估重量（g/cm³，一般值）
+        'materials': {
+            'm_mesh': {'thickness': 1.2, 'density': 0.32},
+            'm_knit': {'thickness': 1.4, 'density': 0.30},
+            'm_synth': {'thickness': 1.2, 'density': 0.75},
+            'm_film': {'thickness': 0.5, 'density': 1.15},
+            'm_clear': {'thickness': 0.4, 'density': 1.15},
+            'm_webbing': {'thickness': 1.1, 'density': 0.70},
+            'm_label': {'thickness': 0.6, 'density': 0.60},
+            'm_reflect': {'thickness': 0.3, 'density': 1.10},
+            'm_knitbody': {'thickness': 1.5, 'density': 0.34},
+            'm_micro': {'thickness': 1.0, 'density': 0.55},
+            'm_leather': {'thickness': 1.3, 'density': 0.90},
+            'm_nylon': {'thickness': 0.5, 'density': 0.55},
+        },
+        # 設計檔的配色只管鞋面零件；鞋帶、印刷、鞋底的顏色跟著配色換，先寫在這裡
+        'colorways': {
+            'cw_b': {
+                'lace': {'color': '#ddd8cb', 'tip': '#1b1e24'},
+                'eyelets': {'color': '#1b1e24'},
+                'prints': {'color': '#c8f03c'},
+                'sole': {
+                    'colors': {
+                        'upper': '#ddd8cb',
+                        'lower': '#4a5266',
+                        'outsole': '#1b1e24',
+                        'wear': '#c8f03c',
+                        'shank': '#c8f03c',
+                        'insole': '#c8f03c',
+                    }
+                },
+            }
+        },
+        # 泡棉：最厚處、從邊緣到最厚處的距離
+        'padding': {
+            'part_tongue': {'peak': 3.6, 'reach': 7.0, 'density': 0.045},
+            'part_collar': {'peak': 3.4, 'reach': 7.0, 'density': 0.055},
+        },
+        # 車線：哪個零件沿著邊車幾道、離邊多少、哪一種針法
+        'stitching': {
+            'thread': {'length': 2.6, 'gap': 0.8, 'radius': 0.28, 'name': '聚酯縫線'},
+            'rows': {
+                'part_eyestay': [{'inset': 2.0, 'style': 'straight'}, {'inset': 4.4, 'style': 'straight'}],
+                'part_counter': [{'inset': 2.0, 'style': 'straight'}, {'inset': 4.4, 'style': 'straight'}],
+                'part_collar': [{'inset': 2.2, 'style': 'straight'}],
+                'part_label': [{'inset': 1.4, 'style': 'straight'}],
+                'part_tab': [{'inset': 1.6, 'style': 'straight'}],
+                'part_quarterl': [{'inset': 2.2, 'style': 'straight'}],
+                'part_quarterm': [{'inset': 2.2, 'style': 'straight'}],
+                'part_strip': [{'inset': 2.4, 'style': 'zigzag'}],
+            },
+        },
+        # 做法：零件怎麼固定在下面那一層
+        'joining': {
+            'part_bumper': '熱貼',
+            'part_mudl': '熱貼',
+            'part_mudm': '熱貼',
+            'part_sidel': '熱貼',
+            'part_sidem': '熱貼',
+            'part_reflectl': '熱貼',
+            'part_reflectm': '熱貼',
+        },
+        'eyelets': {
+            'along': [0.06, 0.215, 0.37, 0.525, 0.68, 0.835],  # 沿著鞋舌開口的邊，由上往前
+            'inset': 6.5,
+            'radius': 1.9,
+            'color': '#3a3d42',
+        },
+        'lace': {'width': 5.2, 'thick': 1.5, 'color': '#f4f2ec', 'bow': True, 'tip': ink},
+        # 打孔：鞋頭上方的透氣孔，沿著前中線兩側排
+        'perforations': [
+            {
+                'part': 'part_vamp',
+                'line': 'front-center',
+                'from': 0.125,
+                'to': 0.325,
+                'step': 0.025,
+                'depths': [6.0, 12.5, 19.0, 25.5],
+                'radius': 0.95,
+            }
+        ],
+        # 印刷：鞋身後段的漸層網點，從中足往後跟變小
+        'prints': [
+            {
+                'part': f'part_quarter{tag}',
+                'side': side,
+                'kind': 'halftone',
+                'box': [26.0, 22.0, 108.0, 66.0],
+                'pitch': 4.3,
+                'radius': [0.35, 1.5],
+                'color': accent,
+                'keep_off': 3.0,
+            }
+            for side, tag in SIDES
+        ],
+        # 鞋底：還沒有鞋底套件，外形由這幾個數字決定
+        'sole': {
+            'forefoot': 22.0,  # 前掌的總厚度（含大底）
+            'outsole': 3.8,  # 大底的總厚度（含紋路）
+            'lug': 2.3,  # 紋路的深度
+            'rocker_from': 178.0,  # 從這裡往鞋頭開始翹
+            'rocker': 26.0,
+            'bevel_from': 46.0,  # 後跟的斜切
+            'bevel': 12.0,
+            'split': 0.46,  # 中底上層與下層的分界在側牆的哪個高度（0 是上緣）
+            'colors': {
+                'upper': '#f6f5f1',
+                'lower': '#c2c8ce',
+                'outsole': '#2a2c30',
+                'wear': '#3a3d42',
+                'shank': accent,
+                'insole': '#3b4048',
+            },
+            'tread': {'pitch': 8.6, 'gap': 2.2, 'flex_every': 24.0, 'flex_width': 3.2, 'edge': 2.6},
+        },
+        # 夾在中間、從外面看不到的硬件
+        'inner': {
+            'heel_stiffener': {'code': 'UR-003', 'thickness': 1.0, 'reach': 64.0, 'height': 46.0},
+            'toe_puff': {'code': 'UR-001', 'thickness': 0.6, 'reach': 52.0},
+            'strobel': {'code': 'IN-002', 'thickness': 1.0},
+            'shank': {'code': 'MD-009', 'thickness': 1.6},
+        },
+    }
 
 
 def main() -> None:
@@ -527,6 +758,9 @@ def main() -> None:
         target = HERE / file
         target.write_text(json.dumps(build(element), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         print(f'寫好了 {target.relative_to(ROOT)}')
+    target = HERE / 'runner.extras.json'
+    target.write_text(json.dumps(extras(), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f'寫好了 {target.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':

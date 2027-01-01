@@ -10,6 +10,7 @@ import manifest from '../../../data/catalog/catalog.json';
 import categories from '../../../data/catalog/categories.json';
 import components from '../../../data/catalog/components.json';
 import legacyAliases from '../../../data/catalog/legacy-aliases.json';
+import library from '../../../data/catalog/library.json';
 import materialClasses from '../../../data/catalog/material-classes.json';
 import diagnosticCases from '../../../fixtures/shoe/cases/diagnostics.json';
 import shapeCases from '../../../fixtures/shoe/cases/shape.json';
@@ -110,6 +111,7 @@ export function catalogFor(deprecated: readonly string[] = []): Catalog {
     materialClasses,
     legacyAliases,
     categories,
+    library,
   });
 }
 

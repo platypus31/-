@@ -28,7 +28,7 @@ CI 跑的是同一份清單（`tools/check.mjs`）。沒過就修到過，不要
 2. **私有資料不進專案。** 真實鞋楦的 3D 檔、供應商資料、參考照片只放 `private/`。
 3. **`legacy/` 已凍結。** 只修錯誤，不加功能、不重構，新程式也不引用它。
 4. **依賴方向照表。** 新增套件或讓核心套件多引用一個函式庫之前，先改 `tools/layers.js`。`python/shoemaker/` 不載入 Blender 的模組。
-5. **產生出來的檔不手改。** `schema/`（`npm run schema`）、`docs/catalog-review.md`（`shoemaker catalog review`）、`fixtures/curves/*.json`、`data/lasts/`（`python -m spikes.make_demo_lasts`）。改來源，再重新產生。
+5. **產生出來的檔不手改。** `schema/`（`npm run schema`）、`docs/catalog-review.md`（`shoemaker catalog review`）、`docs/library-overview.md`（`shoemaker library overview`）、`fixtures/curves/*.json`、`data/lasts/`（`python -m spikes.make_demo_lasts`）。改來源，再重新產生。
 6. **檔案格式只在 TypeScript 定義一次。** 改格式要照 `CONTRIBUTING.md` 的「改檔案格式」把規格、兩種語言的實作、共用的案例一起改。
 7. **影響尺寸的計算只寫在 Python。** TypeScript 這一邊只負責畫面與編輯。
 8. **設計檔只經由操作層寫入。** 不要另外寫一條直接改文件的路。

@@ -1,4 +1,4 @@
-"""產生兩支示範鞋楦的套件，寫到 data/lasts/。
+"""產生三支示範鞋楦的套件，寫到 data/lasts/。
 
 執行：uv run --group spikes python -m spikes.make_demo_lasts          重新產生
       uv run --group spikes python -m spikes.make_demo_lasts --check  只檢查檔案是不是最新的
@@ -14,14 +14,16 @@ import sys
 from pathlib import Path
 
 from spikes.common.charts import build_charts, charts_document, dump, surface_document
-from spikes.common.demo_last import DEMO_LASTS, build
+from spikes.common.demo_last import DEMO_LASTS, MORE_LASTS, build
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'data' / 'lasts'
+SHAPES = {**DEMO_LASTS, **MORE_LASTS}
 
 ABOUT = {
     'demo-a': ('last_demoa', '示範鞋楦 A（運動鞋型）', '42'),
     'demo-b': ('last_demob', '示範鞋楦 B（休閒鞋型）', '38'),
+    'demo-c': ('last_democ', '示範鞋楦 C（慢跑鞋型）', '42'),
 }
 NOTE = (
     '專案自己用參數算出來的外形，只供流程示範。不是掃描的，也不參照任何商業鞋楦；'
@@ -30,7 +32,7 @@ NOTE = (
 
 
 def package(name: str) -> dict[str, str]:
-    mesh = build(DEMO_LASTS[name])
+    mesh = build(SHAPES[name])
     surface = surface_document(mesh)
     surface['measurements'] = {key: round(value, 2) for key, value in mesh.measurements.items()}
     files = {
@@ -58,7 +60,7 @@ def package(name: str) -> dict[str, str]:
 def main() -> None:
     check = '--check' in sys.argv[1:]
     stale = []
-    for name in DEMO_LASTS:
+    for name in SHAPES:
         folder = TARGET / name
         for path, text in package(name).items():
             target = folder / path

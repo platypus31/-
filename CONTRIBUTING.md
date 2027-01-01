@@ -133,6 +133,8 @@ npm run schema       # 重新產生 schema/
 ```bash
 uv run shoemaker catalog check
 uv run shoemaker catalog review
+uv run shoemaker library check data/library/starter   # 起始素材包
+uv run shoemaker library overview   # 重新產生 docs/library-overview.md（由目錄與起始素材包產生，不要手改）
 ```
 
 ## 檢查設計檔

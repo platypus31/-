@@ -1,7 +1,7 @@
 {
   "format": "shoemaker.fixture.shoe-diagnostics",
   "about": "把範例設計檔改掉幾個地方，預期得到哪些診斷（順序也要一樣）。TypeScript 與 Python 都跑這一批。",
-  "catalogVersion": "0.2.0",
+  "catalogVersion": "0.3.0",
   "cases": [
     {
       "name": "沒改過的範例檔沒有任何問題",

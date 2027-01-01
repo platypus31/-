@@ -1,0 +1,25 @@
+{
+  "format": "shoemaker.last",
+  "version": 0,
+  "id": "last_democ",
+  "name": "示範鞋楦 C（慢跑鞋型）",
+  "origin": {
+    "kind": "demo",
+    "note": "專案自己用參數算出來的外形，只供流程示範。不是掃描的，也不參照任何商業鞋楦；用它做出來的紙版不能拿去打樣。產生的程式是 spikes/common/demo_last.py。"
+  },
+  "foot": "right",
+  "size": {
+    "system": "EU",
+    "value": "42"
+  },
+  "files": [
+    {
+      "path": "charts.json",
+      "hash": "sha256:9803a1aed22d1b88f0873b445b58e49e9f62641ea64d60a118b09b951ee2e536"
+    },
+    {
+      "path": "surface.json",
+      "hash": "sha256:5e9ac35102751b76173fab5e0623259665f834e31aab7d11b0e6ef0e1fb3f6f9"
+    }
+  ]
+}

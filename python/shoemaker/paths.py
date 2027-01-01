@@ -19,3 +19,13 @@ def schema_path(format_name: str) -> Path:
 def catalog_dir() -> Path:
     """專案內建的零件與材料目錄。"""
     return repo_root() / 'data' / 'catalog'
+
+
+def library_dir() -> Path:
+    """專案內建的素材包所在的資料夾；每個素材包一個子資料夾。"""
+    return repo_root() / 'data' / 'library'
+
+
+def starter_pack_dir() -> Path:
+    """起始素材包：示範鞋楦，加上從舊版搬過來的素材。"""
+    return library_dir() / 'starter'

@@ -1,0 +1,21 @@
+{
+  "name": "@shoemaker/library",
+  "version": "0.1.0",
+  "description": "素材包的格式：每一筆素材共用的卡片表頭，以及篩選與公開匯出。",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./json-schema": "./src/json-schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shoemaker/catalog": "0.1.0",
+    "@shoemaker/geom": "0.1.0",
+    "@shoemaker/model": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -4,6 +4,7 @@ import {
   categoriesFileSchema,
   componentsFileSchema,
   legacyAliasesFileSchema,
+  libraryFileSchema,
   manifestSchema,
   materialClassesFileSchema,
   type CategoriesFile,
@@ -20,16 +21,23 @@ import {
   type MaterialGroup,
   type MaterialNote,
   type ProductGroup,
+  type Shelf,
+  type ShelfEntry,
   type ShoeCategory,
+  type System,
+  type SystemEntry,
+  type Zone,
+  type ZoneEntry,
 } from './schema';
 
-/** 目錄的五個檔案，內容是剛讀進來、還沒檢查過的 JSON。 */
+/** 目錄的六個檔案，內容是剛讀進來、還沒檢查過的 JSON。 */
 export interface CatalogFiles {
   readonly manifest: unknown;
   readonly components: unknown;
   readonly materialClasses: unknown;
   readonly legacyAliases: unknown;
   readonly categories: unknown;
+  readonly library: unknown;
 }
 
 /** 讀好、形狀檢查過的目錄。內容不可修改。 */
@@ -57,6 +65,12 @@ export interface Catalog {
   readonly tests: readonly CategoryTest[];
   readonly checklist: readonly ChecklistGroup[];
   readonly productGroups: readonly ProductGroup[];
+  /** 部位：鞋子分成哪幾段。 */
+  readonly zones: readonly ZoneEntry[];
+  /** 庫別：可以重複使用的東西分成哪幾個庫。 */
+  readonly shelves: readonly ShelfEntry[];
+  /** 結構系統：從工程的角度把零件分成哪幾個系統。 */
+  readonly systems: readonly SystemEntry[];
   /** 依編號找零件種類，例如 `UP-005`。找不到回傳 `undefined`。 */
   component(code: string): ComponentType | undefined;
   /** 依代號找材料類別，例如 `tpu-film`。找不到回傳 `undefined`。 */
@@ -73,6 +87,12 @@ export interface Catalog {
    * 找不到這種鞋款時回傳空清單。
    */
   testsFor(categoryId: string): readonly CategoryTest[];
+  /** 放在這個庫的零件種類，照目錄的順序。含已停用的條目；要列給人挑的時候請自己濾掉。 */
+  componentsOn(shelf: Shelf): readonly ComponentType[];
+  /** 屬於這個結構系統的零件種類，照目錄的順序。含已停用的條目。 */
+  componentsIn(system: System): readonly ComponentType[];
+  /** 記在這個部位的零件種類，照目錄的順序。含已停用的條目。部位不限的零件只在 `any` 底下。 */
+  componentsAt(zone: Zone): readonly ComponentType[];
 }
 
 /** 目錄檔案的形狀不對。`issues` 逐條列出哪個檔案的哪個位置有什麼問題。 */
@@ -113,7 +133,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 /**
- * 把五個檔案的內容組成目錄。
+ * 把六個檔案的內容組成目錄。
  *
  * 只檢查形狀；形狀不對時丟出 `CatalogFormatError`。欄位之間的規則
  * （編號連號、引用對得上等）由 `shoemaker catalog check` 在專案的檢查裡把關，這裡不重做。
@@ -130,7 +150,10 @@ export function createCatalog(files: CatalogFiles): Catalog {
   );
   const legacy = parseFile('legacy-aliases.json', legacyAliasesFileSchema, files.legacyAliases, issues);
   const shoes = parseFile('categories.json', categoriesFileSchema, files.categories, issues);
-  if (!manifest || !components || !materials || !legacy || !shoes) throw new CatalogFormatError(issues);
+  const library = parseFile('library.json', libraryFileSchema, files.library, issues);
+  if (!manifest || !components || !materials || !legacy || !shoes || !library) {
+    throw new CatalogFormatError(issues);
+  }
 
   const byCode = new Map(components.components.map((component) => [component.code, component]));
   const byClassId = new Map(materials.classes.map((materialClass) => [materialClass.id, materialClass]));
@@ -160,6 +183,9 @@ export function createCatalog(files: CatalogFiles): Catalog {
     tests: shoes.tests,
     checklist: shoes.checklist,
     productGroups: shoes.productGroups,
+    zones: library.zones,
+    shelves: library.shelves,
+    systems: library.systems,
     component: (code: string) => byCode.get(code),
     materialClass: (id: string) => byClassId.get(id),
     moduleOf(component: ComponentType) {
@@ -179,5 +205,9 @@ export function createCatalog(files: CatalogFiles): Catalog {
           test.groups.includes(category.group),
       );
     },
+    componentsOn: (shelf: Shelf) => components.components.filter((component) => component.shelf === shelf),
+    componentsIn: (system: System) =>
+      components.components.filter((component) => component.system === system),
+    componentsAt: (zone: Zone) => components.components.filter((component) => component.zone === zone),
   });
 }

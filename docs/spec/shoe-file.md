@@ -61,7 +61,7 @@
   "name": "範例：鞋頭片、鞋身與側邊飾片",
   "brief": { "category": "road-running", "season": { "year": 2027, "half": "SS" } },
   "last": { "id": "last_fixture", "hash": "sha256:2bc5…9e04" },
-  "catalog": { "version": "0.2.0" },
+  "catalog": { "version": "0.3.0" },
   "points": {},
   "edges": {},
   "parts": {},

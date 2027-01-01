@@ -83,6 +83,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "forefoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "knit", "synthetic-leather", "leather"],
       "commonMaterialsText": "工程網布、針織布、經編布、合成皮、天然皮革"
     },
@@ -94,8 +97,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "knit", "synthetic-leather", "tpu-film", "hot-melt-film"],
-      "commonMaterialsText": "網布、針織布、合成皮、TPU 膜片、熱熔膜"
+      "commonMaterialsText": "網布、針織布、合成皮、TPU 膜片、熱熔膜",
+      "libraryReview": "鞋身側片從中足一路包到後跟，部位先記中足（內側片、外側片跟著它）；如果習慣把它算在後跟，請改。"
     },
     {
       "code": "UP-003",
@@ -105,6 +112,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "parent": "UP-002",
       "commonMaterials": ["mesh", "synthetic-leather", "hot-melt-film", "tpu-film"],
       "commonMaterialsText": "網布、合成皮、熱熔膜、TPU 薄片"
@@ -117,6 +127,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "parent": "UP-002",
       "commonMaterials": ["mesh", "synthetic-leather", "tpu-film", "hot-melt-film"],
       "commonMaterialsText": "網布、合成皮、TPU 薄片、熱熔膜"
@@ -129,6 +142,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "toe",
+      "shelf": "upper",
+      "system": "toe",
       "commonMaterials": ["tpu", "synthetic-leather", "rubber-compound", "hot-melt-film", "leather"],
       "commonMaterialsText": "TPU、合成皮、橡膠、熱熔膜、皮革"
     },
@@ -140,6 +156,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "toe",
+      "shelf": "upper",
+      "system": "toe",
       "commonMaterials": ["rubber-compound", "tpu"],
       "commonMaterialsText": "橡膠、TPU、耐磨合成材料",
       "review": "先歸成型實體（橡膠或 TPU 成型後貼上）；若是裁片請改面片。"
@@ -152,8 +171,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "forefoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["tpu", "synthetic-leather", "rubber-compound"],
-      "commonMaterialsText": "TPU、合成皮、橡膠、塗層織物"
+      "commonMaterialsText": "TPU、合成皮、橡膠、塗層織物",
+      "libraryReview": "擋泥片繞過鞋頭、沿前足下緣走。部位先記前足、系統先歸鞋面；也可以歸鞋頭系統（那樣部位要改成鞋頭）。"
     },
     {
       "code": "UP-008",
@@ -163,6 +186,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["tpu", "hot-melt-film", "synthetic-leather", "leather"],
       "commonMaterialsText": "TPU、熱熔膜、合成皮、皮革"
     },
@@ -174,6 +200,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["tpu", "synthetic-leather", "leather", "webbing", "mesh"],
       "commonMaterialsText": "TPU、合成皮、皮革、織帶、補強網布"
     },
@@ -185,6 +214,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["hot-melt-film", "tpu-film", "nonwoven", "webbing"],
       "commonMaterialsText": "熱熔膜、TPU 薄片、非織布、織帶",
       "review": "與 UR-007 鞋眼區補強襯功能相近。這一筆當成貼在外側的補強片，UR-007 當成夾在裡面的襯；請確認是不是兩個零件。"
@@ -197,6 +229,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "upper",
+      "system": "heel",
       "commonMaterials": ["tpu", "synthetic-leather", "leather", "hot-melt-film"],
       "commonMaterialsText": "TPU、合成皮、皮革、熱熔膜"
     },
@@ -208,6 +243,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "upper",
+      "system": "heel",
       "commonMaterials": ["tpu", "synthetic-leather", "leather", "webbing"],
       "commonMaterialsText": "TPU、合成皮、皮革、織帶"
     },
@@ -219,6 +257,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["tpu", "synthetic-leather", "reflective"],
       "commonMaterialsText": "TPU、合成皮、反光膜、熱轉印膜"
     },
@@ -230,6 +271,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh"],
       "commonMaterialsText": "聚酯網布、尼龍網布、工程網布"
     },
@@ -241,6 +285,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "nylon", "elastane"],
       "commonMaterialsText": "聚酯紗、尼龍紗、彈性紗、再生紗",
       "review": "它在零件表上是一片要下單的整片鞋面，所以歸成零件（面片）；用它的鞋款通常不再有前片與側片。另一種做法是不列成零件，改記成鞋款的構造方式。請確認。"
@@ -253,6 +300,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["webbing"],
       "commonMaterialsText": "聚酯織帶、尼龍織帶、彈性帶"
     },
@@ -264,6 +314,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "toe",
+      "shelf": "hard-part",
+      "system": "toe",
       "commonMaterials": ["thermoplastic-sheet", "nonwoven"],
       "commonMaterialsText": "熱塑性片材、非織布補強襯、樹脂浸漬材料"
     },
@@ -275,6 +328,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "toe",
+      "shelf": "hard-part",
+      "system": "toe",
       "commonMaterials": ["nonwoven"],
       "commonMaterialsText": "非織布、泡棉複合材料、熱熔襯"
     },
@@ -286,6 +342,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "heel",
+      "shelf": "hard-part",
+      "system": "heel",
       "commonMaterials": ["tpu", "thermoplastic-sheet"],
       "commonMaterialsText": "TPU、熱塑性樹脂、纖維複合片、硬質合成材料",
       "review": "先歸面片（片材裁切後熱定型）；射出成型的硬襯應改成型實體。"
@@ -298,6 +357,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "heel",
+      "shelf": "hard-part",
+      "system": "heel",
       "commonMaterials": ["tpu", "hot-melt-film", "nonwoven", "synthetic-leather"],
       "commonMaterialsText": "TPU、熱熔膜、非織布、合成皮"
     },
@@ -309,6 +371,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "midfoot-support",
       "commonMaterials": ["tpu", "pa", "thermoplastic-sheet"],
       "commonMaterialsText": "TPU、尼龍片、熱塑性片材、複合材料",
       "review": "先當成外露的支撐片；藏在鞋面與內裡之間的做法請改夾層。"
@@ -321,9 +386,13 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "midfoot-support",
       "commonMaterials": ["tpu", "pa", "hot-melt-film", "webbing"],
       "commonMaterialsText": "TPU、尼龍、熱熔膜、織帶",
-      "review": "先當成外露的支撐片（例如中足的支撐條）；藏在裡面的做法請改夾層。"
+      "review": "先當成外露的支撐片（例如中足的支撐條）；藏在裡面的做法請改夾層。",
+      "libraryReview": "依名稱與位置歸中足支撐系統，但字典寫的功能是包覆與傳遞鞋帶拉力，比較像鞋面系統的事；它是外露的補強片，所以庫別仍放鞋面庫。請確認。"
     },
     {
       "code": "UR-007",
@@ -333,6 +402,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "instep",
+      "shelf": "hard-part",
+      "system": "upper",
       "commonMaterials": ["tpu-film", "nonwoven", "hot-melt-film"],
       "commonMaterialsText": "TPU 薄片、非織布、熱熔膜"
     },
@@ -344,8 +416,12 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["webbing"],
-      "commonMaterialsText": "尼龍織帶、聚酯織帶、高強力織帶"
+      "commonMaterialsText": "尼龍織帶、聚酯織帶、高強力織帶",
+      "libraryReview": "織帶從鞋眼往下拉到鞋身中段。部位先記中足；也可以跟鞋眼、鞋帶一起記在鞋背。"
     },
     {
       "code": "UR-009",
@@ -355,8 +431,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "hard-part",
+      "system": "upper",
       "commonMaterials": ["nylon", "polyester", "nonwoven"],
-      "commonMaterialsText": "尼龍布、聚酯布、非織布、熱熔襯"
+      "commonMaterialsText": "尼龍布、聚酯布、非織布、熱熔襯",
+      "libraryReview": "它是軟的補強布，不是硬襯。因為夾在中間、看不到，先和硬襯一起放硬件庫；也可以放鞋面庫。"
     },
     {
       "code": "UR-010",
@@ -366,8 +446,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "hard-part",
+      "system": "upper",
       "commonMaterials": ["nylon", "uhmwpe", "mesh"],
-      "commonMaterialsText": "Ripstop Nylon、UHMWPE 混紡布、補強網布"
+      "commonMaterialsText": "Ripstop Nylon、UHMWPE 混紡布、補強網布",
+      "libraryReview": "和 UR-009 一樣是夾在中間的軟補強，先放硬件庫；也可以放鞋面庫。"
     },
     {
       "code": "TC-001",
@@ -377,6 +461,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "knit", "nylon", "polyester"],
       "commonMaterialsText": "網布、針織布、尼龍布、聚酯布",
       "review": "單層鞋舌用這一筆；分層的鞋舌改用面布（TC-002）、泡棉（TC-003）、內裡（LN-004）。請確認這樣分是否符合習慣。"
@@ -389,6 +476,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "knit", "synthetic-leather", "polyester"],
       "commonMaterialsText": "網布、針織布、合成皮、聚酯布"
     },
@@ -400,6 +490,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["pu-foam", "pe-foam", "eva-foam"],
       "commonMaterialsText": "PU Foam、PE Foam、EVA Foam"
     },
@@ -411,6 +504,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "elastane", "knit"],
       "commonMaterialsText": "鞋面網布、彈性布、針織布"
     },
@@ -422,8 +518,12 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["polyester", "nylon", "tpu"],
-      "commonMaterialsText": "聚酯織標、尼龍標、TPU 標、印刷標"
+      "commonMaterialsText": "聚酯織標、尼龍標、TPU 標、印刷標",
+      "libraryReview": "鞋舌標是另外做好再縫上去的標籤，和尺寸標、洗標同一類，所以放配件庫、歸配件；字典把它列在鞋舌與鞋口，也可以留在鞋面庫。"
     },
     {
       "code": "TC-006",
@@ -433,6 +533,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "collar",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "knit", "synthetic-leather"],
       "commonMaterialsText": "網布、針織布、合成皮、內裡布"
     },
@@ -444,6 +547,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "collar",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["pu-foam", "pe-foam", "eva-foam"],
       "commonMaterialsText": "PU Foam、PE Foam、EVA Foam"
     },
@@ -455,6 +561,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "collar",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["webbing"],
       "commonMaterialsText": "聚酯織帶、尼龍織帶、彈性帶"
     },
@@ -466,6 +575,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "upper",
+      "system": "heel",
       "commonMaterials": ["webbing", "tpu", "synthetic-leather"],
       "commonMaterialsText": "尼龍織帶、聚酯織帶、TPU、合成皮",
       "aliases": [
@@ -477,7 +589,8 @@
           "commonMaterialsText": "尼龍、聚酯、TPU"
         }
       ],
-      "review": "字典在 C 與 I 各列一次，併成一筆。先歸鞋舌與鞋口，因為第 1 章的模組範圍寫明包含後跟拉環。"
+      "review": "字典在 C 與 I 各列一次，併成一筆。先歸鞋舌與鞋口，因為第 1 章的模組範圍寫明包含後跟拉環。",
+      "libraryReview": "拉環不負責穩定後跟。因為長在後跟、通常和後跟片一起設計，先歸後跟系統；字典在附屬零件也列了一次，也可以歸配件。"
     },
     {
       "code": "TC-010",
@@ -487,6 +600,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "collar",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["elastane", "webbing", "knit"],
       "commonMaterialsText": "彈性布、橡筋、彈性針織布"
     },
@@ -498,8 +614,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "heel",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "microfiber", "nylon"],
-      "commonMaterialsText": "耐磨聚酯布、超纖、麂皮布、尼龍布"
+      "commonMaterialsText": "耐磨聚酯布、超纖、麂皮布、尼龍布",
+      "libraryReview": "內裡一律歸鞋面系統（包覆足部），這一筆只有部位記後跟；如果後跟內裡應該算後跟系統，請改。"
     },
     {
       "code": "LN-002",
@@ -509,6 +629,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "midfoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "nylon", "mesh", "microfiber"],
       "commonMaterialsText": "聚酯布、尼龍布、網布、超纖"
     },
@@ -520,6 +643,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "forefoot",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["mesh", "polyester", "nylon"],
       "commonMaterialsText": "網布、聚酯布、尼龍布"
     },
@@ -531,6 +657,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "nylon"],
       "commonMaterialsText": "聚酯布、尼龍布、吸濕排汗布",
       "aliases": [
@@ -552,6 +681,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "instep",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["nonwoven", "mesh", "polyester"],
       "commonMaterialsText": "非織布、網布、聚酯布"
     },
@@ -563,6 +695,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "nylon", "microfiber"],
       "commonMaterialsText": "高密度聚酯布、尼龍布、超纖"
     },
@@ -574,6 +709,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["polyester", "nylon", "knit"],
       "commonMaterialsText": "親水處理聚酯布、尼龍布、功能性針織布",
       "review": "以功能命名，可能是內裡的材料選項而不是獨立零件。"
@@ -586,6 +724,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "upper",
+      "system": "upper",
       "commonMaterials": ["eptfe", "pu-membrane"],
       "commonMaterialsText": "ePTFE、PU 膜、親水性 PU 膜",
       "aliases": [
@@ -607,6 +748,9 @@
       "role": "treatment",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "upper",
+      "system": "upper",
       "host": ["LN-001", "LN-002", "LN-003", "LN-004"],
       "commonMaterials": ["hot-melt-film"],
       "commonMaterialsText": "PU 膠、熱熔膠膜、薄型泡棉",
@@ -620,6 +764,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["pu-foam", "eva-foam", "open-cell-pu-foam"],
       "commonMaterialsText": "PU Foam、EVA、PU／布複合、開孔 PU 泡棉"
     },
@@ -631,6 +778,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["polyester", "nylon", "nonwoven"],
       "commonMaterialsText": "聚酯布、尼龍布、無紡布、複合布"
     },
@@ -642,6 +792,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["fiberboard", "nonwoven", "thermoplastic-sheet", "leather-fiberboard"],
       "commonMaterialsText": "纖維板、非織布板、熱塑性片材、皮革纖維板"
     },
@@ -653,6 +806,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "lining",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["polyester", "nylon", "mesh"],
       "commonMaterialsText": "聚酯布、尼龍布、網布、吸濕排汗布"
     },
@@ -664,6 +820,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["pu-foam", "eva-foam", "open-cell-pu-foam"],
       "commonMaterialsText": "PU Foam、EVA Foam、PU 開孔泡棉"
     },
@@ -675,6 +834,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["polyester", "nonwoven", "mesh"],
       "commonMaterialsText": "聚酯布、非織布、網布"
     },
@@ -686,9 +848,13 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "midfoot",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["tpu", "fiberboard", "pa"],
       "commonMaterialsText": "TPU、纖維板、尼龍片",
-      "review": "先歸成型實體；若是纖維板裁片請改面片。"
+      "review": "先歸成型實體；若是纖維板裁片請改面片。",
+      "libraryReview": "字典只寫「局部支撐或定型」，沒有說在哪裡；部位先記中足（常見的是足弓到後跟的托片）。"
     },
     {
       "code": "IN-008",
@@ -698,9 +864,13 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "midfoot",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["pu-foam", "eva-foam", "tpu"],
       "commonMaterialsText": "PU Foam、EVA、TPU、硬質支撐片",
-      "review": "先歸成型實體（立體墊塊）；若是平面裁片請改面片。"
+      "review": "先歸成型實體（立體墊塊）；若是平面裁片請改面片。",
+      "libraryReview": "足弓墊是鞋墊裡的軟墊，先歸內部承托系統；如果它負責的是支撐足弓，應該歸中足支撐系統。"
     },
     {
       "code": "IN-009",
@@ -710,8 +880,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "heel",
+      "shelf": "insole",
+      "system": "heel",
       "commonMaterials": ["pu-foam", "eva-foam", "microcellular-pu"],
-      "commonMaterialsText": "PU Foam、EVA、微孔聚氨酯"
+      "commonMaterialsText": "PU Foam、EVA、微孔聚氨酯",
+      "libraryReview": "後跟墊的功能是局部緩衝，不是穩定後跟。因為位置在後跟，先歸後跟系統；也可以和其他鞋墊零件一樣歸內部承托系統。"
     },
     {
       "code": "IN-010",
@@ -721,6 +895,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "forefoot",
+      "shelf": "insole",
+      "system": "insole",
       "commonMaterials": ["pu-foam", "eva-foam", "microcellular-pu"],
       "commonMaterialsText": "PU Foam、EVA、微孔聚氨酯"
     },
@@ -732,6 +909,9 @@
       "role": "treatment",
       "geometry": "none",
       "visibility": "none",
+      "zone": "whole",
+      "shelf": "insole",
+      "system": "insole",
       "host": ["IN-001"],
       "commonMaterials": ["silicone"],
       "commonMaterialsText": "防滑印刷層、矽膠點膠、摩擦係數較高的布料",
@@ -745,6 +925,9 @@
       "role": "treatment",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "insole",
+      "system": "insole",
       "host": ["IN-001"],
       "commonMaterials": [],
       "commonMaterialsText": "依供應商配方的功能性整理劑；需確認法規及耐久性"
@@ -757,6 +940,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["eva-foam", "peba-foam", "tpu-foam", "pu"],
       "commonMaterialsText": "EVA、PEBA、TPU Foam、超臨界發泡材料、PU"
     },
@@ -768,6 +954,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "midsole",
+      "system": "midsole",
       "parent": "MD-001",
       "commonMaterials": ["eva-foam", "peba-foam", "pu-foam", "tpu-foam"],
       "commonMaterialsText": "EVA、PEBA、PU Foam、TPU Foam"
@@ -780,6 +969,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "midsole",
+      "system": "midsole",
       "parent": "MD-001",
       "commonMaterials": ["eva-foam", "tpu-foam", "pu"],
       "commonMaterialsText": "EVA、超臨界 EVA、TPU Foam、PU"
@@ -792,6 +984,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "forefoot",
+      "shelf": "midsole",
+      "system": "midsole",
       "parent": "MD-001",
       "commonMaterials": ["eva-foam", "peba-foam", "tpu-foam", "pu"],
       "commonMaterialsText": "EVA、PEBA、TPU Foam、PU"
@@ -804,6 +999,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "midsole",
+      "system": "midsole",
       "parent": "MD-001",
       "commonMaterials": ["eva-foam", "pu", "tpu-foam", "peba-foam"],
       "commonMaterialsText": "EVA、PU、TPU Foam、PEBA"
@@ -816,6 +1014,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["eva-foam", "tpu", "pu", "rubber-compound"],
       "commonMaterialsText": "EVA、TPU、PU、橡膠複合材料",
       "review": "字典列了材料，所以先當成零件；如果只是中底本體的側面造型，應改成中底的特徵。"
@@ -828,6 +1029,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["eva-foam", "pu", "tpu-foam"],
       "commonMaterialsText": "EVA、PU、TPU Foam"
     },
@@ -839,8 +1043,12 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "midfoot",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["eva-foam", "tpu"],
-      "commonMaterialsText": "高密度 EVA、TPU、硬質發泡材料"
+      "commonMaterialsText": "高密度 EVA、TPU、硬質發泡材料",
+      "libraryReview": "穩定塊是中底裡密度較高的一塊，先歸中底系統、部位記中足；如果它的作用算扭轉與足弓的控制，應該歸中足支撐系統。部位也可能是後跟內側。"
     },
     {
       "code": "MD-009",
@@ -850,6 +1058,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "midfoot",
+      "shelf": "plate",
+      "system": "midfoot-support",
       "commonMaterials": ["tpu", "pa"],
       "commonMaterialsText": "TPU、尼龍、PA、複合材料"
     },
@@ -861,9 +1072,13 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "plate",
+      "system": "midfoot-support",
       "commonMaterials": ["carbon-fiber-composite"],
       "commonMaterialsText": "碳纖維複合材料",
-      "review": "字典依材料分成碳纖維板、尼龍板、玻纖板三筆，沒有通用的「推進板」。依字典自己的原則（零件名稱與材料名稱分開），可能應該併成一筆、材料另記。"
+      "review": "字典依材料分成碳纖維板、尼龍板、玻纖板三筆，沒有通用的「推進板」。依字典自己的原則（零件名稱與材料名稱分開），可能應該併成一筆、材料另記。",
+      "libraryReview": "全長的推進板主要提高前後方向的剛性與推進，不完全是「中足支撐」。因為它和抗扭片同樣是夾在中底裡的板，先一起歸中足支撐系統、部位記整隻；要不要另立一個推進板的系統，請確認。"
     },
     {
       "code": "MD-011",
@@ -873,8 +1088,12 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "plate",
+      "system": "midfoot-support",
       "commonMaterials": ["pa"],
-      "commonMaterialsText": "PA6、PA66 或其他尼龍複合材料"
+      "commonMaterialsText": "PA6、PA66 或其他尼龍複合材料",
+      "libraryReview": "同 MD-010：全長的板先歸中足支撐系統、部位記整隻。"
     },
     {
       "code": "MD-012",
@@ -884,8 +1103,12 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "plate",
+      "system": "midfoot-support",
       "commonMaterials": ["fiberglass-composite"],
-      "commonMaterialsText": "玻璃纖維複合材料"
+      "commonMaterialsText": "玻璃纖維複合材料",
+      "libraryReview": "同 MD-010：全長的板先歸中足支撐系統、部位記整隻。"
     },
     {
       "code": "MD-013",
@@ -895,6 +1118,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "midfoot",
+      "shelf": "plate",
+      "system": "midfoot-support",
       "commonMaterials": ["tpu", "pa"],
       "commonMaterialsText": "TPU、尼龍、PA、複合材料",
       "review": "與 MD-009 中足抗扭片功能相近，請確認是否合併。"
@@ -907,6 +1133,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["pu", "silicone", "tpe"],
       "commonMaterialsText": "PU Gel、矽膠、TPE、特殊聚合物"
     },
@@ -918,6 +1147,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["tpu", "tpr"],
       "commonMaterialsText": "TPU、TPR、油墨、塗層膜",
       "review": "先當成零件（TPU 或 TPR 飾片）；用油墨或塗層做的裝飾屬於表面處理。"
@@ -930,6 +1162,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "midsole",
+      "system": "midsole",
       "commonMaterials": ["tpu-film", "pu-membrane"],
       "commonMaterialsText": "TPU 膜、PU 膜、塗層材料",
       "review": "先當成零件（包覆成型的膜）；用塗層做的屬於表面處理。"
@@ -942,6 +1177,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "outsole",
+      "system": "outsole",
       "commonMaterials": ["rubber-compound", "tpr", "tpu"],
       "commonMaterialsText": "橡膠、耐磨橡膠、TPR、TPU"
     },
@@ -953,6 +1191,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "forefoot",
+      "shelf": "outsole",
+      "system": "outsole",
       "parent": "OS-001",
       "commonMaterials": ["rubber-compound", "carbon-rubber"],
       "commonMaterialsText": "橡膠、碳素橡膠、耐磨橡膠"
@@ -965,6 +1206,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "heel",
+      "shelf": "outsole",
+      "system": "outsole",
       "parent": "OS-001",
       "commonMaterials": ["rubber-compound", "tpu"],
       "commonMaterialsText": "橡膠、耐磨橡膠、TPU"
@@ -977,6 +1221,9 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "outsole",
+      "system": "outsole",
       "parent": "OS-001",
       "commonMaterials": ["nr", "rubber-compound"],
       "commonMaterialsText": "天然橡膠、合成橡膠、混煉橡膠"
@@ -989,6 +1236,9 @@
       "role": "feature",
       "geometry": "none",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "outsole",
+      "system": "outsole",
       "host": ["OS-001"],
       "commonMaterials": ["rubber-compound"],
       "commonMaterialsText": "橡膠、耐磨橡膠"
@@ -1001,6 +1251,9 @@
       "role": "feature",
       "geometry": "none",
       "visibility": "exposed",
+      "zone": "forefoot",
+      "shelf": "outsole",
+      "system": "outsole",
       "host": ["OS-001"],
       "commonMaterials": [],
       "commonMaterialsText": "模具幾何結構，通常不另加材料"
@@ -1013,6 +1266,9 @@
       "role": "feature",
       "geometry": "none",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "outsole",
+      "system": "outsole",
       "host": ["OS-001"],
       "commonMaterials": ["carbon-rubber", "rubber-compound"],
       "commonMaterialsText": "碳素橡膠、耐磨合成橡膠",
@@ -1026,6 +1282,9 @@
       "role": "feature",
       "geometry": "none",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "outsole",
+      "system": "outsole",
       "host": ["OS-001"],
       "commonMaterials": ["rubber-compound", "tpu", "tpr"],
       "commonMaterialsText": "透明橡膠、透明 TPU／TPR",
@@ -1039,8 +1298,12 @@
       "role": "part",
       "geometry": "molded",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "outsole",
+      "system": "outsole",
       "commonMaterials": ["tpu", "rubber-compound", "pa"],
-      "commonMaterialsText": "TPU、硬質橡膠、尼龍"
+      "commonMaterialsText": "TPU、硬質橡膠、尼龍",
+      "libraryReview": "字典只寫「局部穩定或保護」。先當成大底上位置不固定的一片（部位不限、大底系統）；如果指的是中足外露的抗扭橋，應該改成部位中足、中足支撐系統。"
     },
     {
       "code": "OS-010",
@@ -1050,6 +1313,9 @@
       "role": "feature",
       "geometry": "none",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "outsole",
+      "system": "outsole",
       "parent": "OS-005",
       "host": ["OS-001"],
       "commonMaterials": ["rubber-compound"],
@@ -1063,6 +1329,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "outsole",
+      "system": "outsole",
       "commonMaterials": ["rubber-compound", "tpr", "tpu"],
       "commonMaterialsText": "橡膠、TPR、TPU",
       "review": "先歸條帶（圍條膠邊）；與鞋底一體成型的側牆橡膠應改成型實體。"
@@ -1075,9 +1344,13 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "whole",
+      "shelf": "outsole",
+      "system": "outsole",
       "commonMaterials": ["aramid", "fiberboard", "metal"],
       "commonMaterialsText": "芳綸纖維、複合纖維板、金屬片（依鞋種與標準）",
-      "safety": true
+      "safety": true,
+      "libraryReview": "防穿刺層是夾在鞋底裡的保護板，性質上像底板與支撐件；因為字典把它放在大底模組，先放大底庫、歸大底系統。"
     },
     {
       "code": "AS-001",
@@ -1087,6 +1360,9 @@
       "role": "consumable",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": [],
       "commonMaterialsText": "PU 膠、水性 PU 膠、橡膠膠、熱熔膠"
     },
@@ -1098,6 +1374,9 @@
       "role": "edge-allowance",
       "geometry": "none",
       "visibility": "none",
+      "zone": "whole",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": [],
       "commonMaterialsText": "鞋面基布、補強布及相關複合材料"
     },
@@ -1109,6 +1388,9 @@
       "role": "consumable",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": [],
       "commonMaterialsText": "PU／橡膠／TPU 專用處理劑，依材料配套"
     },
@@ -1120,6 +1402,9 @@
       "role": "consumable",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": [],
       "commonMaterialsText": "依材料及膠系統指定的處理劑"
     },
@@ -1131,6 +1416,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["webbing", "hot-melt-film"],
       "commonMaterialsText": "尼龍帶、聚酯帶、熱熔補強帶"
     },
@@ -1142,6 +1430,9 @@
       "role": "consumable",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["thread"],
       "commonMaterialsText": "聚酯線、尼龍線、高強力線",
       "aliases": [
@@ -1163,6 +1454,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["eva-foam", "pu", "cork", "fiberboard"],
       "commonMaterialsText": "EVA、PU、軟木、纖維板或專用填充料",
       "review": "先歸面片（片材裁切）；用膏狀填充料時沒有固定外形。"
@@ -1175,6 +1469,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "whole",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["rubber-compound", "leather", "tpu"],
       "commonMaterialsText": "橡膠、皮革、TPU、合成材料"
     },
@@ -1186,6 +1483,9 @@
       "role": "consumable",
       "geometry": "none",
       "visibility": "none",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["hot-melt-film"],
       "commonMaterialsText": "TPU、PA、PES 系熱熔膜",
       "review": "先當成耗材（膠）；它的外形跟著被貼合的零件走，不另外出版。"
@@ -1198,8 +1498,12 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["nonwoven", "thermoplastic-sheet"],
-      "commonMaterialsText": "非織布、熱塑性片材、樹脂處理布"
+      "commonMaterialsText": "非織布、熱塑性片材、樹脂處理布",
+      "libraryReview": "它是夾在鞋面裡的定型襯，性質上像硬件庫的東西；因為字典把它放在接合與製程模組，先放做法庫。"
     },
     {
       "code": "AS-011",
@@ -1209,6 +1513,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "technique",
+      "system": "joining",
       "commonMaterials": ["pu-membrane", "tpu-film"],
       "commonMaterialsText": "PU 膜、TPU 膜及多層複合封條"
     },
@@ -1220,6 +1527,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["polyester", "nylon", "cotton", "reflective"],
       "commonMaterialsText": "聚酯、尼龍、棉、反光紗混紡"
     },
@@ -1231,6 +1541,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["tpu", "metal"],
       "commonMaterialsText": "醋酸纖維素、塑膠、TPU、金屬"
     },
@@ -1242,6 +1555,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["metal", "tpu"],
       "commonMaterialsText": "金屬、TPU、塑膠、強化縫線孔",
       "review": "指金屬或塑膠的鞋眼扣。只打孔、不裝扣件的鞋帶孔是鞋眼片上的孔位，不另列零件。"
@@ -1254,6 +1570,9 @@
       "role": "part",
       "geometry": "strip",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["webbing", "tpu"],
       "commonMaterialsText": "尼龍織帶、聚酯織帶、TPU"
     },
@@ -1265,6 +1584,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["pom", "pa", "metal", "tpu"],
       "commonMaterialsText": "POM、尼龍、金屬、TPU"
     },
@@ -1276,6 +1598,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "instep",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["tpu", "metal"],
       "commonMaterialsText": "TPU、金屬、塑膠"
     },
@@ -1287,6 +1612,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["tpu", "silicone", "thread", "metal"],
       "commonMaterialsText": "TPU、矽膠、刺繡線、印刷油墨、金屬",
       "review": "先當成另外製作的單件；用刺繡或印刷做的標誌屬於表面處理。"
@@ -1299,6 +1627,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "lining",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["polyester", "nylon"],
       "commonMaterialsText": "聚酯織標、尼龍標、印刷標"
     },
@@ -1310,6 +1641,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "lining",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["polyester", "nylon"],
       "commonMaterialsText": "聚酯織標、尼龍標、印刷標"
     },
@@ -1321,6 +1655,9 @@
       "role": "part",
       "geometry": "panel",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["reflective"],
       "commonMaterialsText": "反光膜、反光布、玻璃微珠材料"
     },
@@ -1332,6 +1669,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["nylon", "pu-membrane"],
       "commonMaterialsText": "尼龍拉鍊、PU 膜、塑膠或金屬配件"
     },
@@ -1343,6 +1683,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "exposed",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["metal"],
       "commonMaterialsText": "鋁合金、不鏽鋼、鋅合金"
     },
@@ -1354,9 +1697,13 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "sandwiched",
+      "zone": "toe",
+      "shelf": "hard-part",
+      "system": "toe",
       "commonMaterials": ["metal"],
       "commonMaterialsText": "鋼、鋁合金、複合材料",
-      "safety": true
+      "safety": true,
+      "libraryReview": "護趾件（鋼頭、複合材料頭）夾在鞋頭裡、負責保護腳趾，所以放硬件庫、歸鞋頭系統，沒有照字典的模組放配件庫。請確認。"
     },
     {
       "code": "AC-014",
@@ -1366,6 +1713,9 @@
       "role": "part",
       "geometry": "standard-item",
       "visibility": "sandwiched",
+      "zone": "any",
+      "shelf": "accessory",
+      "system": "accessory",
       "commonMaterials": ["rubber-compound"],
       "commonMaterialsText": "導電纖維、導電橡膠、導電複合材料",
       "safety": true,

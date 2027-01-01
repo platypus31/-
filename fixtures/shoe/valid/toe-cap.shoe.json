@@ -9,7 +9,7 @@
     "season": { "year": 2027, "half": "SS" }
   },
   "last": { "id": "last_fixture", "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04" },
-  "catalog": { "version": "0.2.0" },
+  "catalog": { "version": "0.3.0" },
   "points": {
     "p_b1": { "on": "lateral", "at": [60, 9.5] },
     "p_b2": { "on": "lateral", "at": [230, 12] },

@@ -1,0 +1,170 @@
+{
+  "format": "shoemaker.library",
+  "version": 0,
+  "id": "full",
+  "name": {
+    "zh": "每個欄位都用到的素材包",
+    "en": "Every field in use"
+  },
+  "visibility": "public",
+  "catalog": "0.3.0",
+  "items": [
+    {
+      "id": "last-fixture",
+      "shelf": "last",
+      "name": {
+        "zh": "測試用鞋楦",
+        "en": "Fixture last"
+      },
+      "summary": "測試用的鞋楦套件，只有中繼資料。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "size": {
+        "system": "EU",
+        "value": 42,
+        "width": "D",
+        "side": "right"
+      },
+      "materials": [],
+      "measured": {
+        "length": {
+          "value": 270,
+          "unit": "mm",
+          "basis": "nominal"
+        },
+        "girth": {
+          "value": 245.5,
+          "unit": "mm",
+          "basis": "measured"
+        }
+      },
+      "version": 2,
+      "status": "draft",
+      "payload": {
+        "format": "shoemaker.last",
+        "path": "../../lasts/fixture",
+        "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04"
+      },
+      "origin": "measured",
+      "tags": ["測試"]
+    },
+    {
+      "id": "wing-toe-cap",
+      "shelf": "upper",
+      "name": {
+        "zh": "翼紋鞋頭片",
+        "en": "Wing toe cap"
+      },
+      "summary": "鞋頭片的邊緣往兩側延伸成翼狀。",
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": ["oxford-derby", "casual"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "process": "車縫，邊緣沖孔",
+      "measured": {
+        "thickness": {
+          "value": 1.4,
+          "unit": "mm",
+          "basis": "nominal"
+        }
+      },
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["old-12", "old-31"]
+      },
+      "tags": ["雕花", "正式"]
+    },
+    {
+      "id": "rocker-midsole",
+      "shelf": "midsole",
+      "name": {
+        "zh": "滾動式厚中底"
+      },
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026", "2027"]
+      },
+      "materials": ["eva-foam"],
+      "measured": {
+        "weight": {
+          "value": 180,
+          "unit": "g",
+          "basis": "estimated"
+        },
+        "hardness": {
+          "value": 48,
+          "unit": "C 型硬度",
+          "basis": "nominal"
+        },
+        "density": {
+          "value": 0.16,
+          "unit": "g/cm3",
+          "basis": "nominal"
+        },
+        "stack-heel": {
+          "value": 38,
+          "unit": "mm",
+          "basis": "estimated"
+        },
+        "stack-forefoot": {
+          "value": 30,
+          "unit": "mm",
+          "basis": "estimated"
+        },
+        "drop": {
+          "value": 8,
+          "unit": "mm",
+          "basis": "estimated"
+        },
+        "width": {
+          "value": 112,
+          "unit": "mm",
+          "basis": "estimated"
+        }
+      },
+      "version": 3,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "split-sole-concept",
+      "shelf": "template",
+      "name": {
+        "zh": "前後分離鞋底的概念鞋型"
+      },
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "avant",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "original",
+      "tags": ["概念"]
+    }
+  ],
+  "excluded": [
+    {
+      "legacy": "old-07",
+      "name": "側邊識別標誌",
+      "reason": "本質是識別標誌，素材規則不收。"
+    }
+  ]
+}

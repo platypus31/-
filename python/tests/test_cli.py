@@ -14,7 +14,7 @@ def test_catalog_check_passes_on_builtin_catalog(capsys: pytest.CaptureFixture[s
     assert main(['catalog', 'check']) == 0
     assert (
         capsys.readouterr().out
-        == '目錄 0.2.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種，問題 0 個\n'
+        == '目錄 0.3.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種，問題 0 個\n'
     )
 
 
@@ -121,9 +121,9 @@ def test_last_check_passes_and_prints_the_fingerprint(
 def test_last_packages_in_the_repo_are_intact(capsys: pytest.CaptureFixture[str]) -> None:
     root = repo_root()
     folders = [root / 'fixtures' / 'lasts' / 'fixture', *sorted((root / 'data' / 'lasts').iterdir())]
-    assert len(folders) == 3
+    assert len(folders) == 4
     assert main(['last', 'check', *map(str, folders)]) == 0
-    assert capsys.readouterr().out.count('沒有問題') == 3
+    assert capsys.readouterr().out.count('沒有問題') == 4
 
 
 def test_last_check_notices_a_changed_data_file(last_copy: Path, capsys: pytest.CaptureFixture[str]) -> None:

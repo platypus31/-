@@ -1,5 +1,5 @@
 /**
- * 目錄五個檔案的形狀。
+ * 目錄六個檔案的形狀。
  *
  * 這裡是形狀的唯一定義：`schema/` 裡給 Python 用的 JSON Schema 由這個檔產生
  * （`npm run schema`），不要手改那些檔。欄位的意義見 `docs/spec/catalog.md`。
@@ -29,6 +29,36 @@ export const MODULES = [
 ] as const;
 
 const MODULE_IDS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as const;
+
+/** 部位：這個東西在鞋子的哪一段。`whole` 是整隻，`any` 是位置由設計決定或沒有意義。 */
+export const ZONES = ['toe', 'forefoot', 'midfoot', 'heel', 'instep', 'collar', 'whole', 'any'] as const;
+/** 庫別：可以重複使用的東西放在哪一個庫。之後每個庫的內容各有自己的格式。 */
+export const SHELVES = [
+  'last',
+  'template',
+  'upper',
+  'hard-part',
+  'midsole',
+  'plate',
+  'outsole',
+  'insole',
+  'accessory',
+  'material',
+  'colorway',
+  'technique',
+] as const;
+/** 結構系統：從工程的角度看，這個東西屬於鞋子的哪一個系統。 */
+export const SYSTEMS = [
+  'upper',
+  'toe',
+  'heel',
+  'midfoot-support',
+  'insole',
+  'midsole',
+  'outsole',
+  'accessory',
+  'joining',
+] as const;
 
 /** 鞋款的類型：使用者選鞋款時的第一層。 */
 export const CATEGORY_KINDS = ['application', 'fashion'] as const;
@@ -127,6 +157,9 @@ export const componentSchema = z.strictObject({
   role: z.enum(ROLES),
   geometry: z.enum(GEOMETRIES),
   visibility: z.enum(VISIBILITIES),
+  zone: z.enum(ZONES),
+  shelf: z.enum(SHELVES),
+  system: z.enum(SYSTEMS),
   parent: componentCode.optional(),
   host: z.array(componentCode).min(1).optional(),
   commonMaterials: z.array(materialClassId),
@@ -134,6 +167,8 @@ export const componentSchema = z.strictObject({
   aliases: z.array(componentAliasSchema).min(1).optional(),
   safety: z.literal(true).optional(),
   review: text.optional(),
+  /** 部位、庫別、結構系統三個欄位還沒確認的問題。 */
+  libraryReview: text.optional(),
   deprecated: z.literal(true).optional(),
   replacedBy: componentCode.nullable().optional(),
 });
@@ -297,6 +332,20 @@ export const categoriesFileSchema = z.strictObject({
   productGroups: z.array(productGroupSchema),
 });
 
+// ── 部位、庫別與結構系統（library.json）
+
+/** 一張分類表：每個值的名稱與範圍。值的清單寫在形狀裡，資料只補上名稱與說明。 */
+function classification<const T extends readonly [string, ...string[]]>(ids: T) {
+  return z.array(z.strictObject({ id: z.enum(ids), zh: text, en: text, scope: text }));
+}
+
+export const libraryFileSchema = z.strictObject({
+  format: z.literal('shoemaker.catalog.library'),
+  zones: classification(ZONES),
+  shelves: classification(SHELVES),
+  systems: classification(SYSTEMS),
+});
+
 /** 每個檔案的形狀，以檔案裡的 `format` 欄位為名。`schema/<format>.schema.json` 由此產生。 */
 export const fileSchemas = {
   'shoemaker.catalog': manifestSchema,
@@ -304,11 +353,19 @@ export const fileSchemas = {
   'shoemaker.catalog.material-classes': materialClassesFileSchema,
   'shoemaker.catalog.legacy-aliases': legacyAliasesFileSchema,
   'shoemaker.catalog.categories': categoriesFileSchema,
+  'shoemaker.catalog.library': libraryFileSchema,
 } as const;
 
 export type Role = (typeof ROLES)[number];
 export type Geometry = (typeof GEOMETRIES)[number];
 export type Visibility = (typeof VISIBILITIES)[number];
+export type Zone = (typeof ZONES)[number];
+export type Shelf = (typeof SHELVES)[number];
+export type System = (typeof SYSTEMS)[number];
+export type LibraryFile = z.infer<typeof libraryFileSchema>;
+export type ZoneEntry = LibraryFile['zones'][number];
+export type ShelfEntry = LibraryFile['shelves'][number];
+export type SystemEntry = LibraryFile['systems'][number];
 export type CatalogManifest = z.infer<typeof manifestSchema>;
 export type CatalogModule = z.infer<typeof modulesSchema>[number];
 export type ComponentAlias = z.infer<typeof componentAliasSchema>;

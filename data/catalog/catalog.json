@@ -1,6 +1,6 @@
 {
   "format": "shoemaker.catalog",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "draft",
   "source": "docs/shoe-breakdown-dictionary.md",
   "note": "草稿。設計顧問確認名稱與分類之前，編號不印到任何輸出。",
