@@ -55,3 +55,5 @@
 | [0011](0011-elements-in-shared-coordinates-combined-by-overlay.md) | 元素存在通用座標上，組合用疊加 | 提議（等技術驗證二） |
 | [0012](0012-operations-as-data.md) | 操作是資料；設計檔只經由操作層寫入 | 採用 |
 | [0013](0013-libraries-are-files-public-and-private.md) | 素材與材料是檔案，分公開與私有 | 採用 |
+| [0014](0014-network-written-in-place-with-relative-handles.md) | 線網的寫法：每個點與線說自己在哪裡，控制點記位移 | 提議（等技術驗證二） |
+| [0015](0015-diagnostics-in-both-languages-pinned-by-shared-cases.md) | 設計檔的診斷在兩種語言各實作一次，用共用的案例釘住 | 採用 |

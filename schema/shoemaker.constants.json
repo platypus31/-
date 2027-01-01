@@ -1,0 +1,83 @@
+{
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "about": "設計檔與鞋楦套件共用的固定值。長度的單位是公釐。",
+  "charts": [
+    "medial",
+    "lateral"
+  ],
+  "datumLines": [
+    {
+      "id": "front-center",
+      "charts": [
+        "medial",
+        "lateral"
+      ]
+    },
+    {
+      "id": "back-center",
+      "charts": [
+        "medial",
+        "lateral"
+      ]
+    },
+    {
+      "id": "feather-medial",
+      "charts": [
+        "medial"
+      ]
+    },
+    {
+      "id": "feather-lateral",
+      "charts": [
+        "lateral"
+      ]
+    }
+  ],
+  "junctions": [
+    {
+      "id": "toe",
+      "canonical": {
+        "on": "front-center",
+        "t": 0
+      },
+      "also": [
+        {
+          "on": "feather-medial",
+          "t": 0
+        },
+        {
+          "on": "feather-lateral",
+          "t": 0
+        }
+      ]
+    },
+    {
+      "id": "heel",
+      "canonical": {
+        "on": "back-center",
+        "t": 0
+      },
+      "also": [
+        {
+          "on": "feather-medial",
+          "t": 1
+        },
+        {
+          "on": "feather-lateral",
+          "t": 1
+        }
+      ]
+    }
+  ],
+  "tolerance": {
+    "pointCoincidence": 0.01,
+    "ratioCoincidence": 0.000001,
+    "flattenChord": 0.05,
+    "length": 0.001,
+    "maxSubdivisionDepth": 24
+  },
+  "decimals": {
+    "coordinate": 3,
+    "ratio": 6
+  }
+}

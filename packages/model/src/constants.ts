@@ -1,0 +1,70 @@
+/**
+ * 設計檔與鞋楦套件共用的固定值。
+ *
+ * 這些是格式規格的一部分（`docs/spec/shoe-file.md`、`docs/spec/last-package.md`）。
+ * Python 端讀的是由這裡產生的 `schema/shoemaker.constants.json`，不另外寫一份。
+ */
+
+/** 格式版本。0 是草稿：技術驗證二通過之前，欄位還可能改，改了不附升級程式。 */
+export const SHOE_FORMAT = 'shoemaker.shoe';
+export const SHOE_VERSION = 0;
+export const LAST_FORMAT = 'shoemaker.last';
+export const LAST_VERSION = 0;
+export const OPERATION_FORMAT = 'shoemaker.operation';
+
+/** 楦面地圖：內側、外側各一張，單位公釐。 */
+export const CHARTS = ['medial', 'lateral'] as const;
+export type ChartId = (typeof CHARTS)[number];
+
+/**
+ * 基準線：地圖的邊界。點可以掛在基準線上（記錄在線上的比例 t），線可以沿著基準線走。
+ * t 是 0 與 1 的位置見鞋楦套件的規格。
+ */
+export const DATUM_LINES = ['front-center', 'back-center', 'feather-medial', 'feather-lateral'] as const;
+export type DatumLineId = (typeof DATUM_LINES)[number];
+
+/** 每條基準線是哪幾張地圖的邊界。中線兩張都算，所以跨中線的線可以在中線上的點相接。 */
+export const LINE_CHARTS: Readonly<Record<DatumLineId, readonly ChartId[]>> = {
+  'front-center': ['medial', 'lateral'],
+  'back-center': ['medial', 'lateral'],
+  'feather-medial': ['medial'],
+  'feather-lateral': ['lateral'],
+};
+
+/**
+ * 基準線交會的地方。鞋頭點與後跟點各在三條線上，檔案裡一律寫成中線上的 t = 0
+ * （`canonical`），不寫成楦底線的端點，同一個位置才不會有兩種寫法。
+ */
+export const JUNCTIONS = [
+  {
+    id: 'toe',
+    canonical: { on: 'front-center', t: 0 },
+    also: [
+      { on: 'feather-medial', t: 0 },
+      { on: 'feather-lateral', t: 0 },
+    ],
+  },
+  {
+    id: 'heel',
+    canonical: { on: 'back-center', t: 0 },
+    also: [
+      { on: 'feather-medial', t: 1 },
+      { on: 'feather-lateral', t: 1 },
+    ],
+  },
+] as const satisfies readonly {
+  id: string;
+  canonical: { on: DatumLineId; t: number };
+  also: readonly { on: DatumLineId; t: number }[];
+}[];
+
+/** 座標（公釐）存到小數第幾位。 */
+export const COORDINATE_DECIMALS = 3;
+/** 基準線上的比例存到小數第幾位。 */
+export const RATIO_DECIMALS = 6;
+/** 同一條基準線上兩個比例相差不超過這個值，就當成同一個位置。 */
+export const RATIO_COINCIDENCE = 1e-6;
+/** 座標的絕對值上限（公釐）。超過多半是單位弄錯。 */
+export const COORDINATE_LIMIT = 10000;
+/** 疊合順序的上限。 */
+export const LAYER_LIMIT = 999;

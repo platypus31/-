@@ -1,0 +1,540 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "title": "shoemaker.operation",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "shoemaker.operation"
+        },
+        "op": {
+          "type": "string",
+          "const": "add-edge"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^e_[0-9a-z]{1,16}$",
+          "errorMessage": "線的代號要寫成 e_ 加上小寫英數，最多 16 個字"
+        },
+        "edge": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "enum": [
+                    "medial",
+                    "lateral"
+                  ]
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^p_[0-9a-z]{1,16}$",
+                  "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^p_[0-9a-z]{1,16}$",
+                  "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+                },
+                "h1": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "h2": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "bite-line"
+                  ]
+                },
+                "group": {
+                  "type": "string",
+                  "pattern": "^g_[0-9a-z]{1,16}$",
+                  "errorMessage": "群組的代號要寫成 g_ 加上小寫英數，最多 16 個字"
+                }
+              },
+              "required": [
+                "on",
+                "from",
+                "to",
+                "h1",
+                "h2"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "enum": [
+                    "front-center",
+                    "back-center",
+                    "feather-medial",
+                    "feather-lateral"
+                  ]
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^p_[0-9a-z]{1,16}$",
+                  "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^p_[0-9a-z]{1,16}$",
+                  "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "bite-line"
+                  ]
+                },
+                "group": {
+                  "type": "string",
+                  "pattern": "^g_[0-9a-z]{1,16}$",
+                  "errorMessage": "群組的代號要寫成 g_ 加上小寫英數，最多 16 個字"
+                }
+              },
+              "required": [
+                "on",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "points": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^p_[0-9a-z]{1,16}$",
+            "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "enum": [
+                      "medial",
+                      "lateral"
+                    ]
+                  },
+                  "at": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "on",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "enum": [
+                      "front-center",
+                      "back-center",
+                      "feather-medial",
+                      "feather-lateral"
+                    ]
+                  },
+                  "t": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "on",
+                  "t"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "edge"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "shoemaker.operation"
+        },
+        "op": {
+          "type": "string",
+          "const": "move-point"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^p_[0-9a-z]{1,16}$",
+          "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+        },
+        "to": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "enum": [
+                    "medial",
+                    "lateral"
+                  ]
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "on",
+                "at"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "enum": [
+                    "front-center",
+                    "back-center",
+                    "feather-medial",
+                    "feather-lateral"
+                  ]
+                },
+                "t": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "on",
+                "t"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "shoemaker.operation"
+        },
+        "op": {
+          "type": "string",
+          "const": "split-edge"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^e_[0-9a-z]{1,16}$",
+          "errorMessage": "線的代號要寫成 e_ 加上小寫英數，最多 16 個字"
+        },
+        "t": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "point": {
+          "type": "string",
+          "pattern": "^p_[0-9a-z]{1,16}$",
+          "errorMessage": "點的代號要寫成 p_ 加上小寫英數，最多 16 個字"
+        },
+        "edge": {
+          "type": "string",
+          "pattern": "^e_[0-9a-z]{1,16}$",
+          "errorMessage": "線的代號要寫成 e_ 加上小寫英數，最多 16 個字"
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "t",
+        "point",
+        "edge"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "shoemaker.operation"
+        },
+        "op": {
+          "type": "string",
+          "const": "create-part"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^part_[0-9a-z]{1,16}$",
+          "errorMessage": "零件的代號要寫成 part_ 加上小寫英數，最多 16 個字"
+        },
+        "part": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+              "errorMessage": "編號要寫成 UP-001 的形式"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "label": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "group": {
+              "type": "string",
+              "pattern": "^g_[0-9a-z]{1,16}$",
+              "errorMessage": "群組的代號要寫成 g_ 加上小寫英數，最多 16 個字"
+            },
+            "boundary": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "edge": {
+                    "type": "string",
+                    "pattern": "^e_[0-9a-z]{1,16}$",
+                    "errorMessage": "線的代號要寫成 e_ 加上小寫英數，最多 16 個字"
+                  },
+                  "dir": {
+                    "type": "number",
+                    "enum": [
+                      1,
+                      -1
+                    ]
+                  }
+                },
+                "required": [
+                  "edge",
+                  "dir"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "holes": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "edge": {
+                      "type": "string",
+                      "pattern": "^e_[0-9a-z]{1,16}$",
+                      "errorMessage": "線的代號要寫成 e_ 加上小寫英數，最多 16 個字"
+                    },
+                    "dir": {
+                      "type": "number",
+                      "enum": [
+                        1,
+                        -1
+                      ]
+                    }
+                  },
+                  "required": [
+                    "edge",
+                    "dir"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "required": [
+            "layer",
+            "boundary"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "part"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "const": "shoemaker.operation"
+        },
+        "op": {
+          "type": "string",
+          "const": "assign"
+        },
+        "colorway": {
+          "type": "string",
+          "pattern": "^cw_[0-9a-z]{1,16}$",
+          "errorMessage": "配色方案的代號要寫成 cw_ 加上小寫英數，最多 16 個字"
+        },
+        "part": {
+          "type": "string",
+          "pattern": "^part_[0-9a-z]{1,16}$",
+          "errorMessage": "零件的代號要寫成 part_ 加上小寫英數，最多 16 個字"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^m_[0-9a-z]{1,16}$",
+              "errorMessage": "材料的代號要寫成 m_ 加上小寫英數，最多 16 個字"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$",
+              "errorMessage": "顏色要寫成 #rrggbb（小寫）"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "type": "object",
+          "properties": {
+            "class": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          },
+          "required": [
+            "class",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "colorway",
+        "part"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

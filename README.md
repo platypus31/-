@@ -30,7 +30,9 @@
 | 零件與材料目錄（`data/catalog/`） | 草稿，等設計顧問確認名稱與分類 |
 | 工具鏈、依賴方向的檢查、格式定義的產生 | 完成 |
 | 鞋款分類（`data/catalog/categories.json`） | 草稿，36 種鞋款已整理，等設計顧問確認類型的分法與對不到的零件 |
-| 設計檔與鞋楦套件的格式、核心骨架 | 下一步 |
+| 設計檔的格式、核心骨架（線網、診斷、操作、復原與重做） | 草稿第 0 版：規格、兩種語言的實作與共用案例都有了；技術驗證通過後才凍結 |
+| 鞋楦套件的格式 | 草稿：只定了中繼資料。網格與地圖怎麼存等技術驗證 |
+| 技術驗證（示範鞋楦、楦面地圖、攤平、在側面圖上編輯） | 下一步 |
 | 六步流程的工具（設計工作區、素材庫、製成核心） | 還沒開始 |
 
 在新的設計工作區完成之前，部署出去的網站就是舊版。
@@ -70,14 +72,17 @@ npm run check      # 跑完所有檢查
 |---|---|
 | `packages/` | 新架構的 TypeScript 核心套件。不碰網頁元素，可以在 Node 直接執行與測試 |
 | `packages/catalog/` | 目錄（零件、材料、鞋款）的格式、讀取與查詢 |
+| `packages/geom/` | 純數學：向量、三次貝茲曲線、折線 |
+| `packages/model/` | 設計檔與鞋楦套件的格式、診斷、操作、復原與重做 |
 | `python/shoemaker/` | 製成核心（Python）。不載入 Blender |
-| `schema/` | 檔案格式的 JSON Schema，由 TypeScript 的定義自動產生，給 Python 用。不要手改 |
+| `schema/` | 檔案格式的 JSON Schema、兩種語言共用的固定值與診斷清單，由 TypeScript 的定義自動產生，給 Python 用。不要手改 |
+| `fixtures/` | 兩種語言共用的案例：範例設計檔、診斷與形狀的案例、曲線的標準答案 |
 | `data/catalog/` | 目錄：110 種零件、53 個材料類別、36 種鞋款、舊版代號對照 |
 | `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描 |
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
 | `legacy/` | 舊版程式，整個搬進來凍結 |
 
-之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/geom/`、`packages/model/`、`packages/library/`（素材庫）、`packages/draw/`、`blender/`、`fixtures/`、`data/lasts/`、`spikes/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
+之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/library/`（素材庫）、`packages/draw/`、`blender/`、`data/lasts/`、`spikes/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
 
 ## 素材規則
 
@@ -93,7 +98,7 @@ npm run check      # 跑完所有檢查
 | `docs/ARCHITECTURE.md` | 兩段式架構、不能違反的原則、資料模型、程式結構 |
 | `docs/ROADMAP.md` | 目標、各階段要做的事與完成標準、技術驗證、舊功能的去留 |
 | `docs/adr/` | 決策紀錄：每個重要決定為什麼這樣選 |
-| `docs/spec/` | 檔案格式的規格。目前有目錄（`catalog.md`） |
+| `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿） |
 | `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
 | `docs/catalog-review.md` | 請設計顧問確認的清單：零件、材料與鞋款分類 |

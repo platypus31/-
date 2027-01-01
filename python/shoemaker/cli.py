@@ -14,6 +14,11 @@ from shoemaker.catalog import CatalogFiles, read_files
 from shoemaker.catalog.check import check, summary
 from shoemaker.catalog.review import build
 from shoemaker.paths import repo_root
+from shoemaker.shared import diagnostic_kinds
+from shoemaker.shoe import normalize, read_json, shoe_shape_problems
+from shoemaker.shoe.check import describe, diagnose
+
+SEVERITY_NAMES = {'error': '錯誤', 'warning': '警告'}
 
 
 def _catalog_check(files: CatalogFiles) -> int:
@@ -46,6 +51,33 @@ def _catalog_review(files: CatalogFiles, output: Path, *, check_only: bool) -> i
     return 0
 
 
+def _shoe_check(paths: Sequence[Path], files: CatalogFiles) -> int:
+    """檢查設計檔。形狀不對或有「錯誤」等級的診斷就算沒過；只有「警告」不算。"""
+    failed = False
+    for path in paths:
+        document = read_json(path)
+        problems = shoe_shape_problems(path.name, document)
+        if problems:
+            failed = True
+            print(f'{path.name}：格式不對，問題 {len(problems)} 個')
+            for problem in problems:
+                print('  -', problem)
+            continue
+        found = diagnose(normalize(document), files)
+        kinds = diagnostic_kinds()
+        counts = {
+            severity: sum(kinds[diagnostic.code].severity == severity for diagnostic in found)
+            for severity in SEVERITY_NAMES
+        }
+        failed = failed or counts['error'] > 0
+        print(
+            f'{path.name}：' + '、'.join(f'{SEVERITY_NAMES[key]} {count} 個' for key, count in counts.items())
+        )
+        for diagnostic in found:
+            print(f'  - {SEVERITY_NAMES[kinds[diagnostic.code].severity]} {describe(diagnostic)}')
+    return 1 if failed else 0
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog='shoemaker', description='製鞋匠的製成核心。')
     parser.add_argument('--version', action='version', version=f'shoemaker {__version__}')
@@ -64,6 +96,12 @@ def _parser() -> argparse.ArgumentParser:
         '--output', type=Path, default=None, help='輸出檔（預設是 docs/catalog-review.md）'
     )
     review_parser.add_argument('--check', action='store_true', help='只檢查清單是不是最新的，不寫檔')
+
+    shoe = commands.add_parser('shoe', help='設計檔（.shoe.json）')
+    shoe_actions = shoe.add_subparsers(dest='action', required=True, metavar='動作')
+    shoe_check = shoe_actions.add_parser('check', help='檢查設計檔的形狀，並列出診斷')
+    shoe_check.add_argument('files', type=Path, nargs='+', metavar='檔案', help='要檢查的設計檔')
+    shoe_check.add_argument('--catalog', type=Path, default=None, dest='dir', help=folder_help)
     return parser
 
 
@@ -71,6 +109,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         files = read_files(args.dir)
+        if args.command == 'shoe':
+            return _shoe_check(args.files, files)
         if args.action == 'check':
             return _catalog_check(files)
         output = args.output or repo_root() / 'docs' / 'catalog-review.md'

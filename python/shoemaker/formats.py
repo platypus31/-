@@ -84,8 +84,58 @@ def _type_names(rule: object) -> list[str]:
     return [TYPE_NAMES.get(str(name), str(name)) for name in names]
 
 
+def _tag(error: ValidationError) -> tuple[str, list[list[object]]] | None:
+    """靠某個欄位的值區分的多選一：回傳那個欄位的名稱，以及每個選項允許的值。
+
+    點與線用 ``on``、操作用 ``op`` 說自己是哪一種。認定的條件是：每個選項都要求有這個欄位，
+    都規定它只能是某幾個值，而且各選項的值不重疊。不是這種多選一（例如「字串或 null」）回傳 ``None``。
+    """
+    options = error.validator_value
+    if error.validator not in ('oneOf', 'anyOf') or not isinstance(options, list):
+        return None
+    if not all(isinstance(option, dict) and isinstance(option.get('properties'), dict) for option in options):
+        return None
+    for name in options[0]['properties']:
+        allowed: list[list[object]] = []
+        for option in options:
+            rule = option['properties'].get(name)
+            if name not in option.get('required', []) or not isinstance(rule, dict):
+                break
+            if 'const' in rule:
+                allowed.append([rule['const']])
+            elif isinstance(rule.get('enum'), list):
+                allowed.append(rule['enum'])
+            else:
+                break
+        values = [value for choices in allowed for value in choices]
+        if len(allowed) == len(options) and len(values) == len(set(map(_show, values))):
+            return name, allowed
+    return None
+
+
+def _expand(error: ValidationError) -> list[ValidationError]:
+    """靠某個欄位的值區分的多選一：只說對得上的那個選項哪裡不符合，不把每個選項的原因都列出來。"""
+    tag = _tag(error)
+    value = error.instance
+    if tag is None or not isinstance(value, dict) or tag[0] not in value:
+        return [error]
+    matching = [index for index, choices in enumerate(tag[1]) if value[tag[0]] in choices]
+    if not matching:
+        return [error]
+    reasons = [reason for reason in error.context or [] if reason.relative_schema_path[0] == matching[0]]
+    return [inner for reason in reasons for inner in _expand(reason)]
+
+
 def _describe(error: ValidationError) -> str:
     """把一個形狀問題說成一句話。"""
+    tag = _tag(error)
+    if tag is not None and isinstance(error.instance, dict):
+        # 對得上選項的情況已經由 _expand 換成那個選項自己的問題，會走到這裡的只剩兩種
+        name, allowed = tag
+        if name not in error.instance:
+            return f'缺欄位 {name}'
+        choices = '、'.join(str(value) for option in allowed for value in option)
+        return f'{name} 的值 {_show(error.instance[name])} 不在允許的值裡（{choices}）'
     if error.context:
         # 「字串或 null」這類多選一：每個選項各有自己不符合的原因。
         # 先找型別對得上的選項，說明它為什麼不符合；都對不上就把可以用的型別列出來。
@@ -100,7 +150,7 @@ def _describe(error: ValidationError) -> str:
         if right_type:
             return _describe(right_type[0][0])
         names = [name for reason in error.context for name in _type_names(reason.validator_value)]
-        return '型別應為' + '或'.join(names)
+        return '型別應為' + '或'.join(dict.fromkeys(names))
 
     rule: Any = error.validator_value
     value: Any = error.instance
@@ -123,6 +173,14 @@ def _describe(error: ValidationError) -> str:
             return f'至少要有 {rule} 項，現在 {len(value)} 項'
         case 'maxItems':
             return f'最多 {rule} 項，現在 {len(value)} 項'
+        case 'minimum':
+            return f'不能小於 {rule}，現在是 {_show(value)}'
+        case 'maximum':
+            return f'不能大於 {rule}，現在是 {_show(value)}'
+        case 'exclusiveMinimum':
+            return f'要大於 {rule}，現在是 {_show(value)}'
+        case 'exclusiveMaximum':
+            return f'要小於 {rule}，現在是 {_show(value)}'
         case _:
             return error.message
 
@@ -142,11 +200,14 @@ def shape_problems(label: str, format_name: str, document: object) -> list[str]:
     ``label`` 是給人看的檔名，``format_name`` 是格式名稱（也是文件裡 ``format`` 欄位的值）。
     每個問題寫成「檔名 位置：說明」，位置用句點連接，例如 ``components.3.code``。
     """
-    errors = sorted(_validator(format_name).iter_errors(document), key=_position)
+    found = _validator(format_name).iter_errors(document)
+    errors = sorted((inner for error in found for inner in _expand(error)), key=_position)
     # 固定長度的清單多了一項時，「最多幾項」與「不能有多的項目」是同一件事，只說一次
     errors = [e for e in errors if not (e.validator == 'items' and _has(e.schema, 'maxItems'))]
     problems = []
     for error in errors:
         where = '.'.join(str(part) for part in error.absolute_path) or '（檔案開頭）'
-        problems.append(f'{label} {where}：{_describe(error)}')
+        # 以代號為鍵的區塊（點、線、零件……）：鍵本身的格式不對時，說出是哪一個鍵
+        key = f'鍵 {_show(error.instance)}：' if 'propertyNames' in error.absolute_schema_path else ''
+        problems.append(f'{label} {where}：{key}{_describe(error)}')
     return problems

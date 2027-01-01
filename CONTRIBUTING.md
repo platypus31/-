@@ -92,7 +92,7 @@ Python 這一邊只有一條：`python/shoemaker/` 不載入 `bpy` 或其他 Ble
 
 ## 改檔案格式
 
-檔案格式只在 TypeScript 定義一次（各套件的 `src/schema.ts`），Python 用的 JSON Schema 由它產生：
+檔案格式只在 TypeScript 定義一次（`packages/catalog/src/schema.ts`、`packages/model/src/`），Python 用的 JSON Schema 由它產生：
 
 ```bash
 npm run schema       # 重新產生 schema/
@@ -100,7 +100,28 @@ npm run schema       # 重新產生 schema/
 
 把 `schema/` 的變動和定義的變動一起提交；CI 會檢查兩者一致。`schema/` 裡的檔案不要手改。
 
-分工是：**形狀**（有哪些欄位、型別、允許的值）由 Schema 管，兩種語言讀的是同一份；**欄位之間的規則**（編號連號、引用對得上）寫成程式，而且只實作在一個地方。
+分工是：**形狀**（有哪些欄位、型別、允許的值）由 Schema 管，兩種語言讀的是同一份；**欄位之間的規則**（編號連號、引用對得上）寫成程式。目錄的規則只實作在 Python。設計檔的規則兩邊都需要，所以兩邊各實作一次，用同一批案例確認結果相同（`docs/adr/0015-diagnostics-in-both-languages-pinned-by-shared-cases.md`）。
+
+### 改設計檔的格式
+
+設計檔現在是草稿（第 0 版），還可以直接改；凍結為第 1 版之後，每次變更要加版本號並附升級函式。加一個欄位要動這幾個地方：
+
+1. 形狀：`packages/model/src/shoe.ts` 或 `network.ts`。
+2. 標準寫法：`packages/model/src/canonical.ts`（欄位的順序定義在這裡，漏了的話存檔會丟掉這個欄位）。
+3. 範例檔：讓 `fixtures/shoe/valid/toe-cap.shoe.json` 用到新欄位，「讀進來再寫回去一個字都不變」的測試才檢查得到它。
+4. `npm run schema`，把 `schema/` 的變動一起提交。
+5. 規格：`docs/spec/shoe-file.md`。
+
+加一種診斷：
+
+1. `packages/model/src/diagnostics.ts`：清單加一筆（代號、嚴重程度、說明），並實作規則。
+2. `python/shoemaker/shoe/check.py`：實作同一條規則，報告的順序要和 TypeScript 一樣。
+3. `fixtures/shoe/cases/diagnostics.json`：至少加一個會得到它的案例。預期的結果請自己推，不要把程式的輸出貼上去。
+4. `npm run schema`（診斷清單是產生出來的），並更新規格的診斷表。
+
+加一種操作：形狀與實作在 `packages/model/src/operations.ts`；測試放 `packages/model/tests/operations.test.ts`，用裡面的 `done()`，它會順便檢查復原與重做。
+
+案例檔的寫法見 `fixtures/README.md`。
 
 ## 改目錄（零件、材料、鞋款）
 
@@ -110,6 +131,14 @@ npm run schema       # 重新產生 schema/
 uv run shoemaker catalog check
 uv run shoemaker catalog review
 ```
+
+## 檢查設計檔
+
+```bash
+uv run shoemaker shoe check 某個檔.shoe.json
+```
+
+形狀不對、或有「錯誤」等級的診斷時以 1 結束；只有警告時以 0 結束。
 
 ## 舊版程式
 

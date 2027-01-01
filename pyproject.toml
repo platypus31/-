@@ -74,12 +74,13 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "python/shoemaker/cli.py" = ["T20"]
 "tools/*.py" = ["T20"]
+"fixtures/**/*.py" = ["T20"]
 
 [tool.mypy]
 strict = true
 python_version = "3.13"
 mypy_path = "python"
-files = ["python/shoemaker", "python/tests", "tools"]
+files = ["python/shoemaker", "python/tests", "tools", "fixtures"]
 
 [tool.importlinter]
 root_packages = ["shoemaker"]

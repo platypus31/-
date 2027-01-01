@@ -17,8 +17,10 @@ def test_every_schema_file_is_a_valid_schema_named_after_its_format() -> None:
         assert schema['title'] == format_name
         assert schema['$schema'] == 'https://json-schema.org/draft/2020-12/schema'
         assert schema_path(format_name) == path
-        # 每個格式的文件都用 format 欄位說自己是什麼，值就是格式名稱
-        assert schema['properties']['format'] == {'type': 'string', 'const': format_name}
+        # 每個格式的文件都用 format 欄位說自己是什麼，值就是格式名稱。
+        # 有好幾種寫法的格式（操作）每一種都要有。
+        for variant in schema.get('oneOf', [schema]):
+            assert variant['properties']['format'] == {'type': 'string', 'const': format_name}
         assert shape_problems('x', format_name, {'format': format_name}) != []
 
 

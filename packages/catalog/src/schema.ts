@@ -56,13 +56,16 @@ export const TEST_SCOPES = ['all', 'listed', 'conditional'] as const;
  * 樣式只用明確的字元集合，不用 \d、\s 這類簡寫：
  * 同一個樣式要在 JavaScript 與 Python 兩邊判斷出一樣的結果。
  */
-function pattern(expression: RegExp, message: string) {
+export function pattern(expression: RegExp, message: string) {
   return z.string().regex(expression, message).meta({ errorMessage: message });
 }
 
-const text = pattern(/[^ \t\r\n\u3000]/, '不能是空白');
-const componentCode = pattern(/^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$/, '編號要寫成 UP-001 的形式');
-const slug = pattern(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, '代號要用小寫英數與連字號');
+/** 不能是空白的文字。 */
+export const text = pattern(/[^ \t\r\n\u3000]/, '不能是空白');
+/** 零件種類的編號，例如 `UP-005`。 */
+export const componentCode = pattern(/^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$/, '編號要寫成 UP-001 的形式');
+/** 小寫英數與連字號的代號：材料類別、鞋款、分組都用這個樣式。 */
+export const slug = pattern(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, '代號要用小寫英數與連字號');
 const materialClassId = slug;
 const sectionNumber = pattern(/^[0-9]+\.[0-9]+$/, '章節要寫成 11.1 的形式');
 const chapterNumber = pattern(/^[0-9]+$/, '章要寫成數字');

@@ -1,0 +1,16 @@
+{
+  "format": "shoemaker.shoe",
+  "version": 0,
+  "id": "shoe_minimal",
+  "revision": 0,
+  "name": "空白設計",
+  "brief": {},
+  "last": { "id": "last_fixture", "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04" },
+  "catalog": { "version": "0.2.0" },
+  "points": {},
+  "edges": {},
+  "parts": {},
+  "groups": {},
+  "colorways": {},
+  "materials": {}
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "title": "shoemaker.last",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.last"
+    },
+    "version": {
+      "type": "number",
+      "const": 0
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^last_[0-9a-z]{1,16}$",
+      "errorMessage": "鞋楦的代號要寫成 last_ 加上小寫英數，最多 16 個字"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\u3000]",
+      "errorMessage": "不能是空白"
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "demo",
+            "scan",
+            "cad"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n\\u3000]",
+          "errorMessage": "不能是空白"
+        }
+      },
+      "required": [
+        "kind",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "foot": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "size": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "enum": [
+            "EU",
+            "UK",
+            "US",
+            "JP",
+            "MONDO"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n\\u3000]",
+          "errorMessage": "不能是空白"
+        }
+      },
+      "required": [
+        "system",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[0-9a-z][0-9a-z._-]*(\\/[0-9a-z][0-9a-z._-]*)*$",
+            "errorMessage": "路徑要是套件資料夾裡的相對路徑，只用小寫英數、句點、底線與連字號"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "errorMessage": "內容指紋要寫成 sha256: 加上 64 個十六進位字元"
+          }
+        },
+        "required": [
+          "path",
+          "hash"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "id",
+    "name",
+    "origin",
+    "foot",
+    "size",
+    "files"
+  ],
+  "additionalProperties": false
+}

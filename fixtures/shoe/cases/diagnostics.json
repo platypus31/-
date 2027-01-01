@@ -1,0 +1,1053 @@
+{
+  "format": "shoemaker.fixture.shoe-diagnostics",
+  "about": "把範例設計檔改掉幾個地方，預期得到哪些診斷（順序也要一樣）。TypeScript 與 Python 都跑這一批。",
+  "catalogVersion": "0.2.0",
+  "cases": [
+    {
+      "name": "沒改過的範例檔沒有任何問題",
+      "base": "toe-cap",
+      "edit": [],
+      "expect": []
+    },
+    {
+      "name": "空白設計沒有任何問題",
+      "base": "minimal",
+      "edit": [],
+      "expect": []
+    },
+    {
+      "name": "沒有線用到的點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [10, 10]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "楦底線上的點放在 t = 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_fl1/t",
+          "value": 0
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-at-line-end",
+          "at": "points.p_fl1"
+        }
+      ]
+    },
+    {
+      "name": "楦底線上的點放在 t = 1",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_fm1/t",
+          "value": 1
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-at-line-end",
+          "at": "points.p_fm1"
+        }
+      ]
+    },
+    {
+      "name": "地圖上兩個點的距離在 0.01 公釐以內",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120.005, 22.505]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_q1"
+        }
+      ]
+    },
+    {
+      "name": "地圖上兩個點相距 0.02 公釐，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120.02, 22.5]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "兩個點相距 0.0105 公釐，整理成檔案的精度之後是 0.0099，算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120.0074, 22.5074]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_q1"
+        }
+      ]
+    },
+    {
+      "name": "同樣的座標在不同的地圖上，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "medial",
+            "at": [120, 22.5]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "基準線上兩個點的比例相同",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_throat/t",
+          "value": 0.32
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-duplicate",
+          "at": "points.p_vamp",
+          "about": "p_throat"
+        }
+      ]
+    },
+    {
+      "name": "基準線上兩個點的比例只差百萬分之零點五",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_throat/t",
+          "value": 0.3200005
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-duplicate",
+          "at": "points.p_vamp",
+          "about": "p_throat"
+        }
+      ]
+    },
+    {
+      "name": "基準線上兩個點的比例差百萬分之二，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_throat/t",
+          "value": 0.320002
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "同樣的比例在不同的基準線上，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_back/t",
+          "value": 0.55
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "三個點在同一個位置：後面兩個都指向第一個",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120, 22.5]
+          }
+        },
+        {
+          "set": "/points/p_y",
+          "value": {
+            "on": "lateral",
+            "at": [120, 22.5]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_q1"
+        },
+        {
+          "code": "point-unused",
+          "at": "points.p_y"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_y",
+          "about": "p_q1"
+        }
+      ]
+    },
+    {
+      "name": "線的終點不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/to",
+          "value": "p_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_b2"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_bite",
+          "about": "p_zz"
+        }
+      ]
+    },
+    {
+      "name": "線的兩個端點都不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/from",
+          "value": "p_zy"
+        },
+        {
+          "set": "/edges/e_bite/to",
+          "value": "p_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_b1"
+        },
+        {
+          "code": "point-unused",
+          "at": "points.p_b2"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_bite",
+          "about": "p_zy"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_bite",
+          "about": "p_zz"
+        }
+      ]
+    },
+    {
+      "name": "線的起點和終點是同一個點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/to",
+          "value": "p_b1"
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_b2"
+        },
+        {
+          "code": "edge-self-loop",
+          "at": "edges.e_bite"
+        }
+      ]
+    },
+    {
+      "name": "線的起點和終點是同一個不存在的點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/from",
+          "value": "p_zz"
+        },
+        {
+          "set": "/edges/e_bite/to",
+          "value": "p_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_b1"
+        },
+        {
+          "code": "point-unused",
+          "at": "points.p_b2"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_bite",
+          "about": "p_zz"
+        },
+        {
+          "code": "edge-self-loop",
+          "at": "edges.e_bite"
+        }
+      ]
+    },
+    {
+      "name": "外側地圖上的點接到內側地圖上的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/on",
+          "value": "medial"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-chart",
+          "at": "edges.e_bite",
+          "about": "p_b1"
+        },
+        {
+          "code": "edge-endpoint-off-chart",
+          "at": "edges.e_bite",
+          "about": "p_b2"
+        }
+      ]
+    },
+    {
+      "name": "外側楦底線上的點接到內側地圖上的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_capm/to",
+          "value": "p_fl1"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-chart",
+          "at": "edges.e_capm",
+          "about": "p_fl1"
+        },
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_toecap",
+          "about": "e_fmtoe"
+        }
+      ]
+    },
+    {
+      "name": "沿前中線的線接到後中線上的點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fc/to",
+          "value": "p_back"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-line",
+          "at": "edges.e_fc",
+          "about": "p_back"
+        },
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_quarter",
+          "about": "e_fc"
+        }
+      ]
+    },
+    {
+      "name": "沿基準線的線接到地圖上的點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fc/to",
+          "value": "p_q1"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-line",
+          "at": "edges.e_fc",
+          "about": "p_q1"
+        },
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_quarter",
+          "about": "e_fc"
+        }
+      ]
+    },
+    {
+      "name": "沿內側楦底線的線接到後跟點是可以的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fmrest",
+          "value": {
+            "on": "feather-medial",
+            "from": "p_fm1",
+            "to": "p_heel"
+          }
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "沿前中線的線接到後跟點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fc/to",
+          "value": "p_heel"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-line",
+          "at": "edges.e_fc",
+          "about": "p_heel"
+        },
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_quarter",
+          "about": "e_fc"
+        }
+      ]
+    },
+    {
+      "name": "線所屬的群組不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/group",
+          "value": "g_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_bite",
+          "about": "g_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有線在用的點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/points/p_vamp"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_capl",
+          "about": "p_vamp"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_capm",
+          "about": "p_vamp"
+        },
+        {
+          "code": "edge-endpoint-missing",
+          "at": "edges.e_fc",
+          "about": "p_vamp"
+        }
+      ]
+    },
+    {
+      "name": "零件還沒指定種類",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_toecap/code"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-code-missing",
+          "at": "parts.part_toecap"
+        }
+      ]
+    },
+    {
+      "name": "零件種類不在目錄裡",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/code",
+          "value": "UP-999"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-code-unknown",
+          "at": "parts.part_toecap",
+          "about": "UP-999"
+        }
+      ]
+    },
+    {
+      "name": "零件種類是特徵",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/code",
+          "value": "OS-006"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-code-not-a-part",
+          "at": "parts.part_toecap",
+          "about": "OS-006"
+        }
+      ]
+    },
+    {
+      "name": "零件種類是耗材",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/code",
+          "value": "AS-001"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-code-not-a-part",
+          "at": "parts.part_toecap",
+          "about": "AS-001"
+        }
+      ]
+    },
+    {
+      "name": "零件種類已經停用",
+      "base": "toe-cap",
+      "edit": [],
+      "deprecated": ["UP-005"],
+      "expect": [
+        {
+          "code": "part-code-deprecated",
+          "at": "parts.part_toecap",
+          "about": "UP-005"
+        }
+      ]
+    },
+    {
+      "name": "邊界用到不存在的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/boundary/1/edge",
+          "value": "e_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-edge-missing",
+          "at": "parts.part_overlay",
+          "about": "e_zz"
+        }
+      ]
+    },
+    {
+      "name": "挖空的邊界用到不存在的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/holes/0/0/edge",
+          "value": "e_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-edge-missing",
+          "at": "parts.part_overlay",
+          "about": "e_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一條兩個零件共用的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/edges/e_capl"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-edge-missing",
+          "at": "parts.part_quarter",
+          "about": "e_capl"
+        },
+        {
+          "code": "part-edge-missing",
+          "at": "parts.part_toecap",
+          "about": "e_capl"
+        }
+      ]
+    },
+    {
+      "name": "邊界中間一段方向反了",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/boundary/1/dir",
+          "value": -1
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_overlay",
+          "about": "e_q1"
+        }
+      ]
+    },
+    {
+      "name": "邊界只有一段",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/boundary",
+          "value": [
+            {
+              "edge": "e_q1",
+              "dir": 1
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_overlay",
+          "about": "e_q1"
+        }
+      ]
+    },
+    {
+      "name": "邊界最後一段接不回第一段",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_overlay/boundary/2"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_overlay",
+          "about": "e_q2"
+        }
+      ]
+    },
+    {
+      "name": "挖空的邊界沒有封口",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_overlay/holes/0/1"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_overlay",
+          "about": "e_h1"
+        }
+      ]
+    },
+    {
+      "name": "整圈倒著走也算封口",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/boundary",
+          "value": [
+            {
+              "edge": "e_q3",
+              "dir": -1
+            },
+            {
+              "edge": "e_q2",
+              "dir": -1
+            },
+            {
+              "edge": "e_q1",
+              "dir": -1
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "邊界從另一段開始也算封口",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/boundary",
+          "value": [
+            {
+              "edge": "e_q2",
+              "dir": 1
+            },
+            {
+              "edge": "e_q3",
+              "dir": 1
+            },
+            {
+              "edge": "e_q1",
+              "dir": 1
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "零件所屬的群組不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/group",
+          "value": "g_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "part-group-missing",
+          "at": "parts.part_toecap",
+          "about": "g_zz"
+        }
+      ]
+    },
+    {
+      "name": "沒有成員的群組",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/groups/g_x",
+          "value": {
+            "name": "空的"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "group-empty",
+          "at": "groups.g_x"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有成員的群組",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/groups/g_side"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_h1",
+          "about": "g_side"
+        },
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_h2",
+          "about": "g_side"
+        },
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_q1",
+          "about": "g_side"
+        },
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_q2",
+          "about": "g_side"
+        },
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_q3",
+          "about": "g_side"
+        },
+        {
+          "code": "part-group-missing",
+          "at": "parts.part_overlay",
+          "about": "g_side"
+        }
+      ]
+    },
+    {
+      "name": "配色方案提到不存在的零件",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_b/assign/part_zz",
+          "value": {
+            "color": "#000000"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-part-missing",
+          "at": "colorways.cw_b",
+          "about": "part_zz"
+        }
+      ]
+    },
+    {
+      "name": "配色方案用到設計檔裡沒有的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_b/assign/part_toecap/material",
+          "value": "m_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-material-missing",
+          "at": "colorways.cw_b",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有配色方案在用的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/materials/m_tpu"
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-material-missing",
+          "at": "colorways.cw_a",
+          "about": "m_tpu"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有配色的零件",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_toecap"
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-part-missing",
+          "at": "colorways.cw_a",
+          "about": "part_toecap"
+        },
+        {
+          "code": "colorway-part-missing",
+          "at": "colorways.cw_b",
+          "about": "part_toecap"
+        }
+      ]
+    },
+    {
+      "name": "材料類別不在目錄裡",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_mesh/class",
+          "value": "unobtainium"
+        }
+      ],
+      "expect": [
+        {
+          "code": "material-class-unknown",
+          "at": "materials.m_mesh",
+          "about": "unobtainium"
+        }
+      ]
+    },
+    {
+      "name": "鞋款不在目錄裡",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/brief/category",
+          "value": "flying"
+        }
+      ],
+      "expect": [
+        {
+          "code": "brief-category-unknown",
+          "at": "brief",
+          "about": "flying"
+        }
+      ]
+    },
+    {
+      "name": "存檔時的目錄版本和現在的不同",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/catalog/version",
+          "value": "0.1.0"
+        }
+      ],
+      "expect": [
+        {
+          "code": "catalog-version-differs",
+          "at": "catalog",
+          "about": "0.1.0"
+        }
+      ]
+    },
+    {
+      "name": "好幾個區塊同時有問題時的順序",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [1, 1]
+          }
+        },
+        {
+          "set": "/edges/e_bite/group",
+          "value": "g_zz"
+        },
+        {
+          "remove": "/parts/part_toecap/code"
+        },
+        {
+          "set": "/groups/g_x",
+          "value": {
+            "name": "空的"
+          }
+        },
+        {
+          "set": "/materials/m_mesh/class",
+          "value": "unobtainium"
+        },
+        {
+          "set": "/brief/category",
+          "value": "flying"
+        },
+        {
+          "set": "/catalog/version",
+          "value": "0.1.0"
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "edge-group-missing",
+          "at": "edges.e_bite",
+          "about": "g_zz"
+        },
+        {
+          "code": "part-code-missing",
+          "at": "parts.part_toecap"
+        },
+        {
+          "code": "group-empty",
+          "at": "groups.g_x"
+        },
+        {
+          "code": "material-class-unknown",
+          "at": "materials.m_mesh",
+          "about": "unobtainium"
+        },
+        {
+          "code": "brief-category-unknown",
+          "at": "brief",
+          "about": "flying"
+        },
+        {
+          "code": "catalog-version-differs",
+          "at": "catalog",
+          "about": "0.1.0"
+        }
+      ]
+    }
+  ]
+}

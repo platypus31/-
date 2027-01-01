@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const legacy = ['--workspace', '@shoemaker/legacy'];
+const exampleShoes = ['minimal', 'toe-cap'].map((name) => `fixtures/shoe/valid/${name}.shoe.json`);
 
 /**
  * @typedef {object} Group
@@ -45,6 +46,8 @@ const GROUPS = {
       ['測試', 'uv', 'run', 'pytest', '-q'],
       ['目錄資料', 'uv', 'run', 'shoemaker', 'catalog', 'check'],
       ['目錄審核清單是最新的', 'uv', 'run', 'shoemaker', 'catalog', 'review', '--check'],
+      ['曲線的標準答案是最新的', 'uv', 'run', 'python', 'fixtures/curves/make_reference.py', '--check'],
+      ['範例設計檔', 'uv', 'run', 'shoemaker', 'shoe', 'check', ...exampleShoes],
     ],
   },
   legacy: {
