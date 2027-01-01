@@ -161,7 +161,7 @@ uv run shoemaker library overview --check                    # 只檢查總覽�
 - `data/lasts/` 的示範鞋楦，各一張鞋楦庫的卡片（`draft`，有內容）。
 - 從舊版（`legacy/data/`）搬過來的素材：元素、公司的做法、流行趨勢。這些**全部只有文字**（`idea`），還沒有形狀。
 
-搬移是用 `tools/once/migrate_legacy_library.py` 做的，只做一次。**之後 `library.json` 才是來源**，要改素材請直接改它。那支程式留著，是為了交代每一筆是怎麼來的。
+搬移是用 `tools/once/migrate_legacy_library.py` 做的，只做一次。**之後 `library.json` 才是來源**，要改素材請直接改它。那支程式留著，是為了交代每一筆是怎麼來的。它現在也跑不起來了：`legacy/data/company.json` 在 2027-01-02 依專案擁有者的決定換成去識別化的通用示範清單，程式裡照原來的筆數與順序寫的對照表對不上，所以一開始就會停下來並說明原因。
 
 搬的時候的原則：
 

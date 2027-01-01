@@ -17,10 +17,14 @@
   現在的起始素材包裡沒有它們。重跑這支程式會把它們放回公開的包，所以不要重跑。
 - ``trends.json``（20 筆）：流行趨勢，依類型放到範本、配色、材料等庫。
 
+**不能再重跑了（2027-01-02）**：``legacy/data/company.json`` 依專案擁有者的決定換成去識別化的
+通用示範清單（筆數、順序、名稱都不同，色號全部拿掉），下面用「第幾筆」寫的對照表對不上新的檔。
+所以這支程式一開始就檢查那個檔的版本，不是當初的版本就停下來。它留著只是為了交代來源。
+
 沒有搬的：本質是品牌識別的條目（標誌、特定的側邊條紋）依素材規則不收，列在 ``EXCLUDED``，
 會寫進素材包的 ``excluded``；``refs.json``（參考鞋款的樣本）是另一種東西，這次不處理。
 
-要重現當初的結果時（平常不需要）::
+當初是這樣執行的（現在會被上面說的版本檢查擋下）::
 
     uv run python tools/once/migrate_legacy_library.py
     npx prettier --write data/library/starter/library.json
@@ -38,6 +42,9 @@ ROOT = Path(__file__).resolve().parents[2]
 LEGACY = ROOT / 'legacy' / 'data'
 LASTS = ROOT / 'data' / 'lasts'
 OUTPUT = ROOT / 'data' / 'library' / 'starter' / 'library.json'
+
+#: 當初搬移時 ``legacy/data/company.json`` 的版本。對照表是照那一版的筆數與順序寫的。
+MIGRATED_COMPANY_VERSION = 'sample-2026-12a'
 CATALOG_VERSION = '0.3.0'
 
 type Entry = dict[str, Any]
@@ -544,6 +551,14 @@ def build() -> Entry:
 
 
 def main() -> int:
+    found = _read(LEGACY / 'company.json').get('ver')
+    if found != MIGRATED_COMPANY_VERSION:
+        sys.stderr.write(
+            f'不能重跑：legacy/data/company.json 現在是「{found}」，'
+            f'這支程式的對照表是照「{MIGRATED_COMPANY_VERSION}」寫的。\n'
+            '那個檔已經換成去識別化的示範清單；要改素材請直接改 data/library/starter/library.json。\n'
+        )
+        return 2
     pack = build()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
