@@ -153,6 +153,21 @@ def test_the_starter_pack_carries_no_colour_codes_or_old_renderer_fields() -> No
         assert word not in text, word
 
 
+def test_the_starter_pack_carries_no_company_material_samples() -> None:
+    """公司的材料樣本放私有的素材包，不在公開的包裡（專案擁有者的決定）。
+
+    舊版的清單每一筆的代號是 company-mat-NN；公開的包裡不能有任何一張卡片認它當來源。
+    """
+    pack: Any = read_pack(starter_pack_dir())
+    claimed = [
+        (item['id'], old)
+        for item in pack['items']
+        for old in item.get('legacy', {}).get('ids', [])
+        if old.startswith('company-mat-')
+    ]
+    assert claimed == []
+
+
 # ── 規則：把好的素材包弄壞
 
 
