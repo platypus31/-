@@ -59,3 +59,4 @@
 | [0015](0015-diagnostics-in-both-languages-pinned-by-shared-cases.md) | 設計檔的診斷在兩種語言各實作一次，用共用的案例釘住 | 採用 |
 | [0016](0016-last-charts-and-shared-coordinates.md) | 楦面地圖與通用座標怎麼算（技術驗證二的結果） | 採用 |
 | [0017](0017-flattening-as-rigid-as-possible.md) | 攤平用「盡量剛性」，誤差照這份報告算（技術驗證三的結果） | 採用 |
+| [0018](0018-blender-as-a-module-headless-cycles-only.md) | Blender 當成 Python 模組用；無畫面只用 Cycles；尺寸不經過 Blender（技術驗證一的結果） | 採用 |
