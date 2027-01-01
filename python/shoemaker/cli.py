@@ -13,6 +13,7 @@ from shoemaker import __version__
 from shoemaker.catalog import CatalogFiles, read_files
 from shoemaker.catalog.check import check, summary
 from shoemaker.catalog.review import build
+from shoemaker.last import binding_problems, fingerprint, package_problems
 from shoemaker.paths import repo_root
 from shoemaker.shared import diagnostic_kinds
 from shoemaker.shoe import normalize, read_json, shoe_shape_problems
@@ -51,8 +52,23 @@ def _catalog_review(files: CatalogFiles, output: Path, *, check_only: bool) -> i
     return 0
 
 
-def _shoe_check(paths: Sequence[Path], files: CatalogFiles) -> int:
-    """檢查設計檔。形狀不對或有「錯誤」等級的診斷就算沒過；只有「警告」不算。"""
+def _last_check(folders: Sequence[Path]) -> int:
+    """檢查鞋楦套件的資料夾：中繼資料的形狀、每個資料檔的指紋、有沒有清單沒列的檔。"""
+    failed = False
+    for folder in folders:
+        problems = package_problems(folder)
+        failed = failed or bool(problems)
+        if problems:
+            print(f'{folder.name}：問題 {len(problems)} 個')
+            for problem in problems:
+                print('  -', problem)
+        else:
+            print(f'{folder.name}：沒有問題，指紋 {fingerprint(folder)}')
+    return 1 if failed else 0
+
+
+def _shoe_check(paths: Sequence[Path], files: CatalogFiles, last: Path | None) -> int:
+    """檢查設計檔。形狀不對、綁定的鞋楦不對、或有「錯誤」等級的診斷就算沒過；只有「警告」不算。"""
     failed = False
     for path in paths:
         document = read_json(path)
@@ -63,7 +79,15 @@ def _shoe_check(paths: Sequence[Path], files: CatalogFiles) -> int:
             for problem in problems:
                 print('  -', problem)
             continue
-        found = diagnose(normalize(document), files)
+        shoe = normalize(document)
+        unbound = binding_problems(shoe, last) if last is not None else []
+        if unbound:
+            failed = True
+            print(f'{path.name}：鞋楦對不上')
+            for problem in unbound:
+                print('  -', problem)
+            continue
+        found = diagnose(shoe, files)
         kinds = diagnostic_kinds()
         counts = {
             severity: sum(kinds[diagnostic.code].severity == severity for diagnostic in found)
@@ -102,15 +126,29 @@ def _parser() -> argparse.ArgumentParser:
     shoe_check = shoe_actions.add_parser('check', help='檢查設計檔的形狀，並列出診斷')
     shoe_check.add_argument('files', type=Path, nargs='+', metavar='檔案', help='要檢查的設計檔')
     shoe_check.add_argument('--catalog', type=Path, default=None, dest='dir', help=folder_help)
+    shoe_check.add_argument(
+        '--last',
+        type=Path,
+        default=None,
+        metavar='DIR',
+        help='鞋楦套件的資料夾。給了就檢查設計檔綁定的是不是這一支（代號與指紋）',
+    )
+
+    last = commands.add_parser('last', help='鞋楦套件')
+    last_actions = last.add_subparsers(dest='action', required=True, metavar='動作')
+    last_check = last_actions.add_parser('check', help='檢查套件的中繼資料與每個資料檔的指紋')
+    last_check.add_argument('folders', type=Path, nargs='+', metavar='資料夾', help='鞋楦套件的資料夾')
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.command == 'last':
+            return _last_check(args.folders)
         files = read_files(args.dir)
         if args.command == 'shoe':
-            return _shoe_check(args.files, files)
+            return _shoe_check(args.files, files, args.last)
         if args.action == 'check':
             return _catalog_check(files)
         output = args.output or repo_root() / 'docs' / 'catalog-review.md'
