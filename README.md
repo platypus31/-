@@ -83,6 +83,7 @@ npm run check      # 跑完所有檢查
 | `spikes/` | 技術驗證的實驗程式，每一項附一頁結果。不是產品程式 |
 | `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描 |
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
+| `AGENTS.md` | 給接手的開發者與 AI 助手的入口：從哪裡讀起、不能踩的線 |
 | `legacy/` | 舊版程式，整個搬進來凍結 |
 
 之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/library/`（素材庫）、`packages/draw/`、`blender/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。

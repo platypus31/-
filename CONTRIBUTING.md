@@ -45,10 +45,12 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 
 1. 從 `main` 開一個分支，名稱說明在做什麼。不要直接推到 `main`。
 2. 改完先跑 `npm run check`。
-3. 發 PR，說明改了什麼、怎麼確認的；畫面有變就附截圖。
+3. 發 PR，說明改了什麼、怎麼確認的；畫面有變就附截圖。PR 的範本在 `.github/pull_request_template.md`。
 4. 另一位開發者看過再合併。CI 的檢查沒過不要合併。
 5. 一個 PR 只做一件事。重構和新功能分開，審查的人才看得出行為有沒有變。
 6. 做了會影響後續很多程式的決定時，在 `docs/adr/` 加一頁決策紀錄（格式見 `docs/adr/README.md`）。
+
+第一次接手（人或 AI 助手都一樣）先看 `AGENTS.md`：從哪裡讀起、哪些線不能踩、審查時看什麼。
 
 ## 程式怎麼放
 
@@ -64,6 +66,7 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 | 指令列：套用操作、產生組合 | `apps/cli/` |
 | 影響尺寸的計算（偏移、攤平、面積、用量）、輸出紙版與報告 | `python/shoemaker/` |
 | 要用到 Blender 才能做的事 | `blender/shoemaker_blender/` |
+| 還不知道行不行、要先試的做法 | `spikes/`（實驗，附一頁結果；正式的程式不引用它） |
 
 ### 依賴方向
 
