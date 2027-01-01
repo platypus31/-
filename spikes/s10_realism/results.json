@@ -1,100 +1,101 @@
 {
   "spike": "十 寫實度",
-  "status": "做完，等專案擁有者判定",
+  "round": 2,
+  "status": "第二輪做完。專案擁有者對第一輪的判定：設計稿的格式與成品作為第一版可以，精彩與完整的程度不夠",
   "design_files": {
     "runner.shoe.json": {
       "errors": 0,
       "warnings": 0,
-      "points": 57,
-      "edges": 69,
-      "parts": 14,
-      "materials": 7,
-      "bytes": 28967
+      "points": 75,
+      "edges": 91,
+      "parts": 17,
+      "materials": 12,
+      "colorways": 2,
+      "bytes": 39894
     },
     "runner-b.shoe.json": {
       "errors": 0,
       "warnings": 0,
-      "points": 63,
-      "edges": 75,
-      "parts": 14,
-      "materials": 7,
-      "bytes": 31337
+      "points": 69,
+      "edges": 85,
+      "parts": 17,
+      "materials": 12,
+      "colorways": 2,
+      "bytes": 37558
     }
+  },
+  "last": {
+    "id": "last_democ",
+    "note": "慢跑鞋型的示範鞋楦（程式產生）：後跟墊高、鞋頭翹度、腳背較高。仍然不是真實鞋楦",
+    "collar_top_mm": 89.8
   },
   "components": {
     "required": 18,
-    "count": 20,
-    "upper_parts_in_the_file": 14,
-    "not_in_the_file": [
-      "鞋帶",
-      "鞋帶孔",
-      "鞋墊",
-      "中底",
-      "大底",
-      "車線"
-    ]
+    "count": 30,
+    "upper_parts_in_the_file": 17,
+    "sandwiched": [
+      "後跟硬襯",
+      "鞋頭硬襯",
+      "針車中底布"
+    ],
+    "by_system": {
+      "鞋面系統": 28.7,
+      "鞋頭系統": 3.4,
+      "後跟系統": 11.0,
+      "中足支撐系統": 3.1,
+      "內部承托系統": 10.3,
+      "中底系統": 106.8,
+      "大底系統": 61.2,
+      "配件": 2.7,
+      "接合與製程": 0.3
+    }
   },
   "geometry": {
-    "objects": 27,
-    "triangles": 117744,
-    "build_seconds": 1.2
+    "objects": 42,
+    "triangles": 224054,
+    "build_seconds": 2.8,
+    "tread_blocks": 291,
+    "estimated_grams": 227.6
   },
-  "hard_coded": {
-    "material_thickness_mm": {
-      "mesh": 1.2,
-      "knit": 1.4,
-      "synthetic-leather": 1.2,
-      "tpu-film": 0.5,
-      "webbing": 1.1,
-      "polyester": 0.6,
-      "reflective": 0.3
-    },
-    "padded_parts": {
-      "TC-001": {
-        "peak_mm": 3.6,
-        "reach_mm": 7.0
-      },
-      "TC-006": {
-        "peak_mm": 3.2,
-        "reach_mm": 7.0
-      }
-    },
-    "stitch_rows_mm_from_edge": {
-      "UP-009": [
-        2.0,
-        4.4
-      ],
-      "UP-011": [
-        2.0,
-        4.4
-      ],
-      "TC-006": [
-        2.2
-      ],
-      "TC-005": [
-        1.4
-      ],
-      "TC-009": [
-        1.6
-      ],
-      "UP-003": [
-        2.2
-      ],
-      "UP-004": [
-        2.2
-      ]
-    }
+  "laces": {
+    "lace_points_over_the_tongue": 5574,
+    "share_above_the_tongue": 0.9044,
+    "lowest_clearance_mm": -1.87,
+    "typical_clearance_mm": 1.53
+  },
+  "settings_beside_the_file": {
+    "file": "runner.extras.json",
+    "sections": [
+      "materials",
+      "colorways",
+      "padding",
+      "stitching",
+      "joining",
+      "eyelets",
+      "lace",
+      "perforations",
+      "prints",
+      "sole",
+      "inner"
+    ],
+    "bytes": 5031
   },
   "material_classes_with_a_look": [
     "eva-foam",
     "hole",
+    "ink",
     "knit",
     "lace",
+    "leather",
     "lining",
     "mesh",
+    "microfiber",
+    "nylon",
     "polyester",
     "reflective",
     "rubber-compound",
+    "stiffener",
+    "strobel",
     "synthetic-leather",
     "thread",
     "tpu",
@@ -106,24 +107,45 @@
     "views": [
       "lateral",
       "medial",
-      "top"
+      "top",
+      "bottom"
     ],
-    "rows": 20,
-    "svg_bytes": 785974,
-    "png_bytes": 623097
+    "rows": 30,
+    "estimated_grams": 227.6,
+    "perforations": 60,
+    "print_dots": 217,
+    "tread_blocks": 291,
+    "svg_bytes": 1201289,
+    "png_bytes": 916079
+  },
+  "sheet_second_colorway": {
+    "file": "sheet-cw.png",
+    "views": [
+      "lateral",
+      "medial",
+      "top",
+      "bottom"
+    ],
+    "rows": 30,
+    "estimated_grams": 234.5,
+    "perforations": 60,
+    "print_dots": 217,
+    "tread_blocks": 291,
+    "svg_bytes": null,
+    "png_bytes": 905443
   },
   "swap": {
     "edges_outside_the_element_unchanged": [
-      61,
-      61
+      77,
+      77
     ],
     "parts_outside_the_element_unchanged": [
-      12,
-      12
+      15,
+      15
     ],
     "points_outside_the_element_unchanged": [
-      49,
-      49
+      61,
+      61
     ],
     "element_parts": {
       "a": [
@@ -136,66 +158,158 @@
       ]
     }
   },
+  "materials_board": {
+    "file": "materials.jpg",
+    "tiles": 20,
+    "bytes": 205784
+  },
+  "teardown": {
+    "file": "teardown.jpg",
+    "record": "teardown.json",
+    "components": 30,
+    "numbered_on_the_picture": 25,
+    "systems": {
+      "鞋面系統": 28.7,
+      "鞋頭系統": 3.4,
+      "後跟系統": 11.0,
+      "中足支撐系統": 3.1,
+      "內部承托系統": 10.3,
+      "中底系統": 106.8,
+      "大底系統": 61.2,
+      "配件": 2.7,
+      "接合與製程": 0.3
+    },
+    "estimated_grams": 227.6,
+    "bytes": 431621
+  },
+  "compare": {
+    "file": "round1-vs-round2.jpg",
+    "bytes": 171088
+  },
+  "blender": {
+    "blend": "runner.blend",
+    "blend_bytes": 5748155,
+    "objects": 42,
+    "collections": {
+      "鞋頭系統": 2,
+      "鞋面系統": 14,
+      "後跟系統": 4,
+      "配件": 6,
+      "接合與製程": 8,
+      "內部承托系統": 2,
+      "中底系統": 2,
+      "大底系統": 3,
+      "中足支撐系統": 1
+    },
+    "glb": "runner.glb",
+    "glb_bytes": 6554220,
+    "seconds": 3.6
+  },
   "renders": {
     "hero": {
       "file": "render-hero.jpg",
-      "objects": 27,
-      "triangles": 117744,
-      "materials": 17,
+      "objects": 39,
+      "triangles": 210810,
+      "materials": 24,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 1.6,
-      "seconds": 69.4,
-      "bytes": 119368
+      "build_seconds": 3.1,
+      "seconds": 74.3,
+      "bytes": 133178
     },
     "apart": {
       "file": "render-exploded.jpg",
-      "objects": 27,
-      "triangles": 117744,
-      "materials": 17,
+      "objects": 42,
+      "triangles": 224054,
+      "materials": 27,
       "samples": 96,
       "size": [
         1500,
-        940
+        1300
       ],
       "denoised": true,
-      "build_seconds": 1.5,
-      "seconds": 73.1,
-      "bytes": 90479
+      "build_seconds": 3.3,
+      "seconds": 108.6,
+      "bytes": 119832
     },
     "top": {
       "file": "render-top.jpg",
-      "objects": 27,
-      "triangles": 117744,
-      "materials": 17,
+      "objects": 39,
+      "triangles": 210810,
+      "materials": 24,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 1.6,
-      "seconds": 82.6,
-      "bytes": 126947
+      "build_seconds": 3.2,
+      "seconds": 77.6,
+      "bytes": 124126
+    },
+    "bottom": {
+      "file": "render-bottom.jpg",
+      "objects": 39,
+      "triangles": 210810,
+      "materials": 24,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 3.1,
+      "seconds": 77.8,
+      "bytes": 102057
+    },
+    "medial": {
+      "file": "render-medial.jpg",
+      "objects": 39,
+      "triangles": 210810,
+      "materials": 24,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 3.3,
+      "seconds": 78.2,
+      "bytes": 128359
     },
     "hero-b": {
       "file": "render-hero-b.jpg",
-      "objects": 27,
-      "triangles": 118736,
-      "materials": 17,
+      "objects": 39,
+      "triangles": 208346,
+      "materials": 24,
       "samples": 96,
       "size": [
         1500,
         940
       ],
       "denoised": true,
-      "build_seconds": 1.6,
-      "seconds": 70.7,
-      "bytes": 121037
+      "build_seconds": 3.1,
+      "seconds": 94.8,
+      "bytes": 129688
+    },
+    "hero-cw": {
+      "file": "render-hero-cw.jpg",
+      "objects": 39,
+      "triangles": 210906,
+      "materials": 25,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 3.1,
+      "seconds": 78.0,
+      "bytes": 121814
     }
   },
   "checks": {
@@ -203,6 +317,11 @@
     "at_least_18_components": true,
     "every_part_has_thickness": true,
     "every_material_class_has_its_own_look": true,
-    "swap_leaves_everything_else_untouched": true
+    "swap_leaves_everything_else_untouched": true,
+    "laces_sit_above_the_tongue": false,
+    "outsole_has_a_tread": true,
+    "side_has_decoration": true,
+    "estimated_weight_is_plausible": true,
+    "blender_file_has_every_piece": true
   }
 }
