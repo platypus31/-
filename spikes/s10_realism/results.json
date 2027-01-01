@@ -1,0 +1,208 @@
+{
+  "spike": "十 寫實度",
+  "status": "做完，等專案擁有者判定",
+  "design_files": {
+    "runner.shoe.json": {
+      "errors": 0,
+      "warnings": 0,
+      "points": 57,
+      "edges": 69,
+      "parts": 14,
+      "materials": 7,
+      "bytes": 28967
+    },
+    "runner-b.shoe.json": {
+      "errors": 0,
+      "warnings": 0,
+      "points": 63,
+      "edges": 75,
+      "parts": 14,
+      "materials": 7,
+      "bytes": 31337
+    }
+  },
+  "components": {
+    "required": 18,
+    "count": 20,
+    "upper_parts_in_the_file": 14,
+    "not_in_the_file": [
+      "鞋帶",
+      "鞋帶孔",
+      "鞋墊",
+      "中底",
+      "大底",
+      "車線"
+    ]
+  },
+  "geometry": {
+    "objects": 27,
+    "triangles": 117744,
+    "build_seconds": 1.2
+  },
+  "hard_coded": {
+    "material_thickness_mm": {
+      "mesh": 1.2,
+      "knit": 1.4,
+      "synthetic-leather": 1.2,
+      "tpu-film": 0.5,
+      "webbing": 1.1,
+      "polyester": 0.6,
+      "reflective": 0.3
+    },
+    "padded_parts": {
+      "TC-001": {
+        "peak_mm": 3.6,
+        "reach_mm": 7.0
+      },
+      "TC-006": {
+        "peak_mm": 3.2,
+        "reach_mm": 7.0
+      }
+    },
+    "stitch_rows_mm_from_edge": {
+      "UP-009": [
+        2.0,
+        4.4
+      ],
+      "UP-011": [
+        2.0,
+        4.4
+      ],
+      "TC-006": [
+        2.2
+      ],
+      "TC-005": [
+        1.4
+      ],
+      "TC-009": [
+        1.6
+      ],
+      "UP-003": [
+        2.2
+      ],
+      "UP-004": [
+        2.2
+      ]
+    }
+  },
+  "material_classes_with_a_look": [
+    "eva-foam",
+    "hole",
+    "knit",
+    "lace",
+    "lining",
+    "mesh",
+    "polyester",
+    "reflective",
+    "rubber-compound",
+    "synthetic-leather",
+    "thread",
+    "tpu",
+    "tpu-film",
+    "webbing"
+  ],
+  "sheet": {
+    "file": "sheet.svg",
+    "views": [
+      "lateral",
+      "medial",
+      "top"
+    ],
+    "rows": 20,
+    "svg_bytes": 785974,
+    "png_bytes": 623097
+  },
+  "swap": {
+    "edges_outside_the_element_unchanged": [
+      61,
+      61
+    ],
+    "parts_outside_the_element_unchanged": [
+      12,
+      12
+    ],
+    "points_outside_the_element_unchanged": [
+      49,
+      49
+    ],
+    "element_parts": {
+      "a": [
+        "part_sidel",
+        "part_sidem"
+      ],
+      "b": [
+        "part_sidel",
+        "part_sidem"
+      ]
+    }
+  },
+  "renders": {
+    "hero": {
+      "file": "render-hero.jpg",
+      "objects": 27,
+      "triangles": 117744,
+      "materials": 17,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 1.6,
+      "seconds": 69.4,
+      "bytes": 119368
+    },
+    "apart": {
+      "file": "render-exploded.jpg",
+      "objects": 27,
+      "triangles": 117744,
+      "materials": 17,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 1.5,
+      "seconds": 73.1,
+      "bytes": 90479
+    },
+    "top": {
+      "file": "render-top.jpg",
+      "objects": 27,
+      "triangles": 117744,
+      "materials": 17,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 1.6,
+      "seconds": 82.6,
+      "bytes": 126947
+    },
+    "hero-b": {
+      "file": "render-hero-b.jpg",
+      "objects": 27,
+      "triangles": 118736,
+      "materials": 17,
+      "samples": 96,
+      "size": [
+        1500,
+        940
+      ],
+      "denoised": true,
+      "build_seconds": 1.6,
+      "seconds": 70.7,
+      "bytes": 121037
+    }
+  },
+  "checks": {
+    "design_files_pass_the_checker": true,
+    "at_least_18_components": true,
+    "every_part_has_thickness": true,
+    "every_material_class_has_its_own_look": true,
+    "swap_leaves_everything_else_untouched": true
+  }
+}

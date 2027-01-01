@@ -12,6 +12,7 @@
 | `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
 | `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
+| `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 做完，等擁有者判定 |
 
 ## 怎麼跑
 
@@ -32,6 +33,13 @@ uv sync --locked --group spikes && npx tsx spikes/s7_side_view/collect.ts
 ```
 
 跑完之後 `spikes/s7_side_view/out/index.html` 是一個可以直接用瀏覽器開的編輯頁。
+
+驗證十要 `blender` 與 `spikes` 兩組，算四張圖約 5 分鐘，不在 CI 裡：
+
+```
+uv sync --locked --group blender --group spikes
+uv run --no-sync python -m spikes.s10_realism.collect
+```
 
 每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
 

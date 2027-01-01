@@ -425,6 +425,10 @@ class ChartLookup:
     def to_3d_many(self, uv: Floats) -> Floats:
         return self._many('uv', self.chart.uv, self.by_uv, uv, self.chart.points)
 
+    def values_many(self, uv: Floats, values: Floats) -> Floats:
+        """地圖上的一批點，內插地圖頂點上的任何一種值（例如法線）。"""
+        return self._many('uv', self.chart.uv, self.by_uv, uv, values)
+
     def to_shared_many(self, uv: Floats) -> Floats:
         return self._many('uv', self.chart.uv, self.by_uv, uv, self.chart.shared)
 
