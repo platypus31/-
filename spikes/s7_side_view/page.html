@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>技術驗證七：在側面圖上編輯與描線</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          'Noto Sans TC',
+          sans-serif;
+        color: #1f2933;
+        background: #f3f1ec;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        padding: 8px 14px;
+        background: #fff;
+        border-bottom: 1px solid #d9d4c8;
+      }
+      header .group {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      button,
+      label.file {
+        font: inherit;
+        padding: 4px 10px;
+        border: 1px solid #b9b3a4;
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+      }
+      body[data-tool='move'] #tool-move,
+      body[data-tool='pen'] #tool-pen {
+        background: #1f2933;
+        color: #fff;
+        border-color: #1f2933;
+      }
+      label.file input {
+        display: none;
+      }
+      #status {
+        padding: 6px 14px;
+        min-height: 1.5em;
+      }
+      #status.warn {
+        color: #a23b00;
+        font-weight: 600;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 0 14px 14px;
+      }
+      figure {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #d9d4c8;
+        border-radius: 6px;
+      }
+      figcaption {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 10px;
+        border-bottom: 1px solid #ece8de;
+      }
+      figcaption strong {
+        margin-right: auto;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        touch-action: none;
+        user-select: none;
+      }
+      .datum path {
+        fill: none;
+        stroke: #2b6cb0;
+        stroke-width: 0.5;
+        stroke-dasharray: 2 1.5;
+      }
+      .edges path {
+        fill: none;
+        stroke: #1f2933;
+        stroke-width: 0.7;
+        stroke-linejoin: round;
+      }
+      .pen {
+        fill: none;
+        stroke: #c2410c;
+        stroke-width: 0.6;
+        stroke-dasharray: 1.5 1;
+        marker-mid: none;
+      }
+      .nodes circle {
+        stroke: #1f2933;
+        stroke-width: 0.35;
+        fill: #fff;
+      }
+      .nodes circle.free {
+        fill: #f59e0b;
+      }
+      body[data-tool='move'] .nodes circle {
+        cursor: grab;
+      }
+      body[data-tool='pen'] svg {
+        cursor: crosshair;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="group">
+        <button id="tool-move">移動節點</button>
+        <button id="tool-pen">鋼筆</button>
+        <button id="pen-finish">完成這條線（Enter）</button>
+      </div>
+      <div class="group">
+        <button id="undo">復原</button>
+        <button id="redo">重做</button>
+      </div>
+      <div class="group">
+        <button id="new-example">範例設計</button>
+        <button id="new-blank">空白</button>
+        <label class="file">開啟<input id="open" type="file" accept=".json" /></label>
+        <button id="save">存檔</button>
+      </div>
+      <span id="counts"></span>
+    </header>
+    <div id="status"></div>
+    <main>
+      <figure>
+        <figcaption>
+          <strong>外側</strong>
+          <label class="file">墊照片<input id="photo-lateral" type="file" accept="image/*" /></label>
+          <button id="demo-photo-lateral">示範照片</button>
+        </figcaption>
+        <svg id="lateral"></svg>
+      </figure>
+      <figure>
+        <figcaption>
+          <strong>內側</strong>
+          <label class="file">墊照片<input id="photo-medial" type="file" accept="image/*" /></label>
+          <button id="demo-photo-medial">示範照片</button>
+        </figcaption>
+        <svg id="medial"></svg>
+      </figure>
+    </main>
+    <script>
+      window.__DATA = /*DATA*/ null;
+    </script>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

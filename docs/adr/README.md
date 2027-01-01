@@ -60,3 +60,4 @@
 | [0016](0016-last-charts-and-shared-coordinates.md) | 楦面地圖與通用座標怎麼算（技術驗證二的結果） | 採用 |
 | [0017](0017-flattening-as-rigid-as-possible.md) | 攤平用「盡量剛性」，誤差照這份報告算（技術驗證三的結果） | 採用 |
 | [0018](0018-blender-as-a-module-headless-cycles-only.md) | Blender 當成 Python 模組用；無畫面只用 Cycles；尺寸不經過 Blender（技術驗證一的結果） | 採用 |
+| [0019](0019-edit-on-views-through-the-chart.md) | 在視圖上編輯：視圖是地圖的另一種畫法，五個視圖都能編輯，畫面照差異更新（技術驗證七的結果） | 採用 |

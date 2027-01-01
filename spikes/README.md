@@ -11,6 +11,7 @@
 | `s1_headless_blender/` | 驗證一：Blender 的 Python 模組在沒有螢幕、沒有顯示卡的機器上能不能算圖、寫 DXF？ | 通過 |
 | `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
+| `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
 
 ## 怎麼跑
 
@@ -23,6 +24,14 @@ uv run --group blender --group spikes python -m spikes.s1_headless_blender.run
 ```
 
 驗證一另外要 `blender` 這一組（Blender 的 Python 模組，384 MiB）。
+
+驗證七有一半在瀏覽器裡跑，要這台機器上另外裝好 Playwright 與 Chromium（專案本身不依賴它們，所以不在 CI 裡）：
+
+```
+uv sync --locked --group spikes && npx tsx spikes/s7_side_view/collect.ts
+```
+
+跑完之後 `spikes/s7_side_view/out/index.html` 是一個可以直接用瀏覽器開的編輯頁。
 
 每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
 

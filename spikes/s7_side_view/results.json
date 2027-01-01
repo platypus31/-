@@ -1,0 +1,2052 @@
+{
+ "spike": "s7_side_view",
+ "last": "data/lasts/demo-a",
+ "design": "spikes/s2_last_charts/example.shoe.json",
+ "passed": true,
+ "verdict": {
+  "drag_200_edges_within_16ms": {
+   "passed": true,
+   "handler_ms": {
+    "count": 150,
+    "median": 0.9,
+    "p95": 1.2,
+    "max": 1.6
+   },
+   "frame_interval_ms": {
+    "count": 299,
+    "median": 16.7,
+    "p95": 18,
+    "max": 18.9
+   },
+   "note": "只重畫被拖到的線。整張重畫的話過不了，數字在 whole_redraw",
+   "whole_redraw": {
+    "handler_ms": {
+     "count": 150,
+     "median": 14.5,
+     "p95": 15.6,
+     "max": 24
+    },
+    "frame_interval_ms": {
+     "count": 411,
+     "median": 16.5,
+     "p95": 32.1,
+     "max": 41
+    }
+   }
+  },
+  "trace_across_the_toe_center_line": {
+   "passed": true,
+   "edges": 8,
+   "off_line_max_mm": 1.24,
+   "reopened_identical": true,
+   "python_check": {
+    "passed": true,
+    "output": "traced.shoe.json：錯誤 0 個、警告 0 個"
+   }
+  },
+  "own_photo_aligns_with_two_clicks": {
+   "passed": true,
+   "status": "照片對好了。照片有透視時，離對位點越遠、越靠近鏡頭的地方會偏幾公釐",
+   "difference_px_max": 0.0000111,
+   "screen_px_per_mm": 2.34
+  },
+  "no_page_errors": {
+   "passed": true
+  }
+ },
+ "measure": {
+  "coverage": {
+   "lateral": {
+    "side_only": {
+     "half_area_mm2": 21748,
+     "reachable_share": 1,
+     "stretch_median": 1.18,
+     "stretch_p90": 5.09,
+     "stretch_p99": 50.5,
+     "share_within": {
+      "x1.5": 0.6571,
+      "x2": 0.7471,
+      "x3": 0.8336,
+      "x5": 0.8981,
+      "x10": 0.9496
+     }
+    },
+    "with_top": {
+     "half_area_mm2": 21748,
+     "reachable_share": 1,
+     "stretch_median": 1.1,
+     "stretch_p90": 1.41,
+     "stretch_p99": 5.57,
+     "share_within": {
+      "x1.5": 0.9232,
+      "x2": 0.9488,
+      "x3": 0.9748,
+      "x5": 0.9867,
+      "x10": 0.9958
+     }
+    },
+    "with_top_front_back": {
+     "half_area_mm2": 21748,
+     "reachable_share": 1,
+     "stretch_median": 1.09,
+     "stretch_p90": 1.32,
+     "stretch_p99": 1.46,
+     "share_within": {
+      "x1.5": 0.9931,
+      "x2": 0.9986,
+      "x3": 1,
+      "x5": 1,
+      "x10": 1
+     }
+    }
+   },
+   "medial": {
+    "side_only": {
+     "half_area_mm2": 20618,
+     "reachable_share": 1,
+     "stretch_median": 1.11,
+     "stretch_p90": 4.12,
+     "stretch_p99": 34.5,
+     "share_within": {
+      "x1.5": 0.713,
+      "x2": 0.7912,
+      "x3": 0.8643,
+      "x5": 0.916,
+      "x10": 0.9582
+     }
+    },
+    "with_top": {
+     "half_area_mm2": 20618,
+     "reachable_share": 1,
+     "stretch_median": 1.09,
+     "stretch_p90": 1.4,
+     "stretch_p99": 6.07,
+     "share_within": {
+      "x1.5": 0.9204,
+      "x2": 0.9469,
+      "x3": 0.9736,
+      "x5": 0.986,
+      "x10": 0.9955
+     }
+    },
+    "with_top_front_back": {
+     "half_area_mm2": 20618,
+     "reachable_share": 1,
+     "stretch_median": 1.08,
+     "stretch_p90": 1.3,
+     "stretch_p99": 1.46,
+     "share_within": {
+      "x1.5": 0.9928,
+      "x2": 0.9985,
+      "x3": 1,
+      "x5": 1,
+      "x10": 1
+     }
+    }
+   }
+  },
+  "near_lines": {
+   "lateral": {
+    "front-center": [
+     {
+      "t": 0.05,
+      "1mm": 31.8,
+      "3mm": 13.7,
+      "6mm": 6.25,
+      "12mm": 3.18
+     },
+     {
+      "t": 0.15,
+      "1mm": 85.6,
+      "3mm": 28.6,
+      "6mm": 12.1,
+      "12mm": 5.47
+     },
+     {
+      "t": 0.25,
+      "1mm": 72.2,
+      "3mm": 24,
+      "6mm": 10.2,
+      "12mm": 5.35
+     },
+     {
+      "t": 0.35,
+      "1mm": 59.2,
+      "3mm": 19.7,
+      "6mm": 11.7,
+      "12mm": 5.23
+     },
+     {
+      "t": 0.5,
+      "1mm": 43.7,
+      "3mm": 14.5,
+      "6mm": 8.61,
+      "12mm": 4.75
+     },
+     {
+      "t": 0.65,
+      "1mm": 26.9,
+      "3mm": 8.96,
+      "6mm": 5.08,
+      "12mm": 2.88
+     },
+     {
+      "t": 0.8,
+      "1mm": 3.41,
+      "3mm": 2.68,
+      "6mm": 2.19,
+      "12mm": 1.65
+     },
+     {
+      "t": 0.95,
+      "1mm": 1.21,
+      "3mm": 1.22,
+      "6mm": 1.19,
+      "12mm": 1.23
+     }
+    ],
+    "back-center": [
+     {
+      "t": 0.05,
+      "1mm": 26.1,
+      "3mm": 8.75,
+      "6mm": 5.28,
+      "12mm": 2.51
+     },
+     {
+      "t": 0.15,
+      "1mm": 25.9,
+      "3mm": 8.66,
+      "6mm": 5.23,
+      "12mm": 2.44
+     },
+     {
+      "t": 0.25,
+      "1mm": 25.5,
+      "3mm": 8.5,
+      "6mm": 5.15,
+      "12mm": 2.4
+     },
+     {
+      "t": 0.35,
+      "1mm": 24.7,
+      "3mm": 8.23,
+      "6mm": 5.02,
+      "12mm": 2.34
+     },
+     {
+      "t": 0.5,
+      "1mm": 23.2,
+      "3mm": 7.75,
+      "6mm": 3.29,
+      "12mm": 1.91
+     },
+     {
+      "t": 0.65,
+      "1mm": 20.5,
+      "3mm": 6.87,
+      "6mm": 3.04,
+      "12mm": 1.63
+     },
+     {
+      "t": 0.8,
+      "1mm": 18,
+      "3mm": 3.81,
+      "6mm": 2.24,
+      "12mm": 1.43
+     },
+     {
+      "t": 0.95,
+      "1mm": 16.7,
+      "3mm": 3.54,
+      "6mm": 2.08,
+      "12mm": 1.29
+     }
+    ],
+    "feather-lateral": [
+     {
+      "t": 0.05,
+      "1mm": 2.81,
+      "3mm": 2.8,
+      "6mm": 2.52,
+      "12mm": 2.61
+     },
+     {
+      "t": 0.15,
+      "1mm": 1.13,
+      "3mm": 1.09,
+      "6mm": 1.09,
+      "12mm": 1.41
+     },
+     {
+      "t": 0.25,
+      "1mm": 1.02,
+      "3mm": 1,
+      "6mm": 1.05,
+      "12mm": 1.2
+     },
+     {
+      "t": 0.35,
+      "1mm": 1.03,
+      "3mm": 1.03,
+      "6mm": 1.03,
+      "12mm": 1.07
+     },
+     {
+      "t": 0.5,
+      "1mm": 1.07,
+      "3mm": 1.06,
+      "6mm": 1.06,
+      "12mm": 1.05
+     },
+     {
+      "t": 0.65,
+      "1mm": 1.01,
+      "3mm": 1,
+      "6mm": 1,
+      "12mm": 1.01
+     },
+     {
+      "t": 0.8,
+      "1mm": 1.01,
+      "3mm": 1.01,
+      "6mm": 1.01,
+      "12mm": 1.01
+     },
+     {
+      "t": 0.95,
+      "1mm": 1.99,
+      "3mm": 1.94,
+      "6mm": 1.71,
+      "12mm": 1.66
+     }
+    ]
+   },
+   "medial": {
+    "front-center": [
+     {
+      "t": 0.05,
+      "1mm": 31.6,
+      "3mm": 13.6,
+      "6mm": 6.56,
+      "12mm": 3.13
+     },
+     {
+      "t": 0.15,
+      "1mm": 80.5,
+      "3mm": 26.9,
+      "6mm": 11.4,
+      "12mm": 5.17
+     },
+     {
+      "t": 0.25,
+      "1mm": 62.5,
+      "3mm": 20.7,
+      "6mm": 8.8,
+      "12mm": 4.67
+     },
+     {
+      "t": 0.35,
+      "1mm": 48,
+      "3mm": 16,
+      "6mm": 9.53,
+      "12mm": 4.26
+     },
+     {
+      "t": 0.5,
+      "1mm": 25.6,
+      "3mm": 8.52,
+      "6mm": 5.08,
+      "12mm": 2.25
+     },
+     {
+      "t": 0.65,
+      "1mm": 13.8,
+      "3mm": 4.38,
+      "6mm": 2.73,
+      "12mm": 1.7
+     },
+     {
+      "t": 0.8,
+      "1mm": 3.05,
+      "3mm": 1.99,
+      "6mm": 1.67,
+      "12mm": 1.36
+     },
+     {
+      "t": 0.95,
+      "1mm": 1.19,
+      "3mm": 1.2,
+      "6mm": 1.17,
+      "12mm": 1.19
+     }
+    ],
+    "back-center": [
+     {
+      "t": 0.05,
+      "1mm": 26.1,
+      "3mm": 8.75,
+      "6mm": 5.28,
+      "12mm": 2.51
+     },
+     {
+      "t": 0.15,
+      "1mm": 25.9,
+      "3mm": 8.66,
+      "6mm": 5.23,
+      "12mm": 2.44
+     },
+     {
+      "t": 0.25,
+      "1mm": 25.5,
+      "3mm": 8.5,
+      "6mm": 5.15,
+      "12mm": 2.4
+     },
+     {
+      "t": 0.35,
+      "1mm": 24.7,
+      "3mm": 8.23,
+      "6mm": 5.02,
+      "12mm": 2.34
+     },
+     {
+      "t": 0.5,
+      "1mm": 23.2,
+      "3mm": 7.75,
+      "6mm": 3.29,
+      "12mm": 1.91
+     },
+     {
+      "t": 0.65,
+      "1mm": 20.5,
+      "3mm": 6.87,
+      "6mm": 3.04,
+      "12mm": 1.63
+     },
+     {
+      "t": 0.8,
+      "1mm": 18,
+      "3mm": 3.81,
+      "6mm": 2.24,
+      "12mm": 1.43
+     },
+     {
+      "t": 0.95,
+      "1mm": 16.7,
+      "3mm": 3.54,
+      "6mm": 2.08,
+      "12mm": 1.29
+     }
+    ],
+    "feather-medial": [
+     {
+      "t": 0.05,
+      "1mm": 2.77,
+      "3mm": 2.7,
+      "6mm": 2.42,
+      "12mm": 2.35
+     },
+     {
+      "t": 0.15,
+      "1mm": 1.08,
+      "3mm": 1.05,
+      "6mm": 1.06,
+      "12mm": 1.36
+     },
+     {
+      "t": 0.25,
+      "1mm": 1.02,
+      "3mm": 1.01,
+      "6mm": 1.05,
+      "12mm": 1.14
+     },
+     {
+      "t": 0.35,
+      "1mm": 1.05,
+      "3mm": 1.03,
+      "6mm": 1.02,
+      "12mm": 1.03
+     },
+     {
+      "t": 0.5,
+      "1mm": 1.06,
+      "3mm": 1.06,
+      "6mm": 1.06,
+      "12mm": 1.06
+     },
+     {
+      "t": 0.65,
+      "1mm": 1,
+      "3mm": 1,
+      "6mm": 1,
+      "12mm": 1.01
+     },
+     {
+      "t": 0.8,
+      "1mm": 1.03,
+      "3mm": 1.02,
+      "6mm": 1.01,
+      "12mm": 1.01
+     },
+     {
+      "t": 0.95,
+      "1mm": 1.99,
+      "3mm": 1.94,
+      "6mm": 1.71,
+      "12mm": 1.66
+     }
+    ]
+   }
+  },
+  "round_trip": {
+   "lateral": {
+    "points": 7890,
+    "worst_mm": 9.1e-11
+   },
+   "medial": {
+    "points": 7890,
+    "worst_mm": 8.89e-11
+   }
+  },
+  "cost": {
+   "edges": 200,
+   "curves": 190,
+   "points": 194,
+   "points_per_curve_median": 33,
+   "edges_at_a_point_max": 3,
+   "hit": {
+    "median_ms": 0.00162,
+    "p95_ms": 0.00394,
+    "max_ms": 0.0471
+   },
+   "move_point_operation": {
+    "median_ms": 0.035,
+    "p95_ms": 0.0633,
+    "max_ms": 0.421
+   },
+   "redraw_one_edge": {
+    "median_ms": 0.0623,
+    "p95_ms": 0.298,
+    "max_ms": 0.644
+   },
+   "redraw_every_edge": {
+    "median_ms": 13.3,
+    "p95_ms": 16.6,
+    "max_ms": 18.8
+   }
+  }
+ },
+ "trace": {
+  "snap_mm": 4,
+  "truth_ends": {
+   "e_capl": [
+    {
+     "on": "feather-lateral",
+     "t": 0.2
+    },
+    {
+     "on": "front-center",
+     "t": 0.24
+    }
+   ],
+   "e_capm": [
+    {
+     "on": "front-center",
+     "t": 0.24
+    },
+    {
+     "on": "feather-medial",
+     "t": 0.16
+    }
+   ]
+  },
+  "photos": {
+   "lateral-ortho": {
+    "view": "lateral",
+    "camera_distance_mm": null,
+    "edges": [
+     "e_capl"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.549,
+       "p90": 1.13,
+       "max": 1.16
+      },
+      "uncovered_mm": {
+       "max": 1.16
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.227,
+       "p90": 0.638,
+       "max": 0.674
+      },
+      "uncovered_mm": {
+       "max": 0.674
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.0887,
+       "p90": 0.338,
+       "max": 0.384
+      },
+      "uncovered_mm": {
+       "max": 0.386
+      }
+     }
+    ]
+   },
+   "lateral-3000": {
+    "view": "lateral",
+    "camera_distance_mm": 3000,
+    "edges": [
+     "e_capl"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1958
+       },
+       {
+        "line": "front-center",
+        "t": 0.2397
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.3,
+       "p90": 1.71,
+       "max": 1.72
+      },
+      "uncovered_mm": {
+       "max": 1.72
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1958
+       },
+       {
+        "line": "front-center",
+        "t": 0.2397
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.01,
+       "p90": 1.36,
+       "max": 1.38
+      },
+      "uncovered_mm": {
+       "max": 1.38
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1958
+       },
+       {
+        "line": "front-center",
+        "t": 0.2397
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.905,
+       "p90": 1.34,
+       "max": 1.37
+      },
+      "uncovered_mm": {
+       "max": 1.37
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.216,
+       "p90": 0.616,
+       "max": 0.651
+      },
+      "uncovered_mm": {
+       "max": 0.652
+      }
+     }
+    ]
+   },
+   "lateral-1500": {
+    "view": "lateral",
+    "camera_distance_mm": 1500,
+    "edges": [
+     "e_capl"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1916
+       },
+       {
+        "line": "front-center",
+        "t": 0.2394
+       }
+      ],
+      "off_line_mm": {
+       "mean": 2.12,
+       "p90": 2.54,
+       "max": 2.75
+      },
+      "uncovered_mm": {
+       "max": 2.74
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1916
+       },
+       {
+        "line": "front-center",
+        "t": 0.2394
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.84,
+       "p90": 2.69,
+       "max": 2.75
+      },
+      "uncovered_mm": {
+       "max": 2.75
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1916
+       },
+       {
+        "line": "front-center",
+        "t": 0.2394
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.75,
+       "p90": 2.69,
+       "max": 2.75
+      },
+      "uncovered_mm": {
+       "max": 2.75
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.199,
+       "p90": 0.592,
+       "max": 0.627
+      },
+      "uncovered_mm": {
+       "max": 0.629
+      }
+     }
+    ]
+   },
+   "lateral-800": {
+    "view": "lateral",
+    "camera_distance_mm": 800,
+    "edges": [
+     "e_capl"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1841
+       },
+       {
+        "line": "front-center",
+        "t": 0.2389
+       }
+      ],
+      "off_line_mm": {
+       "mean": 3.55,
+       "p90": 4.91,
+       "max": 5.23
+      },
+      "uncovered_mm": {
+       "max": 5.21
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1841
+       },
+       {
+        "line": "front-center",
+        "t": 0.2389
+       }
+      ],
+      "off_line_mm": {
+       "mean": 3.27,
+       "p90": 5.06,
+       "max": 5.23
+      },
+      "uncovered_mm": {
+       "max": 5.22
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.1841
+       },
+       {
+        "line": "front-center",
+        "t": 0.2389
+       }
+      ],
+      "off_line_mm": {
+       "mean": 3.19,
+       "p90": 5.06,
+       "max": 5.23
+      },
+      "uncovered_mm": {
+       "max": 5.22
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.179,
+       "p90": 0.545,
+       "max": 0.586
+      },
+      "uncovered_mm": {
+       "max": 0.587
+      }
+     }
+    ]
+   },
+   "medial-ortho": {
+    "view": "medial",
+    "camera_distance_mm": null,
+    "edges": [
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.956,
+       "p90": 1.99,
+       "max": 2.08
+      },
+      "uncovered_mm": {
+       "max": 2.08
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.338,
+       "p90": 1.13,
+       "max": 1.24
+      },
+      "uncovered_mm": {
+       "max": 1.24
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.122,
+       "p90": 0.576,
+       "max": 0.713
+      },
+      "uncovered_mm": {
+       "max": 0.716
+      }
+     }
+    ]
+   },
+   "medial-3000": {
+    "view": "medial",
+    "camera_distance_mm": 3000,
+    "edges": [
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2403
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1563
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.23,
+       "p90": 2.22,
+       "max": 2.28
+      },
+      "uncovered_mm": {
+       "max": 2.28
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2403
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1563
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.819,
+       "p90": 1.27,
+       "max": 1.37
+      },
+      "uncovered_mm": {
+       "max": 1.37
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2403
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1563
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.678,
+       "p90": 1.11,
+       "max": 1.22
+      },
+      "uncovered_mm": {
+       "max": 1.22
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.311,
+       "p90": 1.09,
+       "max": 1.21
+      },
+      "uncovered_mm": {
+       "max": 1.21
+      }
+     }
+    ]
+   },
+   "medial-1500": {
+    "view": "medial",
+    "camera_distance_mm": 1500,
+    "edges": [
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2406
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1526
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.79,
+       "p90": 2.49,
+       "max": 2.55
+      },
+      "uncovered_mm": {
+       "max": 2.55
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2406
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1526
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.4,
+       "p90": 2.18,
+       "max": 2.46
+      },
+      "uncovered_mm": {
+       "max": 2.45
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2406
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1526
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.26,
+       "p90": 2.21,
+       "max": 2.46
+      },
+      "uncovered_mm": {
+       "max": 2.46
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.304,
+       "p90": 1.06,
+       "max": 1.17
+      },
+      "uncovered_mm": {
+       "max": 1.18
+      }
+     }
+    ]
+   },
+   "medial-800": {
+    "view": "medial",
+    "camera_distance_mm": 800,
+    "edges": [
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2411
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1458
+       }
+      ],
+      "off_line_mm": {
+       "mean": 2.79,
+       "p90": 3.71,
+       "max": 4.74
+      },
+      "uncovered_mm": {
+       "max": 4.63
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2411
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1458
+       }
+      ],
+      "off_line_mm": {
+       "mean": 2.41,
+       "p90": 4.16,
+       "max": 4.74
+      },
+      "uncovered_mm": {
+       "max": 4.7
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.2411
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1458
+       }
+      ],
+      "off_line_mm": {
+       "mean": 2.28,
+       "p90": 4.21,
+       "max": 4.74
+      },
+      "uncovered_mm": {
+       "max": 4.74
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.286,
+       "p90": 1,
+       "max": 1.13
+      },
+      "uncovered_mm": {
+       "max": 1.13
+      }
+     }
+    ]
+   },
+   "top-ortho": {
+    "view": "top",
+    "camera_distance_mm": null,
+    "edges": [
+     "e_capl",
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.42,
+       "p90": 0.821,
+       "max": 1.18
+      },
+      "uncovered_mm": {
+       "max": 1.18
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.123,
+       "p90": 0.325,
+       "max": 0.444
+      },
+      "uncovered_mm": {
+       "max": 0.446
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.0404,
+       "p90": 0.141,
+       "max": 0.219
+      },
+      "uncovered_mm": {
+       "max": 0.22
+      }
+     }
+    ]
+   },
+   "top-3000": {
+    "view": "top",
+    "camera_distance_mm": 3000,
+    "edges": [
+     "e_capl",
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2011
+       },
+       {
+        "line": "front-center",
+        "t": 0.2382
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1609
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.604,
+       "p90": 1.18,
+       "max": 1.55
+      },
+      "uncovered_mm": {
+       "max": 1.56
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2011
+       },
+       {
+        "line": "front-center",
+        "t": 0.2382
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1609
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.334,
+       "p90": 0.592,
+       "max": 0.878
+      },
+      "uncovered_mm": {
+       "max": 0.879
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2011
+       },
+       {
+        "line": "front-center",
+        "t": 0.2382
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1609
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.27,
+       "p90": 0.457,
+       "max": 0.579
+      },
+      "uncovered_mm": {
+       "max": 0.582
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.125,
+       "p90": 0.329,
+       "max": 0.432
+      },
+      "uncovered_mm": {
+       "max": 0.436
+      }
+     }
+    ]
+   },
+   "top-1500": {
+    "view": "top",
+    "camera_distance_mm": 1500,
+    "edges": [
+     "e_capl",
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2021
+       },
+       {
+        "line": "front-center",
+        "t": 0.2363
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1618
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.813,
+       "p90": 1.55,
+       "max": 1.93
+      },
+      "uncovered_mm": {
+       "max": 1.93
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2021
+       },
+       {
+        "line": "front-center",
+        "t": 0.2363
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1618
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.578,
+       "p90": 1.02,
+       "max": 1.31
+      },
+      "uncovered_mm": {
+       "max": 1.31
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2021
+       },
+       {
+        "line": "front-center",
+        "t": 0.2363
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1618
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.524,
+       "p90": 0.913,
+       "max": 1.03
+      },
+      "uncovered_mm": {
+       "max": 1.03
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.127,
+       "p90": 0.347,
+       "max": 0.42
+      },
+      "uncovered_mm": {
+       "max": 0.425
+      }
+     }
+    ]
+   },
+   "top-800": {
+    "view": "top",
+    "camera_distance_mm": 800,
+    "edges": [
+     "e_capl",
+     "e_capm"
+    ],
+    "as_is": [
+     {
+      "clicks": 3,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2039
+       },
+       {
+        "line": "front-center",
+        "t": 0.2331
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1634
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.21,
+       "p90": 2.2,
+       "max": 2.62
+      },
+      "uncovered_mm": {
+       "max": 2.62
+      }
+     },
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2039
+       },
+       {
+        "line": "front-center",
+        "t": 0.2331
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1634
+       }
+      ],
+      "off_line_mm": {
+       "mean": 1.03,
+       "p90": 1.81,
+       "max": 2.06
+      },
+      "uncovered_mm": {
+       "max": 2.07
+      }
+     },
+     {
+      "clicks": 9,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2039
+       },
+       {
+        "line": "front-center",
+        "t": 0.2331
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.1634
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.968,
+       "p90": 1.69,
+       "max": 1.83
+      },
+      "uncovered_mm": {
+       "max": 1.83
+      }
+     }
+    ],
+    "perspective_undone": [
+     {
+      "clicks": 5,
+      "missed": 0,
+      "snapped": [
+       {
+        "line": "feather-lateral",
+        "t": 0.2
+       },
+       {
+        "line": "front-center",
+        "t": 0.24
+       },
+       {
+        "line": "feather-medial",
+        "t": 0.16
+       }
+      ],
+      "off_line_mm": {
+       "mean": 0.13,
+       "p90": 0.354,
+       "max": 0.421
+      },
+      "uncovered_mm": {
+       "max": 0.422
+      }
+     }
+    ]
+   }
+  }
+ },
+ "browser": {
+  "page_ready_ms": 255,
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+  "drag": [
+   {
+    "edges": 28,
+    "points": 22,
+    "redraw": "patch",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 0.9,
+     "p95": 1.3,
+     "max": 2.1
+    },
+    "frame_interval_ms": {
+     "count": 299,
+     "median": 16.6,
+     "p95": 18,
+     "max": 18.9
+    },
+    "frames_over_20ms": 0,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   },
+   {
+    "edges": 28,
+    "points": 22,
+    "redraw": "full",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 4.1,
+     "p95": 5,
+     "max": 8.4
+    },
+    "frame_interval_ms": {
+     "count": 299,
+     "median": 16.6,
+     "p95": 21.5,
+     "max": 25.6
+    },
+    "frames_over_20ms": 114,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   },
+   {
+    "edges": 200,
+    "points": 194,
+    "redraw": "patch",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 0.9,
+     "p95": 1.2,
+     "max": 1.6
+    },
+    "frame_interval_ms": {
+     "count": 299,
+     "median": 16.7,
+     "p95": 18,
+     "max": 18.9
+    },
+    "frames_over_20ms": 0,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   },
+   {
+    "edges": 200,
+    "points": 194,
+    "redraw": "full",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 14.5,
+     "p95": 15.6,
+     "max": 24
+    },
+    "frame_interval_ms": {
+     "count": 411,
+     "median": 16.5,
+     "p95": 32.1,
+     "max": 41
+    },
+    "frames_over_20ms": 114,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   },
+   {
+    "edges": 800,
+    "points": 794,
+    "redraw": "patch",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 1.2,
+     "p95": 1.6,
+     "max": 2.9
+    },
+    "frame_interval_ms": {
+     "count": 299,
+     "median": 16.6,
+     "p95": 18.3,
+     "max": 20
+    },
+    "frames_over_20ms": 0,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   },
+   {
+    "edges": 800,
+    "points": 794,
+    "redraw": "full",
+    "lines_at_node": 3,
+    "handler_ms": {
+     "count": 150,
+     "median": 47.8,
+     "p95": 70.9,
+     "max": 98.9
+    },
+    "frame_interval_ms": {
+     "count": 433,
+     "median": 15.5,
+     "p95": 71.5,
+     "max": 116
+    },
+    "frames_over_20ms": 114,
+    "moved": true,
+    "history_steps_added": 1,
+    "undo_restores_content": true
+   }
+  ],
+  "constrained_drag": {
+   "point": "p_capl",
+   "before": {
+    "on": "feather-lateral",
+    "t": 0.2
+   },
+   "after": {
+    "on": "feather-lateral",
+    "t": 0.14774
+   },
+   "stays_on_line": true
+  },
+  "drag_off_surface": {
+   "point": "p_eyel",
+   "after": {
+    "on": "lateral",
+    "at": [
+     176,
+     52
+    ]
+   },
+   "still_on_surface": true
+  },
+  "precision_hint": {
+   "near_center_line": "這個位置：畫面上移 1 mm，楦面上移 4.9 mm。這裡的楦面幾乎側對著你，建議換一個視圖來調",
+   "mid_side": "這個位置：畫面上移 1 mm，楦面上移 1.0 mm",
+   "warns_only_near_the_line": true
+  },
+  "trace": [
+   {
+    "photo": "1500",
+    "clicks_per_side": 3,
+    "status": "加了 4 條邊",
+    "edges": 4,
+    "points": 5,
+    "undo_steps": 4,
+    "snapped_points": [
+     {
+      "on": "feather-lateral",
+      "t": 0.191642
+     },
+     {
+      "on": "front-center",
+      "t": 0.239435
+     },
+     {
+      "on": "feather-medial",
+      "t": 0.152607
+     }
+    ],
+    "off_line_mm": {
+     "mean": 1.99,
+     "p90": 2.61,
+     "max": 2.75
+    },
+    "uncovered_mm": 2.74
+   },
+   {
+    "photo": "1500",
+    "clicks_per_side": 5,
+    "status": "加了 8 條邊",
+    "edges": 8,
+    "points": 9,
+    "undo_steps": 8,
+    "snapped_points": [
+     {
+      "on": "feather-lateral",
+      "t": 0.191642
+     },
+     {
+      "on": "front-center",
+      "t": 0.239435
+     },
+     {
+      "on": "feather-medial",
+      "t": 0.152607
+     }
+    ],
+    "off_line_mm": {
+     "mean": 1.64,
+     "p90": 2.51,
+     "max": 2.75
+    },
+    "uncovered_mm": 2.75
+   },
+   {
+    "photo": "ortho",
+    "clicks_per_side": 3,
+    "status": "加了 4 條邊",
+    "edges": 4,
+    "points": 5,
+    "undo_steps": 4,
+    "snapped_points": [
+     {
+      "on": "feather-lateral",
+      "t": 0.2
+     },
+     {
+      "on": "front-center",
+      "t": 0.24
+     },
+     {
+      "on": "feather-medial",
+      "t": 0.16
+     }
+    ],
+    "off_line_mm": {
+     "mean": 0.747,
+     "p90": 1.81,
+     "max": 2.08
+    },
+    "uncovered_mm": 2.08
+   },
+   {
+    "photo": "ortho",
+    "clicks_per_side": 5,
+    "status": "加了 8 條邊",
+    "edges": 8,
+    "points": 9,
+    "undo_steps": 8,
+    "snapped_points": [
+     {
+      "on": "feather-lateral",
+      "t": 0.2
+     },
+     {
+      "on": "front-center",
+      "t": 0.24
+     },
+     {
+      "on": "feather-medial",
+      "t": 0.16
+     }
+    ],
+    "off_line_mm": {
+     "mean": 0.281,
+     "p90": 0.814,
+     "max": 1.24
+    },
+    "uncovered_mm": 1.24
+   }
+  ],
+  "save_and_reopen": {
+   "bytes": 2027,
+   "identical_after_reopen": true,
+   "off_line_after_reopen_mm": 1.24
+  },
+  "own_photo": {
+   "status": "照片對好了。照片有透視時，離對位點越遠、越靠近鏡頭的地方會偏幾公釐",
+   "difference_px_max": 0.0000111,
+   "screen_px_per_mm": 2.34
+  },
+  "pen_undo": {
+   "made": {
+    "points": 3,
+    "edges": 2,
+    "revision": 2,
+    "undoable": 2
+   },
+   "after_two_undos": {
+    "points": 0,
+    "edges": 0,
+    "revision": 4,
+    "undoable": 0
+   }
+  },
+  "page_errors": []
+ }
+}
