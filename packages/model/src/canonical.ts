@@ -39,8 +39,12 @@ function vector(value: readonly [number, number]): [number, number] {
   return [roundCoordinate(value[0]), roundCoordinate(value[1])];
 }
 
-/** 把有值的欄位依序放進一個新物件；沒有值（undefined）的略過。 */
-function fields<T extends object>(entries: { [K in keyof T]: T[K] | undefined }): T {
+/**
+ * 把有值的欄位依序放進一個新物件；沒有值（undefined）的略過。
+ * 型別上每一個欄位都要列出來（`-?`），連可以省略的也是：格式多一個欄位而這裡忘了加，編譯就不會過，
+ * 不會等到存檔時才發現那個欄位被悄悄丟掉。
+ */
+function fields<T extends object>(entries: { [K in keyof T]-?: T[K] | undefined }): T {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(entries)) {
     if (value !== undefined) out[key] = value;

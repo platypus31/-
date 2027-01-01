@@ -8,7 +8,6 @@ TypeScript 端有同一套規則（``packages/model/src/diagnostics.ts``）。�
 這裡的函式都假設文件的形狀已經檢查過（``shoemaker.shoe.shoe_shape_problems``）。
 """
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -40,7 +39,10 @@ def _coincide(a: Point, b: Point) -> bool:
         return False
     shared = constants()
     if _is_chart_point(a) and _is_chart_point(b):
-        return bool(math.dist(a['at'], b['at']) <= shared.point_coincidence)
+        # 比距離的平方，只用減法、乘法、加法，和 TypeScript 端逐位元相同（原因見那一邊的 coincide）
+        dx = a['at'][0] - b['at'][0]
+        dy = a['at'][1] - b['at'][1]
+        return bool(dx * dx + dy * dy <= shared.point_coincidence * shared.point_coincidence)
     if not _is_chart_point(a) and not _is_chart_point(b):
         return bool(abs(a['t'] - b['t']) <= shared.ratio_coincidence)
     return False

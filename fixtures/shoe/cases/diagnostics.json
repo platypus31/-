@@ -134,6 +134,49 @@
       ]
     },
     {
+      "name": "斜向剛好相距 0.01 公釐（橫 0.006、直 0.008），算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120.006, 22.508]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_q1"
+        }
+      ]
+    },
+    {
+      "name": "橫直各差 0.008 公釐，直線距離是 0.0113，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "lateral",
+            "at": [120.008, 22.508]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
       "name": "同樣的座標在不同的地圖上，不算同一個位置",
       "base": "toe-cap",
       "edit": [

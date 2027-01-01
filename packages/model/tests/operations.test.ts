@@ -547,6 +547,15 @@ describe('操作的形狀', () => {
     ['顏色的格式不對', { op: 'assign', colorway: 'cw_a', part: 'part_toecap', color: 'red' }],
   ])('拒絕：%s', (_name, input) => {
     expect(() => parseOperation(input)).toThrow(FormatError);
+    // 沒有先檢查就直接套用也過不了：操作層自己會再檢查一次，文件不會被形狀不對的操作改到
+    const text = serializeShoe(shoe);
+    expect(() => apply(shoe, input as unknown as Operation)).toThrow(FormatError);
+    expect(serializeShoe(shoe)).toBe(text);
+  });
+
+  test('座標不是數字的操作，就算繞過型別也套用不了', () => {
+    const broken = { op: 'move-point', id: 'p_q1', to: { on: 'lateral', at: [Number.NaN, 0] } };
+    expect(() => apply(shoe, broken as unknown as Operation)).toThrow(FormatError);
   });
 
   test('每一種拒絕的原因都有說明', () => {

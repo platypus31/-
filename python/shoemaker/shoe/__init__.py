@@ -18,9 +18,23 @@ SHOE_FORMAT = 'shoemaker.shoe'
 
 
 def read_json(path: Path) -> object:
-    """讀進一個 JSON 檔，還沒有檢查形狀。不是合法的 JSON 時說明是哪個檔的哪一行。"""
+    """讀進一個 JSON 檔，還沒有檢查形狀。不是合法的 JSON 時說明是哪個檔的哪一行。
+
+    Python 內建的讀法會收下 ``NaN``、``Infinity`` 與大到變成無限大的數字（``1e999``），
+    這些都不是 JSON，TypeScript 端也不收。這裡一樣擋下來，不然一個「不是數字」的座標會一路算到紙版上。
+    """
+
+    def not_json(word: str) -> float:
+        raise ValueError(f'{path.name} 不是合法的 JSON（裡面有 {word}；數字不能是 NaN 或無限大）')
+
+    def finite(text: str) -> float:
+        value = float(text)
+        if not math.isfinite(value):
+            raise ValueError(f'{path.name} 不是合法的 JSON（數字 {text} 大到存不下來）')
+        return value
+
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        return json.loads(path.read_text(encoding='utf-8'), parse_constant=not_json, parse_float=finite)
     except json.JSONDecodeError as error:
         raise ValueError(f'{path.name} 不是合法的 JSON（第 {error.lineno} 行：{error.msg}）') from error
 

@@ -172,7 +172,7 @@ def test_operation_shape_picks_the_branch_by_op() -> None:
 
 def test_diagnostic_case_names_are_unique() -> None:
     names = [case['name'] for case in DIAGNOSTIC_CASES]
-    assert len(set(names)) == len(names) == 51
+    assert len(set(names)) == len(names) == 53
 
 
 @pytest.mark.parametrize('case', DIAGNOSTIC_CASES, ids=[case['name'] for case in DIAGNOSTIC_CASES])
@@ -354,3 +354,18 @@ def test_read_json_names_the_file_and_line(tmp_path: Path) -> None:
     bad.write_text('{\n  "a": 1\n  "b": 2\n}', encoding='utf-8')
     with pytest.raises(ValueError, match=r'bad\.json 不是合法的 JSON（第 3 行'):
         read_json(bad)
+
+
+@pytest.mark.parametrize('number', ['NaN', 'Infinity', '-Infinity', '1e999', '-1e999'])
+def test_read_json_rejects_numbers_that_are_not_json(tmp_path: Path, number: str) -> None:
+    """Python 內建的讀法會收下這些，TypeScript 端不收。兩邊要一樣，不然「不是數字」的座標會混進來。"""
+    bad = tmp_path / 'bad.json'
+    bad.write_text(f'{{"points": {{"p_a": {{"on": "lateral", "at": [{number}, 0]}}}}}}', encoding='utf-8')
+    with pytest.raises(ValueError, match=r'bad\.json 不是合法的 JSON'):
+        read_json(bad)
+
+
+def test_read_json_still_reads_ordinary_numbers(tmp_path: Path) -> None:
+    good = tmp_path / 'good.json'
+    good.write_text('{"a": [1, -2.5, 1e3, 0.001, 12345678901234567890]}', encoding='utf-8')
+    assert read_json(good) == {'a': [1, -2.5, 1000.0, 0.001, 12345678901234567890]}

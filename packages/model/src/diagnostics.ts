@@ -10,7 +10,7 @@
  * 改這裡的規則時兩邊要一起改，並補上案例。
  */
 import type { Catalog } from '@shoemaker/catalog';
-import { POINT_COINCIDENCE, distance } from '@shoemaker/geom';
+import { POINT_COINCIDENCE } from '@shoemaker/geom';
 import { RATIO_COINCIDENCE } from './constants';
 import {
   isChartPoint,
@@ -75,7 +75,14 @@ export interface DiagnoseContext {
 
 function coincide(a: Point, b: Point): boolean {
   if (a.on !== b.on) return false;
-  if (isChartPoint(a) && isChartPoint(b)) return distance(a.at, b.at) <= POINT_COINCIDENCE;
+  if (isChartPoint(a) && isChartPoint(b)) {
+    // 比距離的平方，只用減法、乘法、加法：這三種運算在兩種語言的結果逐位元相同。
+    // 開根號的函式（這裡的 Math.hypot、Python 的 math.dist）各有各的算法，剛好在門檻上時可能差一個最小單位，
+    // 兩邊就會一邊說重複、一邊說沒有。
+    const dx = a.at[0] - b.at[0];
+    const dy = a.at[1] - b.at[1];
+    return dx * dx + dy * dy <= POINT_COINCIDENCE * POINT_COINCIDENCE;
+  }
   if (!isChartPoint(a) && !isChartPoint(b)) return Math.abs(a.t - b.t) <= RATIO_COINCIDENCE;
   return false;
 }

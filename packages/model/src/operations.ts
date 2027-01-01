@@ -335,8 +335,11 @@ function plan(shoe: Shoe, operation: Operation, context: OperationContext): Patc
  * 做不到就回傳被拒絕的原因，文件不變。
  */
 export function apply(shoe: Shoe, operation: Operation, context: OperationContext = {}): Outcome {
+  // 操作層是設計檔唯一的寫入口，所以每一筆操作進來都再照格式檢查一次，就算呼叫的程式說它檢查過了。
+  // 形狀不對是程式的錯（丟出 `FormatError`），不是使用者改一改就能通過的「被拒絕」。
+  const checked = parseOperation(operation);
   try {
-    const patch = plan(shoe, operation, context);
+    const patch = plan(shoe, checked, context);
     return { ok: true, shoe: applyPatch(shoe, patch), patch };
   } catch (error) {
     if (error instanceof Rejected) return { ok: false, rejections: error.rejections };
