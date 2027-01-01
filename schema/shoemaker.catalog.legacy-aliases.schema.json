@@ -63,11 +63,62 @@
         ],
         "additionalProperties": false
       }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "legacy": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "errorMessage": "舊代號是小寫英數"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "errorMessage": "代號要用小寫英數與連字號"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "close",
+              "none"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "legacy",
+          "zh",
+          "category",
+          "match"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "format",
-    "aliases"
+    "aliases",
+    "categories"
   ],
   "additionalProperties": false
 }

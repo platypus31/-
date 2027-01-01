@@ -13,7 +13,7 @@ def test_catalog_check_passes_on_builtin_catalog(capsys: pytest.CaptureFixture[s
     assert main(['catalog', 'check']) == 0
     assert (
         capsys.readouterr().out
-        == '目錄 0.1.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個，問題 0 個\n'
+        == '目錄 0.2.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種，問題 0 個\n'
     )
 
 

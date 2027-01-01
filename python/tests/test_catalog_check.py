@@ -26,6 +26,22 @@ def material(data: Data, class_id: str) -> Data:
     return found
 
 
+def category(data: Data, category_id: str) -> Data:
+    found: Data = next(c for c in data['categories'] if c['id'] == category_id)
+    return found
+
+
+def term(data: Data, category_id: str, field: str, name: str) -> Data:
+    """某種鞋款的一個零件用語（field 是 components）或材料用語（field 是 materials）。"""
+    found: Data = next(t for t in category(data, category_id)[field] if t['term'] == name)
+    return found
+
+
+def shoe_test(data: Data, test_id: str) -> Data:
+    found: Data = next(t for t in data['tests'] if t['id'] == test_id)
+    return found
+
+
 def retire(data: Data, code: str, replaced_by: str | None = None) -> None:
     component(data, code).update(deprecated=True, replacedBy=replaced_by)
 
@@ -36,6 +52,7 @@ def retire_pair(data: Data) -> None:
 
 
 C, M, L, G = 'components.json', 'material-classes.json', 'legacy-aliases.json', 'catalog.json'
+K = 'categories.json'
 
 # （說明, 檔案, 怎麼弄壞, 問題清單裡應該出現的字）。一個案例一行，當成表格看。
 # fmt: off
@@ -128,6 +145,99 @@ CASES: list[tuple[str, str, Mutation, str]] = [
     ('詞彙有清單以外的值', G, lambda d: d['vocab']['role'][0].update(id='widget'), 'vocab.role.0.id：值 "widget" 不在允許的值裡'),
     ('詞彙重複', G, lambda d: d['vocab']['role'].append(dict(d['vocab']['role'][0])), 'vocab.role 的 part 重複'),
     ('最外層不認得的欄位', G, lambda d: d.update(extra=1), 'catalog.json （檔案開頭）：不認得的欄位 extra'),
+    # ── 鞋款分類：三張小表
+    ('類型重複', K, lambda d: d['kinds'].append(dict(d['kinds'][0])), 'kinds 的 application 重複'),
+    ('類型有清單以外的值', K, lambda d: d['kinds'][0].update(id='sport'), 'kinds.0.id：值 "sport" 不在允許的值裡'),
+    ('類型少一個值', K, lambda d: d['kinds'].pop(), "類型 'fashion' 不在 kinds 裡"),
+    ('面向重複', K, lambda d: d['dimensions'].append(dict(d['dimensions'][0])), 'dimensions 的 cushioning 重複'),
+    ('面向少一個值', K, lambda d: d['dimensions'].pop(), '面向 protection 不在 dimensions 裡'),
+    ('程度少一個值', K, lambda d: d['levels'].pop(0), "程度 'primary' 不在 levels 裡"),
+    # ── 鞋款分類：分組與鞋款
+    ('分組代號重複', K, lambda d: d['groups'][1].update(id='everyday'), '鞋款分組的代號重複：everyday'),
+    ('分組的章重複', K, lambda d: d['groups'][1].update(chapter='3'), '鞋款分組的章重複：3'),
+    ('分組的章不是數字', K, lambda d: d['groups'][0].update(chapter='三'), 'groups.0.chapter：章要寫成數字'),
+    ('刪掉一種鞋款', K, lambda d: d['categories'].remove(category(d, 'recovery')), '鞋款分組 running：應有 4 筆，現在 3 筆'),
+    ('多一個沒有鞋款的分組', K, lambda d: d['groups'].append({'id': 'space', 'zh': '太空鞋', 'chapter': '99'}), '鞋款分組 space：不在預期的清單裡'),
+    ('鞋款代號重複', K, lambda d: category(d, 'racing').update(id='road-running'), '鞋款的代號重複：road-running'),
+    ('鞋款代號格式錯', K, lambda d: category(d, 'racing').update(id='Racing Shoes'), '.id：代號要用小寫英數與連字號'),
+    ('鞋款中文名稱重複', K, lambda d: category(d, 'racing').update(zh='公路慢跑鞋'), '鞋款的中文名稱重複：公路慢跑鞋'),
+    ('鞋款英文名稱重複', K, lambda d: category(d, 'racing').update(en='Road Running'), '鞋款的英文名稱重複：Road Running'),
+    ('鞋款章節重複', K, lambda d: category(d, 'racing').update(section='4.1'), '鞋款的章節重複：4.1'),
+    ('鞋款章節格式錯', K, lambda d: category(d, 'racing').update(section='第四章'), '.section：章節要寫成 11.1 的形式'),
+    ('鞋款順序亂掉', K, lambda d: d['categories'].reverse(), '鞋款請依章節順序排列'),
+    ('鞋款的分組不存在', K, lambda d: category(d, 'racing').update(group='speed'), '分組 speed 不存在'),
+    ('鞋款的章節不在分組那一章', K, lambda d: category(d, 'racing').update(group='court'), '章節 4.2 不在分組 court 的第 6 章'),
+    ('鞋款的類型不合法', K, lambda d: category(d, 'racing').update(kind='sport'), '.kind：值 "sport" 不在允許的值裡（application、fashion）'),
+    ('鞋款缺注意事項', K, lambda d: category(d, 'racing').pop('cautions'), '缺欄位 cautions'),
+    ('鞋款的需求空白', K, lambda d: category(d, 'racing').update(needs=' '), '.needs：不能是空白'),
+    ('鞋款 safety 寫 false', K, lambda d: category(d, 'safety').update(safety=False), 'safety：應為 true，現在是 false'),
+    # ── 鞋款分類：零件用語
+    ('零件用語不在原文裡', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(term='Heel Cup'), '零件用語「Heel Cup」不在 componentsText 裡'),
+    ('零件用語重複', K, lambda d: category(d, 'road-running')['components'].append(dict(term(d, 'road-running', 'components', 'Heel Counter'))), '零件用語重複 Heel Counter'),
+    ('零件用語對到不存在的編號', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(codes=['UR-099']), '對到不存在的編號 UR-099'),
+    ('零件用語對到的編號格式錯', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(codes=['heel']), 'codes.0：編號要寫成 UP-001 的形式'),
+    ('零件用語的編號重複', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(codes=['UR-003', 'UR-003']), '的編號重複 UR-003'),
+    ('相符卻沒有編號', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(codes=[]), 'match 是 none 或 descriptive 時不寫編號'),
+    ('找不到卻有編號', K, lambda d: term(d, 'trail-running', 'components', 'Rock Plate').update(codes=['MD-011']), 'match 是 none 或 descriptive 時不寫編號'),
+    ('找不到卻沒說明', K, lambda d: term(d, 'trail-running', 'components', 'Rock Plate').pop('note'), '找不到對應時請用 note 說明它是什麼'),
+    ('相符程度不在清單裡', K, lambda d: term(d, 'road-running', 'components', 'Heel Counter').update(match='maybe'), 'match：值 "maybe" 不在允許的值裡（exact、close、none、descriptive）'),
+    ('沒有原文卻有零件用語', K, lambda d: category(d, 'road-running').pop('componentsText'), '有零件用語卻沒有 componentsText'),
+    # ── 鞋款分類：材料用語
+    ('材料用語不在原文裡', K, lambda d: term(d, 'road-running', 'materials', 'EVA').update(term='ETPU'), '材料用語「ETPU」不在 materialsText 裡'),
+    ('材料用語重複', K, lambda d: category(d, 'road-running')['materials'].append(dict(term(d, 'road-running', 'materials', 'EVA'))), '材料用語重複 EVA'),
+    ('材料用語對到不存在的類別', K, lambda d: term(d, 'road-running', 'materials', 'EVA').update(classes=['unobtainium']), '對到的材料類別 unobtainium 不在'),
+    ('材料用語的類別重複', K, lambda d: term(d, 'road-running', 'materials', 'EVA').update(classes=['eva-foam', 'eva-foam']), '的材料類別重複 eva-foam'),
+    ('拿掉有鞋款在用的材料類別', M, lambda d: d['classes'].remove(material(d, 'peba-foam')), '對到的材料類別 peba-foam 不在'),
+    ('鞋款用到的零件停用了', C, lambda d: retire(d, 'MD-010'), '對到已停用的編號 MD-010'),
+    # ── 鞋款分類：差異矩陣
+    ('矩陣少一列', K, lambda d: d['profiles'].pop(), '差異矩陣應有 23 列，現在 22 列'),
+    ('矩陣的列重複', K, lambda d: d['profiles'][1].update(label='休閒鞋'), '差異矩陣的列重複：休閒鞋'),
+    ('矩陣的鞋款不存在', K, lambda d: d['profiles'][0].update(categories=['flying']), '差異矩陣「休閒鞋」：鞋款 flying 不存在'),
+    ('鞋款出現在兩列', K, lambda d: d['profiles'][1].update(categories=['casual']), '鞋款 casual 出現在不只一列'),
+    ('矩陣的列沒有鞋款', K, lambda d: d['profiles'][0].update(categories=[]), 'categories：至少要有 1 項，現在 0 項'),
+    ('矩陣少一個面向', K, lambda d: d['profiles'][0]['levels'].pop('weather'), 'profiles.0.levels：缺欄位 weather'),
+    ('矩陣多一個面向', K, lambda d: d['profiles'][0]['levels'].update(style='primary'), 'profiles.0.levels：不認得的欄位 style'),
+    ('矩陣的程度不合法', K, lambda d: d['profiles'][0]['levels'].update(weather='high'), 'levels.weather：值 "high" 不在允許的值裡'),
+    # ── 鞋款分類：材料速查
+    ('材料速查少一列', K, lambda d: d['materialNotes'].pop(), '材料速查應有 14 列，現在 13 列'),
+    ('材料速查重複', K, lambda d: d['materialNotes'][1].update(term='EVA'), '材料速查的材料重複：EVA'),
+    ('材料速查的類別不存在', K, lambda d: d['materialNotes'][0].update(classes=['unobtainium']), '材料速查「EVA」：材料類別 unobtainium 不在'),
+    ('材料速查的類別重複', K, lambda d: d['materialNotes'][0].update(classes=['eva-foam', 'eva-foam']), '材料速查「EVA」：材料類別重複 eva-foam'),
+    # ── 鞋款分類：測試項目
+    ('測試項目少一個', K, lambda d: d['tests'].pop(), '測試項目應有 14 個，現在 13 個'),
+    ('測試項目代號重複', K, lambda d: d['tests'][1].update(id='outsole-abrasion'), '測試項目的代號重複：outsole-abrasion'),
+    ('測試項目名稱重複', K, lambda d: d['tests'][1].update(zh='大底耐磨'), '測試項目的名稱重複：大底耐磨'),
+    ('點名卻沒有列任何對象', K, lambda d: shoe_test(d, 'cold-flex').update(groups=[]), 'scope 是 listed 時至少要列一個分組或鞋款'),
+    ('全部適用卻又列了分組', K, lambda d: shoe_test(d, 'outsole-abrasion').update(groups=['work']), 'scope 是 all 時不列分組與鞋款'),
+    ('依條件判斷卻又列了鞋款', K, lambda d: shoe_test(d, 'bond-peel').update(categories=['casual']), 'scope 是 conditional 時不列分組與鞋款'),
+    ('測試的分組不存在', K, lambda d: shoe_test(d, 'cold-flex').update(groups=['arctic']), '分組 arctic 不存在'),
+    ('測試的鞋款不存在', K, lambda d: shoe_test(d, 'electrical-resistance').update(categories=['flying']), '鞋款 flying 不存在'),
+    ('測試的分組重複', K, lambda d: shoe_test(d, 'cold-flex').update(groups=['outdoor', 'outdoor']), '分組重複 outdoor'),
+    ('測試的鞋款重複', K, lambda d: shoe_test(d, 'electrical-resistance').update(categories=['esd', 'esd']), '鞋款重複 esd'),
+    ('鞋款已經在列出的分組裡', K, lambda d: shoe_test(d, 'cold-flex').update(categories=['snow-boot']), '鞋款 snow-boot 已經包含在分組 outdoor 裡'),
+    ('測試範圍不合法', K, lambda d: shoe_test(d, 'cold-flex').update(scope='some'), 'scope：值 "some" 不在允許的值裡（all、listed、conditional）'),
+    # ── 鞋款分類：檢查清單
+    ('檢查清單少一項', K, lambda d: d['checklist'][0]['items'].pop(), '檢查清單 definition：應有 4 筆，現在 3 筆'),
+    ('檢查清單少一組', K, lambda d: d['checklist'].pop(), '檢查清單 testing：應有 5 筆，現在 0 筆'),
+    ('檢查清單多一組', K, lambda d: d['checklist'].append({'id': 'launch', 'zh': '上市', 'items': [{'id': 'price', 'zh': '定價'}]}), '檢查清單 launch：不在預期的清單裡'),
+    ('檢查清單分組重複', K, lambda d: d['checklist'][1].update(id='definition'), '檢查清單的分組重複：definition'),
+    ('檢查清單項目代號重複', K, lambda d: d['checklist'][1]['items'][0].update(id='scenario-user'), '檢查清單的項目代號重複：scenario-user'),
+    ('檢查清單的分組沒有項目', K, lambda d: d['checklist'][0].update(items=[]), 'items：至少要有 1 項，現在 0 項'),
+    # ── 鞋款分類：產品群
+    ('產品群少一個', K, lambda d: d['productGroups'].pop(5), '產品群應有 12 個，現在 11 個'),
+    ('產品群代號重複', K, lambda d: d['productGroups'][1].update(id='lifestyle'), '產品群的代號重複：lifestyle'),
+    ('產品群成員不在原文裡', K, lambda d: d['productGroups'][0]['members'][0].update(term='涼鞋'), '成員「涼鞋」不在 membersText 裡'),
+    ('產品群成員重複', K, lambda d: d['productGroups'][0]['members'].append(dict(d['productGroups'][0]['members'][0])), '產品群 lifestyle：成員重複 休閒鞋'),
+    ('產品群成員對到不存在的鞋款', K, lambda d: d['productGroups'][0]['members'][0].update(categories=['flying']), '對到不存在的鞋款 flying'),
+    ('鞋款同時在兩個產品群', K, lambda d: d['productGroups'][1]['members'][0].update(categories=['casual']), '鞋款 casual 同時在產品群 lifestyle 與 walking 裡'),
+    # ── 舊版的七個類別
+    ('舊類別少一個', L, lambda d: d['categories'].pop(), '舊類別應有 7 個，現在 6 個'),
+    ('舊類別重複', L, lambda d: d['categories'][1].update(legacy='run'), '舊類別重複：run'),
+    ('舊類別對到不存在的鞋款', L, lambda d: d['categories'][0].update(category='jogging'), '舊類別 run：對到不存在的鞋款 jogging'),
+    ('舊類別沒有對應卻有代號', L, lambda d: d['categories'][0].update(match='none'), 'match 是 none 時 category 要是 null'),
+    ('舊類別有對應卻沒有代號', L, lambda d: d['categories'][0].update(category=None), 'match 是 none 時 category 要是 null'),
+    ('舊類別沒有對應卻沒說明', L, lambda d: d['categories'][6].pop('note'), '沒有對應的鞋款時請用 note 說明'),
+    ('刪掉有舊類別對到的鞋款', K, lambda d: d['categories'].remove(category(d, 'casual')), '舊類別 retro：對到不存在的鞋款 casual'),
 ]
 # fmt: on
 
@@ -137,7 +247,10 @@ def test_builtin_catalog_has_no_problems(builtin_catalog: CatalogFiles) -> None:
 
 
 def test_summary_reports_counts(builtin_catalog: CatalogFiles) -> None:
-    assert summary(builtin_catalog) == '目錄 0.1.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個'
+    assert (
+        summary(builtin_catalog)
+        == '目錄 0.2.0（draft）：零件 110 筆、材料類別 53 個、舊代號 49 個、鞋款 36 種'
+    )
 
 
 def test_case_titles_are_unique() -> None:

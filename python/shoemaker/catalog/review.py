@@ -10,6 +10,7 @@ from shoemaker.catalog import CatalogFiles
 
 MATCH = {'exact': '相同', 'close': '相近', 'none': '沒有對應'}
 STATUS = {'draft': '草稿', 'released': '已發布'}
+SCOPE = {'all': '所有鞋款', 'conditional': '依條件判斷'}
 DASH = '—'
 
 type Entry = Mapping[str, Any]
@@ -19,6 +20,237 @@ def _table(header: Sequence[str], rows: Iterable[Sequence[object]]) -> list[str]
     lines = ['| ' + ' | '.join(header) + ' |', '|' + '|'.join(['---'] * len(header)) + '|']
     lines.extend('| ' + ' | '.join(str(cell).replace('|', '／') for cell in row) + ' |' for row in rows)
     return lines
+
+
+def _some(names: Sequence[str], limit: int = 4) -> str:
+    """列出前幾個名稱；太多就寫「等 N 種」。"""
+    return '、'.join(names[:limit]) + (f' 等 {len(names)} 種' if len(names) > limit else '')
+
+
+def _term_usage(categories: Sequence[Entry], field: str) -> dict[str, tuple[Entry, list[str]]]:
+    """每個用語第一次出現的那一筆，以及用到它的鞋款名稱（依出現順序）。"""
+    usage: dict[str, tuple[Entry, list[str]]] = {}
+    for category in categories:
+        for term in category[field]:
+            usage.setdefault(term['term'], (term, []))[1].append(category['zh'])
+    return usage
+
+
+def _categories_section(
+    files: CatalogFiles, by_code: Mapping[str, Entry], classes: Mapping[str, Entry]
+) -> list[str]:
+    """審核清單裡「鞋款分類」那一節。"""
+    data = files.categories
+    categories: list[Entry] = data['categories']
+    groups = {g['id']: g for g in data['groups']}
+    kinds = {k['id']: k for k in data['kinds']}
+    by_id = {c['id']: c for c in categories}
+    symbol = {entry['id']: entry['symbol'] for entry in data['levels']}
+
+    def shoes(ids: Iterable[str]) -> str:
+        return '、'.join(by_id[i]['zh'] for i in ids) or DASH
+
+    out = [
+        '',
+        f'## 鞋款分類（{len(categories)} 種）',
+        '',
+        f'來源是〈市面常見鞋款分類、結構差異與工程注意事項〉v1.0（`{data["source"]}`）。'
+        '每種鞋款的需求、結構差異、注意事項照原文收錄；下面列的是整理時加上去、需要確認的部分。',
+        '',
+        '請確認：',
+        '',
+        '1. 每種鞋款歸在應用類型還是時尚類型。',
+        '2. 文件提到、零件目錄裡找不到的零件，要不要補。',
+        '3. 文件的用語對到零件目錄與材料類別的結果對不對。',
+        '4. 測試項目適用哪些鞋款。',
+    ]
+
+    # ── 類型
+    per_kind = {k: sum(1 for c in categories if c['kind'] == k) for k in kinds}
+    out += [
+        '',
+        '### 1. 類型的分法',
+        '',
+        '「類型」是選鞋款時的第一層。來源文件沒有這個欄位，是整理時依用途判斷的。',
+        '',
+        *(f'- **{k["zh"]}**（{per_kind[k["id"]]} 種）：{k["desc"]}' for k in data['kinds']),
+        '',
+    ]
+    out += _table(
+        ('章節', '鞋款', '英文', '分組', '類型', '想請你確認的事'),
+        [
+            (
+                c['section'],
+                c['zh'],
+                c['en'],
+                groups[c['group']]['zh'],
+                kinds[c['kind']]['zh'],
+                c.get('review', ''),
+            )
+            for c in categories
+        ],
+    )
+
+    # ── 零件用語
+    usage = _term_usage(categories, 'components')
+    by_match: dict[str, list[tuple[Entry, list[str]]]] = {}
+    for term, users in usage.values():
+        by_match.setdefault(term['match'], []).append((term, users))
+    total = sum(len(c['components']) for c in categories)
+    missing, close, descriptive = (by_match.get(k, []) for k in ('none', 'close', 'descriptive'))
+    out += [
+        '',
+        f'### 2. 零件目錄裡找不到的零件（{len(missing)} 個）',
+        '',
+        f'文件各鞋款的「零件」那一行共有 {total} 處用語（{len(usage)} 種）。'
+        f'其中 {len(by_match.get("exact", []))} 種直接對到零件目錄，{len(close)} 種只找到相近的，'
+        f'{len(descriptive)} 種是描述或設計特徵，{len(missing)} 種找不到。',
+        '',
+        '下列是找不到的。要不要補進零件目錄？',
+        '',
+    ]
+    out += _table(
+        ('文件的用語', '出現在', '說明'),
+        [(t['term'], _some(users), t.get('note', '')) for t, users in missing],
+    )
+    out += ['', f'### 3. 只找到相近零件的用語（{len(close)} 個）', '']
+    out += _table(
+        ('文件的用語', '出現在', '先對到', '說明'),
+        [
+            (
+                t['term'],
+                _some(users),
+                '、'.join(f'{code} {by_code[code]["zh"]}' for code in t['codes']),
+                t.get('note', ''),
+            )
+            for t, users in close
+        ],
+    )
+    out += [
+        '',
+        f'### 4. 不對應單一零件的用語（{len(descriptive)} 個）',
+        '',
+        '下列用語是對整個鞋面或鞋底的描述、設計特徵或性能要求，不會補進零件目錄。其中如果有應該算零件的，請指出。',
+        '',
+    ]
+    out += _table(('文件的用語', '出現在'), [(t['term'], _some(users)) for t, users in descriptive])
+
+    # ── 材料用語
+    material_usage = _term_usage(categories, 'materials')
+    unmatched = [(t, users) for t, users in material_usage.values() if not t['classes']]
+    noted = [(t, users) for t, users in material_usage.values() if t['classes'] and 'note' in t]
+    out += [
+        '',
+        f'### 5. 對不到材料類別的用語（{len(unmatched)} 個）',
+        '',
+        f'文件各鞋款的「材料」那一行共有 {sum(len(c["materials"]) for c in categories)} 處用語'
+        f'（{len(material_usage)} 種），其中 {len(unmatched)} 種對不到材料類別。要不要補類別？',
+        '',
+    ]
+    out += _table(
+        ('文件的用語', '出現在', '說明'),
+        [(t['term'], _some(users), t.get('note', '')) for t, users in unmatched],
+    )
+    out += ['', '另外有幾個用語，對到類別時做了判斷：', '']
+    out += _table(
+        ('文件的用語', '對到的材料類別', '說明'),
+        [(t['term'], '、'.join(classes[x]['zh'] for x in t['classes']), t['note']) for t, _ in noted],
+    )
+
+    # ── 差異矩陣
+    profiles: list[Entry] = data['profiles']
+    covered = {category for profile in profiles for category in profile['categories']}
+    out += [
+        '',
+        f'### 6. 差異矩陣（{len(profiles)} 列）',
+        '',
+        '符號：' + '；'.join(f'{entry["symbol"]} {entry["zh"]}' for entry in data['levels']) + '。',
+        '',
+    ]
+    out += _table(
+        ('原文的列', '對到的鞋款', *(d['zh'] for d in data['dimensions'])),
+        [
+            (p['label'], shoes(p['categories']), *(symbol[p['levels'][d['id']]] for d in data['dimensions']))
+            for p in profiles
+        ],
+    )
+    uncovered = [c['zh'] for c in categories if c['id'] not in covered]
+    out += [
+        '',
+        f'矩陣沒有列到的鞋款（{len(uncovered)} 種）：{"、".join(uncovered)}。這些鞋款在工具裡不顯示面向。',
+    ]
+
+    # ── 測試項目
+    tests: list[Entry] = data['tests']
+
+    def applies(test: Entry) -> str:
+        if test['scope'] != 'listed':
+            return SCOPE[test['scope']]
+        parts = [f'{groups[g]["zh"]}（第 {groups[g]["chapter"]} 章）' for g in test['groups']]
+        return '、'.join([*parts, *(by_id[c]['zh'] for c in test['categories'])])
+
+    out += [
+        '',
+        f'### 7. 測試項目適用哪些鞋款（{len(tests)} 項）',
+        '',
+        '原文寫得比較籠統（例如「球鞋」「戶外鞋」），整理時對到分組或個別鞋款。設計稿與 tech pack 會依這張表列出該鞋款的驗證重點。',
+        '',
+    ]
+    out += _table(
+        ('測試項目', '原文', '整理成', '說明'),
+        [(t['zh'], t['appliesToText'], applies(t), t.get('review', '')) for t in tests],
+    )
+
+    # ── 產品群
+    product_groups: list[Entry] = data['productGroups']
+    grouped = {c for g in product_groups for m in g['members'] for c in m['categories']}
+    orphan_terms = [m['term'] for g in product_groups for m in g['members'] if not m['categories']]
+    ungrouped = [c['zh'] for c in categories if c['id'] not in grouped]
+    out += ['', f'### 8. 產品群（{len(product_groups)} 個）', '']
+    out += _table(
+        ('產品群', '原文', '對到的鞋款'),
+        [
+            (
+                g['en'],
+                g['membersText'],
+                shoes(dict.fromkeys(c for m in g['members'] for c in m['categories'])),
+            )
+            for g in product_groups
+        ],
+    )
+    out += [
+        '',
+        f'產品群裡提到、但文件沒有單獨一節的名稱：{"、".join(orphan_terms) or DASH}。'
+        f'文件有一節、但沒有列進任何產品群的鞋款：{"、".join(ungrouped) or DASH}。',
+    ]
+
+    # ── 安全
+    safety = [c for c in categories if c.get('safety')]
+    out += [
+        '',
+        f'### 9. 牽涉安全標準的鞋款（{len(safety)} 種）',
+        '',
+        '、'.join(c['zh'] for c in safety)
+        + '。用到這些鞋款的輸出會加註「不代表符合任何安全標準」；實際規格要依目標市場的法規與認證。',
+    ]
+
+    # ── 舊版類別
+    legacy: list[Entry] = files.legacy_aliases['categories']
+    out += ['', f'### 10. 舊版的類別對照（{len(legacy)} 個）', '']
+    out += _table(
+        ('舊代號', '舊版名稱', '對到', '相符程度', '說明'),
+        [
+            (
+                f'`{a["legacy"]}`',
+                a['zh'],
+                by_id[a['category']]['zh'] if a['category'] else DASH,
+                MATCH[a['match']],
+                a.get('note', ''),
+            )
+            for a in legacy
+        ],
+    )
+    return out
 
 
 def build(files: CatalogFiles) -> str:
@@ -56,7 +288,8 @@ def build(files: CatalogFiles) -> str:
         '請不要直接修改這個檔案；要改內容，請改資料後重新產生。',
         '',
         f'目錄版本 {manifest["version"]}，狀態：{STATUS[manifest["status"]]}。'
-        '來源是〈鞋類大部分解、細部分解與常用材料字典〉v1.0（`docs/shoe-breakdown-dictionary.md`）。'
+        '零件與材料的來源是〈鞋類大部分解、細部分解與常用材料字典〉v1.0（`docs/shoe-breakdown-dictionary.md`）；'
+        '鞋款分類的來源是另一份文件，見文末「鞋款分類」一節。'
         '設計顧問確認之前，這些編號不會印到任何輸出。',
         '',
         '## 請確認什麼',
@@ -64,6 +297,7 @@ def build(files: CatalogFiles) -> str:
         '1. 每個零件的中文與英文名稱，是不是廠內慣用的叫法。',
         '2. 每個零件的三個分類對不對（意思見下表）。',
         '3. 「需要特別確認的問題」裡的每一題。',
+        '4. 文末「鞋款分類」一節列的問題。',
         '',
         '分類是用來決定程式怎麼處理一個條目：會不會出紙版、在 3D 裡長什麼樣、要不要列進零件表。',
         '這裡填的是一般情況；個別鞋款可以有不同做法。',
@@ -298,4 +532,5 @@ def build(files: CatalogFiles) -> str:
             for a in legacy
         ],
     )
+    out += _categories_section(files, by_code, classes)
     return '\n'.join(out) + '\n'

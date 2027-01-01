@@ -29,7 +29,7 @@
 | 舊版網頁（`legacy/`） | 可以用。已凍結，不再加功能 |
 | 零件與材料目錄（`data/catalog/`） | 草稿，等設計顧問確認名稱與分類 |
 | 工具鏈、依賴方向的檢查、格式定義的產生 | 完成 |
-| 鞋款分類（`data/catalog/categories.json`） | 進行中 |
+| 鞋款分類（`data/catalog/categories.json`） | 草稿，36 種鞋款已整理，等設計顧問確認類型的分法與對不到的零件 |
 | 設計檔與鞋楦套件的格式、核心骨架 | 下一步 |
 | 六步流程的工具（設計工作區、素材庫、製成核心） | 還沒開始 |
 
@@ -69,10 +69,10 @@ npm run check      # 跑完所有檢查
 | 路徑 | 內容 |
 |---|---|
 | `packages/` | 新架構的 TypeScript 核心套件。不碰網頁元素，可以在 Node 直接執行與測試 |
-| `packages/catalog/` | 零件與材料目錄的格式、讀取與查詢 |
+| `packages/catalog/` | 目錄（零件、材料、鞋款）的格式、讀取與查詢 |
 | `python/shoemaker/` | 製成核心（Python）。不載入 Blender |
 | `schema/` | 檔案格式的 JSON Schema，由 TypeScript 的定義自動產生，給 Python 用。不要手改 |
-| `data/catalog/` | 零件與材料目錄：110 種零件、53 個材料類別、舊版零件代號對照 |
+| `data/catalog/` | 目錄：110 種零件、53 個材料類別、36 種鞋款、舊版代號對照 |
 | `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描 |
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
 | `legacy/` | 舊版程式，整個搬進來凍結 |
@@ -94,8 +94,9 @@ npm run check      # 跑完所有檢查
 | `docs/ROADMAP.md` | 目標、各階段要做的事與完成標準、技術驗證、舊功能的去留 |
 | `docs/adr/` | 決策紀錄：每個重要決定為什麼這樣選 |
 | `docs/spec/` | 檔案格式的規格。目前有目錄（`catalog.md`） |
-| `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件目錄的來源） |
-| `docs/catalog-review.md` | 請設計顧問確認的零件目錄清單 |
+| `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
+| `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
+| `docs/catalog-review.md` | 請設計顧問確認的清單：零件、材料與鞋款分類 |
 | `docs/LICENSING.md` | 授權的現況與還沒決定的事 |
 | `CONTRIBUTING.md` | 開發者、設計顧問與版師的協作方式 |
 

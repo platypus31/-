@@ -1,0 +1,656 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/catalog/src/schema.ts。",
+  "title": "shoemaker.catalog.categories",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.catalog.categories"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\u3000]",
+      "errorMessage": "不能是空白"
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "application",
+              "fashion"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "desc": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "desc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "cushioning",
+              "lateral-stability",
+              "torsion-support",
+              "traction",
+              "abrasion",
+              "weather",
+              "protection"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "optional",
+              "minor",
+              "by-subtype"
+            ]
+          },
+          "symbol": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "zh"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "chapter": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "errorMessage": "章要寫成數字"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "chapter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "section": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "errorMessage": "章節要寫成 11.1 的形式"
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "application",
+              "fashion"
+            ]
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "needs": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "structure": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "componentsText": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+                    "errorMessage": "編號要寫成 UP-001 的形式"
+                  }
+                },
+                "match": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "close",
+                    "none",
+                    "descriptive"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                }
+              },
+              "required": [
+                "term",
+                "codes",
+                "match"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "materialsText": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "classes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "errorMessage": "代號要用小寫英數與連字號"
+                  }
+                },
+                "note": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                }
+              },
+              "required": [
+                "term",
+                "classes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cautions": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "variants": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "required": [
+              "label",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "safety": {
+            "type": "boolean",
+            "const": true
+          },
+          "review": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "section",
+          "group",
+          "kind",
+          "zh",
+          "en",
+          "components",
+          "materialsText",
+          "materials",
+          "cautions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "categories": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "cushioning": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "lateral-stability": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "torsion-support": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "traction": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "abrasion": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "weather": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              },
+              "protection": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "optional",
+                  "minor",
+                  "by-subtype"
+                ]
+              }
+            },
+            "required": [
+              "cushioning",
+              "lateral-stability",
+              "torsion-support",
+              "traction",
+              "abrasion",
+              "weather",
+              "protection"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label",
+          "categories",
+          "levels"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "materialNotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "uses": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "advantages": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "cautions": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "term",
+          "classes",
+          "uses",
+          "advantages",
+          "cautions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "appliesToText": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "purpose": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "listed",
+              "conditional"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "review": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "appliesToText",
+          "purpose",
+          "scope",
+          "groups",
+          "categories"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "zh": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "errorMessage": "代號要用小寫英數與連字號"
+                },
+                "zh": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                }
+              },
+              "required": [
+                "id",
+                "zh"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "productGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "membersText": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "members": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "errorMessage": "代號要用小寫英數與連字號"
+                  }
+                }
+              },
+              "required": [
+                "term",
+                "categories"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "en",
+          "membersText",
+          "members"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "source",
+    "kinds",
+    "dimensions",
+    "levels",
+    "groups",
+    "categories",
+    "profiles",
+    "materialNotes",
+    "tests",
+    "checklist",
+    "productGroups"
+  ],
+  "additionalProperties": false
+}

@@ -1,7 +1,8 @@
 """目錄檢查：形狀對不對、欄位之間的規則有沒有守住。
 
 形狀（有哪些欄位、型別、允許的值）依 ``schema/`` 裡的定義檢查。這裡另外檢查形狀管不到的事：
-編號連號、引用對得上、三個分類說得通、名稱不重複。規則的說明見 ``docs/spec/catalog.md``。
+編號連號、引用對得上、三個分類說得通、名稱不重複、鞋款分類的各張表彼此一致。
+規則的說明見 ``docs/spec/catalog.md``。
 
 目錄的規則只實作在這裡一個地方。
 """
@@ -28,6 +29,24 @@ EXPECTED_COMPONENTS = {
 EXPECTED_ALIASES = 4
 EXPECTED_MATERIAL_CLASSES = 53
 EXPECTED_LEGACY_ALIASES = 49
+# 鞋款分類：來源文件第 3 到 11 章各有幾種鞋款，以及各張表的列數。
+EXPECTED_CATEGORIES = {
+    'everyday': 5,
+    'running': 4,
+    'training': 3,
+    'court': 5,
+    'field': 3,
+    'outdoor': 5,
+    'water': 2,
+    'work': 4,
+    'formal-special': 5,
+}
+EXPECTED_PROFILES = 23
+EXPECTED_MATERIAL_NOTES = 14
+EXPECTED_TESTS = 14
+EXPECTED_CHECKLIST = {'definition': 4, 'structure': 5, 'materials-process': 4, 'testing': 5}
+EXPECTED_PRODUCT_GROUPS = 12
+EXPECTED_LEGACY_CATEGORIES = 7
 
 COUNT_HINT = '（有意增減的話請同時改 python/shoemaker/catalog/check.py 開頭的數字）'
 
@@ -195,6 +214,202 @@ def _check_material_classes(problems: list[str], data: Entry) -> set[str]:
     return {material['id'] for material in classes}
 
 
+def _check_count(
+    problems: list[str], label: str, actual: Mapping[str, int], expected: Mapping[str, int]
+) -> None:
+    """比對各組的筆數；多出來或少掉的組也要報。"""
+    for key in sorted({*actual, *expected}):
+        if key not in expected:
+            problems.append(f'{label} {key}：不在預期的清單裡{COUNT_HINT}')
+        elif actual.get(key, 0) != expected[key]:
+            problems.append(
+                f'{label} {key}：應有 {expected[key]} 筆，現在 {actual.get(key, 0)} 筆{COUNT_HINT}'
+            )
+
+
+def _check_category_vocab(problems: list[str], data: Entry) -> None:
+    """類型、面向、程度三張小表：形狀保證每個值都合法，這裡確認每個值剛好出現一次。"""
+    for field in ('kinds', 'dimensions', 'levels'):
+        ids = [entry['id'] for entry in data[field]]
+        problems.extend(f'categories.json：{field} 的 {dup} 重複' for dup in _duplicates(ids))
+
+
+def _check_categories(
+    problems: list[str], data: Entry, by_code: Mapping[str, Entry], material_ids: set[str]
+) -> dict[str, Entry]:
+    groups: list[Entry] = data['groups']
+    categories: list[Entry] = data['categories']
+    kinds = {entry['id'] for entry in data['kinds']}
+    chapter_of = {group['id']: group['chapter'] for group in groups}
+
+    for key, label in (('id', '代號'), ('zh', '名稱'), ('chapter', '章')):
+        problems.extend(f'鞋款分組的{label}重複：{dup}' for dup in _duplicates(g[key] for g in groups))
+    for key, label in (('id', '代號'), ('zh', '中文名稱'), ('en', '英文名稱'), ('section', '章節')):
+        problems.extend(f'鞋款的{label}重複：{dup}' for dup in _duplicates(c[key] for c in categories))
+
+    counts: dict[str, int] = {}
+    for category in categories:
+        counts[category['group']] = counts.get(category['group'], 0) + 1
+    _check_count(problems, '鞋款分組', {g['id']: counts.get(g['id'], 0) for g in groups}, EXPECTED_CATEGORIES)
+
+    order = [tuple(int(n) for n in category['section'].split('.')) for category in categories]
+    if order != sorted(order):
+        problems.append('categories.json：鞋款請依章節順序排列')
+
+    for category in categories:
+        where = f'鞋款 {category["id"]} {category["zh"]}'
+        if category['group'] not in chapter_of:
+            problems.append(f'{where}：分組 {category["group"]} 不存在')
+        elif category['section'].split('.')[0] != chapter_of[category['group']]:
+            problems.append(
+                f'{where}：章節 {category["section"]} 不在分組 {category["group"]} 的第 {chapter_of[category["group"]]} 章'
+            )
+        if category['kind'] not in kinds:
+            problems.append(f'{where}：類型 {category["kind"]!r} 不在 kinds 裡')
+
+        # 零件用語：每個用語都要出自原文那一行；對到的編號要存在；相符程度和有沒有編號要一致。
+        text = category.get('componentsText', '')
+        terms: list[Entry] = category['components']
+        if terms and not text:
+            problems.append(f'{where}：有零件用語卻沒有 componentsText')
+        problems.extend(f'{where}：零件用語重複 {dup}' for dup in _duplicates(t['term'] for t in terms))
+        for term in terms:
+            what = f'{where}：零件用語「{term["term"]}」'
+            if text and term['term'] not in text:
+                problems.append(f'{what}不在 componentsText 裡')
+            if (not term['codes']) != (term['match'] in ('none', 'descriptive')):
+                problems.append(f'{what}的 match 是 none 或 descriptive 時不寫編號，其他情況要有編號')
+            if term['match'] == 'none' and 'note' not in term:
+                problems.append(f'{what}找不到對應時請用 note 說明它是什麼')
+            for code in term['codes']:
+                target = by_code.get(code)
+                if target is None:
+                    problems.append(f'{what}對到不存在的編號 {code}')
+                elif target.get('deprecated'):
+                    problems.append(f'{what}對到已停用的編號 {code}')
+            problems.extend(f'{what}的編號重複 {dup}' for dup in _duplicates(term['codes']))
+
+        materials: list[Entry] = category['materials']
+        problems.extend(f'{where}：材料用語重複 {dup}' for dup in _duplicates(m['term'] for m in materials))
+        for material in materials:
+            what = f'{where}：材料用語「{material["term"]}」'
+            if material['term'] not in category['materialsText']:
+                problems.append(f'{what}不在 materialsText 裡')
+            problems.extend(
+                f'{what}對到的材料類別 {class_id} 不在 material-classes.json 裡'
+                for class_id in material['classes']
+                if class_id not in material_ids
+            )
+            problems.extend(f'{what}的材料類別重複 {dup}' for dup in _duplicates(material['classes']))
+    return {category['id']: category for category in categories}
+
+
+def _check_profiles(problems: list[str], data: Entry, by_id: Mapping[str, Entry]) -> None:
+    profiles: list[Entry] = data['profiles']
+    dimensions = {entry['id'] for entry in data['dimensions']}
+    levels = {entry['id'] for entry in data['levels']}
+    problems.extend(f'差異矩陣的列重複：{dup}' for dup in _duplicates(p['label'] for p in profiles))
+    listed = [category for profile in profiles for category in profile['categories']]
+    problems.extend(f'差異矩陣：鞋款 {dup} 出現在不只一列' for dup in _duplicates(listed))
+    for profile in profiles:
+        where = f'差異矩陣「{profile["label"]}」'
+        problems.extend(f'{where}：鞋款 {c} 不存在' for c in profile['categories'] if c not in by_id)
+        for dimension, level in profile['levels'].items():
+            if dimension not in dimensions:
+                problems.append(f'{where}：面向 {dimension} 不在 dimensions 裡')
+            if level not in levels:
+                problems.append(f'{where}：程度 {level!r} 不在 levels 裡')
+    if len(profiles) != EXPECTED_PROFILES:
+        problems.append(f'差異矩陣應有 {EXPECTED_PROFILES} 列，現在 {len(profiles)} 列{COUNT_HINT}')
+
+
+def _check_material_notes(problems: list[str], data: Entry, material_ids: set[str]) -> None:
+    notes: list[Entry] = data['materialNotes']
+    problems.extend(f'材料速查的材料重複：{dup}' for dup in _duplicates(n['term'] for n in notes))
+    for note in notes:
+        where = f'材料速查「{note["term"]}」'
+        problems.extend(
+            f'{where}：材料類別 {class_id} 不在 material-classes.json 裡'
+            for class_id in note['classes']
+            if class_id not in material_ids
+        )
+        problems.extend(f'{where}：材料類別重複 {dup}' for dup in _duplicates(note['classes']))
+    if len(notes) != EXPECTED_MATERIAL_NOTES:
+        problems.append(f'材料速查應有 {EXPECTED_MATERIAL_NOTES} 列，現在 {len(notes)} 列{COUNT_HINT}')
+
+
+def _check_tests(problems: list[str], data: Entry, by_id: Mapping[str, Entry]) -> None:
+    tests: list[Entry] = data['tests']
+    group_ids = {group['id'] for group in data['groups']}
+    for key, label in (('id', '代號'), ('zh', '名稱')):
+        problems.extend(f'測試項目的{label}重複：{dup}' for dup in _duplicates(t[key] for t in tests))
+    for test in tests:
+        where = f'測試項目 {test["id"]} {test["zh"]}'
+        groups: list[str] = test['groups']
+        categories: list[str] = test['categories']
+        if test['scope'] == 'listed':
+            if not groups and not categories:
+                problems.append(f'{where}：scope 是 listed 時至少要列一個分組或鞋款')
+        elif groups or categories:
+            problems.append(f'{where}：scope 是 {test["scope"]} 時不列分組與鞋款')
+        problems.extend(f'{where}：分組 {g} 不存在' for g in groups if g not in group_ids)
+        problems.extend(f'{where}：鞋款 {c} 不存在' for c in categories if c not in by_id)
+        problems.extend(f'{where}：分組重複 {dup}' for dup in _duplicates(groups))
+        problems.extend(f'{where}：鞋款重複 {dup}' for dup in _duplicates(categories))
+        problems.extend(
+            f'{where}：鞋款 {c} 已經包含在分組 {by_id[c]["group"]} 裡，不用再列'
+            for c in categories
+            if c in by_id and by_id[c]['group'] in groups
+        )
+    if len(tests) != EXPECTED_TESTS:
+        problems.append(f'測試項目應有 {EXPECTED_TESTS} 個，現在 {len(tests)} 個{COUNT_HINT}')
+
+
+def _check_checklist(problems: list[str], data: Entry) -> None:
+    checklist: list[Entry] = data['checklist']
+    problems.extend(f'檢查清單的分組重複：{dup}' for dup in _duplicates(g['id'] for g in checklist))
+    items = [item['id'] for group in checklist for item in group['items']]
+    problems.extend(f'檢查清單的項目代號重複：{dup}' for dup in _duplicates(items))
+    _check_count(problems, '檢查清單', {g['id']: len(g['items']) for g in checklist}, EXPECTED_CHECKLIST)
+
+
+def _check_product_groups(problems: list[str], data: Entry, by_id: Mapping[str, Entry]) -> None:
+    groups: list[Entry] = data['productGroups']
+    for key, label in (('id', '代號'), ('en', '名稱')):
+        problems.extend(f'產品群的{label}重複：{dup}' for dup in _duplicates(g[key] for g in groups))
+    owner: dict[str, str] = {}
+    for group in groups:
+        where = f'產品群 {group["id"]}'
+        problems.extend(
+            f'{where}：成員重複 {dup}' for dup in _duplicates(m['term'] for m in group['members'])
+        )
+        for member in group['members']:
+            if member['term'] not in group['membersText']:
+                problems.append(f'{where}：成員「{member["term"]}」不在 membersText 裡')
+            for category in member['categories']:
+                if category not in by_id:
+                    problems.append(f'{where}：成員「{member["term"]}」對到不存在的鞋款 {category}')
+                elif owner.setdefault(category, group['id']) != group['id']:
+                    problems.append(f'鞋款 {category} 同時在產品群 {owner[category]} 與 {group["id"]} 裡')
+    if len(groups) != EXPECTED_PRODUCT_GROUPS:
+        problems.append(f'產品群應有 {EXPECTED_PRODUCT_GROUPS} 個，現在 {len(groups)} 個{COUNT_HINT}')
+
+
+def _check_legacy_categories(problems: list[str], data: Entry, by_id: Mapping[str, Entry]) -> None:
+    legacy: list[Entry] = data['categories']
+    for entry in legacy:
+        where = f'舊類別 {entry["legacy"]}'
+        if (entry['match'] == 'none') != (entry['category'] is None):
+            problems.append(f'{where}：match 是 none 時 category 要是 null，其他情況要有鞋款代號')
+        if entry['category'] is not None and entry['category'] not in by_id:
+            problems.append(f'{where}：對到不存在的鞋款 {entry["category"]}')
+        if entry['match'] == 'none' and 'note' not in entry:
+            problems.append(f'{where}：沒有對應的鞋款時請用 note 說明')
+    problems.extend(f'舊類別重複：{dup}' for dup in _duplicates(entry['legacy'] for entry in legacy))
+    if len(legacy) != EXPECTED_LEGACY_CATEGORIES:
+        problems.append(f'舊類別應有 {EXPECTED_LEGACY_CATEGORIES} 個，現在 {len(legacy)} 個{COUNT_HINT}')
+
+
 def _check_legacy_aliases(problems: list[str], data: Entry, by_code: Mapping[str, Entry]) -> None:
     aliases: list[Entry] = data['aliases']
     for alias in aliases:
@@ -226,6 +441,7 @@ def check(files: CatalogFiles) -> list[str]:
             'material-classes.json', 'shoemaker.catalog.material-classes', files.material_classes
         ),
         *shape_problems('legacy-aliases.json', 'shoemaker.catalog.legacy-aliases', files.legacy_aliases),
+        *shape_problems('categories.json', 'shoemaker.catalog.categories', files.categories),
     ]
     if problems:
         return problems
@@ -234,6 +450,15 @@ def check(files: CatalogFiles) -> list[str]:
     material_ids = _check_material_classes(problems, files.material_classes)
     by_code = _check_components(problems, files.manifest, files.components, material_ids)
     _check_legacy_aliases(problems, files.legacy_aliases, by_code)
+
+    _check_category_vocab(problems, files.categories)
+    by_id = _check_categories(problems, files.categories, by_code, material_ids)
+    _check_profiles(problems, files.categories, by_id)
+    _check_material_notes(problems, files.categories, material_ids)
+    _check_tests(problems, files.categories, by_id)
+    _check_checklist(problems, files.categories)
+    _check_product_groups(problems, files.categories, by_id)
+    _check_legacy_categories(problems, files.legacy_aliases, by_id)
     return problems
 
 
@@ -243,5 +468,6 @@ def summary(files: CatalogFiles) -> str:
         f'目錄 {files.manifest.get("version")}（{files.manifest.get("status")}）：'
         f'零件 {len(files.components.get("components", []))} 筆、'
         f'材料類別 {len(files.material_classes.get("classes", []))} 個、'
-        f'舊代號 {len(files.legacy_aliases.get("aliases", []))} 個'
+        f'舊代號 {len(files.legacy_aliases.get("aliases", []))} 個、'
+        f'鞋款 {len(files.categories.get("categories", []))} 種'
     )

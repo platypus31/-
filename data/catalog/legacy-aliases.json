@@ -1,11 +1,41 @@
 {
   "format": "shoemaker.catalog.legacy-aliases",
   "aliases": [
-    { "legacy": "vamp", "zh": "前幫片", "en": "Vamp", "code": "UP-001", "match": "exact" },
-    { "legacy": "quarter", "zh": "腰幫片", "en": "Quarter", "code": "UP-002", "match": "exact" },
-    { "legacy": "toetip", "zh": "鞋頭片", "en": "Toe tip", "code": "UP-005", "match": "exact" },
-    { "legacy": "mudguard", "zh": "圍條", "en": "Mudguard", "code": "UP-007", "match": "exact" },
-    { "legacy": "sidepanel", "zh": "側飾片", "en": "Side overlay", "code": "UP-008", "match": "exact" },
+    {
+      "legacy": "vamp",
+      "zh": "前幫片",
+      "en": "Vamp",
+      "code": "UP-001",
+      "match": "exact"
+    },
+    {
+      "legacy": "quarter",
+      "zh": "腰幫片",
+      "en": "Quarter",
+      "code": "UP-002",
+      "match": "exact"
+    },
+    {
+      "legacy": "toetip",
+      "zh": "鞋頭片",
+      "en": "Toe tip",
+      "code": "UP-005",
+      "match": "exact"
+    },
+    {
+      "legacy": "mudguard",
+      "zh": "圍條",
+      "en": "Mudguard",
+      "code": "UP-007",
+      "match": "exact"
+    },
+    {
+      "legacy": "sidepanel",
+      "zh": "側飾片",
+      "en": "Side overlay",
+      "code": "UP-008",
+      "match": "exact"
+    },
     {
       "legacy": "saddle",
       "zh": "中段飾片",
@@ -14,12 +44,48 @@
       "match": "none",
       "note": "字典沒有對應條目；最接近側邊外覆片（UP-008）。"
     },
-    { "legacy": "cage", "zh": "支撐條", "en": "Midfoot cage", "code": "UR-006", "match": "close" },
-    { "legacy": "heeloverlay", "zh": "後跟片", "en": "Heel overlay", "code": "UP-011", "match": "exact" },
-    { "legacy": "collarpanel", "zh": "領口片", "en": "Collar panel", "code": "TC-006", "match": "exact" },
-    { "legacy": "topline", "zh": "鞋口滾邊", "en": "Top line binding", "code": "TC-008", "match": "exact" },
-    { "legacy": "gore", "zh": "鬆緊帶", "en": "Elastic gore", "code": "TC-010", "match": "close" },
-    { "legacy": "pulltab", "zh": "後跟提環", "en": "Heel pull tab", "code": "TC-009", "match": "exact" },
+    {
+      "legacy": "cage",
+      "zh": "支撐條",
+      "en": "Midfoot cage",
+      "code": "UR-006",
+      "match": "close"
+    },
+    {
+      "legacy": "heeloverlay",
+      "zh": "後跟片",
+      "en": "Heel overlay",
+      "code": "UP-011",
+      "match": "exact"
+    },
+    {
+      "legacy": "collarpanel",
+      "zh": "領口片",
+      "en": "Collar panel",
+      "code": "TC-006",
+      "match": "exact"
+    },
+    {
+      "legacy": "topline",
+      "zh": "鞋口滾邊",
+      "en": "Top line binding",
+      "code": "TC-008",
+      "match": "exact"
+    },
+    {
+      "legacy": "gore",
+      "zh": "鬆緊帶",
+      "en": "Elastic gore",
+      "code": "TC-010",
+      "match": "close"
+    },
+    {
+      "legacy": "pulltab",
+      "zh": "後跟提環",
+      "en": "Heel pull tab",
+      "code": "TC-009",
+      "match": "exact"
+    },
     {
       "legacy": "tongue",
       "zh": "鞋舌面",
@@ -28,9 +94,27 @@
       "match": "close",
       "note": "舊版把鞋舌拆成面、泡棉、內裡三層，這一筆是面。"
     },
-    { "legacy": "tonguefoam", "zh": "鞋舌泡棉", "en": "Tongue foam", "code": "TC-003", "match": "exact" },
-    { "legacy": "tonguelining", "zh": "鞋舌內裡", "en": "Tongue lining", "code": "LN-004", "match": "exact" },
-    { "legacy": "eyestay", "zh": "鞋眼片", "en": "Eyestay", "code": "UP-009", "match": "exact" },
+    {
+      "legacy": "tonguefoam",
+      "zh": "鞋舌泡棉",
+      "en": "Tongue foam",
+      "code": "TC-003",
+      "match": "exact"
+    },
+    {
+      "legacy": "tonguelining",
+      "zh": "鞋舌內裡",
+      "en": "Tongue lining",
+      "code": "LN-004",
+      "match": "exact"
+    },
+    {
+      "legacy": "eyestay",
+      "zh": "鞋眼片",
+      "en": "Eyestay",
+      "code": "UP-009",
+      "match": "exact"
+    },
     {
       "legacy": "eyerowreinf",
       "zh": "鞋眼補強",
@@ -38,9 +122,27 @@
       "code": "UR-007",
       "match": "close"
     },
-    { "legacy": "eyelet", "zh": "鞋眼扣", "en": "Eyelet", "code": "AC-003", "match": "exact" },
-    { "legacy": "lace", "zh": "鞋帶", "en": "Shoe lace", "code": "AC-001", "match": "exact" },
-    { "legacy": "cables", "zh": "側邊纜線", "en": "Cables", "code": "UR-008", "match": "close" },
+    {
+      "legacy": "eyelet",
+      "zh": "鞋眼扣",
+      "en": "Eyelet",
+      "code": "AC-003",
+      "match": "exact"
+    },
+    {
+      "legacy": "lace",
+      "zh": "鞋帶",
+      "en": "Shoe lace",
+      "code": "AC-001",
+      "match": "exact"
+    },
+    {
+      "legacy": "cables",
+      "zh": "側邊纜線",
+      "en": "Cables",
+      "code": "UR-008",
+      "match": "close"
+    },
     {
       "legacy": "strap",
       "zh": "扣帶",
@@ -49,7 +151,13 @@
       "match": "none",
       "note": "字典沒有扣帶或魔鬼氈這一類的閉合零件。"
     },
-    { "legacy": "toepuff", "zh": "鞋頭硬襯", "en": "Internal toe puff", "code": "UR-001", "match": "exact" },
+    {
+      "legacy": "toepuff",
+      "zh": "鞋頭硬襯",
+      "en": "Internal toe puff",
+      "code": "UR-001",
+      "match": "exact"
+    },
     {
       "legacy": "counter",
       "zh": "後踵硬襯",
@@ -64,7 +172,13 @@
       "code": "UR-004",
       "match": "close"
     },
-    { "legacy": "shank", "zh": "足弓支撐片（鐵心）", "en": "Shank", "code": "MD-009", "match": "exact" },
+    {
+      "legacy": "shank",
+      "zh": "足弓支撐片（鐵心）",
+      "en": "Shank",
+      "code": "MD-009",
+      "match": "exact"
+    },
     {
       "legacy": "plate",
       "zh": "推進板",
@@ -73,7 +187,13 @@
       "match": "close",
       "note": "字典依材料分成三種板，沒有通用的推進板。"
     },
-    { "legacy": "vamplining", "zh": "前幫內裡", "en": "Vamp lining", "code": "LN-003", "match": "exact" },
+    {
+      "legacy": "vamplining",
+      "zh": "前幫內裡",
+      "en": "Vamp lining",
+      "code": "LN-003",
+      "match": "exact"
+    },
     {
       "legacy": "collarlining",
       "zh": "領口內裡",
@@ -89,9 +209,27 @@
       "code": "LN-001",
       "match": "exact"
     },
-    { "legacy": "collarfoam", "zh": "領口泡棉", "en": "Collar foam", "code": "TC-007", "match": "exact" },
-    { "legacy": "footbedskin", "zh": "鞋墊面布", "en": "Footbed skin", "code": "IN-004", "match": "exact" },
-    { "legacy": "footbed", "zh": "鞋墊", "en": "Footbed", "code": "IN-001", "match": "exact" },
+    {
+      "legacy": "collarfoam",
+      "zh": "領口泡棉",
+      "en": "Collar foam",
+      "code": "TC-007",
+      "match": "exact"
+    },
+    {
+      "legacy": "footbedskin",
+      "zh": "鞋墊面布",
+      "en": "Footbed skin",
+      "code": "IN-004",
+      "match": "exact"
+    },
+    {
+      "legacy": "footbed",
+      "zh": "鞋墊",
+      "en": "Footbed",
+      "code": "IN-001",
+      "match": "exact"
+    },
     {
       "legacy": "strobel",
       "zh": "中底布（結幫位）",
@@ -100,10 +238,34 @@
       "match": "exact",
       "note": "舊版把針車中底布與定型中底板當成同一個零件，字典分成兩個。"
     },
-    { "legacy": "filler", "zh": "填腹", "en": "Bottom filler", "code": "AS-007", "match": "exact" },
-    { "legacy": "welt", "zh": "沿條", "en": "Welt", "code": "AS-008", "match": "exact" },
-    { "legacy": "midsole2", "zh": "中底上層", "en": "Midsole top wedge", "code": "MD-002", "match": "exact" },
-    { "legacy": "midsole", "zh": "中底", "en": "Midsole", "code": "MD-001", "match": "exact" },
+    {
+      "legacy": "filler",
+      "zh": "填腹",
+      "en": "Bottom filler",
+      "code": "AS-007",
+      "match": "exact"
+    },
+    {
+      "legacy": "welt",
+      "zh": "沿條",
+      "en": "Welt",
+      "code": "AS-008",
+      "match": "exact"
+    },
+    {
+      "legacy": "midsole2",
+      "zh": "中底上層",
+      "en": "Midsole top wedge",
+      "code": "MD-002",
+      "match": "exact"
+    },
+    {
+      "legacy": "midsole",
+      "zh": "中底",
+      "en": "Midsole",
+      "code": "MD-001",
+      "match": "exact"
+    },
     {
       "legacy": "aircarrier",
       "zh": "氣墊承托框",
@@ -120,8 +282,20 @@
       "match": "close",
       "note": "字典的局部緩震件只列了凝膠與彈性體，沒有列氣墊。"
     },
-    { "legacy": "rockshield", "zh": "防石墊", "en": "Rock shield", "code": "OS-009", "match": "close" },
-    { "legacy": "foxing", "zh": "圍條膠邊", "en": "Foxing tape", "code": "OS-011", "match": "exact" },
+    {
+      "legacy": "rockshield",
+      "zh": "防石墊",
+      "en": "Rock shield",
+      "code": "OS-009",
+      "match": "close"
+    },
+    {
+      "legacy": "foxing",
+      "zh": "圍條膠邊",
+      "en": "Foxing tape",
+      "code": "OS-011",
+      "match": "exact"
+    },
     {
       "legacy": "heellift",
       "zh": "疊積跟",
@@ -130,12 +304,102 @@
       "match": "none",
       "note": "字典以運動鞋與休閒鞋為主，沒有皮鞋的鞋跟零件。"
     },
-    { "legacy": "toppiece", "zh": "天皮", "en": "Top piece", "code": "OS-003", "match": "close" },
-    { "legacy": "outsole", "zh": "大底", "en": "Outsole", "code": "OS-001", "match": "exact" },
-    { "legacy": "accent", "zh": "點綴織帶", "en": "Accent webbing", "code": "UP-013", "match": "close" },
-    { "legacy": "reflect", "zh": "反光條", "en": "Reflective strip", "code": "AC-010", "match": "exact" },
-    { "legacy": "tonguelabel", "zh": "鞋舌標", "en": "Tongue label", "code": "TC-005", "match": "exact" },
-    { "legacy": "thread", "zh": "車線", "en": "Upper thread", "code": "AS-006", "match": "exact" },
-    { "legacy": "cement", "zh": "接著劑", "en": "Cement", "code": "AS-001", "match": "exact" }
+    {
+      "legacy": "toppiece",
+      "zh": "天皮",
+      "en": "Top piece",
+      "code": "OS-003",
+      "match": "close"
+    },
+    {
+      "legacy": "outsole",
+      "zh": "大底",
+      "en": "Outsole",
+      "code": "OS-001",
+      "match": "exact"
+    },
+    {
+      "legacy": "accent",
+      "zh": "點綴織帶",
+      "en": "Accent webbing",
+      "code": "UP-013",
+      "match": "close"
+    },
+    {
+      "legacy": "reflect",
+      "zh": "反光條",
+      "en": "Reflective strip",
+      "code": "AC-010",
+      "match": "exact"
+    },
+    {
+      "legacy": "tonguelabel",
+      "zh": "鞋舌標",
+      "en": "Tongue label",
+      "code": "TC-005",
+      "match": "exact"
+    },
+    {
+      "legacy": "thread",
+      "zh": "車線",
+      "en": "Upper thread",
+      "code": "AS-006",
+      "match": "exact"
+    },
+    {
+      "legacy": "cement",
+      "zh": "接著劑",
+      "en": "Cement",
+      "code": "AS-001",
+      "match": "exact"
+    }
+  ],
+  "categories": [
+    {
+      "legacy": "run",
+      "zh": "慢跑",
+      "category": "road-running",
+      "match": "exact"
+    },
+    {
+      "legacy": "trail",
+      "zh": "越野跑",
+      "category": "trail-running",
+      "match": "exact"
+    },
+    {
+      "legacy": "hike",
+      "zh": "登山鞋",
+      "category": "hiking",
+      "match": "close",
+      "note": "舊版沒有區分健行鞋與登山靴。"
+    },
+    {
+      "legacy": "train",
+      "zh": "訓練鞋",
+      "category": "cross-training",
+      "match": "close",
+      "note": "舊版沒有區分重訓、綜合訓練與有氧。"
+    },
+    {
+      "legacy": "retro",
+      "zh": "復古跑鞋",
+      "category": "casual",
+      "match": "close",
+      "note": "跑鞋外形的休閒鞋；文件沒有單獨一類，先對到休閒鞋。"
+    },
+    {
+      "legacy": "court",
+      "zh": "休閒板鞋",
+      "category": "skate",
+      "match": "close"
+    },
+    {
+      "legacy": "boot",
+      "zh": "時尚靴款",
+      "category": null,
+      "match": "none",
+      "note": "文件沒有時尚靴款；戶外與工作用的靴子不是同一種東西。"
+    }
   ]
 }

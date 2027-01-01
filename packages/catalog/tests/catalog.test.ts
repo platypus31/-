@@ -1,12 +1,23 @@
 import { describe, expect, test } from 'vitest';
-import { CatalogFormatError, GEOMETRIES, MODULES, ROLES, VISIBILITIES, createCatalog } from '../src/index';
+import {
+  CATEGORY_KINDS,
+  CatalogFormatError,
+  DIMENSIONS,
+  GEOMETRIES,
+  LEVELS,
+  MODULES,
+  ROLES,
+  VISIBILITIES,
+  createCatalog,
+} from '../src/index';
 import { builtinCatalog } from '../src/builtin';
 import manifest from '../../../data/catalog/catalog.json';
+import categories from '../../../data/catalog/categories.json';
 import components from '../../../data/catalog/components.json';
 import legacyAliases from '../../../data/catalog/legacy-aliases.json';
 import materialClasses from '../../../data/catalog/material-classes.json';
 
-const files = { manifest, components, materialClasses, legacyAliases };
+const files = { manifest, components, materialClasses, legacyAliases, categories };
 
 /** 複製一份可以改的資料，用來做「弄壞一個地方」的測試。 */
 function copy<T>(value: T): T {
@@ -20,6 +31,14 @@ describe('內建目錄', () => {
     expect(builtinCatalog.materialGroups).toHaveLength(6);
     expect(builtinCatalog.materialClasses).toHaveLength(53);
     expect(builtinCatalog.legacyAliases).toHaveLength(49);
+    expect(builtinCatalog.legacyCategories).toHaveLength(7);
+    expect(builtinCatalog.categoryGroups).toHaveLength(9);
+    expect(builtinCatalog.categories).toHaveLength(36);
+    expect(builtinCatalog.categoryProfiles).toHaveLength(23);
+    expect(builtinCatalog.materialNotes).toHaveLength(14);
+    expect(builtinCatalog.tests).toHaveLength(14);
+    expect(builtinCatalog.checklist.flatMap((group) => group.items)).toHaveLength(18);
+    expect(builtinCatalog.productGroups).toHaveLength(12);
   });
 
   test('資料裡的分類詞彙，和程式裡的型別是同一組值、同樣順序', () => {
@@ -27,6 +46,16 @@ describe('內建目錄', () => {
     expect(ids(builtinCatalog.vocab.role)).toEqual([...ROLES]);
     expect(ids(builtinCatalog.vocab.geometry)).toEqual([...GEOMETRIES]);
     expect(ids(builtinCatalog.vocab.visibility)).toEqual([...VISIBILITIES]);
+  });
+
+  test('鞋款的類型、矩陣的面向與程度，和程式裡的型別是同一組值、同樣順序', () => {
+    const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
+    expect(ids(builtinCatalog.categoryKinds)).toEqual([...CATEGORY_KINDS]);
+    expect(ids(builtinCatalog.dimensions)).toEqual([...DIMENSIONS]);
+    expect(ids(builtinCatalog.levels)).toEqual([...LEVELS]);
+    for (const profile of builtinCatalog.categoryProfiles) {
+      expect(Object.keys(profile.levels)).toEqual([...DIMENSIONS]);
+    }
   });
 
   test('九個模組與前綴，和程式裡的清單一致', () => {
@@ -44,6 +73,42 @@ describe('內建目錄', () => {
     const outsole = builtinCatalog.component('OS-001');
     expect(outsole).toBeDefined();
     if (outsole) expect(builtinCatalog.moduleOf(outsole).zh).toBe('大底系統');
+  });
+
+  test('依代號查得到鞋款，查不到回傳 undefined', () => {
+    const road = builtinCatalog.category('road-running');
+    expect(road?.zh).toBe('公路慢跑鞋');
+    expect(road?.kind).toBe('application');
+    expect(road?.group).toBe('running');
+    expect(builtinCatalog.category('flying')).toBeUndefined();
+  });
+
+  test('鞋款在差異矩陣的那一列：兩種鞋款共用一列時都查得到，沒列到的回傳 undefined', () => {
+    expect(builtinCatalog.profileOf('road-running')?.levels.cushioning).toBe('primary');
+    expect(builtinCatalog.profileOf('water-shoe')).toBe(builtinCatalog.profileOf('canyoning'));
+    expect(builtinCatalog.profileOf('water-shoe')?.label).toBe('水鞋／溯溪鞋');
+    expect(builtinCatalog.profileOf('boat-shoe')).toBeUndefined();
+    expect(builtinCatalog.profileOf('flying')).toBeUndefined();
+  });
+
+  test('鞋款要考慮的測試項目：全部適用的、點名到的、依條件判斷的', () => {
+    const ids = (categoryId: string) => builtinCatalog.testsFor(categoryId).map((test) => test.id);
+    // 公路慢跑鞋：分組是 running，所以有彎折疲勞與中底壓縮；沒有防水、電阻、護趾
+    expect(ids('road-running')).toEqual([
+      'outsole-abrasion',
+      'sole-flex-fatigue',
+      'midsole-compression',
+      'upper-tensile-tear',
+      'bond-peel',
+      'heel-attachment',
+      'size-last-fit',
+    ]);
+    // 點名到單一鞋款的
+    expect(ids('esd')).toContain('electrical-resistance');
+    expect(ids('safety')).not.toContain('electrical-resistance');
+    // 點名到分組的
+    expect(ids('snow-boot')).toContain('cold-flex');
+    expect(ids('flying')).toEqual([]);
   });
 
   test('內容不能被修改', () => {
@@ -119,6 +184,21 @@ describe('形狀檢查', () => {
       if (first) first.zh = '  ';
     });
     expect(issues).toEqual(['legacy-aliases.json aliases.0.zh：不能是空白']);
+  });
+
+  test('鞋款分類：類型不在清單裡、矩陣少一個面向，都會被拒絕', () => {
+    const kind = issuesOf((broken) => {
+      const first = broken.categories.categories[0];
+      if (first) first.kind = 'sport';
+    });
+    expect(kind).toHaveLength(1);
+    expect(kind[0]).toContain('categories.json categories.0.kind');
+
+    const dimension = issuesOf((broken) => {
+      Reflect.deleteProperty(broken.categories.profiles[0]?.levels ?? {}, 'weather');
+    });
+    expect(dimension).toHaveLength(1);
+    expect(dimension[0]).toContain('categories.json profiles.0.levels.weather');
   });
 
   test('多個檔案都有問題時一次全部列出', () => {

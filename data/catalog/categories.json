@@ -1,0 +1,3238 @@
+{
+  "format": "shoemaker.catalog.categories",
+  "source": "docs/shoe-categories.md",
+  "kinds": [
+    {
+      "id": "application",
+      "zh": "應用類型",
+      "desc": "為特定的運動、場地或工作情境設計，功能需求優先。"
+    },
+    {
+      "id": "fashion",
+      "zh": "時尚類型",
+      "desc": "日常穿搭或正式場合，外觀與材質表現優先。"
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "cushioning",
+      "zh": "緩震"
+    },
+    {
+      "id": "lateral-stability",
+      "zh": "側向穩定"
+    },
+    {
+      "id": "torsion-support",
+      "zh": "抗扭／底台支撐"
+    },
+    {
+      "id": "traction",
+      "zh": "專用抓地"
+    },
+    {
+      "id": "abrasion",
+      "zh": "耐磨"
+    },
+    {
+      "id": "weather",
+      "zh": "防水／耐候"
+    },
+    {
+      "id": "protection",
+      "zh": "足部防護"
+    }
+  ],
+  "levels": [
+    {
+      "id": "primary",
+      "symbol": "●",
+      "zh": "通常是重要需求"
+    },
+    {
+      "id": "optional",
+      "symbol": "○",
+      "zh": "視產品定位而定"
+    },
+    {
+      "id": "minor",
+      "symbol": "—",
+      "zh": "通常不是主要設計重點"
+    },
+    {
+      "id": "by-subtype",
+      "symbol": "依細分",
+      "zh": "依細分的種類而定（原文寫「依舞種」）"
+    }
+  ],
+  "groups": [
+    {
+      "id": "everyday",
+      "zh": "日常、休閒與都會步行鞋",
+      "chapter": "3"
+    },
+    {
+      "id": "running",
+      "zh": "跑步鞋",
+      "chapter": "4"
+    },
+    {
+      "id": "training",
+      "zh": "健身與訓練鞋",
+      "chapter": "5"
+    },
+    {
+      "id": "court",
+      "zh": "球類運動鞋",
+      "chapter": "6"
+    },
+    {
+      "id": "field",
+      "zh": "足球與橄欖球鞋",
+      "chapter": "7"
+    },
+    {
+      "id": "outdoor",
+      "zh": "戶外健行、登山與雪地鞋",
+      "chapter": "8"
+    },
+    {
+      "id": "water",
+      "zh": "水域與船艇鞋",
+      "chapter": "9"
+    },
+    {
+      "id": "work",
+      "zh": "工作鞋與安全鞋",
+      "chapter": "10"
+    },
+    {
+      "id": "formal-special",
+      "zh": "正式、制服與特殊用途鞋",
+      "chapter": "11"
+    }
+  ],
+  "categories": [
+    {
+      "id": "casual",
+      "section": "3.1",
+      "group": "everyday",
+      "kind": "fashion",
+      "zh": "休閒鞋",
+      "en": "Lifestyle / Casual Sneakers",
+      "needs": "外觀、日常舒適、耐用。",
+      "structure": "鞋面材質與造型優先；常見 Cupsole 或黏合式底台。",
+      "componentsText": "鞋面面片、鞋舌、鞋眼片、鞋頭補強、後套、鞋墊、中底／底台、大底。",
+      "components": [
+        {
+          "term": "鞋面面片",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "鞋舌",
+          "codes": ["TC-001"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋眼片",
+          "codes": ["UP-009"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋頭補強",
+          "codes": ["UR-001"],
+          "match": "exact"
+        },
+        {
+          "term": "後套",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋墊",
+          "codes": ["IN-001"],
+          "match": "exact"
+        },
+        {
+          "term": "中底／底台",
+          "codes": ["MD-001"],
+          "match": "exact"
+        },
+        {
+          "term": "大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "棉／聚酯帆布、網布、合成皮、天然皮革、PU、EVA、橡膠。",
+      "materials": [
+        {
+          "term": "棉／聚酯帆布",
+          "classes": ["cotton", "polyester"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "天然皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "色牢度、耐污、接著剝離、鞋底耐磨、鞋墊舒適與外觀一致性。"
+    },
+    {
+      "id": "skate",
+      "section": "3.2",
+      "group": "everyday",
+      "kind": "fashion",
+      "zh": "板鞋／滑板鞋",
+      "en": "Skate / Skate-inspired Shoes",
+      "needs": "平穩觸地、耐磨、抗磨耗與抓板。",
+      "structure": "較平坦厚實的橡膠底；滑板取向常加強鞋頭與內側。",
+      "componentsText": "Vulcanized Foxing、Cupsole、Toe Cap、內側補強片、鞋舌固定片。",
+      "components": [
+        {
+          "term": "Vulcanized Foxing",
+          "codes": ["OS-011"],
+          "match": "exact"
+        },
+        {
+          "term": "Cupsole",
+          "codes": [],
+          "match": "none",
+          "note": "杯狀鞋底（整個底台包住鞋面下緣的做法）。"
+        },
+        {
+          "term": "Toe Cap",
+          "codes": ["UP-005"],
+          "match": "exact"
+        },
+        {
+          "term": "內側補強片",
+          "codes": ["UP-008"],
+          "match": "close"
+        },
+        {
+          "term": "鞋舌固定片",
+          "codes": ["TC-004"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "帆布、麂皮、合成皮、硫化橡膠、EVA、PU 泡棉。",
+      "materials": [
+        {
+          "term": "帆布",
+          "classes": [],
+          "note": "目錄有網布、針織布，沒有平織的帆布。"
+        },
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "硫化橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU 泡棉",
+          "classes": ["pu-foam"]
+        }
+      ],
+      "cautions": "板面摩擦磨耗、鞋頭耐磨、抓板與耐磨平衡、硫化尺寸穩定。",
+      "review": "這一類同時包含偏穿搭的板鞋與偏功能的滑板鞋，先歸在時尚類型。"
+    },
+    {
+      "id": "walking",
+      "section": "3.3",
+      "group": "everyday",
+      "kind": "application",
+      "zh": "健走鞋",
+      "en": "Walking Shoes",
+      "needs": "長時間步行舒適、穩定與自然步態彎折。",
+      "structure": "舒適中底、後跟固定、前掌彎折溝槽；通常不追求競速跑鞋的高回彈。",
+      "componentsText": "Heel Counter、Arch Support、Flex Grooves、耐磨 Outsole。",
+      "components": [
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "Arch Support",
+          "codes": ["MD-013"],
+          "match": "exact"
+        },
+        {
+          "term": "Flex Grooves",
+          "codes": ["OS-006"],
+          "match": "exact"
+        },
+        {
+          "term": "耐磨 Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "工程網布、EVA、PU、橡膠、TPU 支撐片、PU／EVA 鞋墊。",
+      "materials": [
+        {
+          "term": "工程網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPU 支撐片",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "PU／EVA 鞋墊",
+          "classes": ["pu-foam", "eva-foam"]
+        }
+      ],
+      "cautions": "彎折位置、後跟滑動、長時間壓縮、濕地止滑。"
+    },
+    {
+      "id": "standing-comfort",
+      "section": "3.4",
+      "group": "everyday",
+      "kind": "application",
+      "zh": "長時間站立／餐飲工作舒適鞋",
+      "en": "Standing / Food-service Comfort Shoes",
+      "needs": "壓力分散、穩定、易清潔；餐飲場域另需油水地面止滑。",
+      "componentsText": "厚鞋墊、緩震中底、寬支撐平台、封閉鞋面、專用止滑大底。",
+      "components": [
+        {
+          "term": "厚鞋墊",
+          "codes": ["IN-001"],
+          "match": "exact"
+        },
+        {
+          "term": "緩震中底",
+          "codes": ["MD-001"],
+          "match": "exact"
+        },
+        {
+          "term": "寬支撐平台",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "封閉鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "專用止滑大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "PU、EVA、橡膠、合成皮、可拆式 PU 鞋墊。",
+      "materials": [
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "可拆式 PU 鞋墊",
+          "classes": ["pu-foam"]
+        }
+      ],
+      "cautions": "柔軟不等於舒適；需評估長時間壓縮、鞋內溫濕度、清潔劑耐受與實際地面抓地。",
+      "review": "英文名稱是補上的，原文只有中文。"
+    },
+    {
+      "id": "dress-loafer",
+      "section": "3.5",
+      "group": "everyday",
+      "kind": "fashion",
+      "zh": "正式皮鞋／樂福鞋",
+      "en": "Dress Shoes / Loafers",
+      "needs": "外觀、皮革貼合、正式場合舒適與耐用。",
+      "structure": "皮革鞋面、特定鞋楦、沿條或黏合底；可採 Goodyear Welt、Blake Stitch。",
+      "componentsText": "Vamp、Quarter、Apron、Heel Counter、Insole、Shank、Welt、Outsole、Heel。",
+      "components": [
+        {
+          "term": "Vamp",
+          "codes": ["UP-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Quarter",
+          "codes": ["UP-002"],
+          "match": "exact"
+        },
+        {
+          "term": "Apron",
+          "codes": [],
+          "match": "none",
+          "note": "鞋頭蓋片（樂福鞋的圍條蓋）。"
+        },
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "Insole",
+          "codes": ["IN-003"],
+          "match": "close",
+          "note": "皮鞋的 Insole 指中底板，先對到定型中底板。"
+        },
+        {
+          "term": "Shank",
+          "codes": ["MD-009"],
+          "match": "close",
+          "note": "字典只有中足抗扭片；皮鞋與登山鞋的鐵心要不要另立一筆？"
+        },
+        {
+          "term": "Welt",
+          "codes": ["AS-008"],
+          "match": "exact"
+        },
+        {
+          "term": "Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel",
+          "codes": [],
+          "match": "none",
+          "note": "鞋跟（皮鞋的跟）。舊版的「疊積跟」也找不到對應。"
+        }
+      ],
+      "materialsText": "牛皮、羊皮、超纖合成皮、皮革內裡、皮革底、橡膠、TPR、PU。",
+      "materials": [
+        {
+          "term": "牛皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "羊皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "超纖合成皮",
+          "classes": ["synthetic-leather", "microfiber"]
+        },
+        {
+          "term": "皮革內裡",
+          "classes": ["leather"]
+        },
+        {
+          "term": "皮革底",
+          "classes": ["leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPR",
+          "classes": ["tpr"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        }
+      ],
+      "cautions": "皮革延展與皺褶、沿條接合、鞋跟固定、鞋底止滑與楦型適配。",
+      "review": "和 11.1 牛津鞋／德比鞋的內容重疊，是不是要併成一類？"
+    },
+    {
+      "id": "road-running",
+      "section": "4.1",
+      "group": "running",
+      "kind": "application",
+      "zh": "公路慢跑鞋",
+      "en": "Road Running",
+      "needs": "重複步態下的緩震、穩定、耐久與順暢轉換。",
+      "componentsText": "工程網布鞋面、鞋舌固定結構、Heel Counter、中底泡棉、前後掌橡膠；可選碳板／尼龍板。",
+      "components": [
+        {
+          "term": "工程網布鞋面",
+          "codes": ["UP-014"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋舌固定結構",
+          "codes": ["TC-004"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "中底泡棉",
+          "codes": ["MD-001"],
+          "match": "exact"
+        },
+        {
+          "term": "前後掌橡膠",
+          "codes": ["OS-002", "OS-003"],
+          "match": "exact"
+        },
+        {
+          "term": "碳板／尼龍板",
+          "codes": ["MD-010", "MD-011"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "EVA、超臨界 EVA、PEBA、TPEE、TPU Foam、橡膠、聚酯／尼龍網布。",
+      "materials": [
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "超臨界 EVA",
+          "classes": ["eva-foam"],
+          "note": "超臨界發泡是製程，不另立類別。"
+        },
+        {
+          "term": "PEBA",
+          "classes": ["peba-foam"]
+        },
+        {
+          "term": "TPEE",
+          "classes": ["tpee", "tpee-foam"],
+          "note": "原文沒有說是實心還是發泡。"
+        },
+        {
+          "term": "TPU Foam",
+          "classes": ["tpu-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "聚酯／尼龍網布",
+          "classes": ["mesh", "polyester", "nylon"]
+        }
+      ],
+      "cautions": "壓縮永久變形、回彈衰退、彎折疲勞、耐磨、鞋面固定與剝離。",
+      "variants": {
+        "label": "細分",
+        "text": "緩震型、日常訓練型、穩定型、競速型的幾何與剛性不同。"
+      }
+    },
+    {
+      "id": "racing",
+      "section": "4.2",
+      "group": "running",
+      "kind": "application",
+      "zh": "競速跑鞋",
+      "en": "Racing Shoes",
+      "needs": "低重量、推進效率、步態轉換。",
+      "componentsText": "Carbon／Composite Plate、超臨界泡棉、輕量鞋面、局部橡膠大底。",
+      "components": [
+        {
+          "term": "Carbon／Composite Plate",
+          "codes": ["MD-010"],
+          "match": "exact"
+        },
+        {
+          "term": "超臨界泡棉",
+          "codes": ["MD-001"],
+          "match": "exact"
+        },
+        {
+          "term": "輕量鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "局部橡膠大底",
+          "codes": ["OS-004"],
+          "match": "close"
+        }
+      ],
+      "materialsText": "PEBA、TPEE、超臨界 EVA、碳纖複材、尼龍、薄型網布、橡膠。",
+      "materials": [
+        {
+          "term": "PEBA",
+          "classes": ["peba-foam"]
+        },
+        {
+          "term": "TPEE",
+          "classes": ["tpee", "tpee-foam"],
+          "note": "原文沒有說是實心還是發泡。"
+        },
+        {
+          "term": "超臨界 EVA",
+          "classes": ["eva-foam"],
+          "note": "超臨界發泡是製程，不另立類別。"
+        },
+        {
+          "term": "碳纖複材",
+          "classes": ["carbon-fiber-composite"]
+        },
+        {
+          "term": "尼龍",
+          "classes": ["nylon", "pa"],
+          "note": "目錄把當布料用的尼龍與當塑膠件用的尼龍分成兩類，原文沒有區分。"
+        },
+        {
+          "term": "薄型網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "板材剛性與用途匹配、濕地抓地、耐久與競賽規則；碳板不是所有跑者都必需。"
+    },
+    {
+      "id": "trail-running",
+      "section": "4.3",
+      "group": "running",
+      "kind": "application",
+      "zh": "越野跑鞋",
+      "en": "Trail Running",
+      "needs": "泥土、碎石、岩石等非鋪裝地面的抓地與足底保護。",
+      "componentsText": "Trail Lugs、Rock Plate、Toe Bumper、Gusseted Tongue、耐磨鞋面補強、防水膜（選配）。",
+      "components": [
+        {
+          "term": "Trail Lugs",
+          "codes": ["OS-005"],
+          "match": "exact"
+        },
+        {
+          "term": "Rock Plate",
+          "codes": [],
+          "match": "none",
+          "note": "前掌的護石板。"
+        },
+        {
+          "term": "Toe Bumper",
+          "codes": ["UP-006"],
+          "match": "exact"
+        },
+        {
+          "term": "Gusseted Tongue",
+          "codes": ["TC-004"],
+          "match": "exact"
+        },
+        {
+          "term": "耐磨鞋面補強",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "防水膜",
+          "codes": ["LN-008"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "耐磨尼龍／聚酯網布、TPU、EVA／PEBA／TPU Foam、尼龍板、橡膠。",
+      "materials": [
+        {
+          "term": "耐磨尼龍／聚酯網布",
+          "classes": ["mesh", "nylon", "polyester"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "EVA／PEBA／TPU Foam",
+          "classes": ["eva-foam", "peba-foam", "tpu-foam"]
+        },
+        {
+          "term": "尼龍板",
+          "classes": ["pa"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "齒塊深度與間距須匹配地形；分別測試排泥、濕岩抓地、抗扭、鞋面抗撕裂及足底防護。"
+    },
+    {
+      "id": "recovery",
+      "section": "4.4",
+      "group": "running",
+      "kind": "application",
+      "zh": "恢復鞋／恢復拖鞋",
+      "en": "Recovery Shoes",
+      "needs": "運動後或日常穿著舒適。",
+      "structure": "厚底、柔軟或具足弓輪廓的底台，一體成型或簡化鞋面。",
+      "components": [],
+      "materialsText": "EVA、超臨界 EVA、PU、TPE。",
+      "materials": [
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "超臨界 EVA",
+          "classes": ["eva-foam"],
+          "note": "超臨界發泡是製程，不另立類別。"
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "TPE",
+          "classes": ["tpe"]
+        }
+      ],
+      "cautions": "柔軟度不等於醫療效果；評估濕地止滑、長期壓縮、足部固定與行走穩定。"
+    },
+    {
+      "id": "weightlifting",
+      "section": "5.1",
+      "group": "training",
+      "kind": "application",
+      "zh": "重訓鞋",
+      "en": "Weightlifting Shoes",
+      "needs": "舉重時穩定、低壓縮平台與足部固定。",
+      "componentsText": "硬質 Heel Base、Raised Heel、Instep Strap、抗扭底台、薄鞋墊。",
+      "components": [
+        {
+          "term": "硬質 Heel Base",
+          "codes": ["MD-007"],
+          "match": "close"
+        },
+        {
+          "term": "Raised Heel",
+          "codes": ["MD-007"],
+          "match": "close"
+        },
+        {
+          "term": "Instep Strap",
+          "codes": [],
+          "match": "none",
+          "note": "腳背固定帶。舊版的「扣帶」也找不到對應。"
+        },
+        {
+          "term": "抗扭底台",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "薄鞋墊",
+          "codes": ["IN-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "TPU、木材／複合材料鞋跟、橡膠、皮革／合成皮、尼龍織帶。",
+      "materials": [
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "木材／複合材料鞋跟",
+          "classes": [],
+          "note": "木材。"
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "皮革／合成皮",
+          "classes": ["leather", "synthetic-leather"]
+        },
+        {
+          "term": "尼龍織帶",
+          "classes": ["webbing", "nylon"]
+        }
+      ],
+      "cautions": "鞋跟高度與楦型、底台壓縮、固定帶耐久；避免過軟厚泡棉造成不穩。"
+    },
+    {
+      "id": "cross-training",
+      "section": "5.2",
+      "group": "training",
+      "kind": "application",
+      "zh": "綜合訓練鞋",
+      "en": "Cross-training",
+      "needs": "重量訓練、短跑、跳躍及多方向移動的折衷。",
+      "componentsText": "Lateral Support、Heel Clip、Midfoot Shank、Rope-climbing Guard、穩定大底。",
+      "components": [
+        {
+          "term": "Lateral Support",
+          "codes": ["UR-005"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel Clip",
+          "codes": ["UR-004"],
+          "match": "close",
+          "note": "外露的後跟穩定夾，先對到後跟補強片。"
+        },
+        {
+          "term": "Midfoot Shank",
+          "codes": ["MD-009"],
+          "match": "exact"
+        },
+        {
+          "term": "Rope-climbing Guard",
+          "codes": [],
+          "match": "none",
+          "note": "中足內側的繩攀護片。"
+        },
+        {
+          "term": "穩定大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "EVA、TPU、橡膠、工程網布、合成皮、尼龍。",
+      "materials": [
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "工程網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "尼龍",
+          "classes": ["nylon", "pa"],
+          "note": "目錄把當布料用的尼龍與當塑膠件用的尼龍分成兩類，原文沒有區分。"
+        }
+      ],
+      "cautions": "側向支撐、繩攀區耐磨、前掌彎折與重量需平衡。"
+    },
+    {
+      "id": "studio",
+      "section": "5.3",
+      "group": "training",
+      "kind": "application",
+      "zh": "室內有氧／團課鞋",
+      "en": "Studio / Aerobic",
+      "needs": "快速變向、跳躍、旋轉與室內地板抓地。",
+      "componentsText": "Pivot Point、側向補強、非染色橡膠大底、中底支撐。",
+      "components": [
+        {
+          "term": "Pivot Point",
+          "codes": [],
+          "match": "none",
+          "note": "大底上的旋轉點，屬於特徵。"
+        },
+        {
+          "term": "側向補強",
+          "codes": ["UR-005"],
+          "match": "exact"
+        },
+        {
+          "term": "非染色橡膠大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "中底支撐",
+          "codes": [],
+          "match": "descriptive"
+        }
+      ],
+      "materialsText": "EVA、橡膠、TPU、網布。",
+      "materials": [
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        }
+      ],
+      "cautions": "旋轉區摩擦、非染色要求、側向穩定與足部固定。"
+    },
+    {
+      "id": "badminton",
+      "section": "6.1",
+      "group": "court",
+      "kind": "application",
+      "zh": "羽球鞋",
+      "en": "Badminton",
+      "needs": "急停、弓箭步、跨步與高頻率左右移動。",
+      "componentsText": "Lateral Shell、Midfoot Shank、Torsion Plate、Radial／Multidirectional Tread、Non-marking Outsole。",
+      "components": [
+        {
+          "term": "Lateral Shell",
+          "codes": ["UR-005"],
+          "match": "close",
+          "note": "包住中底與鞋面外側的硬殼，先對到側向支撐片。"
+        },
+        {
+          "term": "Midfoot Shank",
+          "codes": ["MD-009"],
+          "match": "exact"
+        },
+        {
+          "term": "Torsion Plate",
+          "codes": ["MD-009"],
+          "match": "exact"
+        },
+        {
+          "term": "Radial／Multidirectional Tread",
+          "codes": ["OS-005"],
+          "match": "exact"
+        },
+        {
+          "term": "Non-marking Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "工程網布、PU 合成皮、TPU、尼龍／碳纖複材、EVA、PU 泡棉、室內橡膠。",
+      "materials": [
+        {
+          "term": "工程網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "PU 合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "尼龍／碳纖複材",
+          "classes": ["pa", "carbon-fiber-composite"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU 泡棉",
+          "classes": ["pu-foam"]
+        },
+        {
+          "term": "室內橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "側向穩定、室內抓地與不留痕、前掌彎折、後跟固定、耐磨與剝離。"
+    },
+    {
+      "id": "basketball",
+      "section": "6.2",
+      "group": "court",
+      "kind": "application",
+      "zh": "籃球鞋",
+      "en": "Basketball",
+      "needs": "跳躍落地、急停、切入、側向移動與多方向抓地。",
+      "componentsText": "Forefoot Outrigger、Lateral Containment Frame、Midfoot Shank、Cushioning Unit、Heel／Forefoot Rubber。",
+      "components": [
+        {
+          "term": "Forefoot Outrigger",
+          "codes": [],
+          "match": "none",
+          "note": "前掌外側向外延伸的防翻結構。"
+        },
+        {
+          "term": "Lateral Containment Frame",
+          "codes": ["UR-005"],
+          "match": "close"
+        },
+        {
+          "term": "Midfoot Shank",
+          "codes": ["MD-009"],
+          "match": "exact"
+        },
+        {
+          "term": "Cushioning Unit",
+          "codes": ["MD-014"],
+          "match": "close"
+        },
+        {
+          "term": "Heel／Forefoot Rubber",
+          "codes": ["OS-003", "OS-002"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "工程網布、合成皮、TPU、EVA、PEBA／TPU Foam、尼龍／碳纖複材、橡膠。",
+      "materials": [
+        {
+          "term": "工程網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PEBA／TPU Foam",
+          "classes": ["peba-foam", "tpu-foam"]
+        },
+        {
+          "term": "尼龍／碳纖複材",
+          "classes": ["pa", "carbon-fiber-composite"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "落地緩震不能只看泡棉柔軟度；評估側向變形、抓地、平台寬度、耐磨與鞋面固定。"
+    },
+    {
+      "id": "tennis",
+      "section": "6.3",
+      "group": "court",
+      "kind": "application",
+      "zh": "網球鞋",
+      "en": "Tennis",
+      "needs": "底線滑步、急停、前後移動與快速啟動。",
+      "componentsText": "Drag Guard、Toe Guard、Lateral Support、Midfoot Shank、Court-specific Outsole。",
+      "components": [
+        {
+          "term": "Drag Guard",
+          "codes": [],
+          "match": "none",
+          "note": "網球鞋內側的拖磨護片。"
+        },
+        {
+          "term": "Toe Guard",
+          "codes": ["UP-006"],
+          "match": "close"
+        },
+        {
+          "term": "Lateral Support",
+          "codes": ["UR-005"],
+          "match": "exact"
+        },
+        {
+          "term": "Midfoot Shank",
+          "codes": ["MD-009"],
+          "match": "exact"
+        },
+        {
+          "term": "Court-specific Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "耐磨橡膠、TPU、耐磨合成皮、網布、EVA、PU。",
+      "materials": [
+        {
+          "term": "耐磨橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "耐磨合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        }
+      ],
+      "cautions": "硬地重視耐磨與緩震；紅土常見人字紋與排土；草地鞋底需配合草地抓地與場地保護。鞋頭拖磨與內側磨耗需測試。"
+    },
+    {
+      "id": "volleyball",
+      "section": "6.4",
+      "group": "court",
+      "kind": "application",
+      "zh": "排球鞋",
+      "en": "Volleyball",
+      "needs": "反覆起跳、落地、短距離移動與側向防守。",
+      "componentsText": "Forefoot／Heel Cushioning、Midfoot Support、Non-marking Outsole、Lateral Reinforcement。",
+      "components": [
+        {
+          "term": "Forefoot／Heel Cushioning",
+          "codes": ["MD-014"],
+          "match": "close"
+        },
+        {
+          "term": "Midfoot Support",
+          "codes": ["UR-006"],
+          "match": "exact"
+        },
+        {
+          "term": "Non-marking Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Lateral Reinforcement",
+          "codes": ["UR-005"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "EVA、TPU Foam、PU Foam、橡膠、網布、TPU 支撐片。",
+      "materials": [
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "TPU Foam",
+          "classes": ["tpu-foam"]
+        },
+        {
+          "term": "PU Foam",
+          "classes": ["pu-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "TPU 支撐片",
+          "classes": ["tpu"]
+        }
+      ],
+      "cautions": "起跳回應、落地緩震、側向穩定、室內止滑與大底耐久。"
+    },
+    {
+      "id": "table-tennis-squash",
+      "section": "6.5",
+      "group": "court",
+      "kind": "application",
+      "zh": "桌球／壁球鞋",
+      "en": "Table Tennis / Squash",
+      "needs": "低重心、小範圍快速步伐、旋轉與短距離急停。",
+      "structure": "通常輕量、低底台、前掌靈活，採室內橡膠大底。",
+      "components": [],
+      "materialsText": "薄型 EVA、橡膠、網布、合成皮、TPU 小型支撐片。",
+      "materials": [
+        {
+          "term": "薄型 EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "TPU 小型支撐片",
+          "classes": ["tpu"]
+        }
+      ],
+      "cautions": "低重心、鞋底止滑、前掌彎折、側向固定及非染色要求；不宜直接套用厚底慢跑鞋。"
+    },
+    {
+      "id": "football",
+      "section": "7.1",
+      "group": "field",
+      "kind": "application",
+      "zh": "足球鞋",
+      "en": "Football / Soccer Boots",
+      "needs": "天然草或人造草抓地、加速、變向與球感。",
+      "componentsText": "Stud Plate、Studs、Heel Counter、薄型 Sockliner、Upper Touch Zone；部分鞋款鞋釘可替換。",
+      "components": [
+        {
+          "term": "Stud Plate",
+          "codes": [],
+          "match": "none",
+          "note": "鞋釘底板。"
+        },
+        {
+          "term": "Studs",
+          "codes": [],
+          "match": "none",
+          "note": "鞋釘。"
+        },
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "薄型 Sockliner",
+          "codes": ["IN-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Upper Touch Zone",
+          "codes": [],
+          "match": "descriptive"
+        }
+      ],
+      "materialsText": "TPU、尼龍、PEBA 類底板、合成纖維、PU 膜、微纖維合成皮、橡膠。",
+      "materials": [
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "尼龍",
+          "classes": ["nylon", "pa"],
+          "note": "目錄把當布料用的尼龍與當塑膠件用的尼龍分成兩類，原文沒有區分。"
+        },
+        {
+          "term": "PEBA 類底板",
+          "classes": [],
+          "note": "目錄只有發泡的 PEBA，沒有實心的。"
+        },
+        {
+          "term": "合成纖維",
+          "classes": [],
+          "note": "泛稱。"
+        },
+        {
+          "term": "PU 膜",
+          "classes": ["pu-membrane"]
+        },
+        {
+          "term": "微纖維合成皮",
+          "classes": ["synthetic-leather", "microfiber"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "鞋釘形狀、長度、配置與場地匹配；評估旋轉抓地、足部卡滯、鞋面觸球感、底板疲勞與鞋釘固定。",
+      "variants": {
+        "label": "常見底型",
+        "text": "FG（天然偏硬草地）、SG（較軟／濕軟天然草）、AG（人造草）、TF（短絨人工草皮）、IC／IN（室內平底）。MG 為多用途設計，但仍須依產品標示確認適用場地。"
+      }
+    },
+    {
+      "id": "futsal",
+      "section": "7.2",
+      "group": "field",
+      "kind": "application",
+      "zh": "五人制足球鞋",
+      "en": "Futsal",
+      "needs": "室內或平整場地控球、短距離移動與抓地。",
+      "componentsText": "平底／低齒橡膠大底、鞋頭耐磨補強、觸球區。",
+      "components": [
+        {
+          "term": "平底／低齒橡膠大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋頭耐磨補強",
+          "codes": ["UP-005"],
+          "match": "close"
+        },
+        {
+          "term": "觸球區",
+          "codes": [],
+          "match": "descriptive"
+        }
+      ],
+      "materialsText": "橡膠、EVA、PU、合成皮、麂皮、網布。",
+      "materials": [
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        }
+      ],
+      "cautions": "場地止滑、鞋頭耐磨、觸球區耐久、底台彎折與非染色要求。"
+    },
+    {
+      "id": "rugby",
+      "section": "7.3",
+      "group": "field",
+      "kind": "application",
+      "zh": "橄欖球鞋",
+      "en": "Rugby",
+      "needs": "草地抓地、加速、急停與身體對抗。",
+      "componentsText": "Stud Plate、Studs、強化鞋面、後跟固定結構。",
+      "components": [
+        {
+          "term": "Stud Plate",
+          "codes": [],
+          "match": "none",
+          "note": "鞋釘底板。"
+        },
+        {
+          "term": "Studs",
+          "codes": [],
+          "match": "none",
+          "note": "鞋釘。"
+        },
+        {
+          "term": "強化鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "後跟固定結構",
+          "codes": ["UR-003"],
+          "match": "close"
+        }
+      ],
+      "materialsText": "TPU、尼龍、合成皮、橡膠；金屬鞋釘僅能依賽事規則及合規設計使用。",
+      "materials": [
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "尼龍",
+          "classes": ["nylon", "pa"],
+          "note": "目錄把當布料用的尼龍與當塑膠件用的尼龍分成兩類，原文沒有區分。"
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        }
+      ],
+      "cautions": "鞋釘配置與規則、鞋釘固定、底板強度、鞋面耐撕裂與足部固定。"
+    },
+    {
+      "id": "hiking",
+      "section": "8.1",
+      "group": "outdoor",
+      "kind": "application",
+      "zh": "健行鞋",
+      "en": "Hiking Shoes",
+      "needs": "一般步道、林道與輕裝健行的抓地、舒適與保護。",
+      "componentsText": "Toe Bumper、Heel Counter、Shank、Lugged Outsole、防水膜（選配）。",
+      "components": [
+        {
+          "term": "Toe Bumper",
+          "codes": ["UP-006"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "Shank",
+          "codes": ["MD-009"],
+          "match": "close",
+          "note": "字典只有中足抗扭片；皮鞋與登山鞋的鐵心要不要另立一筆？"
+        },
+        {
+          "term": "Lugged Outsole",
+          "codes": ["OS-001", "OS-010"],
+          "match": "exact"
+        },
+        {
+          "term": "防水膜",
+          "codes": ["LN-008"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "尼龍、麂皮、合成皮、TPU、EVA、PU、橡膠、PU 膜。",
+      "materials": [
+        {
+          "term": "尼龍",
+          "classes": ["nylon", "pa"],
+          "note": "目錄把當布料用的尼龍與當塑膠件用的尼龍分成兩類，原文沒有區分。"
+        },
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "PU 膜",
+          "classes": ["pu-membrane"]
+        }
+      ],
+      "cautions": "濕地抓地、鞋底抗扭、鞋面耐磨、防水透濕與長時間舒適。"
+    },
+    {
+      "id": "backpacking-boot",
+      "section": "8.2",
+      "group": "outdoor",
+      "kind": "application",
+      "zh": "中筒／重裝登山靴",
+      "en": "Mid-cut / Backpacking Boots",
+      "needs": "長距離、較重背負、碎石與崎嶇地形。",
+      "componentsText": "高筒鞋面、Shank、Rock Plate、Protective Rand、Waterproof Membrane。",
+      "components": [
+        {
+          "term": "高筒鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "Shank",
+          "codes": ["MD-009"],
+          "match": "close",
+          "note": "字典只有中足抗扭片；皮鞋與登山鞋的鐵心要不要另立一筆？"
+        },
+        {
+          "term": "Rock Plate",
+          "codes": [],
+          "match": "none",
+          "note": "前掌的護石板。"
+        },
+        {
+          "term": "Protective Rand",
+          "codes": [],
+          "match": "none",
+          "note": "環繞鞋面下緣的橡膠護邊。"
+        },
+        {
+          "term": "Waterproof Membrane",
+          "codes": ["LN-008"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "Nubuck Leather、耐磨尼龍、PU、EVA、TPU、尼龍複材、橡膠、防水膜。",
+      "materials": [
+        {
+          "term": "Nubuck Leather",
+          "classes": ["leather"]
+        },
+        {
+          "term": "耐磨尼龍",
+          "classes": ["nylon"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "尼龍複材",
+          "classes": ["pa"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "防水膜",
+          "classes": ["eptfe", "pu-membrane"]
+        }
+      ],
+      "cautions": "負重下鞋底剛性、踝部活動與支撐平衡、接縫防水、耐久與重量。"
+    },
+    {
+      "id": "mountaineering-boot",
+      "section": "8.3",
+      "group": "outdoor",
+      "kind": "application",
+      "zh": "高山攀登靴",
+      "en": "Mountaineering Boots",
+      "needs": "岩地、冰雪、低溫與冰爪相容。",
+      "componentsText": "硬質底板、Shank、Rand、Toe／Heel Crampon Ledge、保溫層、防水膜。",
+      "components": [
+        {
+          "term": "硬質底板",
+          "codes": [],
+          "match": "none",
+          "note": "高山靴全掌的硬底板。"
+        },
+        {
+          "term": "Shank",
+          "codes": ["MD-009"],
+          "match": "close",
+          "note": "字典只有中足抗扭片；皮鞋與登山鞋的鐵心要不要另立一筆？"
+        },
+        {
+          "term": "Rand",
+          "codes": [],
+          "match": "none",
+          "note": "環繞鞋面下緣的橡膠護邊。"
+        },
+        {
+          "term": "Toe／Heel Crampon Ledge",
+          "codes": [],
+          "match": "none",
+          "note": "鞋頭與後跟卡冰爪的溝槽。"
+        },
+        {
+          "term": "保溫層",
+          "codes": [],
+          "match": "none",
+          "note": "夾在鞋面與內裡之間的保溫層。"
+        },
+        {
+          "term": "防水膜",
+          "codes": ["LN-008"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "橡膠、PU、EVA、尼龍／複合硬板、皮革、合成保溫材、ePTFE／PU 膜。",
+      "materials": [
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "尼龍／複合硬板",
+          "classes": ["pa"]
+        },
+        {
+          "term": "皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "合成保溫材",
+          "classes": [],
+          "note": "保溫材料。"
+        },
+        {
+          "term": "ePTFE／PU 膜",
+          "classes": ["eptfe", "pu-membrane"]
+        }
+      ],
+      "cautions": "冰爪相容性、低溫脆化、保暖與濕度管理、防水、底台剛性。"
+    },
+    {
+      "id": "snow-boot",
+      "section": "8.4",
+      "group": "outdoor",
+      "kind": "application",
+      "zh": "雪靴",
+      "en": "Snow Boots",
+      "needs": "低溫保暖、防雪、防水與雪地行走。",
+      "componentsText": "保溫內靴、厚鞋面、防水結構、雪地大底。",
+      "components": [
+        {
+          "term": "保溫內靴",
+          "codes": [],
+          "match": "none",
+          "note": "可以抽出的保溫內靴。"
+        },
+        {
+          "term": "厚鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "防水結構",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "雪地大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "合成纖維保溫棉、羊毛／合成內裡、PU、橡膠、EVA、TPU、PU 膜。",
+      "materials": [
+        {
+          "term": "合成纖維保溫棉",
+          "classes": [],
+          "note": "保溫材料。"
+        },
+        {
+          "term": "羊毛／合成內裡",
+          "classes": [],
+          "note": "羊毛。"
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "PU 膜",
+          "classes": ["pu-membrane"]
+        }
+      ],
+      "cautions": "低溫彎折、濕態保暖、鞋口防雪、低溫抓地、內靴乾燥與尺寸預留。"
+    },
+    {
+      "id": "canyoning",
+      "section": "8.5",
+      "group": "outdoor",
+      "kind": "application",
+      "zh": "溯溪鞋／水陸兩用鞋",
+      "en": "Canyoning / Amphibious",
+      "needs": "濕岩抓地、排水、快乾與水中固定。",
+      "componentsText": "排水孔、快乾鞋面、包趾保護、濕地橡膠大底。",
+      "components": [
+        {
+          "term": "排水孔",
+          "codes": [],
+          "match": "none",
+          "note": "做在鞋面或鞋底上的孔，屬於特徵。"
+        },
+        {
+          "term": "快乾鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "包趾保護",
+          "codes": ["UP-006"],
+          "match": "close"
+        },
+        {
+          "term": "濕地橡膠大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "快乾聚酯／尼龍網布、橡膠、EVA、TPU、耐腐蝕五金。",
+      "materials": [
+        {
+          "term": "快乾聚酯／尼龍網布",
+          "classes": ["mesh", "polyester", "nylon"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "耐腐蝕五金",
+          "classes": ["metal"]
+        }
+      ],
+      "cautions": "濕岩抓地、排水效率、砂石累積、鞋帶固定、耐水解與接著耐久。"
+    },
+    {
+      "id": "water-shoe",
+      "section": "9.1",
+      "group": "water",
+      "kind": "application",
+      "zh": "水鞋",
+      "en": "Water Shoes",
+      "needs": "涉水、海灘活動、基本足底保護與快速排水。",
+      "componentsText": "排水孔、快乾鞋面、薄型防滑底、包趾保護（視用途）。",
+      "components": [
+        {
+          "term": "排水孔",
+          "codes": [],
+          "match": "none",
+          "note": "做在鞋面或鞋底上的孔，屬於特徵。"
+        },
+        {
+          "term": "快乾鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "薄型防滑底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "包趾保護",
+          "codes": ["UP-006"],
+          "match": "close"
+        }
+      ],
+      "materialsText": "Neoprene、聚酯網布、EVA、橡膠、TPU。",
+      "materials": [
+        {
+          "term": "Neoprene",
+          "classes": [],
+          "note": "氯丁橡膠發泡（潛水布）。"
+        },
+        {
+          "term": "聚酯網布",
+          "classes": ["mesh", "polyester"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        }
+      ],
+      "cautions": "排水、乾燥速度、濕地抓地、砂石進入、穿刺防護與耐鹽水。"
+    },
+    {
+      "id": "boat-shoe",
+      "section": "9.2",
+      "group": "water",
+      "kind": "fashion",
+      "zh": "帆船鞋",
+      "en": "Boat Shoes",
+      "needs": "船面濕滑環境抓地、排水與日常穿著。",
+      "structure": "導水紋路橡膠底、低筒鞋面、皮革或快乾材料。",
+      "components": [],
+      "materialsText": "皮革、合成皮、帆布、橡膠、EVA。",
+      "materials": [
+        {
+          "term": "皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "帆布",
+          "classes": [],
+          "note": "目錄有網布、針織布，沒有平織的帆布。"
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        }
+      ],
+      "cautions": "濕態止滑、鞋底不刮傷船面、耐鹽水、皮革保養與乾燥後變形。",
+      "review": "原本是船上用的功能鞋，現在多當日常穿搭，先歸在時尚類型。"
+    },
+    {
+      "id": "safety",
+      "section": "10.1",
+      "group": "work",
+      "kind": "application",
+      "zh": "安全鞋",
+      "en": "Safety Shoes",
+      "needs": "依工作風險提供足趾、足底及其他指定防護。",
+      "componentsText": "Safety Toe Cap、Puncture-resistant Insert、Heel Energy Absorption、耐油／耐熱大底、ESD／Antistatic 元件（依規格）。",
+      "components": [
+        {
+          "term": "Safety Toe Cap",
+          "codes": ["AC-013"],
+          "match": "exact"
+        },
+        {
+          "term": "Puncture-resistant Insert",
+          "codes": ["OS-012"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel Energy Absorption",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "耐油／耐熱大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "ESD／Antistatic 元件",
+          "codes": ["AC-014"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "牛皮、超纖合成皮、鋼、鋁、玻璃纖維、複合材料、PU、橡膠、TPU、芳綸／防穿刺複材。",
+      "materials": [
+        {
+          "term": "牛皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "超纖合成皮",
+          "classes": ["synthetic-leather", "microfiber"]
+        },
+        {
+          "term": "鋼",
+          "classes": ["metal"]
+        },
+        {
+          "term": "鋁",
+          "classes": ["metal"]
+        },
+        {
+          "term": "玻璃纖維",
+          "classes": ["fiberglass-composite"]
+        },
+        {
+          "term": "複合材料",
+          "classes": [],
+          "note": "泛稱。"
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        },
+        {
+          "term": "芳綸／防穿刺複材",
+          "classes": ["aramid"]
+        }
+      ],
+      "cautions": "依銷售地區與工作風險採用適用標準；防穿刺、防靜電、耐油、耐熱與止滑是不同性能，不能互相推定。須驗證鞋頭空間、重量、彎折、接著與整鞋性能。",
+      "safety": true
+    },
+    {
+      "id": "kitchen",
+      "section": "10.2",
+      "group": "work",
+      "kind": "application",
+      "zh": "廚房／餐飲防滑鞋",
+      "en": "Kitchen / Food-service Shoes",
+      "needs": "油水混合地面止滑、易清潔與長時間站立。",
+      "componentsText": "封閉式鞋面、專用防滑大底、可拆鞋墊、液體阻隔結構。",
+      "components": [
+        {
+          "term": "封閉式鞋面",
+          "codes": [],
+          "match": "descriptive"
+        },
+        {
+          "term": "專用防滑大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "可拆鞋墊",
+          "codes": ["IN-001"],
+          "match": "exact"
+        },
+        {
+          "term": "液體阻隔結構",
+          "codes": [],
+          "match": "descriptive"
+        }
+      ],
+      "materialsText": "橡膠、PU、EVA、合成皮、TPU。",
+      "materials": [
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "TPU",
+          "classes": ["tpu"]
+        }
+      ],
+      "cautions": "以實際油脂／清潔劑／地面條件測試止滑；另評估耐油、清潔劑耐受、液體滲入與衛生。",
+      "safety": true
+    },
+    {
+      "id": "esd",
+      "section": "10.3",
+      "group": "work",
+      "kind": "application",
+      "zh": "防靜電／ESD 鞋",
+      "en": "Antistatic / ESD Footwear",
+      "needs": "控制人體靜電累積或提供靜電耗散路徑。",
+      "componentsText": "導電／耗散型大底、導電接觸路徑及鞋內材料。",
+      "components": [
+        {
+          "term": "導電／耗散型大底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "導電接觸路徑及鞋內材料",
+          "codes": ["AC-014"],
+          "match": "exact"
+        }
+      ],
+      "materialsText": "導電／耗散型橡膠、PU、添加導電填料聚合物、導電纖維。",
+      "materials": [
+        {
+          "term": "導電／耗散型橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "添加導電填料聚合物",
+          "classes": [],
+          "note": "導電材料。"
+        },
+        {
+          "term": "導電纖維",
+          "classes": [],
+          "note": "導電材料。"
+        }
+      ],
+      "cautions": "Antistatic、Conductive 與 ESD 不可混為一談；需依工作系統量測整鞋電阻，並考慮濕度、污染、襪子與地面。",
+      "safety": true,
+      "review": "英文名稱是補上的，原文只有中文。"
+    },
+    {
+      "id": "electrical-insulating",
+      "section": "10.4",
+      "group": "work",
+      "kind": "application",
+      "zh": "電工絕緣鞋",
+      "en": "Electrical Insulating Footwear",
+      "needs": "在指定條件下提供電氣絕緣防護。",
+      "structure": "專用絕緣材料與結構，按額定電壓及專用標準設計。",
+      "components": [],
+      "materialsText": "專用橡膠或聚合物絕緣材料。",
+      "materials": [
+        {
+          "term": "專用橡膠或聚合物絕緣材料",
+          "classes": [],
+          "note": "絕緣材料。"
+        }
+      ],
+      "cautions": "不能以一般安全鞋或防靜電鞋替代；須依電氣安全標準、檢查週期及使用限制管理。",
+      "safety": true
+    },
+    {
+      "id": "oxford-derby",
+      "section": "11.1",
+      "group": "formal-special",
+      "kind": "fashion",
+      "zh": "牛津鞋／德比鞋",
+      "en": "Oxford / Derby",
+      "structure": "Oxford 為封閉式繫帶結構；Derby 為開放式繫帶結構。",
+      "componentsText": "Vamp、Quarter、鞋舌、Heel Counter、Insole、Shank、Welt、Outsole、Heel。",
+      "components": [
+        {
+          "term": "Vamp",
+          "codes": ["UP-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Quarter",
+          "codes": ["UP-002"],
+          "match": "exact"
+        },
+        {
+          "term": "鞋舌",
+          "codes": ["TC-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel Counter",
+          "codes": ["UR-003"],
+          "match": "exact"
+        },
+        {
+          "term": "Insole",
+          "codes": ["IN-003"],
+          "match": "close",
+          "note": "皮鞋的 Insole 指中底板，先對到定型中底板。"
+        },
+        {
+          "term": "Shank",
+          "codes": ["MD-009"],
+          "match": "close",
+          "note": "字典只有中足抗扭片；皮鞋與登山鞋的鐵心要不要另立一筆？"
+        },
+        {
+          "term": "Welt",
+          "codes": ["AS-008"],
+          "match": "exact"
+        },
+        {
+          "term": "Outsole",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "Heel",
+          "codes": [],
+          "match": "none",
+          "note": "鞋跟（皮鞋的跟）。舊版的「疊積跟」也找不到對應。"
+        }
+      ],
+      "materialsText": "全粒面皮革、修面皮、超纖合成皮、皮革內裡、皮革底、橡膠、TPR、PU。",
+      "materials": [
+        {
+          "term": "全粒面皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "修面皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "超纖合成皮",
+          "classes": ["synthetic-leather", "microfiber"]
+        },
+        {
+          "term": "皮革內裡",
+          "classes": ["leather"]
+        },
+        {
+          "term": "皮革底",
+          "classes": ["leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPR",
+          "classes": ["tpr"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        }
+      ],
+      "cautions": "皮革延展、鞋面皺褶、沿條／縫線品質、鞋跟固定與鞋楦。",
+      "review": "和 3.5 正式皮鞋／樂福鞋的內容重疊；原文沒有「需求」一項。差異矩陣與產品群的「正式皮鞋」先同時對到這兩類。"
+    },
+    {
+      "id": "uniform",
+      "section": "11.2",
+      "group": "formal-special",
+      "kind": "application",
+      "zh": "制服鞋",
+      "en": "Uniform Shoes",
+      "needs": "長時間穿著、外觀一致、易保養與工作場合適用。",
+      "components": [],
+      "materialsText": "合成皮、皮革、PU、EVA、橡膠、TPR。",
+      "materials": [
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "PU",
+          "classes": ["pu"]
+        },
+        {
+          "term": "EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "TPR",
+          "classes": ["tpr"]
+        }
+      ],
+      "cautions": "制服外觀規格、尺寸一致性、耐磨、清潔劑耐受與地面止滑。"
+    },
+    {
+      "id": "driving",
+      "section": "11.3",
+      "group": "formal-special",
+      "kind": "fashion",
+      "zh": "駕駛鞋",
+      "en": "Driving Shoes",
+      "needs": "踏板觸感、足部靈活與鞋底摩擦。",
+      "componentsText": "柔軟鞋底、延伸至後跟的橡膠顆粒／橡膠區。",
+      "components": [
+        {
+          "term": "柔軟鞋底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "延伸至後跟的橡膠顆粒／橡膠區",
+          "codes": ["OS-004"],
+          "match": "close"
+        }
+      ],
+      "materialsText": "麂皮、皮革、橡膠、皮革內裡、薄型泡棉。",
+      "materials": [
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "皮革內裡",
+          "classes": ["leather"]
+        },
+        {
+          "term": "薄型泡棉",
+          "classes": [],
+          "note": "泛稱。"
+        }
+      ],
+      "cautions": "鞋底厚度、後跟橡膠耐磨、鞋面貼合與濕態摩擦。",
+      "review": "多當日常穿搭，先歸在時尚類型。"
+    },
+    {
+      "id": "dance",
+      "section": "11.4",
+      "group": "formal-special",
+      "kind": "application",
+      "zh": "舞蹈鞋",
+      "en": "Dance Shoes",
+      "needs": "依舞種提供滑動、旋轉、彎折、足弓支撐或足尖承重。",
+      "componentsText": "麂皮底、皮革底、足弓支撐、踢踏金屬片、芭蕾足尖鞋鞋頭結構（依舞種）。",
+      "components": [
+        {
+          "term": "麂皮底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "皮革底",
+          "codes": ["OS-001"],
+          "match": "exact"
+        },
+        {
+          "term": "足弓支撐",
+          "codes": ["MD-013"],
+          "match": "exact"
+        },
+        {
+          "term": "踢踏金屬片",
+          "codes": ["AC-012"],
+          "match": "close"
+        },
+        {
+          "term": "芭蕾足尖鞋鞋頭結構",
+          "codes": [],
+          "match": "none",
+          "note": "足尖鞋的硬鞋頭。"
+        }
+      ],
+      "materialsText": "皮革、帆布、緞面、麂皮、橡膠、泡棉、金屬片。",
+      "materials": [
+        {
+          "term": "皮革",
+          "classes": ["leather"]
+        },
+        {
+          "term": "帆布",
+          "classes": [],
+          "note": "目錄有網布、針織布，沒有平織的帆布。"
+        },
+        {
+          "term": "緞面",
+          "classes": [],
+          "note": "緞面布。"
+        },
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "泡棉",
+          "classes": [],
+          "note": "泛稱。"
+        },
+        {
+          "term": "金屬片",
+          "classes": ["metal"]
+        }
+      ],
+      "cautions": "不同舞種對摩擦與彎折需求差異極大，不宜共用單一規格。"
+    },
+    {
+      "id": "boxing-wrestling",
+      "section": "11.5",
+      "group": "formal-special",
+      "kind": "application",
+      "zh": "拳擊鞋／摔角鞋",
+      "en": "Boxing / Wrestling Shoes",
+      "needs": "低重量、貼合、腳踝活動、快速移動與場地抓地。",
+      "structure": "薄而柔韌的底台、較高鞋身、包覆鞋面。",
+      "components": [],
+      "materialsText": "網布、合成皮、麂皮、橡膠、薄型 EVA、尼龍織帶。",
+      "materials": [
+        {
+          "term": "網布",
+          "classes": ["mesh"]
+        },
+        {
+          "term": "合成皮",
+          "classes": ["synthetic-leather"]
+        },
+        {
+          "term": "麂皮",
+          "classes": ["leather"]
+        },
+        {
+          "term": "橡膠",
+          "classes": ["rubber-compound"]
+        },
+        {
+          "term": "薄型 EVA",
+          "classes": ["eva-foam"]
+        },
+        {
+          "term": "尼龍織帶",
+          "classes": ["webbing", "nylon"]
+        }
+      ],
+      "cautions": "抓地與旋轉能力平衡、鞋面透氣、鞋帶固定、鞋口活動度與場地相容性。"
+    }
+  ],
+  "profiles": [
+    {
+      "label": "休閒鞋",
+      "categories": ["casual"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "optional",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "板鞋／滑板鞋",
+      "categories": ["skate"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "optional",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "健走鞋",
+      "categories": ["walking"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "optional",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "公路跑鞋",
+      "categories": ["road-running"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "optional",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "競速跑鞋",
+      "categories": ["racing"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "optional",
+        "abrasion": "optional",
+        "weather": "minor",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "越野跑鞋",
+      "categories": ["trail-running"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "重訓鞋",
+      "categories": ["weightlifting"],
+      "levels": {
+        "cushioning": "minor",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "綜合訓練鞋",
+      "categories": ["cross-training"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "羽球鞋",
+      "categories": ["badminton"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "籃球鞋",
+      "categories": ["basketball"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "網球鞋",
+      "categories": ["tennis"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "排球鞋",
+      "categories": ["volleyball"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "桌球／壁球鞋",
+      "categories": ["table-tennis-squash"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "optional",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "minor",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "足球鞋",
+      "categories": ["football"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "minor",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "健行鞋",
+      "categories": ["hiking"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "重裝登山靴",
+      "categories": ["backpacking-boot"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "primary",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "高山攀登靴",
+      "categories": ["mountaineering-boot"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "primary",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "雪靴",
+      "categories": ["snow-boot"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "primary",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "水鞋／溯溪鞋",
+      "categories": ["water-shoe", "canyoning"],
+      "levels": {
+        "cushioning": "minor",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "primary",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "安全鞋",
+      "categories": ["safety"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "primary",
+        "torsion-support": "primary",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "primary"
+      }
+    },
+    {
+      "label": "廚房防滑鞋",
+      "categories": ["kitchen"],
+      "levels": {
+        "cushioning": "primary",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "primary",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "optional"
+      }
+    },
+    {
+      "label": "正式皮鞋",
+      "categories": ["dress-loafer", "oxford-derby"],
+      "levels": {
+        "cushioning": "optional",
+        "lateral-stability": "optional",
+        "torsion-support": "optional",
+        "traction": "optional",
+        "abrasion": "primary",
+        "weather": "optional",
+        "protection": "minor"
+      }
+    },
+    {
+      "label": "舞蹈鞋",
+      "categories": ["dance"],
+      "levels": {
+        "cushioning": "by-subtype",
+        "lateral-stability": "primary",
+        "torsion-support": "by-subtype",
+        "traction": "primary",
+        "abrasion": "optional",
+        "weather": "minor",
+        "protection": "by-subtype"
+      }
+    }
+  ],
+  "materialNotes": [
+    {
+      "term": "EVA",
+      "classes": ["eva-foam"],
+      "uses": "中底、鞋墊",
+      "advantages": "輕量、易發泡、成本彈性大",
+      "cautions": "壓縮永久變形、回彈與耐久依配方而異"
+    },
+    {
+      "term": "PU",
+      "classes": ["pu", "pu-foam"],
+      "uses": "中底、鞋墊、底台",
+      "advantages": "支撐、耐磨或舒適配方多",
+      "cautions": "水解、重量、密度與配方"
+    },
+    {
+      "term": "TPU",
+      "classes": ["tpu", "tpu-film"],
+      "uses": "支撐片、鞋底、薄膜",
+      "advantages": "韌性、耐磨、可射出",
+      "cautions": "硬度、低溫性能、重量與成本"
+    },
+    {
+      "term": "PEBA",
+      "classes": ["peba-foam"],
+      "uses": "高性能中底",
+      "advantages": "可製作高回彈輕量泡棉",
+      "cautions": "成本、耐久與加工條件"
+    },
+    {
+      "term": "TPEE",
+      "classes": ["tpee", "tpee-foam"],
+      "uses": "高性能泡棉／結構件",
+      "advantages": "彈性與耐疲勞可調",
+      "cautions": "成本、發泡製程與規格"
+    },
+    {
+      "term": "橡膠",
+      "classes": ["rubber-compound"],
+      "uses": "大底、止滑區",
+      "advantages": "抓地、耐磨配方選擇多",
+      "cautions": "配方須匹配地面、溫度、油水與磨耗"
+    },
+    {
+      "term": "Carbon Fiber Composite",
+      "classes": ["carbon-fiber-composite"],
+      "uses": "推進板、支撐板",
+      "advantages": "高剛性、方向性可設計",
+      "cautions": "成本、脆性、邊緣與疲勞"
+    },
+    {
+      "term": "Nylon",
+      "classes": ["pa", "nylon"],
+      "uses": "Shank、Rock Plate、鞋面",
+      "advantages": "韌性、可加工、重量可控",
+      "cautions": "吸濕、溫度與剛性"
+    },
+    {
+      "term": "Polyester",
+      "classes": ["polyester"],
+      "uses": "鞋面、鞋帶、織帶",
+      "advantages": "耐用、快乾、易染色",
+      "cautions": "紗線與織法影響透氣及耐磨"
+    },
+    {
+      "term": "Leather",
+      "classes": ["leather"],
+      "uses": "正式鞋、登山鞋、鞋面",
+      "advantages": "耐用、可塑形、質感",
+      "cautions": "吸水、保養、重量、批次差異"
+    },
+    {
+      "term": "PU／ePTFE Membrane",
+      "classes": ["pu-membrane", "eptfe"],
+      "uses": "防水透濕層",
+      "advantages": "可提供防水透濕功能",
+      "cautions": "接縫、貼合、耐折與整鞋防水"
+    },
+    {
+      "term": "Neoprene",
+      "classes": [],
+      "uses": "水鞋、保暖鞋面",
+      "advantages": "彈性、貼合、保溫",
+      "cautions": "乾燥速度、耐老化與熱管理"
+    },
+    {
+      "term": "Steel／Composite Toe Cap",
+      "classes": ["metal"],
+      "uses": "安全鞋護趾",
+      "advantages": "指定等級護趾防護",
+      "cautions": "重量、低溫、尺寸及認證"
+    },
+    {
+      "term": "Aramid／防穿刺複材",
+      "classes": ["aramid"],
+      "uses": "安全鞋防穿刺層",
+      "advantages": "可設計非金屬防護",
+      "cautions": "穿刺測試、覆蓋範圍與耐久"
+    }
+  ],
+  "tests": [
+    {
+      "id": "outsole-abrasion",
+      "zh": "大底耐磨",
+      "appliesToText": "幾乎所有鞋款",
+      "purpose": "磨耗與使用壽命",
+      "scope": "all",
+      "groups": [],
+      "categories": []
+    },
+    {
+      "id": "outsole-slip",
+      "zh": "大底止滑／摩擦",
+      "appliesToText": "球鞋、工作鞋、戶外鞋、水鞋",
+      "purpose": "實際地面抓地",
+      "scope": "listed",
+      "groups": ["court", "outdoor", "water", "work"],
+      "categories": [],
+      "review": "原文的「球鞋」先只對到球類運動鞋（第 6 章），沒有包含足球與橄欖球鞋。「戶外鞋」對到整個第 8 章，「水鞋」對到第 9 章。"
+    },
+    {
+      "id": "sole-flex-fatigue",
+      "zh": "鞋底彎折疲勞",
+      "appliesToText": "跑鞋、球鞋、休閒鞋、工作鞋",
+      "purpose": "反覆彎折後裂損",
+      "scope": "listed",
+      "groups": ["running", "court", "work"],
+      "categories": ["casual"],
+      "review": "原文的「球鞋」先只對到球類運動鞋（第 6 章），沒有包含足球與橄欖球鞋。「休閒鞋」只對到休閒鞋這一種。"
+    },
+    {
+      "id": "sole-torsion",
+      "zh": "鞋底抗扭",
+      "appliesToText": "球鞋、訓練鞋、登山鞋",
+      "purpose": "底台扭轉剛性",
+      "scope": "listed",
+      "groups": ["training", "court"],
+      "categories": ["hiking", "backpacking-boot", "mountaineering-boot"],
+      "review": "原文的「球鞋」先只對到球類運動鞋（第 6 章），沒有包含足球與橄欖球鞋。「登山鞋」對到健行鞋、登山靴與高山靴。"
+    },
+    {
+      "id": "midsole-compression",
+      "zh": "中底壓縮／回彈",
+      "appliesToText": "跑鞋、球鞋、健走鞋",
+      "purpose": "緩震與疲勞變化",
+      "scope": "listed",
+      "groups": ["running", "court"],
+      "categories": ["walking"],
+      "review": "原文的「球鞋」先只對到球類運動鞋（第 6 章），沒有包含足球與橄欖球鞋。"
+    },
+    {
+      "id": "upper-tensile-tear",
+      "zh": "鞋面拉伸／撕裂",
+      "appliesToText": "幾乎所有鞋款",
+      "purpose": "鞋面強度",
+      "scope": "all",
+      "groups": [],
+      "categories": []
+    },
+    {
+      "id": "bond-peel",
+      "zh": "接著剝離",
+      "appliesToText": "黏合式鞋款",
+      "purpose": "鞋面、中底、大底接合",
+      "scope": "conditional",
+      "groups": [],
+      "categories": [],
+      "review": "適用於黏合式的鞋款，和鞋款的種類無關；之後依設計檔的接合方式判斷。"
+    },
+    {
+      "id": "waterproof-breathability",
+      "zh": "防水／透濕",
+      "appliesToText": "防水登山鞋、雪靴、水域鞋",
+      "purpose": "整鞋防水與濕氣管理",
+      "scope": "listed",
+      "groups": ["water"],
+      "categories": ["hiking", "backpacking-boot", "mountaineering-boot", "snow-boot"],
+      "review": "「防水登山鞋」對到健行鞋、登山靴與高山靴；「水域鞋」對到第 9 章，溯溪鞋靠排水，沒有列入。"
+    },
+    {
+      "id": "cold-flex",
+      "zh": "低溫彎折",
+      "appliesToText": "雪靴、高山靴、戶外鞋",
+      "purpose": "低溫材料性能",
+      "scope": "listed",
+      "groups": ["outdoor"],
+      "categories": [],
+      "review": "「戶外鞋」對到整個第 8 章，已經包含雪靴與高山靴。"
+    },
+    {
+      "id": "oil-chemical",
+      "zh": "耐油／耐化學品",
+      "appliesToText": "工作鞋、廚房鞋",
+      "purpose": "工作環境適用性",
+      "scope": "listed",
+      "groups": ["work"],
+      "categories": [],
+      "review": "「工作鞋」對到整個第 10 章，已經包含廚房鞋。"
+    },
+    {
+      "id": "electrical-resistance",
+      "zh": "電阻／靜電",
+      "appliesToText": "ESD／防靜電鞋",
+      "purpose": "整鞋電氣性能",
+      "scope": "listed",
+      "groups": [],
+      "categories": ["esd"]
+    },
+    {
+      "id": "toe-puncture-protection",
+      "zh": "護趾／防穿刺",
+      "appliesToText": "安全鞋",
+      "purpose": "指定防護等級",
+      "scope": "listed",
+      "groups": [],
+      "categories": ["safety"]
+    },
+    {
+      "id": "heel-attachment",
+      "zh": "鞋跟固定／拔出",
+      "appliesToText": "多類鞋款",
+      "purpose": "後跟結構耐久",
+      "scope": "conditional",
+      "groups": [],
+      "categories": [],
+      "review": "原文寫「多類鞋款」，沒有指明是哪些。"
+    },
+    {
+      "id": "size-last-fit",
+      "zh": "尺寸與楦型適配",
+      "appliesToText": "所有鞋款",
+      "purpose": "穿著貼合與批次一致",
+      "scope": "all",
+      "groups": [],
+      "categories": []
+    }
+  ],
+  "checklist": [
+    {
+      "id": "definition",
+      "zh": "產品定義",
+      "items": [
+        {
+          "id": "scenario-user",
+          "zh": "使用場景與目標使用者明確"
+        },
+        {
+          "id": "ground-condition",
+          "zh": "地面／場地條件明確"
+        },
+        {
+          "id": "load-life",
+          "zh": "使用頻率、負荷與壽命目標明確"
+        },
+        {
+          "id": "positioning-price",
+          "zh": "鞋款定位與價格帶明確"
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "zh": "結構設計",
+      "items": [
+        {
+          "id": "common-breakdown",
+          "zh": "完成共通大部分解"
+        },
+        {
+          "id": "category-components",
+          "zh": "加入鞋款專屬零件"
+        },
+        {
+          "id": "separate-concepts",
+          "zh": "區分零件、材料、幾何特徵與性能指標"
+        },
+        {
+          "id": "last-fit",
+          "zh": "確認鞋楦、楦寬、鞋頭空間與後跟固定"
+        },
+        {
+          "id": "sole-structure",
+          "zh": "確認鞋底結構、彎折位置及抗扭需求"
+        }
+      ]
+    },
+    {
+      "id": "materials-process",
+      "zh": "材料與製程",
+      "items": [
+        {
+          "id": "material-spec",
+          "zh": "每個零件有材料規格及材料牌號"
+        },
+        {
+          "id": "process",
+          "zh": "確認射出、模壓、發泡、車縫、貼合或硫化製程"
+        },
+        {
+          "id": "compatibility-bonding",
+          "zh": "評估材料相容性與接著方式"
+        },
+        {
+          "id": "weight-cost-supply",
+          "zh": "評估重量、成本、供應穩定性與量產性"
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "zh": "測試與驗證",
+      "items": [
+        {
+          "id": "traction-abrasion-flex-peel",
+          "zh": "制定抓地、耐磨、彎折及剝離測試"
+        },
+        {
+          "id": "cushioning-support",
+          "zh": "制定中底緩震或底台支撐測試"
+        },
+        {
+          "id": "upper-strength-wear",
+          "zh": "制定鞋面強度與穿著測試"
+        },
+        {
+          "id": "special-function",
+          "zh": "特殊功能有對應測試與標準"
+        },
+        {
+          "id": "field-use",
+          "zh": "完成實際使用情境測試"
+        }
+      ]
+    }
+  ],
+  "productGroups": [
+    {
+      "id": "lifestyle",
+      "en": "Lifestyle / Casual",
+      "membersText": "休閒鞋、板鞋、帆布鞋",
+      "members": [
+        {
+          "term": "休閒鞋",
+          "categories": ["casual"]
+        },
+        {
+          "term": "板鞋",
+          "categories": ["skate"]
+        },
+        {
+          "term": "帆布鞋",
+          "categories": []
+        }
+      ]
+    },
+    {
+      "id": "walking",
+      "en": "Walking",
+      "membersText": "健走鞋、長時間站立鞋",
+      "members": [
+        {
+          "term": "健走鞋",
+          "categories": ["walking"]
+        },
+        {
+          "term": "長時間站立鞋",
+          "categories": ["standing-comfort"]
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "en": "Running",
+      "membersText": "公路跑鞋、競速跑鞋、越野跑鞋、恢復鞋",
+      "members": [
+        {
+          "term": "公路跑鞋",
+          "categories": ["road-running"]
+        },
+        {
+          "term": "競速跑鞋",
+          "categories": ["racing"]
+        },
+        {
+          "term": "越野跑鞋",
+          "categories": ["trail-running"]
+        },
+        {
+          "term": "恢復鞋",
+          "categories": ["recovery"]
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "en": "Training",
+      "membersText": "重訓鞋、綜合訓練鞋、有氧鞋",
+      "members": [
+        {
+          "term": "重訓鞋",
+          "categories": ["weightlifting"]
+        },
+        {
+          "term": "綜合訓練鞋",
+          "categories": ["cross-training"]
+        },
+        {
+          "term": "有氧鞋",
+          "categories": ["studio"]
+        }
+      ]
+    },
+    {
+      "id": "indoor-court",
+      "en": "Indoor Court",
+      "membersText": "羽球鞋、排球鞋、桌球鞋、壁球鞋",
+      "members": [
+        {
+          "term": "羽球鞋",
+          "categories": ["badminton"]
+        },
+        {
+          "term": "排球鞋",
+          "categories": ["volleyball"]
+        },
+        {
+          "term": "桌球鞋",
+          "categories": ["table-tennis-squash"]
+        },
+        {
+          "term": "壁球鞋",
+          "categories": ["table-tennis-squash"]
+        }
+      ]
+    },
+    {
+      "id": "basketball",
+      "en": "Basketball",
+      "membersText": "籃球鞋",
+      "members": [
+        {
+          "term": "籃球鞋",
+          "categories": ["basketball"]
+        }
+      ]
+    },
+    {
+      "id": "racket",
+      "en": "Racket / Court",
+      "membersText": "網球鞋",
+      "members": [
+        {
+          "term": "網球鞋",
+          "categories": ["tennis"]
+        }
+      ]
+    },
+    {
+      "id": "field-sports",
+      "en": "Field Sports",
+      "membersText": "足球鞋、五人制足球鞋、橄欖球鞋",
+      "members": [
+        {
+          "term": "足球鞋",
+          "categories": ["football"]
+        },
+        {
+          "term": "五人制足球鞋",
+          "categories": ["futsal"]
+        },
+        {
+          "term": "橄欖球鞋",
+          "categories": ["rugby"]
+        }
+      ]
+    },
+    {
+      "id": "hiking",
+      "en": "Hiking",
+      "membersText": "健行鞋、登山靴、重裝靴",
+      "members": [
+        {
+          "term": "健行鞋",
+          "categories": ["hiking"]
+        },
+        {
+          "term": "登山靴",
+          "categories": ["backpacking-boot"]
+        },
+        {
+          "term": "重裝靴",
+          "categories": ["backpacking-boot"]
+        }
+      ]
+    },
+    {
+      "id": "mountaineering-snow",
+      "en": "Mountaineering / Snow",
+      "membersText": "高山靴、冰攀靴、雪靴",
+      "members": [
+        {
+          "term": "高山靴",
+          "categories": ["mountaineering-boot"]
+        },
+        {
+          "term": "冰攀靴",
+          "categories": []
+        },
+        {
+          "term": "雪靴",
+          "categories": ["snow-boot"]
+        }
+      ]
+    },
+    {
+      "id": "work-safety",
+      "en": "Work / Safety",
+      "membersText": "安全鞋、防靜電鞋、廚房防滑鞋、電工絕緣鞋",
+      "members": [
+        {
+          "term": "安全鞋",
+          "categories": ["safety"]
+        },
+        {
+          "term": "防靜電鞋",
+          "categories": ["esd"]
+        },
+        {
+          "term": "廚房防滑鞋",
+          "categories": ["kitchen"]
+        },
+        {
+          "term": "電工絕緣鞋",
+          "categories": ["electrical-insulating"]
+        }
+      ]
+    },
+    {
+      "id": "dress-specialty",
+      "en": "Dress / Specialty",
+      "membersText": "正式皮鞋、制服鞋、駕駛鞋、舞蹈鞋、拳擊鞋、摔角鞋、水鞋與溯溪鞋",
+      "members": [
+        {
+          "term": "正式皮鞋",
+          "categories": ["dress-loafer", "oxford-derby"]
+        },
+        {
+          "term": "制服鞋",
+          "categories": ["uniform"]
+        },
+        {
+          "term": "駕駛鞋",
+          "categories": ["driving"]
+        },
+        {
+          "term": "舞蹈鞋",
+          "categories": ["dance"]
+        },
+        {
+          "term": "拳擊鞋",
+          "categories": ["boxing-wrestling"]
+        },
+        {
+          "term": "摔角鞋",
+          "categories": ["boxing-wrestling"]
+        },
+        {
+          "term": "水鞋與溯溪鞋",
+          "categories": ["water-shoe", "canyoning"]
+        }
+      ]
+    }
+  ]
+}

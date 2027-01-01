@@ -1,5 +1,5 @@
 /**
- * 目錄四個檔案的形狀。
+ * 目錄五個檔案的形狀。
  *
  * 這裡是形狀的唯一定義：`schema/` 裡給 Python 用的 JSON Schema 由這個檔產生
  * （`npm run schema`），不要手改那些檔。欄位的意義見 `docs/spec/catalog.md`。
@@ -30,6 +30,25 @@ export const MODULES = [
 
 const MODULE_IDS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as const;
 
+/** 鞋款的類型：使用者選鞋款時的第一層。 */
+export const CATEGORY_KINDS = ['application', 'fashion'] as const;
+/** 鞋款差異矩陣的七個面向，順序固定。 */
+export const DIMENSIONS = [
+  'cushioning',
+  'lateral-stability',
+  'torsion-support',
+  'traction',
+  'abrasion',
+  'weather',
+  'protection',
+] as const;
+/** 某個面向對某種鞋款有多重要。 */
+export const LEVELS = ['primary', 'optional', 'minor', 'by-subtype'] as const;
+/** 來源文件的用語和目錄條目相符的程度。`descriptive` 是描述或設計特徵，本來就不對應單一零件。 */
+export const TERM_MATCHES = ['exact', 'close', 'none', 'descriptive'] as const;
+/** 測試項目適用的範圍：所有鞋款、列出的分組與鞋款，或依原文寫的條件判斷。 */
+export const TEST_SCOPES = ['all', 'listed', 'conditional'] as const;
+
 /**
  * 有格式要求的字串。說明文字同時寫進 JSON Schema（`errorMessage`），
  * Python 端檢查出同一個問題時，顯示的是同一句話。
@@ -43,8 +62,10 @@ function pattern(expression: RegExp, message: string) {
 
 const text = pattern(/[^ \t\r\n\u3000]/, '不能是空白');
 const componentCode = pattern(/^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$/, '編號要寫成 UP-001 的形式');
-const materialClassId = pattern(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, '代號要用小寫英數與連字號');
+const slug = pattern(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, '代號要用小寫英數與連字號');
+const materialClassId = slug;
 const sectionNumber = pattern(/^[0-9]+\.[0-9]+$/, '章節要寫成 11.1 的形式');
+const chapterNumber = pattern(/^[0-9]+$/, '章要寫成數字');
 
 function vocabulary<const T extends readonly [string, ...string[]]>(ids: T) {
   return z.array(z.strictObject({ id: z.enum(ids), zh: text, desc: text }));
@@ -153,9 +174,124 @@ export const legacyAliasSchema = z.strictObject({
   note: text.optional(),
 });
 
+export const legacyCategorySchema = z.strictObject({
+  legacy: pattern(/^[a-z][a-z0-9]*$/, '舊代號是小寫英數'),
+  zh: text,
+  category: slug.nullable(),
+  match: z.enum(['exact', 'close', 'none']),
+  note: text.optional(),
+});
+
 export const legacyAliasesFileSchema = z.strictObject({
   format: z.literal('shoemaker.catalog.legacy-aliases'),
   aliases: z.array(legacyAliasSchema),
+  categories: z.array(legacyCategorySchema),
+});
+
+// ── 鞋款分類（categories.json）
+
+const level = z.enum(LEVELS);
+
+export const categoryGroupSchema = z.strictObject({
+  id: slug,
+  zh: text,
+  chapter: chapterNumber,
+});
+
+/** 來源文件「零件」那一行裡的一個用語，對到零件目錄的哪幾筆。 */
+export const componentTermSchema = z.strictObject({
+  term: text,
+  codes: z.array(componentCode),
+  match: z.enum(TERM_MATCHES),
+  note: text.optional(),
+});
+
+/** 來源文件「材料」那一行裡的一個用語，對到哪幾個材料類別。 */
+export const materialTermSchema = z.strictObject({
+  term: text,
+  classes: z.array(materialClassId),
+  note: text.optional(),
+});
+
+export const categorySchema = z.strictObject({
+  id: slug,
+  section: sectionNumber,
+  group: slug,
+  kind: z.enum(CATEGORY_KINDS),
+  zh: text,
+  en: text,
+  needs: text.optional(),
+  structure: text.optional(),
+  componentsText: text.optional(),
+  components: z.array(componentTermSchema),
+  materialsText: text,
+  materials: z.array(materialTermSchema),
+  cautions: text,
+  variants: z.strictObject({ label: text, text }).optional(),
+  safety: z.literal(true).optional(),
+  review: text.optional(),
+});
+
+/** 差異矩陣的一列。七個面向都要填，所以寫成固定的欄位。 */
+export const categoryProfileSchema = z.strictObject({
+  label: text,
+  categories: z.array(slug).min(1),
+  levels: z.strictObject({
+    cushioning: level,
+    'lateral-stability': level,
+    'torsion-support': level,
+    traction: level,
+    abrasion: level,
+    weather: level,
+    protection: level,
+  }),
+});
+
+export const materialNoteSchema = z.strictObject({
+  term: text,
+  classes: z.array(materialClassId),
+  uses: text,
+  advantages: text,
+  cautions: text,
+});
+
+export const categoryTestSchema = z.strictObject({
+  id: slug,
+  zh: text,
+  appliesToText: text,
+  purpose: text,
+  scope: z.enum(TEST_SCOPES),
+  groups: z.array(slug),
+  categories: z.array(slug),
+  review: text.optional(),
+});
+
+export const checklistGroupSchema = z.strictObject({
+  id: slug,
+  zh: text,
+  items: z.array(z.strictObject({ id: slug, zh: text })).min(1),
+});
+
+export const productGroupSchema = z.strictObject({
+  id: slug,
+  en: text,
+  membersText: text,
+  members: z.array(z.strictObject({ term: text, categories: z.array(slug) })).min(1),
+});
+
+export const categoriesFileSchema = z.strictObject({
+  format: z.literal('shoemaker.catalog.categories'),
+  source: text,
+  kinds: vocabulary(CATEGORY_KINDS),
+  dimensions: z.array(z.strictObject({ id: z.enum(DIMENSIONS), zh: text })),
+  levels: z.array(z.strictObject({ id: z.enum(LEVELS), symbol: text, zh: text })),
+  groups: z.array(categoryGroupSchema),
+  categories: z.array(categorySchema),
+  profiles: z.array(categoryProfileSchema),
+  materialNotes: z.array(materialNoteSchema),
+  tests: z.array(categoryTestSchema),
+  checklist: z.array(checklistGroupSchema),
+  productGroups: z.array(productGroupSchema),
 });
 
 /** 每個檔案的形狀，以檔案裡的 `format` 欄位為名。`schema/<format>.schema.json` 由此產生。 */
@@ -164,6 +300,7 @@ export const fileSchemas = {
   'shoemaker.catalog.components': componentsFileSchema,
   'shoemaker.catalog.material-classes': materialClassesFileSchema,
   'shoemaker.catalog.legacy-aliases': legacyAliasesFileSchema,
+  'shoemaker.catalog.categories': categoriesFileSchema,
 } as const;
 
 export type Role = (typeof ROLES)[number];
@@ -176,3 +313,15 @@ export type ComponentType = z.infer<typeof componentSchema>;
 export type MaterialGroup = z.infer<typeof materialGroupSchema>;
 export type MaterialClass = z.infer<typeof materialClassSchema>;
 export type LegacyAlias = z.infer<typeof legacyAliasSchema>;
+export type LegacyCategory = z.infer<typeof legacyCategorySchema>;
+export type CategoryKind = (typeof CATEGORY_KINDS)[number];
+export type Dimension = (typeof DIMENSIONS)[number];
+export type Level = (typeof LEVELS)[number];
+export type CategoriesFile = z.infer<typeof categoriesFileSchema>;
+export type CategoryGroup = z.infer<typeof categoryGroupSchema>;
+export type ShoeCategory = z.infer<typeof categorySchema>;
+export type CategoryProfile = z.infer<typeof categoryProfileSchema>;
+export type MaterialNote = z.infer<typeof materialNoteSchema>;
+export type CategoryTest = z.infer<typeof categoryTestSchema>;
+export type ChecklistGroup = z.infer<typeof checklistGroupSchema>;
+export type ProductGroup = z.infer<typeof productGroupSchema>;

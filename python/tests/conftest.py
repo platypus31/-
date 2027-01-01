@@ -18,6 +18,7 @@ FILE_FIELDS = {
     'components.json': 'components',
     'material-classes.json': 'material_classes',
     'legacy-aliases.json': 'legacy_aliases',
+    'categories.json': 'categories',
 }
 
 
