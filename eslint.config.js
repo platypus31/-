@@ -69,8 +69,8 @@ export default tseslint.config(
   },
 
   {
-    // 專案工具與設定檔在 Node 執行；.js 檔用 JSDoc 標型別，由 tsc 檢查，這裡不做需要型別的檢查
-    files: ['tools/**', '*.config.js', '*.config.ts'],
+    // 專案工具、技術驗證的程式與設定檔在 Node 執行；.js 檔用 JSDoc 標型別，由 tsc 檢查，這裡不做需要型別的檢查
+    files: ['tools/**', 'spikes/**', '*.config.js', '*.config.ts'],
     languageOptions: { globals: globals.node },
   },
   { files: ['**/*.js', '**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },

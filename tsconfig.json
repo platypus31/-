@@ -5,5 +5,5 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["tools", "eslint.config.js", "vitest.config.ts"]
+  "include": ["tools", "spikes", "eslint.config.js", "vitest.config.ts"]
 }
