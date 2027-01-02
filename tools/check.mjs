@@ -49,7 +49,7 @@ const GROUPS = {
       ['程式碼檢查', 'uv', 'run', 'ruff', 'check'],
       ['排版', 'uv', 'run', 'ruff', 'format', '--check'],
       ['型別檢查', 'uv', 'run', 'mypy'],
-      ['核心不載入 Blender', 'uv', 'run', 'lint-imports'],
+      ['核心的匯入規則（不載入 Blender、不引用 spikes）', 'uv', 'run', 'lint-imports'],
       ['測試', 'uv', 'run', 'pytest', '-q'],
       ['目錄資料', 'uv', 'run', 'shoemaker', 'catalog', 'check'],
       ['目錄審核清單是最新的', 'uv', 'run', 'shoemaker', 'catalog', 'review', '--check'],

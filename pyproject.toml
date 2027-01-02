@@ -6,8 +6,14 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 # 釘在 3.13：Blender 5.2 長期支援版內建的 Python 是 3.13，它的 bpy 模組只能裝在同一個小版本上。
 requires-python = ">=3.13,<3.14"
+# 製成核心算幾何要用的函式庫，一次列齊（決策紀錄 0028）：numpy 是陣列，scipy 解攤平的方程組與找最近點，
+# shapely 做平面上的多邊形運算，ezdxf 寫紙版的 DXF。畫圖用的 matplotlib 不在這裡，核心不畫圖。
 dependencies = [
+  "ezdxf>=1.4",
   "jsonschema>=4.26",
+  "numpy>=2.3",
+  "scipy>=1.16",
+  "shapely>=2.1",
 ]
 
 [project.scripts]
@@ -19,21 +25,20 @@ dev = [
   "mypy>=1.19",
   "pytest>=9.2",
   "ruff>=0.17.8",
+  # scipy 與 shapely 本身不帶型別標註；少了這兩個，嚴格模式的型別檢查會把它們的回傳值全部當成「任何型別」
+  "scipy-stubs>=1.16",
   "types-jsonschema>=4.26",
+  "types-shapely>=2.1",
 ]
-# 技術驗證（spikes/）用的函式庫。核心還沒有用到；要不要變成核心的依賴，等驗證有結果再決定。
+# 技術驗證（spikes/）另外要的函式庫：只剩畫圖用的 matplotlib。數值與幾何的函式庫已經是核心的依賴。
 # 安裝：uv sync --group spikes
 spikes = [
   "matplotlib>=3.10",
-  "numpy>=2.3",
-  "scipy>=1.16",
-  "shapely>=2.1",
 ]
-# Blender 的 Python 模組與 DXF 函式庫。只有 blender/ 那一層與技術驗證一會用；製成核心不載入它們。
+# Blender 的 Python 模組。只有 blender/ 那一層與技術驗證一會用；製成核心不載入它。
 # 體積很大（約 1 GB），平常的安裝不會裝。安裝：uv sync --group blender
 blender = [
   "bpy>=5.2,<5.3",
-  "ezdxf>=1.4",
 ]
 
 [tool.uv]
@@ -108,3 +113,12 @@ name = "製成核心不載入 Blender"
 type = "forbidden"
 source_modules = ["shoemaker"]
 forbidden_modules = ["bpy", "bmesh", "mathutils", "bpy_extras", "gpu", "shoemaker_blender"]
+
+# spikes/ 是實驗：沒有型別、沒有測試的標準，還會用到不在核心依賴裡的函式庫。
+# 正式程式要用裡面的做法就改寫過來，不引用它（決策紀錄 0028）。
+[[tool.importlinter.contracts]]
+id = "core-without-spikes"
+name = "正式程式不引用技術驗證"
+type = "forbidden"
+source_modules = ["shoemaker"]
+forbidden_modules = ["spikes"]
