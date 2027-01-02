@@ -4,7 +4,7 @@
 做兩件事，兩件都要可信：
 
 - ``flatten``：用「盡量剛性」的做法攤平（Liu 等，2008）。先解一次保角的攤平（Lévy 等，2002）當起點，
-  再反覆「替每個三角形找最接近的旋轉、解一次方程式讓大家盡量照那個旋轉擺」，盡量守住長度。
+  再反覆修正，讓每個三角形盡量只有旋轉、不變形，也就是盡量守住長度；修到座標不再移動為止。
   為什麼選它、放棄了什麼，見 ``docs/adr/0017-flattening-as-rigid-as-possible.md``。
 - ``distortion``：誤差報告。每條邊攤平後是原本的幾倍長、每個三角形兩個主方向各伸縮多少、面積變多少、
   有幾個翻面。這份報告是要拿給版師看的，說 0.5% 而實際是 3% 的話會誤導人，所以它的數字用
@@ -27,16 +27,18 @@
 | ``flatten-singular`` | 方程組解不出來，或解出不是數字的座標 |
 | ``flatten-shape`` | 攤平的座標和網格對不上 |
 
-算法來自技術驗證三的實驗程式（``spikes/common/flatten.py``）；``spikes/parity/geometry.py``
-在示範鞋楦上比對兩邊的結果。
+要最小化的能量和技術驗證三的實驗程式（``spikes/common/flatten.py``）相同，走到最低點的方法不同：
+實驗程式只用穩的那一種走法，細長的零件要幾千輪才停得下來。``spikes/parity/geometry.py`` 在示範鞋楦上
+確認兩邊走到同一個地方。
 """
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import NamedTuple
 
 import numpy as np
-from scipy.sparse import coo_array, csc_array
+from scipy.sparse import block_diag, coo_array, csc_array
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import splu
 
@@ -44,6 +46,7 @@ from shoemaker.errors import CodedError
 from shoemaker.mesh import Floats, Ints, check_triangles, check_vertices, unique_edges
 
 __all__ = [
+    'SETTLED',
     'Distortion',
     'DistortionSummary',
     'Flattened',
@@ -54,11 +57,28 @@ __all__ = [
     'length_change',
 ]
 
-MAX_ITERATIONS = 400
-"""「盡量剛性」最多修正幾輪。示範鞋楦的半面要一百多輪；零件比半面小，通常更快。"""
+MAX_ITERATIONS = 100
+"""「盡量剛性」最多修正幾輪。
 
-CONVERGED = 1e-11
-"""連續兩輪的能量差小於「這個數字 × 權重的總和」就停。單位是平方公釐。"""
+示範設計檔的每一片與三支示範鞋楦的半面都在 7 到 11 輪之內穩定，所以用完一百輪代表網格有問題，
+不是還要再等一下。
+"""
+
+SETTLED = 1e-6
+"""一輪裡移動最多的頂點不超過這麼多公釐，就算穩定了。
+
+接近答案時每一輪的誤差大約變成平方，所以停下來的時候離答案遠比這個數字近。它是紙版座標的精度
+（千分之一公釐）的千分之一，又比浮點數的雜訊（實測 1e-8 上下）大，不會停不下來。
+"""
+
+WARM_UP = 5
+"""前幾輪用穩的走法。保角的起點面積縮放得厲害，一開始就用快的走法要反覆打折，反而比較慢。"""
+
+_SHARES = (1.0, 0.75, 0.5, 0.25)
+"""快的走法裡，旋轉的影響算幾成；不行才換下一個。"""
+
+_TINY_STEP = 1e-4
+"""一步比這還小（公釐）就不再比較能量。"""
 
 
 def _local_corners(vertices: Floats, triangles: Ints) -> Floats:
@@ -211,9 +231,143 @@ class Flattened:
     iterations: int
     """修正了幾輪。"""
     converged: bool
-    """是不是在輪數用完之前就穩定下來了。沒有的話結果還能用，但還在慢慢變，應該讓使用者知道。"""
+    """是不是在輪數用完之前就穩定下來了。沒有的話座標還在變，不能當紙版用。"""
     energy: float
-    """最後一次量到的能量：每條邊「攤平後的樣子」和「照最接近的旋轉擺的樣子」差多少，平方後加權加總。"""
+    """最後的能量：每條邊「攤平後的樣子」和「照最接近的旋轉擺的樣子」差多少，平方後加權加總。"""
+    moved: float
+    """最後一輪移動最多的頂點走了多遠（公釐）。穩定之後，它就是座標離答案還差多少的估計。"""
+
+
+class _Fit(NamedTuple):
+    """某一個擺法和「每個三角形各自只准旋轉」差多少。"""
+
+    energy: float
+    cos: Floats
+    """每個三角形最接近的旋轉（m×1）。"""
+    sin: Floats
+    size: Floats
+    """那個旋轉有多確定（m×1）：三角形原樣攤著時最大，被擠到快要翻面時接近零。"""
+
+
+class _Rigid:
+    """「盡量剛性」的能量，以及往它的最低點走一步的兩種走法。"""
+
+    def __init__(self, corners: Floats, triangles: Ints, count: int) -> None:
+        following = [1, 2, 0]
+        # 邊 (i, i+1) 對面的角是 i+2；權重是那個角的餘切
+        cot = np.empty((len(corners), 3))
+        for corner in range(3):
+            u = corners[:, (corner + 1) % 3] - corners[:, corner]
+            v = corners[:, (corner + 2) % 3] - corners[:, corner]
+            cot[:, corner] = np.einsum('ij,ij->i', u, v) / (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
+        self._weights = np.stack([cot[:, 2], cot[:, 0], cot[:, 1]], axis=1)
+        self._local = corners - corners[:, following]  # 每個三角形三條邊原本的樣子（三角形數 × 3 × 2）
+        self._triangles = triangles
+        self._following = following
+        self._count = count
+        # 三角形原樣攤著時，每個角被它的兩條邊拉住的力；轉了多少，這個力就跟著轉多少
+        along = self._weights[:, :, None] * self._local
+        self._pull = along - np.roll(along, 1, axis=1)
+
+        # 每條邊 (a → b) 在方程式左邊是 w·(x_a − x_b)
+        a, b = triangles.reshape(-1), triangles[:, following].reshape(-1)
+        w = self._weights.reshape(-1)
+        self._corner = a
+        self._laplacian = csc_array(
+            coo_array(
+                (
+                    np.concatenate([w, w, -w, -w]),
+                    (np.concatenate([a, b, a, b]), np.concatenate([a, b, b, a])),
+                ),
+                shape=(count, count),
+            )
+        )
+        self._both = csc_array(block_diag([self._laplacian, self._laplacian], format='csc'))
+        # 固定第一個頂點，去掉整體平移的自由度
+        try:
+            self._solver = splu(csc_array(self._laplacian[1:][:, 1:]))
+        except RuntimeError as error:
+            raise CodedError('flatten-singular', 'triangles', f'攤平的方程組解不出來（{error}）') from error
+
+    def fit(self, positions: Floats) -> _Fit:
+        """每個三角形最接近的旋轉，以及照那些旋轉算的能量。
+
+        平面上的旋轉只有一個角度，讓「旋轉後的原樣」和「攤平後的樣子」最接近的那個角度可以直接寫出來：
+        cos 與 sin 正比於下面兩個加權和。
+        """
+        tri = positions[self._triangles]
+        flat = tri - tri[:, self._following]
+        x, y = flat[:, :, 0], flat[:, :, 1]
+        local_x, local_y = self._local[:, :, 0], self._local[:, :, 1]
+        cos = (self._weights * (x * local_x + y * local_y)).sum(axis=1)
+        sin = (self._weights * (y * local_x - x * local_y)).sum(axis=1)
+        size = np.hypot(cos, sin)
+        still = size == 0  # 三條邊都縮成一點的三角形沒有方向可言，維持不轉
+        cos = np.where(still, 1.0, cos / np.where(still, 1.0, size))[:, None]
+        sin = np.where(still, 0.0, sin / np.where(still, 1.0, size))[:, None]
+        off_x, off_y = x - (cos * local_x - sin * local_y), y - (sin * local_x + cos * local_y)
+        energy = 0.5 * float((self._weights * (off_x**2 + off_y**2)).sum())
+        return _Fit(energy, cos, sin, size[:, None])
+
+    def _downhill(self, positions: Floats, fit: _Fit) -> tuple[Floats, Floats]:
+        """能量在每個頂點上下降最快的方向（n×2），以及每個三角形三個角被拉的力（m×3×2）。"""
+        pull_x, pull_y = self._pull[:, :, 0], self._pull[:, :, 1]
+        turned = np.stack([fit.cos * pull_x - fit.sin * pull_y, fit.sin * pull_x + fit.cos * pull_y], axis=2)
+        gathered = [
+            np.bincount(self._corner, turned[:, :, axis].reshape(-1), self._count) for axis in range(2)
+        ]
+        return np.stack(gathered, axis=1) - self._laplacian @ positions, turned
+
+    def steady_step(self, positions: Floats, fit: _Fit) -> Floats:
+        """旋轉先固定，讓大家盡量照各自的旋轉擺：能量一定下降，從多差的起點開始都穩，但越走越慢。"""
+        step = np.zeros_like(positions)
+        step[1:] = self._solver.solve(self._downhill(positions, fit)[0][1:])
+        return step
+
+    def quick_step(self, positions: Floats, fit: _Fit, pins: tuple[int, int]) -> Floats:
+        """把「頂點一動、旋轉也跟著轉」算進去（牛頓法）：接近答案時，每一輪離答案的距離大約變成平方。
+
+        離答案還遠時，這樣算的曲面可能不是往上開口的碗，走下去會停在不是最低點的地方。分解矩陣時看得出來
+        （對角線上有負的），這時把旋轉的影響打折再試；折到底就是 ``steady_step``。
+        """
+        count = self._count
+        downhill, turned = self._downhill(positions, fit)
+        # 每個三角形的旋轉對六個座標的變化率
+        scale = 1.0 / np.sqrt(np.maximum(fit.size, np.finfo(np.float64).tiny))
+        row = np.repeat(np.arange(len(self._triangles)), 3)
+        turning = coo_array(
+            (
+                np.concatenate(
+                    [-(turned[:, :, 1] * scale).reshape(-1), (turned[:, :, 0] * scale).reshape(-1)]
+                ),
+                (np.concatenate([row, row]), np.concatenate([self._corner, self._corner + count])),
+            ),
+            shape=(len(self._triangles), 2 * count),
+        ).tocsr()
+        softening = turning.T @ turning
+        # 整片可以平移、旋轉而能量不變：固定第一個釘點，以及第二個釘點在旋轉時動得比較多的那個座標
+        first, second = pins
+        apart = np.abs(positions[second] - positions[first])
+        held = second + count if apart[0] >= apart[1] else second
+        free = np.setdiff1d(np.arange(2 * count), [first, first + count, held])
+        right = downhill.T.reshape(-1)[free]
+        for share in _SHARES:
+            matrix = csc_array(self._both - share * softening)[free][:, free]
+            try:
+                # 不換列的對稱分解：對角線全是正的，才是往上開口的碗
+                factor = splu(
+                    csc_array(matrix),
+                    permc_spec='MMD_AT_PLUS_A',
+                    diag_pivot_thresh=0.0,
+                    options={'SymmetricMode': True},
+                )
+            except RuntimeError:
+                continue
+            if np.array_equal(factor.perm_r, factor.perm_c) and (factor.U.diagonal() > 0).all():
+                step = np.zeros(2 * count)
+                step[free] = factor.solve(right)
+                return np.asarray(step.reshape(2, count).T, dtype=np.float64)
+        return self.steady_step(positions, fit)
 
 
 def flatten(
@@ -222,84 +376,45 @@ def flatten(
     pins: tuple[int, int],
     *,
     max_iterations: int = MAX_ITERATIONS,
-    tolerance: float = CONVERGED,
+    tolerance: float = SETTLED,
 ) -> Flattened:
     """把一片曲面攤平，盡量守住每個三角形原本的形狀與大小。
 
     ``vertices`` 是 n×3 的 3D 位置，``triangles`` 是 m×3 的頂點編號；網格要是連在一起、有邊界的一片，
     每個頂點都有用到。``pins`` 是起點（保角攤平）釘住的兩個頂點，通常選外圍上離得最遠的兩個。
 
+    先走幾輪穩的（``_Rigid.steady_step``），再換成快的（``quick_step``），走到一輪裡沒有頂點移動超過
+    ``tolerance`` 公釐為止。停止的條件看的是**位置**，不是能量：細長的零件整片慢慢彎過去的時候，
+    能量幾乎不變，看能量會以為已經停了（實測還差 0.14 公釐）。
+
     同樣的輸入得到同樣的輸出：沒有亂數，矩陣的分解是單執行緒的。換一台機器時，數學函式庫走的路徑
-    不同，座標會差在 1e-10 公釐上下；所以寫成檔案時要捨入，跨機器比對要用容差（決策紀錄 0018）。
+    不同，最後幾位會不一樣；所以寫成檔案時要捨入，跨機器比對要用容差（決策紀錄 0018）。
     """
     _check_surface(vertices, triangles)
     corners = _local_corners(vertices, triangles)
-    count = len(vertices)
-    following = [1, 2, 0]
-    # 邊 (i, i+1) 對面的角是 i+2；權重是那個角的餘切
-    cot = np.empty((len(corners), 3))
-    for corner in range(3):
-        u = corners[:, (corner + 1) % 3] - corners[:, corner]
-        v = corners[:, (corner + 2) % 3] - corners[:, corner]
-        cot[:, corner] = np.einsum('ij,ij->i', u, v) / (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
-    weights = np.stack([cot[:, 2], cot[:, 0], cot[:, 1]], axis=1)
-    local = corners - corners[:, following]  # 每個三角形三條邊原本的樣子（三角形數 × 3 × 2）
-    local_x, local_y = local[:, :, 0], local[:, :, 1]
-
-    # 每條邊 (a → b) 在方程式左邊是 w·(x_a − x_b)，右邊是 w·(這條邊照旋轉擺好的樣子)
-    a, b = triangles.reshape(-1), triangles[:, following].reshape(-1)
-    w = weights.reshape(-1)
-    laplacian = csc_array(
-        coo_array(
-            (np.concatenate([w, w, -w, -w]), (np.concatenate([a, b, a, b]), np.concatenate([a, b, b, a]))),
-            shape=(count, count),
-        )
-    )
-    edge = np.arange(len(a))
-    spread = coo_array(
-        (np.concatenate([w, -w]), (np.concatenate([a, b]), np.concatenate([edge, edge]))),
-        shape=(count, len(a)),
-    ).tocsr()
-    # 固定第一個頂點，去掉整體平移的自由度
-    free = np.arange(1, count)
-    try:
-        solver = splu(csc_array(laplacian[free][:, free]))
-    except RuntimeError as error:
-        raise CodedError('flatten-singular', 'triangles', f'攤平的方程組解不出來（{error}）') from error
-    coupling = laplacian[free][:, [0]].toarray()
-
-    positions = _conformal(vertices, triangles, corners, _check_pins(vertices, pins))
-    anchor = positions[0].copy()
-    total = float(np.abs(weights).sum()) or 1.0
-    previous = np.inf
-    energy = np.inf
+    pins = _check_pins(vertices, pins)
+    shape = _Rigid(corners, triangles, len(vertices))
+    positions = _conformal(vertices, triangles, corners, pins)
+    fit = shape.fit(positions)
+    moved = math.inf
     iterations = 0
     converged = False
-    while iterations < max_iterations:
+    while iterations < max_iterations and not converged:
         iterations += 1
-        tri = positions[triangles]
-        flat = tri - tri[:, following]
-        flat_x, flat_y = flat[:, :, 0], flat[:, :, 1]
-        # 每個三角形最接近的旋轉。平面上的旋轉只有一個角度，讓「旋轉後的原樣」和「攤平後的樣子」最接近的
-        # 那個角度可以直接寫出來：cos 與 sin 正比於下面兩個加權和。（實驗程式用奇異值分解求同一個旋轉，
-        # 結果相同，但每一輪要對每個三角形各分解一次，佔掉一半以上的時間。）
-        cos = (weights * (flat_x * local_x + flat_y * local_y)).sum(axis=1)
-        sin = (weights * (flat_y * local_x - flat_x * local_y)).sum(axis=1)
-        size = np.hypot(cos, sin)
-        still = size == 0  # 三條邊都縮成一點的三角形沒有方向可言，維持不轉
-        cos = np.where(still, 1.0, cos / np.where(still, 1.0, size))[:, None]
-        sin = np.where(still, 0.0, sin / np.where(still, 1.0, size))[:, None]
-        target_x = cos * local_x - sin * local_y
-        target_y = sin * local_x + cos * local_y
-        energy = 0.5 * float((weights * ((flat_x - target_x) ** 2 + (flat_y - target_y) ** 2)).sum())
-        if abs(previous - energy) <= tolerance * total:
-            converged = True
-            break
-        previous = energy
-        right = spread @ np.stack([target_x.reshape(-1), target_y.reshape(-1)], axis=1)
-        solved = solver.solve(right[free] - coupling * anchor[None, :])
-        positions = np.vstack([anchor[None, :], solved])
-    return Flattened(_finite(positions), iterations, converged, energy)
+        steady = iterations <= WARM_UP
+        step = shape.steady_step(positions, fit) if steady else shape.quick_step(positions, fit, pins)
+        reach = float(np.linalg.norm(_finite(step), axis=1).max())
+        portion = 1.0
+        following = shape.fit(positions + step)
+        # 走過頭（能量反而變高）就少走一點。很小的一步不用比：能量的差已經小於浮點數的捨入
+        while reach * portion > _TINY_STEP and not following.energy <= fit.energy:
+            portion /= 2
+            following = shape.fit(positions + portion * step)
+        positions = positions + portion * step
+        fit = following
+        moved = reach * portion
+        converged = not steady and portion == 1.0 and moved <= tolerance
+    return Flattened(_finite(positions), iterations, converged, fit.energy, moved)
 
 
 @dataclass(frozen=True, slots=True)
