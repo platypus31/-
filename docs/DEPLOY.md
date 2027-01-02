@@ -7,7 +7,7 @@
 ## 先知道這四件事
 
 1. **上架的只有設計師試看頁。** `npm run build` 產生的 `dist/` 裡只有一頁試看頁與它用到的圖，放在網站的根目錄，所以網址就是網站本身（`/`），沒有另外的路徑。舊版程式不上架，原因見 `docs/adr/0025-site-is-the-preview-page-only.md`。
-2. **`main` 分支現在還是重寫之前的舊程式。** 新的內容（包括試看頁）在分支 `claude/peaceful-meitner-kmpy00`，對應草稿 PR #1，尚未合併。在 `main` 上執行 `npm run build` 打包出來的是舊版程式，所以**合併之前不要讓 Cloudflare 部署 `main`**，不然上架的會是舊版。做法見「正式分支與預覽分支」。
+2. **新的內容已經在 `main`。** PR #1 在 2027-01-02 合併，`main` 上執行 `npm run build` 打包出來的就是試看頁，所以正式分支直接用 `main`。做法見「正式分支與預覽分支」。
 3. **這個版本庫是公開的。** 試看頁上的每一張圖本來就在版本庫裡，任何人都看得到。在 Cloudflare 限制存取，擋的只是「網站這個入口」，不是這些圖。`legacy/` 資料夾（連同裡面那份示範的材料清單 `legacy/data/company.json`）已經不在上架的內容裡，但仍然在這個公開的版本庫裡。
 4. **Cloudflare 內建的限制存取只保護預覽部署，不保護正式網址。** 而且預覽部署預設不給搜尋引擎收錄，正式網址沒有這一層。細節見「誰看得到」。
 
@@ -86,8 +86,8 @@ open dist/index.html   # 直接用瀏覽器開，不需要伺服器
 
 | 做法 | 試看頁的網址 | 要注意 |
 |---|---|---|
-| 建立專案時，Production branch 填 `claude/peaceful-meitner-kmpy00` | `<專案名稱>.pages.dev` | 網址最單純。PR 合併之後要到 Branch control 把正式分支改回 `main` |
-| 先合併 PR #1，Production branch 填 `main` | `<專案名稱>.pages.dev` | 合併之前 Cloudflare 上什麼都沒有 |
+| Production branch 填 `main`（建議） | `<專案名稱>.pages.dev` | 網址最單純；之後每次合併進 `main` 就自動更新 |
+| Production branch 填某一個工作分支 | `<專案名稱>.pages.dev` | 只在想先讓人看還沒合併的內容時用；看完要到 Branch control 把正式分支改回 `main` |
 
 不建議的做法：Production branch 填 `main`、讓功能分支當預覽分支。這樣試看頁會在 `claude-peaceful-meitner-kmpy00.<專案名稱>.pages.dev`（照上面的別名規則推出來的，實際以控制台顯示的為準），但正式網址會部署 `main`，也就是把舊版程式上架，和「舊版不上架」的決定相反。如果一定要這樣做，先在 Branch control 關掉正式分支的自動部署。
 
