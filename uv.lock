@@ -772,6 +772,7 @@ blender = [
 dev = [
     { name = "import-linter" },
     { name = "mypy" },
+    { name = "packaging" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "scipy-stubs" },
@@ -796,6 +797,7 @@ blender = [{ name = "bpy", specifier = ">=5.2,<5.3" }]
 dev = [
     { name = "import-linter", specifier = ">=2.18" },
     { name = "mypy", specifier = ">=1.19" },
+    { name = "packaging", specifier = ">=26" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "ruff", specifier = ">=0.17.8" },
     { name = "scipy-stubs", specifier = ">=1.16" },

@@ -1,0 +1,327 @@
+{
+  "about": "網頁要帶的第三方檔案與指紋。由 tools/pin_runtime.py 產生，不手改；說明見決策紀錄 0035。",
+  "archives": {
+    "pyodide-full": {
+      "url": "https://github.com/pyodide/pyodide/releases/download/314.0.8/pyodide-314.0.8.tar.bz2",
+      "bytes": 337497951,
+      "sha256": "ce4ac9b450c22b1cee278ddda7c12ee5b83acb1f967d0675fff189be6739e574"
+    },
+    "pyodide-npm": {
+      "url": "https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz",
+      "bytes": 6487361,
+      "sha256": "9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb"
+    },
+    "three-npm": {
+      "url": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
+      "bytes": 4490394,
+      "sha256": "6a831e501974e52888e996ef7f02dd6e4d964e469717f3171249a14049d8b8d9"
+    }
+  },
+  "files": [
+    {
+      "path": "pyodide-314.0.8/pyodide.mjs",
+      "group": "runtime",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 17758,
+      "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+      "archive": "pyodide-npm",
+      "member": "package/pyodide.mjs"
+    },
+    {
+      "path": "pyodide-314.0.8/pyodide.asm.mjs",
+      "group": "runtime",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 1250259,
+      "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+      "archive": "pyodide-npm",
+      "member": "package/pyodide.asm.mjs"
+    },
+    {
+      "path": "pyodide-314.0.8/pyodide.asm.wasm",
+      "group": "runtime",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 9597892,
+      "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+      "archive": "pyodide-npm",
+      "member": "package/pyodide.asm.wasm"
+    },
+    {
+      "path": "pyodide-314.0.8/pyodide-lock.json",
+      "group": "runtime",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 119077,
+      "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+      "archive": "pyodide-npm",
+      "member": "package/pyodide-lock.json"
+    },
+    {
+      "path": "pyodide-314.0.8/python_stdlib.zip",
+      "group": "runtime",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 2545550,
+      "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+      "archive": "pyodide-npm",
+      "member": "package/python_stdlib.zip"
+    },
+    {
+      "path": "pyodide-314.0.8/attrs-26.1.0-py3-none-any.whl",
+      "group": "package",
+      "name": "attrs",
+      "version": "26.1.0",
+      "bytes": 67548,
+      "sha256": "0506ebb8e46c83017941a7239eecb2f74420d332cf1f341bddc43a217ab0bb66",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/attrs-26.1.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/attrs-26.1.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/ezdxf-1.4.5-py3-none-any.whl",
+      "group": "package",
+      "name": "ezdxf",
+      "version": "1.4.5",
+      "bytes": 1333303,
+      "sha256": "70a79ec7d40990f60453e3c87ffe9f668907ee061cf6f4c0a3794d032ec2b40e",
+      "url": "https://files.pythonhosted.org/packages/fb/d7/9f420747a1edf562cabff228f8d1f7a16530ad021ea6f84c775ca15dec9b/ezdxf-1.4.5-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/fonttools-4.62.1-py3-none-any.whl",
+      "group": "package",
+      "name": "fonttools",
+      "version": "4.62.1",
+      "bytes": 1152647,
+      "sha256": "0d1516e073fd0a8d8e6d9af46417b6a26209a42518024a18f7085e72d2599605",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/fonttools-4.62.1-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/fonttools-4.62.1-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/iniconfig-2.3.0-py3-none-any.whl",
+      "group": "test",
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "bytes": 7484,
+      "sha256": "7a5425ae2eda9988c8a841e386dd74f4ce6333bbba40e926cb7ad5153396c077",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/iniconfig-2.3.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/iniconfig-2.3.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/jsonschema-4.26.0-py3-none-any.whl",
+      "group": "package",
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "bytes": 55406,
+      "sha256": "7ce77bd37ad161555c166d815bf1bc84980fd388a74059c73c9bc9214faa0a6e",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/jsonschema-4.26.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/jsonschema-4.26.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "group": "package",
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "bytes": 17467,
+      "sha256": "8e4353ea148aca60a2ea2aabbc068a62cf8d3deab5ee3ef91cfb991ecdb61c1b",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/jsonschema_specifications-2025.9.1-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "group": "package",
+      "name": "numpy",
+      "version": "2.4.6",
+      "bytes": 2960568,
+      "sha256": "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/packaging-26.1-py3-none-any.whl",
+      "group": "test",
+      "name": "packaging",
+      "version": "26.1",
+      "bytes": 95852,
+      "sha256": "565acbbea54da30348b6d68b6a54373e6f777987db9f1db6966b4b3a5060d303",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/packaging-26.1-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/packaging-26.1-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/pluggy-1.6.0-py3-none-any.whl",
+      "group": "test",
+      "name": "pluggy",
+      "version": "1.6.0",
+      "bytes": 20538,
+      "sha256": "d9d6b776793b43137ea724291c466154764491db5fe6a4d8197a84b0cf592c7d",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pluggy-1.6.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/pluggy-1.6.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/pygments-2.20.0-py3-none-any.whl",
+      "group": "test",
+      "name": "pygments",
+      "version": "2.20.0",
+      "bytes": 1231151,
+      "sha256": "6e0fd0e83d3e725a668aa73110112ffe67e59feb4516eeff3a0b8c12a236462f",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pygments-2.20.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/pygments-2.20.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/pyparsing-3.3.2-py3-none-any.whl",
+      "group": "package",
+      "name": "pyparsing",
+      "version": "3.3.2",
+      "bytes": 122781,
+      "sha256": "f0dd8225b5f8e945980b400bd465b4b90cb0498a2eede0d9dbea98372f6110c5",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyparsing-3.3.2-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/pyparsing-3.3.2-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/pytest-9.0.2-py3-none-any.whl",
+      "group": "test",
+      "name": "pytest",
+      "version": "9.0.2",
+      "bytes": 374801,
+      "sha256": "88b9f5fbf0e425844c0909772952a8c43d5aacbd33e5b9ef821bc6a4c7e53b82",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pytest-9.0.2-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/pytest-9.0.2-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/referencing-0.37.0-py3-none-any.whl",
+      "group": "package",
+      "name": "referencing",
+      "version": "0.37.0",
+      "bytes": 16903,
+      "sha256": "db67659fe2ec73040d2b9785f0c8a7c45b8c1ca03dc2cd8e8b1fbc6f752854d8",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/referencing-0.37.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/referencing-0.37.0-py3-none-any.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/rpds_py-0.30.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "group": "package",
+      "name": "rpds-py",
+      "version": "0.30.0",
+      "bytes": 115722,
+      "sha256": "9997dcfaee4465d4e877397c0f95fb9ec1dddb0e9da6dac94e96ff9621cdcd05",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/rpds_py-0.30.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/rpds_py-0.30.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "group": "package",
+      "name": "scipy",
+      "version": "1.18.0",
+      "bytes": 14029750,
+      "sha256": "17ee329a957863516d1bb6a6aaa0c60576fac027e9cd3d43de27f58b5b599b50",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "group": "package",
+      "name": "shapely",
+      "version": "2.1.2",
+      "bytes": 851981,
+      "sha256": "0c2dec4d6d251e53007db02416d0163e272a161dbb9248d31a841032098e75a3",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+    },
+    {
+      "path": "pyodide-314.0.8/typing_extensions-4.15.0-py3-none-any.whl",
+      "group": "package",
+      "name": "typing-extensions",
+      "version": "4.15.0",
+      "bytes": 44613,
+      "sha256": "4fec68770a05408e668a4fa53d6bf4f0f684b9dacf820c7c5d6e97d3ad225e29",
+      "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/typing_extensions-4.15.0-py3-none-any.whl",
+      "archive": "pyodide-full",
+      "member": "pyodide/typing_extensions-4.15.0-py3-none-any.whl"
+    },
+    {
+      "path": "three-0.188.0/LICENSE",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "archive": "three-npm",
+      "member": "package/LICENSE"
+    },
+    {
+      "path": "three-0.188.0/three.core.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 1500994,
+      "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+      "archive": "three-npm",
+      "member": "package/build/three.core.js"
+    },
+    {
+      "path": "three-0.188.0/three.module.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 675006,
+      "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+      "archive": "three-npm",
+      "member": "package/build/three.module.js"
+    },
+    {
+      "path": "three-0.188.0/controls/OrbitControls.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 41008,
+      "sha256": "8801a6fbfe0775849c8f2abb0708c102517168520a777ee91c7770d8fa03de01",
+      "archive": "three-npm",
+      "member": "package/examples/jsm/controls/OrbitControls.js"
+    },
+    {
+      "path": "three-0.188.0/loaders/GLTFLoader.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 119952,
+      "sha256": "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671",
+      "archive": "three-npm",
+      "member": "package/examples/jsm/loaders/GLTFLoader.js"
+    },
+    {
+      "path": "three-0.188.0/utils/BufferGeometryUtils.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 41512,
+      "sha256": "fd5a27dce7880979e264b79395d35f123a86835a9ef5b90dc5b4db697abc40c6",
+      "archive": "three-npm",
+      "member": "package/examples/jsm/utils/BufferGeometryUtils.js"
+    },
+    {
+      "path": "three-0.188.0/utils/SkeletonUtils.js",
+      "group": "viewer",
+      "name": "three",
+      "version": "0.188.0",
+      "bytes": 11535,
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "archive": "three-npm",
+      "member": "package/examples/jsm/utils/SkeletonUtils.js"
+    }
+  ]
+}

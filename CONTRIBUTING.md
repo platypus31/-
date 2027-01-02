@@ -27,9 +27,18 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 |---|---|
 | `new` | 新架構的 TypeScript：排版、程式碼檢查（含依賴方向）、型別、測試、格式定義沒有漂移 |
 | `python` | 製成核心：程式碼檢查、排版、型別、核心的匯入規則（不載入 Blender、不引用 `spikes/`）、測試、目錄資料 |
+| `browser` | 製成核心在瀏覽器的 Python（Pyodide）裡：用網站要帶的那一包做出範例的成品包，和本機的結果比（門檻 1e-6 公釐），再把核心的測試跑一遍。不需要瀏覽器，約三分鐘；第一次要下載，見下面 |
 | `legacy` | 舊版程式沒被弄壞：程式碼檢查、排版、測試、資料檢查，以及還能打包 |
 | `site` | 打包要部署的網站（只有設計師試看頁），確認它完整、不引用外部網址、沒有混進舊版的東西，並掃過品牌名 |
 | `smoke` | 用瀏覽器實際操作打包好的舊版程式。要指名才跑，要先跑過 `legacy`（它會把舊版打包出來），而且要先安裝：`pip install playwright && python -m playwright install chromium` |
+
+### 第一次要下載的第三方檔案
+
+`browser` 與 `site` 兩組，還有 `npm run build`，都要用到瀏覽器裡的 Python 與它的套件（約 38 MB）。第一次執行時自動下載，放在 `~/.cache/shoemaker/`（換地方用環境變數 `SHOEMAKER_CACHE`），之後就用快取；要先下載好可以執行 `node tools/runtime.mjs --tests`。
+
+- 檔名與指紋寫在 `apps/making/runtime.json`，不管從哪裡拿到、快取放了多久，用之前都重算一次，對不上就不用。
+- 先從單檔的網址拿（cdn.jsdelivr.net、files.pythonhosted.org）；連不到就改下載官方的完整套件包（github.com 與 registry.npmjs.org，約 340 MB，取出需要的檔就刪掉）。解開套件包要系統有 `tar` 與 `bzip2`。
+- 清單不手改。核心多依賴一個套件、或要換版本時，執行 `uv run python tools/pin_runtime.py` 重新產生，把結果一起提交。忘了的話，`python` 那一組的「網頁要帶的套件和核心的依賴一致」會列出少了哪一個。
 
 檢查的清單只寫在 `tools/check.mjs`。CI 呼叫的是同一支工具，所以本機通過的，CI 也會通過；要新增檢查就加在那裡。
 

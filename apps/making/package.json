@@ -1,0 +1,14 @@
+{
+  "name": "@shoemaker/making",
+  "version": "0.1.0",
+  "description": "網頁上的「製成初稿」：在瀏覽器裡跑製成核心，看紙版、零件表與 3D。",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0"
+  }
+}
