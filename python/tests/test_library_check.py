@@ -1,6 +1,7 @@
 """素材包：形狀、規則、公開的複本、匯出、總覽與指令列。
 
 每一條規則都有一個「把資料弄壞，檢查就抓得到」的案例（``CASES``）。
+公開的包的寫法另外有一組（``WORDING_CASES``）：同一個案例放在公開的包上要被擋下，放在私有的包上要通過。
 形狀的案例是和 TypeScript 端共用的（``fixtures/library/``），對應在 ``packages/library/tests/``。
 """
 
@@ -20,6 +21,7 @@ from shoemaker.last import content_hash, fingerprint
 from shoemaker.library import PAYLOAD_FORMATS, export_public, pack_file, read_pack, to_public
 from shoemaker.library.check import check, default_root, summary
 from shoemaker.library.overview import build
+from shoemaker.library.wording import SUMMARY_MAX, SUMMARY_MIN, name_problems, summary_problems
 from shoemaker.paths import repo_root, starter_pack_dir
 
 FIXTURES = repo_root() / 'fixtures'
@@ -28,6 +30,8 @@ SHAPE_CASES: list[dict[str, Any]] = json.loads(
     (FIXTURES / 'library' / 'invalid' / 'shape.json').read_text(encoding='utf-8')
 )['cases']
 TREAD = '測試用的大底紋路（不是真的形狀檔）\n'.encode()
+# 測試用的素材包裡三張卡片的名稱。照公開的寫法寫，匯出成公開的複本才不會被寫法的規則擋下
+CARD_NAMES = {'last-a': '測試鞋楦', 'toe-a': '測試鞋頭片', 'tread-a': '測試大底紋路'}
 
 type Pack = dict[str, Any]
 type Mutation = Callable[[Pack], object]
@@ -84,7 +88,7 @@ def good(folder: Path, builtin_catalog: CatalogFiles) -> Pack:
         base = {
             'id': card_id,
             'shelf': shelf,
-            'name': {'zh': f'測試素材 {card_id}'},
+            'name': {'zh': CARD_NAMES[card_id]},
             'types': [],
             'zone': zone,
             'categories': [],
@@ -168,6 +172,40 @@ def test_the_starter_pack_carries_no_company_material_samples() -> None:
     assert claimed == []
 
 
+def test_the_starter_pack_only_uses_the_tags_the_spec_lists() -> None:
+    """起始素材包的標籤要單獨看得懂，而且都列在規格的「卡片的寫法」裡。
+
+    標籤的用字整體還沒有固定成清單（別的包可以用自己的標籤），所以這不是檢查的規則，只守住起始素材包：
+    以前有一個「兩者」，意思是同時屬於生活型與功能型，單獨看不出來。要加新的標籤，先在規格裡加上它的意思。
+    """
+    pack: Any = read_pack(starter_pack_dir())
+    used = {tag for item in pack['items'] for tag in item['tags']}
+    assert used <= {'示範', '經典款', '生活型', '功能型'}, used
+
+
+def test_the_design_sheet_cards_carry_no_year_and_no_old_source() -> None:
+    """整理自設計稿的那一批（代號是 sheet- 或 mat- 開頭）只公開「是什麼、用在哪裡」。
+
+    設計稿是哪一年、哪一季的不公開，所以流行的年份留空；它們不是從舊版搬的，所以沒有舊版的代號；
+    全部是看著資料重寫的文字，還沒有形狀。
+    """
+    pack: Any = read_pack(starter_pack_dir())
+    cards = [item for item in pack['items'] if item['id'].startswith(('sheet-', 'mat-'))]
+    assert cards
+    for item in cards:
+        assert item['origin'] == 'redrawn', item['id']
+        assert item['status'] == 'idea', item['id']
+        assert 'legacy' not in item, item['id']
+        assert item.get('style', {}).get('years', []) == [], item['id']
+
+
+def test_the_starter_pack_cards_all_have_a_summary_in_one_or_two_sentences() -> None:
+    """起始素材包幾乎都只有文字，說明就是卡片全部的內容：每一張都要有，而且是一到兩句。"""
+    pack: Any = read_pack(starter_pack_dir())
+    for item in pack['items']:
+        assert 1 <= item['summary'].count('。') <= 2, item['id']
+
+
 # ── 規則：把好的素材包弄壞
 
 
@@ -193,7 +231,7 @@ CASES: list[tuple[str, Mutation, str]] = [
     (
         '零件編號不在目錄裡',
         _set('toe-a', types=['UP-999']),
-        '素材 toe-a 測試素材 toe-a：types 的 UP-999 不在零件目錄裡',
+        '素材 toe-a 測試鞋頭片：types 的 UP-999 不在零件目錄裡',
     ),
     (
         '零件種類在目錄裡放的庫和卡片不一樣',
@@ -208,7 +246,7 @@ CASES: list[tuple[str, Mutation, str]] = [
     (
         '零件種類重複',
         _set('toe-a', types=['UP-005', 'UP-005']),
-        'toe-a 測試素材 toe-a：types 重複 UP-005',
+        'toe-a 測試鞋頭片：types 重複 UP-005',
     ),
     (
         '鞋款不在目錄裡',
@@ -233,17 +271,17 @@ CASES: list[tuple[str, Mutation, str]] = [
     (
         '只有文字的素材卻有內容',
         _set('tread-a', status='idea'),
-        'tread-a 測試素材 tread-a：status 是 idea（只有文字）時 payload 要是 null',
+        'tread-a 測試大底紋路：status 是 idea（只有文字）時 payload 要是 null',
     ),
     (
         '草稿沒有內容',
         _set('toe-a', status='draft'),
-        'toe-a 測試素材 toe-a：status 是 idea（只有文字）時 payload 要是 null，其他狀態一定要有 payload',
+        'toe-a 測試鞋頭片：status 是 idea（只有文字）時 payload 要是 null，其他狀態一定要有 payload',
     ),
     (
         '確認過的素材沒有內容',
         _set('tread-a', payload=None),
-        'tread-a 測試素材 tread-a：status 是 idea',
+        'tread-a 測試大底紋路：status 是 idea',
     ),
     (
         '內容的路徑走到允許的範圍外面',
@@ -278,12 +316,12 @@ CASES: list[tuple[str, Mutation, str]] = [
     (
         '鞋楦套件的指紋和卡片記的不一樣',
         _payload('last-a', hash='sha256:' + '0' * 64),
-        'last-a 測試素材 last-a：內容和卡片記的指紋不一樣',
+        'last-a 測試鞋楦：內容和卡片記的指紋不一樣',
     ),
     (
         '單獨的檔案的指紋和卡片記的不一樣',
         _payload('tread-a', hash='sha256:' + 'f' * 64),
-        f'tread-a 測試素材 tread-a：內容和卡片記的指紋不一樣（內容改過，或卡片沒有跟著更新）。現在的指紋是 {content_hash(TREAD)}',
+        f'tread-a 測試大底紋路：內容和卡片記的指紋不一樣（內容改過，或卡片沒有跟著更新）。現在的指紋是 {content_hash(TREAD)}',
     ),
     (
         '鞋楦庫的內容不是鞋楦套件的格式',
@@ -293,17 +331,17 @@ CASES: list[tuple[str, Mutation, str]] = [
     (
         '鞋楦套件放在別的庫',
         _payload('tread-a', format='shoemaker.last'),
-        'tread-a 測試素材 tread-a：內容是鞋楦套件（shoemaker.last），只能放在 last 庫',
+        'tread-a 測試大底紋路：內容是鞋楦套件（shoemaker.last），只能放在 last 庫',
     ),
     (
         '公開的素材包有私有區塊',
         lambda pack: pack.update(visibility='public'),
-        'last-a 測試素材 last-a：公開的素材包不能有 private 區塊',
+        'last-a 測試鞋楦：公開的素材包不能有 private 區塊',
     ),
     (
         '同一張卡片的舊版代號重複',
         _set('toe-a', legacy={'ids': ['old-1', 'old-1']}),
-        'toe-a 測試素材 toe-a：legacy.ids 重複 old-1',
+        'toe-a 測試鞋頭片：legacy.ids 重複 old-1',
     ),
     (
         '舊版的一筆被兩張卡片認走',
@@ -348,7 +386,7 @@ def test_one_broken_rule_gives_one_problem(good: Pack, folder: Path, builtin_cat
     """一個地方弄壞只回報一個問題，不會連帶冒出一串。"""
     _item(good, 'toe-a')['materials'] = ['unobtainium']
     assert check(good, folder, builtin_catalog) == [
-        '素材 toe-a 測試素材 toe-a：materials 的 unobtainium 不在目錄的材料類別裡'
+        '素材 toe-a 測試鞋頭片：materials 的 unobtainium 不在目錄的材料類別裡'
     ]
 
 
@@ -360,13 +398,267 @@ def test_a_private_pack_may_carry_private_blocks(
     assert check(good, folder, builtin_catalog) == []
 
 
+# ── 卡片的寫法：只管公開的包（docs/spec/library.md 的「卡片的寫法」）
+
+
+def _name(card_id: str, name: str) -> Mutation:
+    return _set(card_id, name={'zh': name})
+
+
+def _summary(text: str) -> Mutation:
+    return _set('toe-a', summary=text)
+
+
+def _excluded_name(name: str) -> Mutation:
+    return lambda pack: pack['excluded'][0].update(name=name)
+
+
+WORDING_CASES: list[tuple[str, Mutation, str]] = [
+    (
+        '名稱用加號把兩件事併在一起',
+        _name('toe-a', '膠印+高週波'),
+        '素材 toe-a 膠印+高週波：名稱裡有「+」。一張卡片只寫一件事：本來就成對的兩件事用「與」連接',
+    ),
+    (
+        '名稱用斜線把兩件事併在一起',
+        _name('toe-a', '內腰紅標/綠標'),
+        '名稱裡有「/」。一張卡片只寫一件事',
+    ),
+    (
+        '名稱用全形的斜線也一樣',
+        _name('toe-a', '鞋口／鞋領'),
+        '名稱裡有「／」。一張卡片只寫一件事',
+    ),
+    (
+        '名稱用星號寫數量',
+        _name('toe-a', '泡棉*2'),
+        '名稱裡有「*」。一張卡片只寫一件事',
+    ),
+    (
+        '名稱用頓號把兩件事併在一起',
+        _name('toe-a', '加厚鞋領、鞋舌'),
+        '名稱裡有「、」。一張卡片只寫一件事',
+    ),
+    (
+        '名稱用半形的括號',
+        _name('toe-a', '做舊處理(上蠟)'),
+        '素材 toe-a 做舊處理(上蠟)：名稱裡有半形的標點「(」「)」，請改用全形的「（」「）」',
+    ),
+    (
+        '名稱裡有標誌的英文',
+        _name('toe-a', 'Logo 電繡'),
+        '素材 toe-a Logo 電繡：名稱裡有「Logo」。公開的素材包不收標誌與商標',
+    ),
+    (
+        '名稱裡有標誌的中文',
+        _name('toe-a', '側邊標誌'),
+        '名稱裡有「標誌」。公開的素材包不收標誌與商標',
+    ),
+    (
+        '名稱裡有識別牌',
+        _name('toe-a', '金屬識別牌'),
+        '名稱裡有「識別」。公開的素材包不收標誌與商標',
+    ),
+    (
+        '名稱裡有尺寸',
+        _name('toe-a', '8MM 泡棉中底'),
+        '素材 toe-a 8MM 泡棉中底：名稱裡有尺寸或規格「8MM」。名稱只寫它是什麼，數字寫進說明或 measured',
+    ),
+    (
+        '名稱裡有角度的規格',
+        _name('toe-a', '360 度鞋帶'),
+        '名稱裡有尺寸或規格「360 度」',
+    ),
+    (
+        '名稱裡有年份',
+        _name('toe-a', '2026 流行配色'),
+        '名稱裡有「2026」。名稱不寫年份；流行的年份寫在 style.years',
+    ),
+    (
+        '名稱裡有「年度」',
+        _name('toe-a', '年度代表色'),
+        '名稱裡有「年度」。名稱不寫年份',
+    ),
+    (
+        '名稱附英文對照',
+        _name('toe-a', '做舊上蠟（Vintage waxed treatment）'),
+        '名稱裡有英文「Vintage」「waxed」「treatment」。名稱只寫中文，英文名稱寫在 name.en',
+    ),
+    (
+        '名稱裡有沒翻譯的英文單字',
+        _name('toe-a', '側邊 stripe 飾條'),
+        '名稱裡有英文「stripe」',
+    ),
+    (
+        '名稱的中文與英數之間沒有空格',
+        _name('toe-a', 'D環鞋帶孔'),
+        '素材 toe-a D環鞋帶孔：名稱的中文與英數之間要留一個半形空格（「D環」要寫成「D 環」）',
+    ),
+    (
+        '兩張卡片的名稱一樣',
+        _name('tread-a', CARD_NAMES['toe-a']),
+        '名稱重複：「測試鞋頭片」（素材 toe-a、tread-a）。公開的包裡每張卡片的名稱要分得出來',
+    ),
+    (
+        '說明沒有用句號結尾',
+        _summary('鞋頭外面包一片橡膠防撞片，保護鞋頭不被磨破'),
+        '素材 toe-a 測試鞋頭片：說明要以句號「。」結尾',
+    ),
+    (
+        '說明用半形的逗號',
+        _summary('鞋頭外面包一片橡膠防撞片,保護鞋頭不被磨破。'),
+        '素材 toe-a 測試鞋頭片：說明裡有半形的標點「,」，請改用全形的「，」',
+    ),
+    (
+        '說明用半形的分號與冒號',
+        _summary('兩個功能:鞋頭外面包一片橡膠防撞片;保護鞋頭不被磨破。'),
+        '說明裡有半形的標點「:」「;」，請改用全形的「：」「；」',
+    ),
+    (
+        '說明用半形的括號',
+        _summary('鞋頭外面包一片橡膠防撞片(有肋紋)，保護鞋頭不被磨破。'),
+        '說明裡有半形的標點「(」「)」，請改用全形的「（」「）」',
+    ),
+    (
+        '說明太短',
+        _summary('橡膠防撞片。'),
+        '素材 toe-a 測試鞋頭片：說明有 6 個字，太短了（要在 12 到 100 個字之間）',
+    ),
+    (
+        '說明太長',
+        _summary('鞋頭外面包一片橡膠防撞片，' * 8 + '保護鞋頭。'),
+        '說明有 109 個字，太長了（要在 12 到 100 個字之間）',
+    ),
+    (
+        '說明超過兩句',
+        _summary('鞋頭外面包一片橡膠防撞片。邊緣車一圈縫線。保護鞋頭不被磨破。'),
+        '素材 toe-a 測試鞋頭片：說明有 3 句，請收成一到兩句',
+    ),
+    (
+        '說明的中文與英數之間沒有空格',
+        _summary('鞋頭外面包一片TPU防撞片，保護鞋頭不被磨破。'),
+        '說明的中文與英數之間要留一個半形空格（「片T」要寫成「片 T」）',
+    ),
+    (
+        '說明的數字與單位之間沒有空格',
+        _summary('橡膠大底上排列 4–5mm 高的顆粒齒紋，重點是抓地力。'),
+        '說明裡的數字與單位之間要空一格（「5mm」要寫成「5 mm」）',
+    ),
+    (
+        '沒有搬的清單裡，名稱用斜線併寫',
+        _excluded_name('金屬牌/燙印標誌'),
+        'excluded 的 old-9 金屬牌/燙印標誌：名稱裡有「/」。一張卡片只寫一件事',
+    ),
+    (
+        '沒有搬的清單裡，名稱附英文',
+        _excluded_name('金屬 logo 牌'),
+        'excluded 的 old-9 金屬 logo 牌：名稱裡有英文「logo」',
+    ),
+]
+
+
+def test_wording_case_titles_are_unique() -> None:
+    titles = [title for title, _, _ in WORDING_CASES]
+    assert len(set(titles)) == len(titles)
+
+
+@pytest.mark.parametrize(
+    ('mutate', 'expected'), [case[1:] for case in WORDING_CASES], ids=[case[0] for case in WORDING_CASES]
+)
+def test_each_wording_rule_catches_a_broken_public_pack(
+    mutate: Mutation, expected: str, good: Pack, folder: Path, builtin_catalog: CatalogFiles
+) -> None:
+    """同一個寫法：公開的包被擋下，而且只回報這一個問題；私有的包照樣通過。"""
+    public = to_public(good)
+    assert check(public, folder, builtin_catalog) == []
+    mutate(public)
+    problems = check(public, folder, builtin_catalog)
+    assert len(problems) == 1, problems
+    assert expected in problems[0]
+
+    mutate(good)
+    assert good['visibility'] == 'private'
+    assert check(good, folder, builtin_catalog) == []
+
+
+def test_a_private_pack_may_keep_its_own_wording(
+    good: Pack,
+    folder: Path,
+    tmp_path: Path,
+    builtin_catalog: CatalogFiles,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """私有的包（例如自己公司的材料表）照樣本原來的寫法寫，檢查不擋；匯出成公開的複本時才會被列出來。"""
+    _item(good, 'toe-a').update(name={'zh': 'logo印+高週波'}, summary='logo以膠印/亮油方式呈現')
+    _item(good, 'tread-a').update(name={'zh': '8MM EVA*2'}, summary='中底以8mm EVA雙層疊加增加緩震厚度')
+    _item(good, 'last-a').update(name={'zh': '8MM EVA*2'})
+    good['excluded'][0]['name'] = '金屬盾牌logo牌/銀箔燙印logo'
+    assert check(good, folder, builtin_catalog) == []
+
+    _write(folder, good)
+    assert main(['library', 'check', str(folder)]) == 0
+    assert main(['library', 'export', '--public', str(folder), str(tmp_path / 'public')]) == 1
+    out = capsys.readouterr().out
+    assert '素材 toe-a logo印+高週波：名稱裡有「+」' in out
+    assert '名稱重複：「8MM EVA*2」（素材 last-a、tread-a）' in out
+    assert 'excluded 的 old-9 金屬盾牌logo牌/銀箔燙印logo：名稱裡有「/」' in out
+
+
+def test_excluded_names_may_say_what_mark_was_left_out(
+    good: Pack, folder: Path, builtin_catalog: CatalogFiles
+) -> None:
+    """沒有搬的清單本來就在說明不收的是哪一個標誌，所以名稱可以出現「標誌」；格式的規則照樣要守。"""
+    public = to_public(good)
+    public['excluded'][0]['name'] = '盾牌形金屬標誌牌與銀箔燙印標誌'
+    assert check(public, folder, builtin_catalog) == []
+
+
+@pytest.mark.parametrize(
+    'name',
+    [
+        '華夫格大底',
+        '膠印與高週波壓合',
+        'TPU 鞋頭防撞片',
+        'ePTFE 防水透氣膜',
+        'D 環鞋帶孔',
+        'T 字帶',
+        '示範鞋楦 A（運動鞋型）',
+        '3D 列印中底',
+    ],
+)
+def test_names_in_the_house_style_pass(name: str) -> None:
+    """大寫的縮寫、單一個字母、全形括號都是允許的寫法。"""
+    assert name_problems(name) == []
+
+
+def test_a_size_in_a_name_is_reported_once() -> None:
+    """尺寸已經指出來了，就不再為同一個字多報「沒有空格」與「英文」。"""
+    assert len(name_problems('帆船鞋360度鞋帶')) == 1
+    assert len(name_problems('8mm泡棉中底')) == 1
+    assert len(name_problems('logo電繡')) == 1
+
+
+@pytest.mark.parametrize(
+    'text',
+    [
+        '橡膠大底上排列 4–5 mm 高的顆粒齒紋，前掌另外貼一層耐磨橡膠。重點是鬆軟地面的抓地力。',
+        '比傳統 EVA 泡棉輕，回彈高。',
+        'PEBA（聚醚嵌段醯胺）用超臨界發泡的做法做成泡棉；比傳統的泡棉輕。',
+        '字' * (SUMMARY_MIN - 1) + '。',
+        '字' * (SUMMARY_MAX - 1) + '。',
+    ],
+)
+def test_summaries_in_the_house_style_pass(text: str) -> None:
+    assert summary_problems(text) == []
+
+
 def test_a_last_package_with_problems_is_reported(
     good: Pack, folder: Path, builtin_catalog: CatalogFiles
 ) -> None:
     """套件的資料夾裡多了清單沒列的檔：卡片的指紋還是對的，但套件自己不完整。"""
     (folder / 'lasts' / 'fixture' / 'extra.obj').write_text('v 0 0 0\n', encoding='utf-8')
     assert check(good, folder, builtin_catalog) == [
-        '素材 last-a 測試素材 last-a：鞋楦套件 fixture 有問題：extra.obj：資料夾裡有，清單裡沒有列'
+        '素材 last-a 測試鞋楦：鞋楦套件 fixture 有問題：extra.obj：資料夾裡有，清單裡沒有列'
     ]
 
 
@@ -384,7 +676,7 @@ def test_changing_a_payload_file_is_noticed(good: Pack, folder: Path, builtin_ca
     (folder / 'shapes' / 'tread.txt').write_bytes(TREAD + b'x')
     problems = check(good, folder, builtin_catalog)
     assert len(problems) == 1
-    assert '素材 tread-a 測試素材 tread-a：內容和卡片記的指紋不一樣' in problems[0]
+    assert '素材 tread-a 測試大底紋路：內容和卡片記的指紋不一樣' in problems[0]
 
 
 def test_deprecated_part_types_are_reported(
@@ -394,14 +686,14 @@ def test_deprecated_part_types_are_reported(
         next(c for c in data['components'] if c['code'] == 'UP-005')['deprecated'] = True
 
     problems = check(good, folder, broken_catalog('components.json', retire))
-    assert problems == ['素材 toe-a 測試素材 toe-a：types 的 UP-005 鞋頭外覆片 已停用']
+    assert problems == ['素材 toe-a 測試鞋頭片：types 的 UP-005 鞋頭外覆片 已停用']
 
 
 @pytest.mark.parametrize(
     ('table', 'entry_id', 'expected'),
     [
-        ('shelves', 'upper', "素材 toe-a 測試素材 toe-a：shelf 的值 'upper' 不在目錄的 shelves 裡"),
-        ('zones', 'toe', "素材 toe-a 測試素材 toe-a：zone 的值 'toe' 不在目錄的 zones 裡"),
+        ('shelves', 'upper', "素材 toe-a 測試鞋頭片：shelf 的值 'upper' 不在目錄的 shelves 裡"),
+        ('zones', 'toe', "素材 toe-a 測試鞋頭片：zone 的值 'toe' 不在目錄的 zones 裡"),
     ],
 )
 def test_shelf_and_zone_must_exist_in_the_catalog(
@@ -592,7 +884,7 @@ def test_cli_check_lists_problems_and_fails(
     assert main(['library', 'check', str(folder)]) == 1
     out = capsys.readouterr().out
     assert '素材包 test-pack（私有）：素材 3 筆，問題 1 個' in out
-    assert '  - 素材 toe-a 測試素材 toe-a：types 的 UP-999 不在零件目錄裡' in out
+    assert '  - 素材 toe-a 測試鞋頭片：types 的 UP-999 不在零件目錄裡' in out
 
 
 def test_cli_check_fails_when_any_pack_has_problems(
@@ -631,7 +923,7 @@ def test_cli_export_warns_about_measured_and_supplier_items(
     _write(folder, good)
     assert main(['library', 'export', '--public', str(folder), str(tmp_path / 'public')]) == 0
     out = capsys.readouterr().out
-    assert '注意：有 1 筆素材的來源是量測或供應商（測試素材 last-a）' in out
+    assert '注意：有 1 筆素材的來源是量測或供應商（測試鞋楦）' in out
 
 
 def test_cli_export_needs_the_public_flag(good: Pack, folder: Path, tmp_path: Path) -> None:
