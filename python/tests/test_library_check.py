@@ -756,6 +756,17 @@ def test_the_public_example_is_the_public_copy_of_the_full_one() -> None:
     assert to_public(to_public(full)) == to_public(full)
 
 
+def test_a_newer_pack_only_says_to_update_the_program(
+    good: Pack, folder: Path, builtin_catalog: CatalogFiles
+) -> None:
+    """版本比程式新的包一定有不認得的欄位；只說「請更新程式」，和 TypeScript 端同一句話。"""
+    good['version'] = 1
+    good['items'][0]['future'] = True
+    assert check(good, folder, builtin_catalog) == [
+        'library.json version：這個檔案是第 1 版的格式，這個程式只讀得懂到第 0 版。請更新程式。'
+    ]
+
+
 def test_shape_case_names_are_unique() -> None:
     names = [case['name'] for case in SHAPE_CASES]
     assert len(set(names)) == len(names) > 60

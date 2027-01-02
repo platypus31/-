@@ -54,7 +54,7 @@ export {
   type DiagnosticCode,
   type Severity,
 } from './diagnostics';
-export { FormatError } from './errors';
+export { FormatError, rejectReservedKeys } from './errors';
 export { perform, redo, startHistory, undo, type History, type Performed, type Step } from './history';
 export { ID_PREFIXES, newId, type IdKind } from './ids';
 export { FEET, LAST_ORIGINS, SIZE_SYSTEMS, lastFileSchema, parseLast, type LastFile } from './last';

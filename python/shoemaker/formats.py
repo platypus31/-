@@ -194,12 +194,39 @@ def _position(error: ValidationError) -> list[tuple[int, int, str]]:
     return [(0, part, '') if isinstance(part, int) else (1, 0, part) for part in error.absolute_path]
 
 
+def newer_version_problem(label: str, format_name: str, document: object) -> str | None:
+    """文件的版本比這個程式認得的新時，回傳一句「請更新程式」；不是這種情況回傳 ``None``。
+
+    和 TypeScript 端的 ``rejectNewerVersion`` 同一句話。新版本的檔一定有這個程式不認得的欄位，
+    照一般的形狀檢查會列出一堆「不認得的欄位」，使用者看不出真正該做的是更新程式。
+    認得到第幾版讀的是 Schema 裡 ``version`` 規定的值，不另外寫一份。
+    """
+    schema: Any = _validator(format_name).schema
+    supported = schema.get('properties', {}).get('version', {}).get('const')
+    if not isinstance(document, dict) or document.get('format') != format_name:
+        return None
+    version = document.get('version')
+    # 是非值在 Python 裡也是整數，但它不是版本號
+    if isinstance(version, bool) or not isinstance(version, int | float) or not isinstance(supported, int):
+        return None
+    if not version > supported:
+        return None
+    return (
+        f'{label} version：這個檔案是第 {_show(version)} 版的格式，'
+        f'這個程式只讀得懂到第 {supported} 版。請更新程式。'
+    )
+
+
 def shape_problems(label: str, format_name: str, document: object) -> list[str]:
     """檢查一份文件的形狀，回傳問題清單；沒有問題回傳空清單。
 
     ``label`` 是給人看的檔名，``format_name`` 是格式名稱（也是文件裡 ``format`` 欄位的值）。
     每個問題寫成「檔名 位置：說明」，位置用句點連接，例如 ``components.3.code``。
+    版本比這個程式認得的新時只回傳一個問題（見 ``newer_version_problem``）。
     """
+    newer = newer_version_problem(label, format_name, document)
+    if newer is not None:
+        return [newer]
     found = _validator(format_name).iter_errors(document)
     errors = sorted((inner for error in found for inner in _expand(error)), key=_position)
     # 固定長度的清單多了一項時，「最多幾項」與「不能有多的項目」是同一件事，只說一次

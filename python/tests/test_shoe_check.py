@@ -72,6 +72,9 @@ def apply_edits(document: Any, edits: list[dict[str, Any]]) -> Any:
 DIAGNOSTIC_FILE = _json(FIXTURES / 'shoe' / 'cases' / 'diagnostics.json')
 DIAGNOSTIC_CASES: list[dict[str, Any]] = DIAGNOSTIC_FILE['cases']
 SHAPE_CASES: list[dict[str, Any]] = _json(FIXTURES / 'shoe' / 'cases' / 'shape.json')['cases']
+READING: dict[str, Any] = _json(FIXTURES / 'shoe' / 'cases' / 'reading.json')
+READING_SAME: list[dict[str, Any]] = READING['same']
+READING_REJECTED: list[dict[str, Any]] = READING['rejected']
 
 
 def catalog_for(builtin: CatalogFiles, deprecated: list[str]) -> CatalogFiles:
@@ -576,7 +579,8 @@ def test_cli_shape_problems_fail(tmp_path: Path, capsys: pytest.CaptureFixture[s
     path = _write(tmp_path, 'shape.shoe.json', [{'set': '/version', 'value': 2}])
     assert main(['shoe', 'check', str(path)]) == 1
     assert capsys.readouterr().out == (
-        'shape.shoe.json：格式不對，問題 1 個\n  - shape.shoe.json version：應為 1，現在是 2\n'
+        'shape.shoe.json：格式不對，問題 1 個\n'
+        '  - shape.shoe.json version：這個檔案是第 2 版的格式，這個程式只讀得懂到第 1 版。請更新程式。\n'
     )
 
 
@@ -603,6 +607,119 @@ def test_cli_reports_unreadable_files_without_a_traceback(
     bad.write_text('{ "format": ', encoding='utf-8')
     assert main(['shoe', 'check', str(bad)]) == 2
     assert capsys.readouterr().err.startswith('沒辦法執行：bad.shoe.json 不是合法的 JSON（第 1 行')
+
+
+def _rewritten(case: dict[str, Any], tmp_path: Path) -> Path:
+    """照案例把範例檔的文字換掉，寫成一個檔。有一組找不到就是案例寫錯了。"""
+    text = valid_path(case['base']).read_text(encoding='utf-8')
+    for find, put in case['replace']:
+        assert find in text, f'案例「{case["name"]}」在範例檔裡找不到 {find}'
+        text = text.replace(find, put)
+    path = tmp_path / 'x.shoe.json'
+    path.write_text(text, encoding='utf-8')
+    return path
+
+
+def _exact(value: object) -> str:
+    """連整數與小數的分別都看得出來的寫法（``5`` 與 ``5.0`` 用 ``==`` 比是相等的）。"""
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def test_reading_case_names_are_unique() -> None:
+    names = [case['name'] for case in [*READING_SAME, *READING_REJECTED]]
+    assert len(set(names)) == len(names)
+
+
+@pytest.mark.parametrize('case', READING_SAME, ids=[case['name'] for case in READING_SAME])
+def test_reading_cases_that_read_the_same(case: dict[str, Any], tmp_path: Path) -> None:
+    original = valid_path(case['base'])
+    changed = _rewritten(case, tmp_path)
+    assert changed.read_text(encoding='utf-8') != original.read_text(encoding='utf-8')
+    assert _exact(read_shoe(changed)) == _exact(read_shoe(original))
+
+
+@pytest.mark.parametrize('case', READING_REJECTED, ids=[case['name'] for case in READING_REJECTED])
+def test_reading_cases_that_are_rejected(case: dict[str, Any], tmp_path: Path) -> None:
+    at = case.get('at', '')
+    with pytest.raises(ValueError) as caught:  # noqa: PT011 - 兩種拒絕（不是 JSON、形狀不對）都是 ValueError
+        read_shoe(_rewritten(case, tmp_path))
+    if isinstance(caught.value, ShoeFormatError):
+        for problem in caught.value.problems:
+            where = problem.removeprefix('x.shoe.json ').split('：', 1)[0]
+            assert at == '' or where == at or where.startswith(f'{at}.'), problem
+    else:
+        # 讀檔那一步就拒絕的（數字存不下來）沒有位置可以指
+        assert at == '', caught.value
+    assert case.get('says', '') in str(caught.value)
+
+
+def test_a_newer_version_is_the_only_problem_reported() -> None:
+    """版本比程式新的檔一定有不認得的欄位；只說「請更新程式」，不把它們一條一條列出來。"""
+    document = {**_json(valid_path('toe-cap')), 'version': 2, 'future': {}, 'points': 'changed'}
+    assert shoe_shape_problems('x', document) == [
+        'x version：這個檔案是第 2 版的格式，這個程式只讀得懂到第 1 版。請更新程式。'
+    ]
+    # 別的格式的檔、看不出版本的檔照一般的形狀檢查
+    assert len(shoe_shape_problems('x', {**document, 'format': 'other'})) > 1
+    assert len(shoe_shape_problems('x', {**document, 'version': True})) > 1
+    assert len(shoe_shape_problems('x', {**document, 'version': '2'})) > 1
+
+
+def test_every_whole_number_reads_the_same_with_a_decimal_point(tmp_path: Path) -> None:
+    """把範例檔裡每一個整數都寫成帶小數點的數字：讀到的內容要一模一樣。
+
+    這樣以後加了新的整數欄位也不會漏掉（共用的案例只列了現在有的那幾個）。
+    """
+    for name in VALID:
+        original = valid_path(name)
+        spelled = tmp_path / f'{name}.shoe.json'
+        floats = json.loads(original.read_text(encoding='utf-8'), parse_int=float)
+        spelled.write_text(json.dumps(floats, ensure_ascii=False), encoding='utf-8')
+        assert '"revision": ' in spelled.read_text(encoding='utf-8')
+        assert '.0' in spelled.read_text(encoding='utf-8').split('"revision": ')[1].split(',')[0]
+        assert _exact(read_shoe(spelled)) == _exact(read_shoe(original))
+
+
+@pytest.mark.parametrize(
+    ('text', 'expected'),
+    [
+        ('5.0', 5),
+        ('5e0', 5),
+        ('-0.0', 0),
+        ('50e-1', 5),
+        ('2.5', 2.5),
+        ('1e3', 1000),
+        ('9007199254740991.0', 2**53 - 1),
+    ],
+)
+def test_read_json_reads_the_same_number_however_it_is_spelled(
+    tmp_path: Path, text: str, expected: float
+) -> None:
+    good = tmp_path / 'good.json'
+    good.write_text(f'{{"a": {text}}}', encoding='utf-8')
+    value = read_json(good)
+    assert isinstance(value, dict)
+    assert _exact(value['a']) == _exact(expected)
+
+
+def test_read_json_keeps_numbers_javascript_cannot_hold_exactly_as_they_are(tmp_path: Path) -> None:
+    good = tmp_path / 'good.json'
+    good.write_text('{"a": 1e300, "b": 9007199254740993.0}', encoding='utf-8')
+    value = read_json(good)
+    assert isinstance(value, dict)
+    assert isinstance(value['a'], float)
+    assert isinstance(value['b'], float)
+
+
+@pytest.mark.parametrize('digits', [400, 5000])
+def test_read_json_rejects_whole_numbers_too_big_to_hold(tmp_path: Path, digits: int) -> None:
+    """一長串數字的整數 Python 存得下來，TypeScript 端會變成無限大而拒絕。兩邊要一樣。"""
+    bad = tmp_path / 'bad.json'
+    bad.write_text('{"a": 1' + '0' * digits + '}', encoding='utf-8')
+    with pytest.raises(
+        ValueError, match=r'bad\.json 不是合法的 JSON（數字 100000000000…（共 \d+ 個字） 大到存不下來）'
+    ):
+        read_json(bad)
 
 
 def test_read_json_names_the_file_and_line(tmp_path: Path) -> None:

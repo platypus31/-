@@ -30,6 +30,10 @@ __all__ = [
 ]
 
 
+MAX_SAFE_INTEGER = 2**53 - 1
+"""JavaScript 能精確表示的最大整數（``Number.MAX_SAFE_INTEGER``）。"""
+
+
 class ShoeFormatError(ValueError):
     """設計檔的形狀不對，讀不進來。``problems`` 是每個問題一句話（「檔名 位置：說明」）。"""
 
@@ -42,21 +46,40 @@ class ShoeFormatError(ValueError):
 def read_json(path: Path) -> object:
     """讀進一個 JSON 檔，還沒有檢查形狀。不是合法的 JSON 時說明是哪個檔的哪一行。
 
-    Python 內建的讀法會收下 ``NaN``、``Infinity`` 與大到變成無限大的數字（``1e999``），
+    Python 內建的讀法會收下 ``NaN``、``Infinity`` 與大到變成無限大的數字（``1e999``，或是一長串數字的整數），
     這些都不是 JSON，TypeScript 端也不收。這裡一樣擋下來，不然一個「不是數字」的座標會一路算到紙版上。
+
+    數字的寫法不影響讀到的值：``5.0``、``5e0`` 與 ``5`` 讀進來都是整數 5。JavaScript 只有一種數字，
+    TypeScript 端本來就分不出這幾種寫法；這裡不照做的話，手改過的檔在這一邊會印出「修訂 1.0」「第 5.0 層」。
+    大到 TypeScript 端沒辦法當整數精確表示的數字（超過 ``MAX_SAFE_INTEGER``）維持原樣。
     """
 
     def not_json(word: str) -> float:
         raise ValueError(f'{path.name} 不是合法的 JSON（裡面有 {word}；數字不能是 NaN 或無限大）')
 
-    def finite(text: str) -> float:
+    def too_big(text: str) -> ValueError:
+        shown = text if len(text) <= 24 else f'{text[:12]}…（共 {len(text)} 個字）'
+        return ValueError(f'{path.name} 不是合法的 JSON（數字 {shown} 大到存不下來）')
+
+    def finite(text: str) -> float | int:
         value = float(text)
         if not math.isfinite(value):
-            raise ValueError(f'{path.name} 不是合法的 JSON（數字 {text} 大到存不下來）')
+            raise too_big(text)
+        return int(value) if value.is_integer() and abs(value) <= MAX_SAFE_INTEGER else value
+
+    def whole(text: str) -> int:
+        # 位數太多時 int() 自己就會拒絕；位數不多但轉成浮點數會溢位的（例如 1 後面 400 個 0）也要擋
+        try:
+            value = int(text)
+            float(value)
+        except (ValueError, OverflowError):
+            raise too_big(text) from None
         return value
 
     try:
-        return json.loads(path.read_text(encoding='utf-8'), parse_constant=not_json, parse_float=finite)
+        return json.loads(
+            path.read_text(encoding='utf-8'), parse_constant=not_json, parse_float=finite, parse_int=whole
+        )
     except json.JSONDecodeError as error:
         raise ValueError(f'{path.name} 不是合法的 JSON（第 {error.lineno} 行：{error.msg}）') from error
 
