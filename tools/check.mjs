@@ -39,6 +39,7 @@ const GROUPS = {
       ['型別檢查', 'npm', 'run', 'typecheck'],
       ['測試', 'npm', 'test'],
       ['格式定義沒有漂移', 'npm', 'run', 'schema:check'],
+      ['決策紀錄的清單是最新的', 'npm', 'run', 'adr:check'],
     ],
   },
   python: {
