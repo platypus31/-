@@ -205,48 +205,288 @@
           },
           "measured": {
             "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "enum": [
-                "weight",
-                "thickness",
-                "hardness",
-                "density",
-                "stack-heel",
-                "stack-forefoot",
-                "drop",
-                "length",
-                "width",
-                "girth"
-              ]
-            },
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": "number"
+            "properties": {
+              "weight": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
                 },
-                "unit": {
-                  "type": "string",
-                  "pattern": "[^ \\t\\r\\n\\u3000]",
-                  "errorMessage": "不能是空白"
-                },
-                "basis": {
-                  "type": "string",
-                  "enum": [
-                    "measured",
-                    "estimated",
-                    "nominal"
-                  ]
-                }
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
               },
-              "required": [
-                "value",
-                "unit",
-                "basis"
-              ],
-              "additionalProperties": false
-            }
+              "thickness": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "hardness": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "density": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "stack-heel": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "stack-forefoot": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "drop": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "length": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "width": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              },
+              "girth": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "estimated",
+                      "nominal"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "basis"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
           },
           "version": {
             "type": "integer",

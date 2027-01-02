@@ -562,6 +562,171 @@
       "at": "items.1.measured.thickness"
     },
     {
+      "name": "量到的重量是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/weight",
+          "value": {
+            "value": 0,
+            "unit": "g",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.weight.value"
+    },
+    {
+      "name": "量到的重量是負的",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/weight",
+          "value": {
+            "value": -1,
+            "unit": "g",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.weight.value"
+    },
+    {
+      "name": "量到的厚度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/thickness",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.thickness.value"
+    },
+    {
+      "name": "量到的厚度是負的",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/thickness",
+          "value": {
+            "value": -3,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.thickness.value"
+    },
+    {
+      "name": "量到的硬度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/hardness",
+          "value": {
+            "value": 0,
+            "unit": "C 型硬度",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.hardness.value"
+    },
+    {
+      "name": "量到的密度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/density",
+          "value": {
+            "value": 0,
+            "unit": "g/cm3",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.density.value"
+    },
+    {
+      "name": "量到的後跟厚度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/stack-heel",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.stack-heel.value"
+    },
+    {
+      "name": "量到的前掌厚度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/stack-forefoot",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.stack-forefoot.value"
+    },
+    {
+      "name": "量到的長度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/length",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.length.value"
+    },
+    {
+      "name": "量到的寬度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/width",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.width.value"
+    },
+    {
+      "name": "量到的圍度是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/girth",
+          "value": {
+            "value": 0,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured.girth.value"
+    },
+    {
       "name": "素材的版本是 0",
       "base": "full",
       "edit": [
