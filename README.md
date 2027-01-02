@@ -35,9 +35,23 @@
 | 鞋楦套件的格式 | 草稿：中繼資料已定；網格、地圖、通用座標的存法在示範鞋楦上試過一版，等真實鞋楦才凍結 |
 | 示範鞋楦（`data/lasts/`） | 三支（兩支平底鞋型、一支慢跑鞋型），程式算出來的外形，只供示範，不能拿來打樣 |
 | 技術驗證（`spikes/`） | 十項裡五項通過：無畫面 Blender、楦面地圖與通用座標、攤平的誤差報告、在側面圖上編輯、寫實度（做了四輪，擁有者判定對產出滿意）。剩下五項：厚度疊合排在階段 2；另外四項等真實鞋楦、設計顧問與版師 |
-| 六步流程的工具（設計工作區、素材庫、製成核心） | 還沒開始 |
+| 製成核心（第 6 步，`shoemaker pack`） | 一個指令從範例設計檔做出成品包：DXF、1:1 PDF、3D、零件表、報告。紙版是淨版，細節與鞋帶還沒有做成 3D，還沒有版師看過 |
+| 其他五步的工具（設計工作區、素材庫） | 還沒開始 |
 
 在新的設計工作區完成之前，部署出去的網站是設計師試看頁，不是舊版（`docs/adr/0025-site-is-the-preview-page-only.md`）。
+
+## 做成品包
+
+需要 Python 3.13 與 [uv](https://docs.astral.sh/uv/)。在專案的資料夾裡：
+
+```bash
+uv sync                                                          # 第一次才要
+uv run shoemaker pack data/examples/runner.shoe.json --out out/runner
+```
+
+約 10 秒之後，`out/runner/` 裡就是一雙公路慢跑鞋的成品包。先看裡面的 `README.txt`：每個檔是什麼、列印前要量哪裡、有哪些東西還沒做。**只供流程示範，不能拿去打樣**：鞋楦與鞋底都是程式算出來的，紙版沒有縫份與結幫的加量。
+
+換成自己的設計檔、別的配色方案或自己的鞋楦與鞋底，見 `uv run shoemaker pack --help`；成品包的內容見 `docs/spec/pack.md`。
 
 ## 使用舊版
 
@@ -114,7 +128,7 @@ npm run check      # 跑完所有檢查
 | `docs/ARCHITECTURE.md` | 兩段式架構、不能違反的原則、資料模型、程式結構 |
 | `docs/ROADMAP.md` | 目標、各階段要做的事與完成標準、技術驗證、舊功能的去留 |
 | `docs/adr/` | 決策紀錄：每個重要決定為什麼這樣選 |
-| `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿）、素材包（`library.md`，草稿） |
+| `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿）、鞋底套件（`sole-package.md`，草稿）、成品包（`pack.md`，草稿）、素材包（`library.md`，草稿） |
 | `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
 | `docs/design-sheet-format.md` | 設計稿的形式：一張打樣用的設計稿長什麼樣、寫些什麼（整理自實際的稿，已去識別化） |

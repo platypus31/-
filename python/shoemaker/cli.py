@@ -4,6 +4,7 @@
 """
 
 import argparse
+import datetime
 import json
 import sys
 from collections.abc import Sequence
@@ -15,14 +16,17 @@ from shoemaker import sole as sole_package
 from shoemaker.catalog import CatalogFiles, read_files
 from shoemaker.catalog.check import check, summary
 from shoemaker.catalog.review import build
-from shoemaker.last import binding_problems, fingerprint, package_problems
+from shoemaker.last import binding_problems, content_hash, fingerprint, package_problems
+from shoemaker.last.charts import load as load_last
 from shoemaker.library import check as library_check
 from shoemaker.library import export_public, pack_file, read_pack
 from shoemaker.library import overview as library_overview
-from shoemaker.paths import repo_root, starter_pack_dir
+from shoemaker.pack.build import build_pack
+from shoemaker.paths import lasts_dir, repo_root, soles_dir, starter_pack_dir
 from shoemaker.shared import diagnostic_kinds
-from shoemaker.shoe import normalize, read_json, shoe_shape_problems, upgrade_shoe
+from shoemaker.shoe import normalize, read_json, read_shoe, shoe_shape_problems, upgrade_shoe
 from shoemaker.shoe.check import describe, diagnose
+from shoemaker.sole.package import load as load_sole
 
 SEVERITY_NAMES = {'error': '錯誤', 'warning': '警告'}
 
@@ -184,6 +188,71 @@ def _shoe_check(paths: Sequence[Path], files: CatalogFiles, last: Path | None) -
     return 1 if failed else 0
 
 
+def _bound_package(root: Path, metadata: str, bound: dict[str, str]) -> Path | None:
+    """在專案內建的套件裡找設計檔引用的那一個。
+
+    代號與指紋都對的優先；只有代號對的也回傳，讓製成前的診斷去說「是另一個版本」，比「找不到」清楚。
+    """
+    same_id = None
+    for path in sorted(root.glob(f'*/{metadata}')):
+        document = read_json(path)
+        if isinstance(document, dict) and document.get('id') == bound['id']:
+            if content_hash(path.read_bytes()) == bound['hash']:
+                return path.parent
+            same_id = same_id or path.parent
+    return same_id
+
+
+def _pack(
+    path: Path,
+    out: Path,
+    files: CatalogFiles,
+    *,
+    last: Path | None,
+    sole: Path | None,
+    colorway: str | None,
+    date: str | None,
+) -> int:
+    """從設計檔做出成品包。有「錯誤」就不寫任何檔，以 1 結束；只有警告時照樣做，以 0 結束。"""
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise ValueError(f'{out} 已經有東西了。請給一個空的或還不存在的資料夾，才不會和舊的成品包混在一起')
+    shoe = read_shoe(path)
+    last = last or _bound_package(lasts_dir(), 'last.json', shoe['last'])
+    if last is None:
+        raise ValueError(f'專案裡沒有設計綁定的鞋楦 {shoe["last"]["id"]}，請用 --last 指定它的資料夾')
+    if sole is None and 'sole' in shoe:
+        sole = _bound_package(soles_dir(), sole_package.METADATA, shoe['sole'])
+    made = build_pack(
+        shoe,
+        load_last(last),
+        files,
+        source=path.read_bytes(),
+        source_name=path.name,
+        sole=load_sole(sole, files) if sole is not None else None,
+        colorway=colorway,
+        date=date,
+    )
+    for finding in made.checked.findings:
+        where = f'{finding.at}：' if finding.at else ''
+        print(f'  - {SEVERITY_NAMES[finding.severity]} {where}{finding.message}［{finding.code}］')
+    if not made.files:
+        print(f'{path.name}：有錯誤，沒有做出成品包')
+        return 1
+    for name, content in made.files.items():
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+    print(f'{path.name}：成品包在 {out}，{len(made.files)} 個檔。先看裡面的 README.txt')
+    return 0
+
+
+def _date(text: str) -> str:
+    try:
+        return datetime.date.fromisoformat(text).isoformat()
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f'日期要寫成 2027-01-31 的樣子，收到 {text}') from error
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog='shoemaker', description='製鞋匠的製成核心。')
     parser.add_argument('--version', action='version', version=f'shoemaker {__version__}')
@@ -215,6 +284,25 @@ def _parser() -> argparse.ArgumentParser:
         metavar='DIR',
         help='鞋楦套件的資料夾。給了就檢查設計檔綁定的是不是這一支（代號與指紋）',
     )
+
+    pack = commands.add_parser('pack', help='從設計檔做出成品包：紙版、零件表、3D')
+    pack.add_argument('file', type=Path, metavar='設計檔', help='要做的設計檔（.shoe.json）')
+    pack.add_argument('--out', type=Path, required=True, metavar='DIR', help='空的或還不存在的資料夾')
+    pack.add_argument('--colorway', default=None, metavar='代號', help='用哪一個配色方案（預設是第一個）')
+    pack.add_argument(
+        '--last', type=Path, default=None, metavar='DIR', help='鞋楦套件（預設在專案的 data/lasts/ 裡找）'
+    )
+    pack.add_argument(
+        '--sole', type=Path, default=None, metavar='DIR', help='鞋底套件（預設在專案的 data/soles/ 裡找）'
+    )
+    pack.add_argument(
+        '--date',
+        type=_date,
+        default=None,
+        metavar='YYYY-MM-DD',
+        help='寫進清單的日期。不給就不寫：同樣的輸入才會得到一模一樣的檔',
+    )
+    pack.add_argument('--catalog', type=Path, default=None, dest='dir', help=folder_help)
 
     last = commands.add_parser('last', help='鞋楦套件')
     last_actions = last.add_subparsers(dest='action', required=True, metavar='動作')
@@ -268,6 +356,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         files = read_files(args.dir)
         if args.command == 'shoe':
             return _shoe_check(args.files, files, args.last)
+        if args.command == 'pack':
+            return _pack(
+                args.file,
+                args.out,
+                files,
+                last=args.last,
+                sole=args.sole,
+                colorway=args.colorway,
+                date=args.date,
+            )
         if args.command == 'sole':
             return _sole_check(args.folders, files)
         if args.command == 'library':

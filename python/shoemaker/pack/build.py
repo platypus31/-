@@ -1,0 +1,359 @@
+"""從一份設計檔做出成品包：``shoemaker pack``。
+
+先看做不做得出來（``preflight``），再組裝、攤平，最後寫成檔案。每個檔的內容都在記憶體裡準備好才一次寫出去，
+所以不會留下做到一半的成品包。成品包裡有什麼，見 ``docs/spec/pack.md``。
+
+**同樣的輸入得到逐位元組相同的檔**（同一台機器、同一組函式庫版本）：沒有寫檔的時間，日期由呼叫端給；
+順序都照代號排，不靠字典或集合剛好的順序。換一台機器，座標可能差在捨入的最後一位。
+"""
+
+import json
+from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass
+from typing import Any
+
+from shoemaker import __version__
+from shoemaker.assemble.inner import inner_part
+from shoemaker.assemble.sheet import Solid, thicken
+from shoemaker.assemble.stack import Assembly
+from shoemaker.catalog import CatalogFiles
+from shoemaker.last import content_hash
+from shoemaker.last.charts import LastCharts
+from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
+from shoemaker.pack.dxf import VERSIONS, write_dxf
+from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.patterns import Piece, inner_piece, part_piece
+from shoemaker.pack.pdf import write_pdf
+from shoemaker.pack.preflight import Preflight, preflight
+from shoemaker.shared import constants
+from shoemaker.shoe.space import LastSpace
+from shoemaker.sole.package import SoleLayer, SolePackage
+
+__all__ = ['MANIFEST', 'NOTICE', 'Pack', 'build_pack']
+
+MANIFEST = 'manifest.json'
+NOTICE = '流程示範，不可直接打樣：紙版是淨版，沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度。'
+STAMPS = (
+    'NET PATTERN - NO SEAM, LAP OR LASTING ALLOWANCE',
+    'WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
+)
+"""印在 DXF 與 PDF 上的說明，只用英數（舊的版房軟體與 PDF 內建的字型都沒有中文）。"""
+
+
+@dataclass(frozen=True, slots=True)
+class Pack:
+    """做出來的成品包。"""
+
+    checked: Preflight
+    """製成前與製成中看到的事，以及補上的暫定值。"""
+    files: dict[str, bytes]
+    """相對路徑對內容。有「錯誤」時是空的。"""
+
+
+@dataclass(frozen=True, slots=True)
+class _Made:
+    """做好的一樣東西，各種輸出都從這裡拿。"""
+
+    row: Row
+    body: Body
+    piece: Piece | None = None
+
+
+def build_pack(
+    shoe: dict[str, Any],
+    last: LastCharts,
+    catalog: CatalogFiles,
+    *,
+    source: bytes,
+    source_name: str,
+    sole: SolePackage | None = None,
+    colorway: str | None = None,
+    date: str | None = None,
+) -> Pack:
+    """做出成品包的每一個檔。``shoe`` 是讀好的設計檔，``source`` 是它原本的位元組（算指紋用）。
+
+    設計有問題時不丟例外：``Pack.checked`` 有每一項，``Pack.files`` 是空的。
+    """
+    checked = preflight(shoe, last, catalog, sole=sole, colorway=colorway)
+    if not checked.ok:
+        return Pack(checked, {})
+    made = checked.attempt(lambda: _Workshop(shoe, last, catalog, checked).everything())
+    if made is None or not checked.ok:
+        return Pack(checked, {})
+    rows = [item.row for item in made]
+    known, unknown = weigh(rows)
+    if unknown:
+        checked.warn('weight-unknown', '', f'沒有密度，估不出重量：{"、".join(unknown)}')
+    chosen = _colorway(shoe, checked)
+    rows += lace_row(shoe, chosen) + detail_rows(shoe, chosen)
+    pieces = [item.piece for item in made if item.piece is not None]
+    title = f'{shoe["id"]} r{shoe["revision"]} {checked.colorway or ""}'.rstrip()
+    names = {item.row.source: item.row.name for item in made}
+
+    def write() -> dict[str, bytes]:
+        files = {
+            f'patterns/net-{version.lower()}.dxf': write_dxf(
+                pieces, version, names=names, notes=[title, *STAMPS]
+            )
+            for version in VERSIONS
+        }
+        files['patterns/net.pdf'] = write_pdf(pieces, title=title, notes=STAMPS)
+        files['3d/shoe.glb'] = write_glb([item.body for item in made])
+        files['bom.csv'] = write_csv(rows)
+        files['bom.json'] = write_json(rows)
+        files['flatten-report.json'] = _json(_flatten_report(pieces))
+        return files
+
+    files = checked.attempt(write)
+    if files is None:
+        return Pack(checked, {})
+    files['findings.json'] = _json(
+        {
+            'format': 'shoemaker.findings',
+            'version': 0,
+            'findings': [asdict(finding) for finding in checked.findings],
+            'assumptions': [asdict(assumption) for assumption in checked.assumptions],
+        }
+    )
+    files['README.txt'] = _readme(shoe, checked, len(pieces), known, unknown)
+    files[MANIFEST] = _json(
+        {
+            'format': 'shoemaker.pack',
+            'version': 0,
+            'notice': NOTICE,
+            'shoe': {
+                'file': source_name,
+                'id': shoe['id'],
+                'name': shoe['name'],
+                'revision': shoe['revision'],
+                'hash': content_hash(source),
+            },
+            'colorway': checked.colorway,
+            'last': {'id': last.last_id, 'hash': last.fingerprint},
+            'sole': {'id': sole.sole_id, 'hash': sole.fingerprint} if sole is not None else None,
+            'catalog': catalog.manifest['version'],
+            'program': __version__,
+            'date': date,
+            'assumptions': len(checked.assumptions),
+            'outputs': [
+                {'path': path, 'hash': content_hash(data), 'bytes': len(data)}
+                for path, data in sorted(files.items())
+            ],
+        }
+    )
+    return Pack(checked, files)
+
+
+def _colorway(shoe: Mapping[str, Any], checked: Preflight) -> Mapping[str, Any]:
+    empty: Mapping[str, Any] = {'assign': {}, 'details': {}, 'sole': {}}
+    return empty if checked.colorway is None else shoe['colorways'][checked.colorway]
+
+
+class _Workshop:
+    """把設計的每一樣東西做出來。一樣做不出來就記一筆錯誤，其他的繼續做，一次看得到全部的問題。"""
+
+    def __init__(
+        self, shoe: dict[str, Any], last: LastCharts, catalog: CatalogFiles, checked: Preflight
+    ) -> None:
+        self.shoe = shoe
+        self.checked = checked
+        self.space = LastSpace(last, shoe)
+        self.assembly = Assembly(self.space, checked.thickness)
+        self.colorway = _colorway(shoe, checked)
+        self.assumed = {assumption.at for assumption in checked.assumptions}
+        self.components = {entry['code']: entry for entry in catalog.components['components']}
+
+    def everything(self) -> list[_Made]:
+        steps: list[Callable[[], _Made]] = []
+        for part_id in sorted(self.shoe['parts'], key=self._order):
+            steps.append(lambda part_id=part_id: self._part(part_id))  # type: ignore[misc]
+        for code in self.checked.inner:
+            steps.append(lambda code=code: self._inner(code))  # type: ignore[misc]
+        for layer in self.checked.sole:
+            steps.append(lambda layer=layer: self._sole(layer))  # type: ignore[misc]
+        return [made for step in steps if (made := self.checked.attempt(step)) is not None]
+
+    def _order(self, part_id: str) -> tuple[int, int, str, str]:
+        """照標號排：數字的照大小，其他的排在後面，沒有標號的最後。"""
+        label = self.shoe['parts'][part_id].get('label', '')
+        if label.isascii() and label.isdigit():
+            return 0, int(label), '', part_id
+        return (1 if label else 2), 0, label, part_id
+
+    def _material(self, material_id: str | None) -> Mapping[str, Any]:
+        found: Mapping[str, Any] = self.shoe['materials'].get(material_id, {})
+        return found
+
+    def _system(self, code: str | None) -> str:
+        """結構系統。還沒有指定種類的零件放在鞋面：設計檔裡只畫得出鞋面的零件。"""
+        entry = self.components.get(code or '')
+        return entry['system'] if entry else 'upper'
+
+    def _part(self, part_id: str) -> _Made:
+        part = self.shoe['parts'][part_id]
+        at, code = f'parts.{part_id}', part.get('code')
+        chosen = self.colorway['assign'].get(part_id, {})
+        material = self._material(chosen.get('material'))
+        solid, piece = self.assembly.part(part_id), part_piece(self.space, part_id)
+        pad = part.get('padding')
+        foam = solid.volume() - self._cover(part_id) if pad else 0.0
+        entry = self.components.get(code or '')
+        row = Row(
+            kind='part',
+            label=part.get('label'),
+            source=at,
+            code=code,
+            name=part.get('name') or (entry['zh'] if entry else part_id),
+            piece=piece.name,
+            layer=part['layer'],
+            material=material.get('name'),
+            material_class=material.get('class'),
+            color=chosen.get('color'),
+            swatch=swatch(chosen),
+            thickness=self.checked.thickness[part_id],
+            thickness_assumed=at in self.assumed,
+            padding=pad['thickness'] if pad else None,
+            join=constants().joins.get(part.get('join', '')),
+            area_cm2=round(piece.flat_area / 100, 2),
+            volume_cm3=round(solid.volume() / 1000, 3),
+            grams=_grams(
+                (solid.volume() - foam, material.get('density')), (foam, pad.get('density') if pad else 0)
+            ),
+        )
+        return _Made(row, self._body(row, piece.name, solid), piece)
+
+    def _cover(self, part_id: str) -> float:
+        """有泡棉的零件，光是外面那層布的體積。剩下的就是泡棉。"""
+        sheet = self.assembly.sheet(part_id)
+        low = sheet.evaluate(
+            lambda chart, uv: (
+                self.assembly.under(part_id, chart, uv) + self.assembly.padding(part_id, chart, uv)
+            )
+        )
+        return thicken(sheet, low, low + self.checked.thickness[part_id], f'parts.{part_id}').volume()
+
+    def _inner(self, code: str) -> _Made:
+        spec = self.shoe['inner'][code]
+        material = self._material(spec.get('material'))
+        solid, piece = inner_part(self.space, code), inner_piece(self.space, code)
+        row = Row(
+            kind='inner',
+            label=None,
+            source=f'inner.{code}',
+            code=code,
+            name=self.components[code]['zh'],
+            piece=piece.name,
+            material=material.get('name'),
+            material_class=material.get('class'),
+            thickness=spec['thickness'],
+            area_cm2=round(piece.flat_area / 100, 2),
+            volume_cm3=round(solid.volume() / 1000, 3),
+            grams=_grams((solid.volume(), material.get('density'))),
+            note='成品看不到，夾在中間',
+        )
+        return _Made(row, self._body(row, piece.name, solid), piece)
+
+    def _sole(self, layer: SoleLayer) -> _Made:
+        chosen = self.colorway['sole'].get(layer.id, {})
+        material = self._material(chosen.get('material'))
+        # 配色方案換了材料，就不能再用套件原本那種材料的密度
+        density = material.get('density') if material else layer.density
+        row = Row(
+            kind='sole',
+            label=None,
+            source=f'sole.{layer.id}',
+            code=layer.code,
+            name=layer.name,
+            material=material.get('name'),
+            material_class=material.get('class', layer.material_class),
+            color=chosen.get('color'),
+            swatch=swatch(chosen),
+            volume_cm3=round(layer.volume() / 1000, 3),
+            grams=_grams((layer.volume(), density)),
+            note='開模成型，沒有紙版',
+        )
+        name = f'{layer.code}-{layer.id}'.upper()
+        return _Made(
+            row, Body(name, self._system(layer.code), row.color, _extras(row), layer.points, layer.triangles)
+        )
+
+    def _body(self, row: Row, name: str, solid: Solid) -> Body:
+        return Body(
+            name,
+            self._system(row.code),
+            row.color,
+            _extras(row),
+            solid.points,
+            solid.triangles,
+            solid.faces,
+        )
+
+
+def _extras(row: Row) -> dict[str, Any]:
+    return {'source': row.source, 'code': row.code, 'label': row.label, 'name': row.name}
+
+
+def _grams(*volumes: tuple[float, float | None]) -> float | None:
+    """幾塊（體積 mm³，密度 g/cm³）合起來多重；有一塊的密度不知道就是 ``None``。"""
+    total = 0.0
+    for volume, density in volumes:
+        if density is None:
+            return None
+        total += volume / 1000 * density
+    return round(total, 2)
+
+
+def _flatten_report(pieces: list[Piece]) -> dict[str, Any]:
+    return {
+        'format': 'shoemaker.flatten-report',
+        'version': 0,
+        'about': '每一片攤平之後變形多少。比值都是攤平後除以原本，1 是沒有變；edge_strain 的 0.01 是 1%。'
+        '只報告，不擋。',
+        'pieces': [
+            {
+                'name': piece.name,
+                'source': piece.source,
+                'surface_area_cm2': round(piece.surface_area / 100, 3),
+                'flat_area_cm2': round(piece.flat_area / 100, 3),
+                **{
+                    key: round(value, 5) if isinstance(value, float) else value
+                    for key, value in asdict(piece.distortion).items()
+                },
+            }
+            for piece in pieces
+        ],
+    }
+
+
+def _json(document: Mapping[str, Any]) -> bytes:
+    return (json.dumps(document, ensure_ascii=False, indent=2) + '\n').encode()
+
+
+def _readme(
+    shoe: Mapping[str, Any], checked: Preflight, pieces: int, known: float, unknown: list[str]
+) -> bytes:
+    """放在成品包最外面的說明，給第一次拿到的人看。"""
+    weight = f'估計約 {known:g} 公克（一隻腳'
+    weight += f'；不含沒寫密度的 {"、".join(unknown)}）' if unknown else '）'
+    lines = [
+        f'{shoe["name"]}（修訂 {shoe["revision"]}，配色 {checked.colorway or "未定"}）',
+        '',
+        f'※ {NOTICE}',
+        '',
+        'patterns/net.pdf          紙版，一片一頁，1:1。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
+        'patterns/net-r2010.dxf    紙版，DXF。先量 CALIBRATION 圖層的方塊是不是 100 公釐',
+        'patterns/net-r12.dxf      同一份紙版的舊版 DXF，上面那個打不開時用',
+        'bom.csv                   零件表，用試算表打開',
+        '3d/shoe.glb               組好的鞋，用 3D 檢視軟體打開，每個零件可以分開看',
+        'flatten-report.json       每一片攤平時變形了多少',
+        'findings.json             做的時候看到的問題與補上的暫定值',
+        'bom.json、manifest.json   給程式讀的',
+        '',
+        f'紙版 {pieces} 片。重量{weight}；車線、鞋眼與鞋帶還沒有算。',
+        'DXF 的圖層：CUT 裁斷線、CENTER 中線、LABEL 片名、LABEL_ZH 中文名稱、CALIBRATION 校正方塊、NOTE 說明。',
+    ]
+    if checked.findings:
+        lines += ['', '要注意的事：']
+        for finding in checked.findings:
+            lines.append(f'- {finding.at + "：" if finding.at else ""}{finding.message}［{finding.code}］')
+    return ('\r\n'.join(lines) + '\r\n').encode('utf-8-sig')

@@ -72,3 +72,4 @@
 | [0028](0028-core-numeric-dependencies.md) | 製成核心依賴數值與幾何函式庫；正式程式不引用技術驗證 | 採用 |
 | [0030](0030-preflight-before-making.md) | 製成前的診斷：一次列齊、缺的厚度補暫定值，只在 Python | 採用 |
 | [0031](0031-sole-package-draft.md) | 鞋底套件的草稿：座標就是鞋楦的座標，網格用文字存，只放用得到的欄位 | 採用 |
+| [0032](0032-pack-contents-and-reproducible-bytes.md) | 成品包的內容；PDF 與 3D 檔自己寫，同樣的輸入得到逐位元組相同的檔 | 採用 |
