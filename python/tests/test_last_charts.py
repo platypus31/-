@@ -23,6 +23,7 @@ import numpy as np
 import pytest
 
 from shoemaker.errors import CodedError
+from shoemaker.last import charts as charts_module
 from shoemaker.last import content_hash, fingerprint
 from shoemaker.last.charts import (
     LIFT_SPACING,
@@ -504,6 +505,44 @@ def test_locator_matches_a_plain_search_on_an_uneven_mesh() -> None:
     inside = (np.minimum(np.minimum(1 - w1 - w2, w1), w2) >= -1e-12).argmax(axis=1)
     assert np.array_equal(found.triangle, inside)
     assert found.distance.max() == 0
+
+
+class _Narrow:
+    """假裝是 32 位元的 numpy：索引用的整數（``intp``）只有 32 位元，個數與切點給 int64 就丟錯誤。
+
+    瀏覽器裡的 Python 就是這樣。64 位元的機器上兩種整數是同一種，寫錯了不會有任何徵兆。
+    """
+
+    intp = np.int32
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(np, name)
+
+    @staticmethod
+    def _index(values: Any) -> Any:
+        kind = np.asarray(values).dtype
+        if np.ndim(values) and not np.can_cast(kind, np.int32, 'safe'):
+            raise TypeError(f'Cannot cast array data from {kind} to int32')
+        return values
+
+    def repeat(self, a: Any, repeats: Any, axis: int | None = None) -> Any:
+        return np.repeat(a, self._index(repeats), axis=axis)
+
+    def cumsum(self, a: Any) -> Any:  # 32 位元的平台上，int32 加起來還是 int32
+        return np.cumsum(a, dtype=np.asarray(a).dtype)
+
+
+def test_counts_use_the_integers_of_the_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    positions, triangles = _square()
+    line = np.array([[0.0, 0.0], [3.0, 4.0]])
+    points = np.array([[0.25, 0.1], [0.9, 0.95], [4.0, 4.0]])
+    expected = Locator(positions, triangles, on_edge=1e-9).locate(points)
+    refined = refine(line)
+    monkeypatch.setattr(charts_module, 'np', _Narrow())
+    found = Locator(positions, triangles, on_edge=1e-9).locate(points)
+    assert np.array_equal(found.triangle, expected.triangle)
+    assert np.array_equal(found.weights, expected.weights)
+    assert np.array_equal(refine(line), refined)
 
 
 def test_locator_with_no_points_returns_nothing() -> None:

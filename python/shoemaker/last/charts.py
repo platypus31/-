@@ -417,7 +417,8 @@ def refine(points: Floats, spacing: float = LIFT_SPACING) -> Floats:
     if len(points) < 2:
         return points.copy()
     start, end = points[:-1], points[1:]
-    pieces = np.maximum(1, np.ceil(np.linalg.norm(end - start, axis=1) / spacing).astype(np.int64))
+    # 個數與索引要用平台自己的整數（intp）：32 位元的 Python（瀏覽器裡的執行環境）不收 int64 的重複次數
+    pieces = np.maximum(1, np.ceil(np.linalg.norm(end - start, axis=1) / spacing).astype(np.intp))
     segment = np.repeat(np.arange(len(pieces)), pieces)
     step = np.arange(len(segment)) - np.repeat(np.cumsum(pieces) - pieces, pieces)
     # 每一段的第 0 步是原本的起點，原樣照抄；其餘的步從起點往終點內插
@@ -537,7 +538,7 @@ class Locator:
         low = self._cell(corners.min(axis=1) - on_edge)
         high = self._cell(corners.max(axis=1) + on_edge)
         wide = high[:, 1] - low[:, 1] + 1
-        covered = (high[:, 0] - low[:, 0] + 1) * wide
+        covered = ((high[:, 0] - low[:, 0] + 1) * wide).astype(np.intp)  # 原因見 refine
         owner = np.repeat(np.arange(len(triangles), dtype=np.int64), covered)
         nth = np.arange(len(owner), dtype=np.int64) - np.repeat(np.cumsum(covered) - covered, covered)
         cell = (low[owner, 0] + nth // wide[owner]) * self._cells[1] + low[owner, 1] + nth % wide[owner]
@@ -576,7 +577,7 @@ class Locator:
         cell = self._cell(points)
         key = cell[:, 0] * self._cells[1] + cell[:, 1]
         begin = self._bucket_start[key]
-        offered = self._bucket_start[key + 1] - begin
+        offered = (self._bucket_start[key + 1] - begin).astype(np.intp)  # 原因見 refine
         first_pair = np.cumsum(offered) - offered
         asker = np.repeat(np.arange(count, dtype=np.int64), offered)
         nth = np.arange(len(asker), dtype=np.int64) - np.repeat(first_pair, offered)
