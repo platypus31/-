@@ -366,6 +366,14 @@ def test_flatten_rejects_a_triangle_without_area() -> None:
     assert error.value.at == 'triangles[0]'
 
 
+def test_flatten_says_when_the_equations_cannot_be_solved() -> None:
+    """三角形薄到面積算得出來、算式卻已經溢位：要說解不出來，不能交出 NaN 的座標。"""
+    vertices = np.array([[0.0, 0, 0], [1.0, 0, 0], [0.5, 1e-160, 0], [0.0, 1.0, 0]])
+    with pytest.raises(CodedError) as error:
+        flatten(vertices, np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int64), (0, 1))
+    assert _code(error) == 'flatten-singular'
+
+
 def test_flatten_rejects_inconsistent_direction() -> None:
     vertices, triangles = _two_triangles()
     flipped = triangles.copy()
