@@ -11,7 +11,15 @@ from typing import Any
 from shoemaker.formats import shape_problems
 from shoemaker.shoe import read_json
 
-__all__ = ['LAST_FORMAT', 'METADATA', 'binding_problems', 'content_hash', 'fingerprint', 'package_problems']
+__all__ = [
+    'LAST_FORMAT',
+    'METADATA',
+    'binding_problems',
+    'content_hash',
+    'file_problems',
+    'fingerprint',
+    'package_problems',
+]
 
 LAST_FORMAT = 'shoemaker.last'
 METADATA = 'last.json'
@@ -37,11 +45,17 @@ def package_problems(folder: Path) -> list[str]:
     problems = shape_problems(METADATA, LAST_FORMAT, document)
     if problems:
         return problems
-    listed = {METADATA}
-    for entry in document['files']:
+    return file_problems(folder, METADATA, document['files'])
+
+
+def file_problems(folder: Path, metadata: str, files: list[dict[str, Any]]) -> list[str]:
+    """清單列的檔都在、指紋都對、沒有多出來的檔。鞋楦與鞋底套件用同一套規則；``metadata`` 是中繼資料的檔名。"""
+    problems = []
+    listed = {metadata}
+    for entry in files:
         name: str = entry['path']
         if name in listed:
-            problems.append(f'{METADATA} files：{name} 列了不只一次')
+            problems.append(f'{metadata} files：{name} 列了不只一次')
             continue
         listed.add(name)
         path = folder / name

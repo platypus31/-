@@ -14,6 +14,10 @@ export const SHOE_FORMAT = 'shoemaker.shoe';
 export const SHOE_VERSION = 1;
 export const LAST_FORMAT = 'shoemaker.last';
 export const LAST_VERSION = 0;
+/** 鞋底套件也是草稿：第一份不是程式算出來的鞋底放進來用過之後才凍結。 */
+export const SOLE_FORMAT = 'shoemaker.sole';
+export const SOLE_MESH_FORMAT = 'shoemaker.sole-mesh';
+export const SOLE_VERSION = 0;
 export const OPERATION_FORMAT = 'shoemaker.operation';
 
 /** 楦面地圖：內側、外側各一張，單位公釐。 */

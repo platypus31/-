@@ -396,6 +396,21 @@ def test_dxf_reads_back_the_same_shapes(two_pieces: list[Piece], version: Versio
     assert decode_dxf_unicode(chinese.dxf.text) == '鞋頭片'
 
 
+@pytest.mark.parametrize('version', VERSIONS)
+def test_dxf_piece_labels_do_not_overlap(two_pieces: list[Piece], version: Version) -> None:
+    """片名與中文名稱各佔一行，都在外形的下面：疊在一起的話兩行都看不清楚。"""
+    data = write_dxf(two_pieces, version, names={piece.source: '鞋頭片' for piece in two_pieces})
+    doc = read(io.StringIO(data.decode('utf-8' if version == 'R2010' else 'cp1252')))
+    for piece in two_pieces:
+        block = doc.blocks.get(piece.name)
+        (name,) = block.query('TEXT[layer=="LABEL"]')
+        (chinese,) = block.query('TEXT[layer=="LABEL_ZH"]')
+        # 位置是基線，字從基線往上長；多留半個字高，給往下伸的筆畫與比英數高的中文字
+        assert name.dxf.insert.y + 1.5 * name.dxf.height <= piece.outline[:, 1].min()
+        assert chinese.dxf.insert.y + 1.5 * chinese.dxf.height <= name.dxf.insert.y
+        assert chinese.dxf.insert.x == name.dxf.insert.x
+
+
 def test_same_name_twice_is_rejected(two_pieces: list[Piece]) -> None:
     """圖塊的名稱重複時，後面那一片會蓋掉前面那一片，少一片也不會有人發現。"""
     with pytest.raises(CodedError, match='FRONT') as error:

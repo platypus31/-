@@ -17,8 +17,8 @@ export const LAST_ORIGINS = ['demo', 'scan', 'cad'] as const;
 export const FEET = ['left', 'right'] as const;
 export const SIZE_SYSTEMS = ['EU', 'UK', 'US', 'JP', 'MONDO'] as const;
 
-const fileHash = pattern(/^sha256:[0-9a-f]{64}$/, '內容指紋要寫成 sha256: 加上 64 個十六進位字元');
-const relativePath = pattern(
+export const fileHash = pattern(/^sha256:[0-9a-f]{64}$/, '內容指紋要寫成 sha256: 加上 64 個十六進位字元');
+export const relativePath = pattern(
   /^[0-9a-z][0-9a-z._-]*(\/[0-9a-z][0-9a-z._-]*)*$/,
   '路徑要是套件資料夾裡的相對路徑，只用小寫英數、句點、底線與連字號',
 );

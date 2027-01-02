@@ -18,9 +18,14 @@ const exampleShoes = ['minimal', 'toe-cap'].map((name) => `fixtures/shoe/valid/$
 const demoLast = 'data/lasts/demo-a';
 const runnerLast = 'data/lasts/demo-c';
 const lastPackages = ['fixtures/lasts/fixture', demoLast, 'data/lasts/demo-b', runnerLast];
+const solePackages = ['fixtures/soles/box', 'data/soles/demo-c-road'];
 const demoShoe = 'spikes/s2_last_charts/example.shoe.json';
-// 技術驗證十的兩份設計檔畫在慢跑鞋型的示範鞋楦上。算圖不在 CI 裡，但設計檔本身要一直通過檢查
-const runnerShoes = ['runner', 'runner-b'].map((name) => `spikes/s10_realism/${name}.shoe.json`);
+// 範例設計檔與它的來源（技術驗證十的兩份設計檔）畫在慢跑鞋型的示範鞋楦上。
+// 算圖不在 CI 裡，但設計檔本身要一直通過檢查
+const runnerShoes = [
+  'data/examples/runner.shoe.json',
+  ...['runner', 'runner-b'].map((name) => `spikes/s10_realism/${name}.shoe.json`),
+];
 
 /**
  * @typedef {object} Group
@@ -39,6 +44,7 @@ const GROUPS = {
       ['型別檢查', 'npm', 'run', 'typecheck'],
       ['測試', 'npm', 'test'],
       ['格式定義沒有漂移', 'npm', 'run', 'schema:check'],
+      ['範例設計檔和它的來源一致', 'npm', 'run', 'example:check'],
       ['決策紀錄的清單是最新的', 'npm', 'run', 'adr:check'],
     ],
   },
@@ -58,6 +64,7 @@ const GROUPS = {
       ['曲線的標準答案是最新的', 'uv', 'run', 'python', 'fixtures/curves/make_reference.py', '--check'],
       ['範例設計檔', 'uv', 'run', 'shoemaker', 'shoe', 'check', ...exampleShoes],
       ['鞋楦套件', 'uv', 'run', 'shoemaker', 'last', 'check', ...lastPackages],
+      ['鞋底套件', 'uv', 'run', 'shoemaker', 'sole', 'check', ...solePackages],
       ['示範設計檔綁定示範鞋楦', 'uv', 'run', 'shoemaker', 'shoe', 'check', '--last', demoLast, demoShoe],
       [
         '慢跑鞋的設計檔綁定慢跑鞋型鞋楦',
