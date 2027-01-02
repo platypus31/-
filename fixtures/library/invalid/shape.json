@@ -36,6 +36,25 @@
       "at": "version"
     },
     {
+      "name": "版本比程式認得的新，還有這個程式不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/version",
+          "value": 2
+        },
+        {
+          "set": "/future",
+          "value": {}
+        },
+        {
+          "set": "/items/0/future",
+          "value": true
+        }
+      ],
+      "at": "version"
+    },
+    {
       "name": "少了素材清單",
       "base": "minimal",
       "edit": [

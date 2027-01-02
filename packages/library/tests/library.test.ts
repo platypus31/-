@@ -89,6 +89,18 @@ describe('形狀不合格的素材包（兩種語言共用的案例）', () => {
     expect(issues).toEqual(['version：這個檔案是第 3 版的格式，這個程式只讀得懂到第 0 版。請更新程式。']);
   });
 
+  test('用 __proto__ 當鍵的量測值不會被默默丟掉', () => {
+    // 形狀檢查遇到這個鍵會直接跳過；沒有先擋下來的話，這個包讀得進來，只是少了一筆量測值
+    const text = JSON.stringify(validJson('full')).replace(
+      '"measured":{',
+      '"measured":{"__proto__":{"value":1,"unit":"mm","basis":"measured"},',
+    );
+    expect(text).toContain('__proto__');
+    const issues = issuesOf(() => parseLibraryPack(JSON.parse(text)));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatch(/^items\.\d+\.measured：不能用 "__proto__" 當鍵/);
+  });
+
   test('問題寫成「位置：說明」，說明是中文', () => {
     const issues = issuesOf(() =>
       parseLibraryPack(applyEdits(validJson('full'), [{ set: '/items/2/style/years/0', value: '26' }])),
