@@ -12,6 +12,7 @@
 | `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
 | `s4_canvas_kit/` | 驗證四：設計顧問能不能接受先在楦面地圖上畫線、側面圖當即時預覽？ | 材料備好，等設計顧問做。這裡是要交給顧問的東西：1:1 的地圖與側面圖、示範頁、說明與回覆單 |
+| `s5_dxf_roundtrip/` | 驗證五：版房實際用的 CAD 讀得進我們的 DXF 嗎？比例對不對？ | 材料備好，等版師做。這裡是要交給版師的東西：R12 與 R2010 的 DXF、同樣內容的 1:1 PDF、說明與檢查單 |
 | `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
 | `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 通過。做了四輪，擁有者看過第四輪的圖，判定對產出滿意 |
 
@@ -68,12 +69,15 @@ uv sync --locked --group blender --group spikes
 uv run --no-sync python -m spikes.s10_realism.collect
 ```
 
-驗證四的材料包（給設計顧問的列印檔）只要 `spikes` 這一組，約 1 分鐘：
+驗證四、五的材料包（要交給設計顧問與版師的檔）各約 1 分鐘。驗證四只要 `spikes` 這一組；驗證五另外要 `blender` 那一組裡的 DXF 函式庫：
 
 ```
-uv sync --locked --group spikes
+uv sync --locked --group blender --group spikes
 uv run --no-sync python -m spikes.s4_canvas_kit.make
+uv run --no-sync python -m spikes.s5_dxf_roundtrip.make
 ```
+
+這兩項要真人做，程式只把材料備好、檢查檔案本身沒有問題；跑完顯示的「通過」是自我檢查，不是驗證的結果。
 
 每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
 
