@@ -84,7 +84,7 @@ def measured() -> dict[str, Any]:
     return {
         'files': ['bom.json'],
         'findings': [],
-        'rows': [{'source': 'parts.a', 'name': 'a', 'area_cm2': 1.25, 'grams': 2.0}],
+        'rows': [{'source': 'parts.a', 'name': 'a', 'area_cm2': 1.25, 'grams': 2.0, 'length_mm': 88.0}],
         'pieces': {'A': [[[0.0, 0.0], [10.0, 0.0], [10.0, 5.0]]]},
         'marks': {
             'A': {
@@ -101,6 +101,10 @@ def measured() -> dict[str, Any]:
         },
         'solids': {'part_a': [[[0.0, 0.0, 1.0], [4.0, 0.0, 1.0], [0.0, 3.0, 1.0], [0.0, 0.0, 2.0]]]},
         'faces': {'part_a': [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]]},
+        # 兩個三角形，一列是三個角的座標
+        'trims': {
+            'd_a': [[0.0, 0.0, 1.0, 3.0, 0.0, 1.0, 0.0, 2.0, 1.0], [5.0, 0, 0, 6.0, 0, 0, 5.0, 1.0, 0]]
+        },
     }
 
 
@@ -109,6 +113,8 @@ def test_differences_below_the_limit_pass(measured: dict[str, Any]) -> None:
     other['pieces']['A'][0][1][0] += 1e-7
     other['marks']['A']['STITCH']['lines'][1][0][0] += 1e-7
     other['marks']['A']['HOLE']['circles'][0][1] -= 1e-7
+    other['trims']['d_a'][0][0] += 1e-7
+    other['rows'][0]['length_mm'] += 0.1
     other['rows'][0]['area_cm2'] += 0.01  # 剛好在中間的數字，兩邊各進一邊
     assert parity.compare(measured, other) == []
 
@@ -124,6 +130,30 @@ def test_the_same_marks_drawn_in_another_order_are_the_same(
     holes['circles'].reverse()
     assert parity.compare(measured, other) == []
     assert '設計線：1 片，2 條線、2 個圓，最多差 0 公釐' in capsys.readouterr().out
+
+
+def test_the_same_trim_triangles_in_another_order_are_the_same(
+    measured: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """三角形換了先後、從另一個角開始寫：是同一批三角形。"""
+    other = copy.deepcopy(measured)
+    first, second = other['trims']['d_a']
+    other['trims']['d_a'] = [second, first[3:] + first[:3]]
+    assert parity.compare(measured, other) == []
+    assert '細節與鞋帶的 3D：1 筆，2 個三角形' in capsys.readouterr().out
+
+
+def test_a_trim_triangle_missing_on_either_side_is_caught(measured: dict[str, Any]) -> None:
+    """重複的一個換掉不見的一個：個數相同，所以兩個方向都要比。"""
+    other = copy.deepcopy(measured)
+    other['trims']['d_a'][1] = other['trims']['d_a'][0]
+    for one, another in ((measured, other), (other, measured)):
+        assert '細節的 3D 差' in '\n'.join(parity.compare(one, another))
+
+
+def _flipped(each: dict[str, Any]) -> None:
+    row = each['trims']['d_a'][0]
+    each['trims']['d_a'][0] = row[3:6] + row[:3] + row[6:]
 
 
 def _shift(key: str, name: str) -> Any:
@@ -156,6 +186,11 @@ def _shift(key: str, name: str) -> Any:
             lambda each: each['marks']['A']['HOLE']['circles'].__setitem__(0, [4.0, 3.0, 1.0]),
             'A 的 HOLE 兩邊的圓對不起來',
         ),
+        (lambda each: each['trims']['d_a'][1].__setitem__(2, 1e-4), '細節的 3D 差'),
+        (_flipped, '細節的 3D 差'),
+        (lambda each: each['trims']['d_a'].pop(), 'd_a 兩邊的三角形不一樣多'),
+        (lambda each: each['trims'].pop('d_a'), '有 3D 的細節不一樣'),
+        (lambda each: each['rows'][0].update(length_mm=88.3), '零件表 parts.a 的 length_mm'),
         (lambda each: each['marks']['A'].pop('HOLE'), '有設計線的片或種類不一樣'),
         (lambda each: each['marks'].pop('A'), '有設計線的片或種類不一樣'),
         (lambda each: each['rows'][0].update(area_cm2=1.28), '零件表 parts.a 的 area_cm2'),

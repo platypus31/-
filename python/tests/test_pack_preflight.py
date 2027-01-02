@@ -236,16 +236,11 @@ def test_what_cannot_be_made_yet_is_announced(
     small: dict[str, Any], paper_last: LastCharts, builtin_catalog: CatalogFiles
 ) -> None:
     small['inner'] = {'IN-003': {'thickness': 2}}
-    small['details'] = {'d_s1': {'kind': 'stitch', 'part': 'part_a', 'inset': 2}}
-    small['lace'] = {'width': 5, 'thickness': 1}
     result = _check(small, paper_last, builtin_catalog)
     assert result.ok
     assert _codes(result) == [
         ('inner-unsupported', 'inner.IN-003'),
-        ('details-not-made', 'details'),
-        ('lace-not-made', 'lace'),
     ]
-    assert '車線 1 筆' in result.findings[1].message
 
 
 def test_shoe_without_a_sole_is_still_made_but_says_so(
@@ -272,12 +267,12 @@ def test_sole_has_to_be_the_one_the_design_names(
 
 
 def test_example_shoe_is_ready(builtin_catalog: CatalogFiles) -> None:
-    """範例的厚度都寫了、同一層沒有重疊，所以只剩「還不會做」的提醒。"""
+    """範例的厚度都寫了、同一層沒有重疊，所以動手之前沒有任何要說的。"""
     last = load(repo_root() / 'data' / 'lasts' / 'demo-c')
     shoe = read_shoe(repo_root() / 'data' / 'examples' / 'runner.shoe.json')
     sole = load_sole(repo_root() / 'data' / 'soles' / 'demo-c-road', builtin_catalog)
     for colorway in shoe['colorways']:
         result = preflight(shoe, last, builtin_catalog, sole=sole, colorway=colorway)
-        assert _codes(result) == [('details-not-made', 'details'), ('lace-not-made', 'lace')]
+        assert _codes(result) == []
         assert result.assumptions == []
         assert result.inner == ['IN-002', 'UR-001', 'UR-003']

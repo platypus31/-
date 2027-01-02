@@ -27,6 +27,8 @@ from fontTools.ttLib import TTFont
 
 from shoemaker.assemble.inner import inner_sheet
 from shoemaker.assemble.sheet import cut_sheet, thicken
+from shoemaker.assemble.stack import Assembly
+from shoemaker.assemble.trim import DOT_SIDES, Trim, trim
 from shoemaker.catalog import CatalogFiles
 from shoemaker.cli import main
 from shoemaker.errors import CodedError
@@ -34,6 +36,7 @@ from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
 from shoemaker.last.charts import load as load_last
 from shoemaker.mesh import Floats, signed_volume, triangle_areas
+from shoemaker.pack import build
 from shoemaker.pack.bom import (
     DETAIL_SAID_ANOTHER_WAY,
     DETAIL_UNSAID,
@@ -50,6 +53,7 @@ from shoemaker.pack.patterns import Piece, lay_out, pieces
 from shoemaker.pack.pdf import PAPERS, RULER, SMALLEST, paper_for, write_pdf
 from shoemaker.paths import catalog_dir, fonts_dir, lasts_dir, repo_root
 from shoemaker.shoe import read_shoe
+from shoemaker.shoe.details import design_marks
 from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 
@@ -57,6 +61,7 @@ RUNNER = repo_root() / 'data' / 'examples' / 'runner.shoe.json'
 FONT = fonts_dir() / 'noto-sans-tc' / 'NotoSansTC-Regular.otf'
 EMPTY: dict[str, Any] = {'points': {}, 'edges': {}, 'parts': {}, 'inner': {}}
 MM = 72 / 25.4
+HOLES = ('punch-row', 'perforation')
 
 
 @pytest.fixture(scope='module')
@@ -495,7 +500,11 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
     assert sum(row['kind'] == 'detail' for row in rows) == len(shoe['details'])
 
     document, binary = _glb((packed / '3d' / 'shoe.glb').read_bytes())
-    nodes = {node['extras']['source']: node for node in document['nodes'] if 'mesh' in node}
+    nodes = {
+        node['extras']['source']: node
+        for node in document['nodes']
+        if 'mesh' in node and 'kind' not in node['extras']
+    }
     assert set(nodes) == set(solid)
     for source, row in solid.items():
         (primitive,) = document['meshes'][nodes[source]['mesh']]['primitives']
@@ -519,6 +528,157 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
     for name in ('net-r12', 'net-r2010'):
         text = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
         assert all(f'\n{piece}\n' in text for piece in pieces)
+
+
+def _meshes(data: bytes) -> dict[str, tuple[dict[str, Any], str, Floats, Any, list[float]]]:
+    """3D 檔裡的每個物件：extras、在哪一組、頂點、三角形、顏色。鍵是設計檔裡的代號。"""
+    document, binary = _glb(data)
+    nodes = document['nodes']
+    group = {child: node['name'] for node in nodes[1:] for child in node.get('children', [])}
+    found = {}
+    for index, node in enumerate(nodes):
+        if 'mesh' in node:
+            (primitive,) = document['meshes'][node['mesh']]['primitives']
+            paint = document['materials'][primitive['material']]['pbrMetallicRoughness']['baseColorFactor']
+            found[node['extras']['source']] = (
+                node['extras'] | {'node': node['name'], 'smooth': 'NORMAL' in primitive['attributes']},
+                group[index],
+                _array(document, binary, primitive['attributes']['POSITION']),
+                _array(document, binary, primitive['indices']).reshape(-1, 3),
+                paint,
+            )
+    return found
+
+
+def test_every_detail_is_in_the_solid_file_with_its_part(packed: Path) -> None:
+    """拆解圖要靠 ``part`` 讓細節跟著零件搬動；孔是零件上真的洞，所以那兩種沒有自己的物件。"""
+    shoe = json.loads(RUNNER.read_bytes())
+    rows = {row['source']: row for row in json.loads((packed / 'bom.json').read_bytes())['rows']}
+    meshes = _meshes((packed / '3d' / 'shoe.glb').read_bytes())
+    pierced = {f'details.{key}' for key, each in shoe['details'].items() if each['kind'] in HOLES}
+    drawn = {source for source, (extras, *_) in meshes.items() if extras.get('kind') == 'detail'}
+    assert len(pierced) == 3
+    assert drawn == {f'details.{key}' for key in shoe['details']} - pierced
+    for source in drawn:
+        extras, group, points, triangles, _ = meshes[source]
+        detail_id = source.removeprefix('details.')
+        detail = shoe['details'][detail_id]
+        assert extras['node'] == f'detail_{detail_id}'
+        assert extras['node'].isascii()
+        assert (extras['detail'], extras['part']) == (detail['kind'], detail['part'])
+        assert extras['name'] == rows[source]['name']
+        assert group == meshes[f'parts.{detail["part"]}'][1]
+        assert extras['smooth']
+        # 貼在它所屬的零件上：不會跑到零件的外面去
+        under = meshes[f'parts.{detail["part"]}'][2]
+        assert (points.min(axis=0) > under.min(axis=0) - 1).all()
+        assert (points.max(axis=0) < under.max(axis=0) + 1).all()
+        assert len(triangles) < 4000
+    extras, *_ = meshes['lace']
+    assert (extras['kind'], extras['code']) == ('lace', 'AC-001')
+
+
+def test_details_have_the_colours_of_the_colorway(packed: Path) -> None:
+    shoe = json.loads(RUNNER.read_bytes())
+    chosen = shoe['colorways']['cw_a']
+    meshes = _meshes((packed / '3d' / 'shoe.glb').read_bytes())
+    of_kind = {each['kind']: f'details.{key}' for key, each in shoe['details'].items()}
+
+    def painted(color: str) -> list[float]:
+        body = Body('X', 'x', color, {}, np.eye(3), np.array([[0, 1, 2]]))
+        document, _ = _glb(write_glb([body]))
+        paint: list[float] = document['materials'][0]['pbrMetallicRoughness']['baseColorFactor']
+        return paint
+
+    assert meshes[of_kind['stitch']][4] == painted(chosen['thread']['color'])
+    assert meshes['lace'][4] == painted(chosen['lace']['color'])
+    bead = of_kind['bead'].removeprefix('details.')
+    assert meshes[of_kind['bead']][4] == painted(chosen['details'][bead]['color'])
+    for kind in ('emboss-line', 'pattern'):  # 沒有指定顏色的壓紋比它所在的零件暗，才看得到
+        extras, *_, color = meshes[of_kind[kind]]
+        under = meshes[f'parts.{extras["part"]}'][4]
+        assert all(0 < dark < light for dark, light in zip(color[:3], under[:3], strict=True))
+
+
+def test_bom_measures_the_details(packed: Path) -> None:
+    shoe = read_shoe(RUNNER)
+    space = LastSpace(load_last(_last_folder(shoe['last']['id'])), shoe)
+    rows = {row['source']: row for row in json.loads((packed / 'bom.json').read_bytes())['rows']}
+    for detail_id, marks in design_marks(space).items():
+        row = rows[f'details.{detail_id}']
+        if marks.kind in ('stitch', 'emboss-line', 'bead'):
+            # 和紙版上的線對得起來：差的只有攤平的變形（test_pack_marks.py 確認過在百分之五以內）
+            assert row['length_mm'] == pytest.approx(sum(line.length for line in marks.lines), abs=0.051)
+            assert row['count'] is None
+        elif marks.kind == 'pattern':
+            assert (row['length_mm'], row['count']) == (None, None)
+        else:
+            made = len(marks.holes) + len(marks.dots) + len(marks.tacks)
+            assert (row['length_mm'], row['count']) == (None, made)
+            assert made > 0
+    lace = rows['lace']
+    assert 300 < lace['length_mm'] < 700
+    assert '不含打結' in lace['note']
+    table = list(csv.reader(io.StringIO((packed / 'bom.csv').read_text('utf-8-sig'))))
+    column = table[0].index('長度(mm)')
+    assert f'{lace["length_mm"]:g}' in [row[column] for row in table]
+
+
+def test_a_squashed_triangle_does_not_stop_the_solid_file() -> None:
+    """有頂點算不出法線時，那一個物件不寫法線，3D 檔照樣寫得出來。"""
+    points = np.array([[0.0, 0, 0], [1, 0, 0], [0, 1, 0], [2, 0, 0]])
+    good, squashed = np.array([[0, 1, 2]]), np.array([[0, 1, 2], [1, 3, 1]])
+    assert build._smooth(Trim(points[:3], good, None, None))[2] is not None
+    made = build._smooth(Trim(points, squashed, None, None))
+    assert made[2] is None
+    assert write_glb([Body('X', 'x', None, {}, *made)])
+
+
+def test_details_that_cannot_be_made_are_said_and_do_not_stop_the_pack(
+    builtin_catalog: CatalogFiles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """三種做不出來一次試：一筆細節的 3D 失敗、打了孔的零件接不起來、兩側的鞋眼不一樣多。"""
+    shoe = dict(read_shoe(RUNNER))
+    details = {key: dict(each) for key, each in shoe['details'].items()}
+    details['d_eyesl']['at'] = details['d_eyesl']['at'][:-1]
+    real_part = Assembly.part
+
+    def failing_trim(assembly: Assembly, marks: Any, detail: Any) -> Any:
+        if marks.detail == 'd_collars0':
+            raise CodedError('detail-test', 'details.d_collars0', '試試看')
+        return trim(assembly, marks, detail)
+
+    def failing_part(self: Assembly, part_id: str) -> Any:
+        if part_id == 'part_vamp' and self.openings.get(part_id):
+            raise CodedError('sheet-broken', 'parts.part_vamp', '試試看')
+        return real_part(self, part_id)
+
+    monkeypatch.setattr(build, 'trim', failing_trim)
+    monkeypatch.setattr(Assembly, 'part', failing_part)
+    last = load_last(_last_folder(shoe['last']['id']))
+    made = build_pack(
+        shoe | {'details': details}, last, builtin_catalog, source=RUNNER.read_bytes(), source_name='x'
+    )
+    said = {(each.code, each.at): each.message for each in made.checked.findings}
+    assert set(said) == {
+        ('sole-missing', 'sole'),
+        ('detail-not-in-3d', 'details.d_collars0'),
+        ('detail-hole-not-cut', 'details.d_vamph'),
+        ('lace-not-made', 'lace'),
+    }
+    assert '［detail-test］' in said['detail-not-in-3d', 'details.d_collars0']
+    assert '有 64 個孔' in said['detail-hole-not-cut', 'details.d_vamph']
+    assert '外側有 5 個鞋眼、內側有 6 個' in said['lace-not-made', 'lace']
+    meshes = _meshes(made.files['3d/shoe.glb'])
+    assert not {'lace', 'details.d_collars0'} & set(meshes)
+    # 沒有切成洞的孔改貼圓片，沒有指定顏色時是黑的
+    assert len(meshes['details.d_vamph'][3]) == 64 * DOT_SIDES
+    assert max(meshes['details.d_vamph'][4][:3]) < 0.02
+    rows = {row['source']: row for row in json.loads(made.files['bom.json'])['rows']}
+    assert rows['details.d_collars0']['length_mm'] is None
+    assert rows['details.d_vamph']['count'] == 64
+    assert rows['lace']['length_mm'] is None
+    assert '長度算不出來' in rows['lace']['note']
 
 
 def _last_folder(last_id: str) -> Path:
@@ -624,9 +784,9 @@ def test_pack_says_what_it_is_not(packed: Path) -> None:
     assert '不可直接打樣' in text
     findings = json.loads((packed / 'findings.json').read_bytes())
     assert {finding['code'] for finding in findings['findings']} == {
-        'details-not-made',
-        'lace-not-made',
+        'lace-bow-not-made',
     }
+    assert '孔是真的洞；壓紋與花樣是貼在表面的深色細帶，沒有真的壓下去' in text
     assert all(finding['code'] in text for finding in findings['findings'])
     assert '成本' not in (packed / 'bom.csv').read_text('utf-8-sig')
 

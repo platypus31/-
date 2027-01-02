@@ -56,7 +56,7 @@ def test_summary_has_everything_the_page_shows(made: tuple[Draft, list[tuple[str
     assert '不可直接打樣' in summary['notice']
     assert summary['files']['3d/shoe.glb'] == len(made[0].files['3d/shoe.glb'])
     places = {finding['code']: finding['where'] for finding in summary['findings']}
-    assert places == {'details-not-made': '細節', 'lace-not-made': '鞋帶'}
+    assert places == {'lace-bow-not-made': '鞋帶'}
 
 
 def test_a_finding_about_the_whole_design_says_so(changed: Callable[[Change], Path]) -> None:
@@ -79,6 +79,7 @@ def test_progress_names_every_part_once_and_in_order(
         '讀設計檔、鞋楦與鞋底',
         '檢查設計',
         '算車線與孔的位置',
+        '做細節與鞋帶的 3D',
         '寫出紙版、3D 與零件表',
     ]
 

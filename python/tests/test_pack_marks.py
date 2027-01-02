@@ -528,11 +528,15 @@ def test_example_has_outlines_where_parts_are_stacked(example: tuple[LastSpace, 
 # ── 算不出來、放不下的要說 ────────────────────────────────────────────
 
 
+EXPECTED = ('sole-missing', 'lace-bow-not-made')
+"""這裡沒有給鞋底；範例的鞋帶要打蝴蝶結，3D 還不會做。和細節無關。"""
+
+
 def _warnings(builtin_catalog: CatalogFiles, shoe: dict[str, Any]) -> list[tuple[str, str]]:
     last = load_last(repo_root() / 'data' / 'lasts' / 'demo-c')
     made = build_pack(shoe, last, builtin_catalog, source=RUNNER.read_bytes(), source_name=RUNNER.name)
     assert made.files
-    return [(each.code, each.at) for each in made.checked.findings if each.code.startswith('detail-')]
+    return [(each.code, each.at) for each in made.checked.findings if each.code not in EXPECTED]
 
 
 def test_example_draws_everything_without_warnings(builtin_catalog: CatalogFiles) -> None:
@@ -553,6 +557,8 @@ def test_holes_that_do_not_fit_are_reported(builtin_catalog: CatalogFiles) -> No
         [
             ('detail-dropped', f'details.{eyes}'),
             ('detail-over-edge', f'details.{punch}'),
+            ('detail-hole-not-cut', f'details.{punch}'),
+            ('lace-not-made', 'lace'),  # 一側的鞋眼不見了，不知道怎麼穿
             ('detail-dropped', f'details.{stitch}'),
         ]
     )

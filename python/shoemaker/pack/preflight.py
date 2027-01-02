@@ -29,11 +29,8 @@
 | ``part-material-assumed`` | 警告 | 零件沒有指定材料，厚度用暫定值 |
 | ``part-thickness-assumed`` | 警告 | 材料沒有寫厚度，用暫定值 |
 | ``inner-unsupported`` | 警告 | 還不會算這一種夾層的硬件，成品包裡沒有它 |
-| ``details-not-made`` | 警告 | 車線、沖孔這些細節還不會做成 3D（紙版上有） |
-| ``lace-not-made`` | 警告 | 鞋帶還不會做成 3D |
 """
 
-from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -185,7 +182,6 @@ def preflight(
         _geometry(result, space)
         _inner(result, space)
     _sole(result, shoe, last, sole)
-    _not_made(result, shoe)
     return result
 
 
@@ -309,14 +305,3 @@ def _sole(result: Preflight, shoe: Shoe, last: LastCharts, sole: SolePackage | N
                 f'colorways.{result.colorway}',
                 f'鞋底套件 {sole.sole_id} 沒有 {layer_id} 這一層',
             )
-
-
-def _not_made(result: Preflight, shoe: Shoe) -> None:
-    """成品包現在還做不出來的東西。不說的話，拿到的人會以為設計本來就沒有。"""
-    counts = Counter(detail['kind'] for detail in shoe['details'].values())
-    if counts:
-        names = constants().detail_kinds
-        listed = '、'.join(f'{names[kind]} {counts[kind]} 筆' for kind in names if kind in counts)
-        result.warn('details-not-made', 'details', f'細節還不會做成 3D，只畫在紙版上、列在零件表（{listed}）')
-    if 'lace' in shoe:
-        result.warn('lace-not-made', 'lace', '鞋帶還不會做成 3D，只列在零件表')

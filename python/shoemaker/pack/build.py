@@ -12,24 +12,29 @@ from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+import numpy as np
+
 from shoemaker import __version__
 from shoemaker.assemble.inner import inner_part
+from shoemaker.assemble.lace import Lace, lace
 from shoemaker.assemble.sheet import Solid, thicken
 from shoemaker.assemble.stack import Assembly
+from shoemaker.assemble.trim import Trim, trim
 from shoemaker.catalog import CatalogFiles
 from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
-from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
+from shoemaker.mesh import Floats, Ints, vertex_normals
+from shoemaker.pack.bom import Measure, Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
 from shoemaker.pack.dxf import VERSIONS, write_dxf
-from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.glb import DEFAULT_COLOR, Body, write_glb
 from shoemaker.pack.lettering import MISSING
 from shoemaker.pack.marks import Marker
 from shoemaker.pack.patterns import Piece, inner_piece, part_piece
 from shoemaker.pack.pdf import write_pdf
 from shoemaker.pack.preflight import Preflight, preflight
 from shoemaker.shared import constants
-from shoemaker.shoe.details import DetailMarks, design_marks, detail_marks
+from shoemaker.shoe.details import DetailMarks, HoleMark, design_marks, detail_marks
 from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 from shoemaker.sole.package import SoleLayer, SolePackage
@@ -53,6 +58,11 @@ PDF_NOTES = (
     '朝上的是離開鞋楦的那一面；另一腳把每一片翻面（鏡射）　FACE UP = AWAY FROM THE LAST - MIRROR FOR THE OTHER FOOT',
 )
 """印在 PDF 每一頁上的說明。英文留一句短的：紙版可能轉給看不懂中文的工廠。"""
+
+HOLE_COLOR = '#16181a'
+"""沒有切成真的洞的孔，貼上去的圓片用這個顏色。"""
+PRESSED = 0.72
+"""壓紋的細帶是零件的顏色暗到幾成：壓下去的地方照不到光。"""
 
 FACE_UP = 'away-from-last'
 """紙版朝上的是哪一面：離開鞋楦的那一面。鞋面的零件是鞋子的外面，中底板是貼大底的那一面。
@@ -101,15 +111,24 @@ def build_pack(
     checked = preflight(shoe, last, catalog, sole=sole, colorway=colorway)
     if not checked.ok:
         return Pack(checked, {})
-    made = checked.attempt(lambda: _Workshop(shoe, last, catalog, checked).everything(report))
-    if made is None or not checked.ok:
+
+    def work() -> tuple[_Workshop, list[_Made]]:
+        shop = _Workshop(shoe, last, catalog, checked)
+        return shop, shop.everything(report)
+
+    done = checked.attempt(work)
+    if done is None or not checked.ok:
         return Pack(checked, {})
+    shop, made = done
     rows = [item.row for item in made]
     known, unknown = weigh(rows)
     if unknown:
         checked.warn('weight-unknown', '', f'沒有密度，估不出重量：{"、".join(unknown)}')
     chosen = _colorway(shoe, checked)
-    rows += lace_row(shoe, chosen) + detail_rows(shoe, chosen)
+    laced = lace_row(shoe, chosen, shop.lace.length if shop.lace else None)
+    detailed = detail_rows(shoe, chosen, shop.measures())
+    rows += laced + detailed
+    bodies = [item.body for item in made] + shop.trimmings(detailed, laced)
     pieces = [item.piece for item in made if item.piece is not None]
     title = f'{shoe["id"]} r{shoe["revision"]} {checked.colorway or ""}'.rstrip()
     title += f' - {_foot_stamp(last)}'
@@ -131,7 +150,7 @@ def build_pack(
                 source,
                 f'字型裡沒有這些字：{listed}，紙版 PDF 上印成「{MISSING}」；零件表與其他檔不受影響',
             )
-        files['3d/shoe.glb'] = write_glb([item.body for item in made])
+        files['3d/shoe.glb'] = write_glb(bodies)
         files['bom.csv'] = write_csv(rows)
         files['bom.json'] = write_json(rows)
         files['flatten-report.json'] = _json(_flatten_report(pieces))
@@ -212,16 +231,21 @@ class _Workshop:
         self.shoe = shoe
         self.checked = checked
         self.space = LastSpace(last, shoe)
-        self.assembly = Assembly(self.space, checked.thickness)
         self.colorway = _colorway(shoe, checked)
         self.assumed = {assumption.at for assumption in checked.assumptions}
         self.components = {entry['code']: entry for entry in catalog.components['components']}
         self.details: dict[str, DetailMarks] = {}
+        self.trims: dict[str, Trim] = {}
+        self.lace: Lace | None = None
 
     def everything(self, report: Report) -> list[_Made]:
         if self.shoe['details']:
             report('算車線與孔的位置', 0, 0)
             self.details = self._details()
+        holes: dict[str, list[HoleMark]] = {}
+        for marks in self.details.values():
+            holes.setdefault(marks.part, []).extend(marks.holes)
+        self.assembly = Assembly(self.space, self.checked.thickness, holes)
         self.marker = Marker(self.space, self.details, self.assembly.regions)
         steps: list[tuple[str, Callable[[], _Made]]] = []
         for part_id in sorted(self.shoe['parts'], key=self._order):
@@ -237,12 +261,91 @@ class _Workshop:
             one = self.checked.attempt(step)
             if one is not None:
                 made.append(one)
+        if self.checked.ok and (self.details or 'lace' in self.shoe):
+            report('做細節與鞋帶的 3D', 0, 0)
+            self._trim()
+            self._lace()
         return self._named_by_side(made)
+
+    def _trim(self) -> None:
+        """每一筆細節的 3D。做不出來的記一則警告：少的是表面的裝飾，不擋紙版與零件。"""
+        for detail_id, marks in self.details.items():
+            at = f'details.{detail_id}'
+            try:
+                made = trim(self.assembly, marks, self.shoe['details'][detail_id])
+            except CodedError as error:
+                self.checked.warn(
+                    'detail-not-in-3d',
+                    at,
+                    f'這一筆細節做不成 3D，只畫在紙版上：{error.message}［{error.code}］',
+                )
+                continue
+            self.trims[detail_id] = made
+            if made.uncut:
+                shown = '只有外面那一圈環' if marks.kind == 'eyelets' else '貼一個深色的圓片示意'
+                self.checked.warn(
+                    'detail-hole-not-cut',
+                    at,
+                    f'有 {made.uncut} 個孔離零件的邊、中線或別的孔太近，3D 沒有切成真的洞，{shown}；紙版照畫',
+                )
+
+    def _lace(self) -> None:
+        spec = self.shoe.get('lace')
+        if spec is None:
+            return
+        try:
+            self.lace = lace(self.assembly, self.details, float(spec['width']), float(spec['thickness']))
+        except CodedError as error:
+            self.checked.warn(
+                'lace-not-made',
+                'lace',
+                f'鞋帶做不出來，3D 裡沒有它，長度也沒有算：{error.message}［{error.code}］',
+            )
+            return
+        if spec.get('bow'):
+            self.checked.warn(
+                'lace-bow-not-made', 'lace', '設計要打蝴蝶結，3D 只做了穿好的鞋帶；長度也不含打結與兩端'
+            )
+
+    def measures(self) -> dict[str, Measure]:
+        """每一筆細節量到的數字，給零件表用。"""
+        return {detail_id: Measure(made.length, made.count) for detail_id, made in self.trims.items()}
+
+    def trimmings(self, detailed: list[Row], laced: list[Row]) -> list[Body]:
+        """細節與鞋帶放進 3D 檔的樣子：一筆細節一個，照零件表的順序。孔全部是真的洞的那一筆沒有東西要放。"""
+        found = []
+        for row in detailed:
+            detail_id = row.source.removeprefix('details.')
+            made = self.trims.get(detail_id)
+            if made is None or not len(made.triangles):
+                continue
+            detail = self.shoe['details'][detail_id]
+            extras = _extras(row) | {'kind': 'detail', 'detail': detail['kind'], 'part': detail['part']}
+            system = self._system(self.shoe['parts'][detail['part']].get('code'))
+            color = self._trim_color(row, detail)
+            found.append(Body(f'detail_{detail_id}', system, color, extras, *_smooth(made)))
+        if self.lace is not None:
+            (row,) = laced
+            extras = _extras(row) | {'kind': 'lace'}
+            found.append(Body('lace', self._system(row.code), row.color, extras, *_smooth(self.lace)))
+        return found
+
+    def _trim_color(self, row: Row, detail: Mapping[str, Any]) -> str | None:
+        """細節的顏色：配色方案寫的；沒寫的話，孔是黑的，壓紋是零件的顏色暗一點，其他跟著零件。"""
+        if row.color is not None:
+            return row.color
+        kind = detail['kind']
+        if kind in ('punch-row', 'perforation'):
+            return HOLE_COLOR
+        if kind in ('stitch', 'tack', 'eyelets'):
+            return None
+        under = self.colorway['assign'].get(detail['part'], {}).get('color') or DEFAULT_COLOR
+        return _darker(under) if kind in ('emboss-line', 'pattern') else under
 
     def _details(self) -> dict[str, DetailMarks]:
         """每一筆細節在楦面地圖上的位置。算不出來的、放不下的、切到邊的都記一則警告，其餘的照做。
 
-        一筆細節算不出來不擋整個成品包：外形、3D 與零件表都不受它影響，少的是紙版上的那幾條線，
+        一筆細節算不出來不擋整個成品包：零件的外形不受它影響，少的是紙版與 3D 上的那幾條線、零件表的長度與數量，
         而且警告會說是哪一筆。
         """
         try:
@@ -257,7 +360,7 @@ class _Workshop:
                     self.checked.warn(
                         'detail-not-drawn',
                         f'details.{detail_id}',
-                        f'這一筆細節算不出位置，紙版上沒有它：{error.message}［{error.code}］',
+                        f'這一筆細節算不出位置，紙版與 3D 上都沒有它：{error.message}［{error.code}］',
                     )
         for detail_id, made in found.items():
             at = f'details.{detail_id}'
@@ -265,13 +368,13 @@ class _Workshop:
             if outside:
                 what = '套結' if made.kind == 'tack' else '孔'
                 self.checked.warn(
-                    'detail-dropped', at, f'有 {outside} 個{what}的中心在零件外面，沒有做，紙版上也沒有'
+                    'detail-dropped', at, f'有 {outside} 個{what}的中心在零件外面，沒有做，紙版與 3D 上都沒有'
                 )
             if any(each.reason == 'no-room' for each in made.dropped):
                 self.checked.warn(
                     'detail-dropped',
                     at,
-                    '零件裡放不下（離邊的距離比零件還寬，或範圍是空的），沒有做，紙版上也沒有',
+                    '零件裡放不下（離邊的距離比零件還寬，或範圍是空的），沒有做，紙版與 3D 上都沒有',
                 )
             over = sum(hole.over_edge for hole in made.holes) + sum(tack.over_edge for tack in made.tacks)
             if over:
@@ -318,7 +421,7 @@ class _Workshop:
         at, code = f'parts.{part_id}', part.get('code')
         chosen = self.colorway['assign'].get(part_id, {})
         material = self._material(chosen.get('material'))
-        solid, piece = self.assembly.part(part_id), part_piece(self.space, part_id)
+        solid, piece = self._solid(part_id), part_piece(self.space, part_id)
         marks = self.marker.marks(piece, part_id)
         piece = replace(piece, marks=marks)
         pad = part.get('padding')
@@ -347,6 +450,15 @@ class _Workshop:
             ),
         )
         return _Made(row, self._body(row, piece.name, solid), piece)
+
+    def _solid(self, part_id: str) -> Solid:
+        """一個零件的實體。打了孔之後接不起來的話改做沒有孔的：少的是洞，不該整包都做不出來。"""
+        try:
+            return self.assembly.part(part_id)
+        except CodedError:
+            if not self.assembly.openings.pop(part_id, ()):
+                raise
+            return self.assembly.part(part_id)
 
     def _cover(self, part_id: str) -> float:
         """有泡棉的零件，光是外面那層布的體積。剩下的就是泡棉。"""
@@ -417,6 +529,22 @@ class _Workshop:
 
 def _extras(row: Row) -> dict[str, Any]:
     return {'source': row.source, 'code': row.code, 'label': row.label, 'name': row.name}
+
+
+def _smooth(made: Trim | Lace) -> tuple[Floats, Ints, Ints | None]:
+    """頂點、三角形與分面。整塊是同一面，斷面只有幾個角的線看起來才是圓的。
+
+    有的頂點算不出法線（三角形壓扁了）時不分面，檢視軟體會畫成平的：看起來差一點，但檔案是好的。
+    """
+    try:
+        vertex_normals(made.points, made.triangles)
+    except CodedError:
+        return made.points, made.triangles, None
+    return made.points, made.triangles, np.zeros(len(made.triangles), dtype=np.int64)
+
+
+def _darker(color: str) -> str:
+    return '#' + ''.join(f'{round(int(color[k : k + 2], 16) * PRESSED):02x}' for k in (1, 3, 5))
 
 
 def _grams(*volumes: tuple[float, float | None]) -> float | None:
@@ -496,7 +624,9 @@ def _readme(
         'findings.json             做的時候看到的問題與補上的暫定值',
         'bom.json、manifest.json   給程式讀的',
         '',
-        f'紙版 {pieces} 片。重量{weight}；車線、孔位與上片的邊線畫在紙版上，還沒有做成 3D；鞋帶還沒有算。',
+        f'紙版 {pieces} 片。重量{weight}，不含車線、鞋眼、膠條與鞋帶。',
+        '車線、孔、壓紋、膠條、印刷、套結與鞋帶 3D 裡都有，孔是真的洞；壓紋與花樣是貼在表面的深色細帶，沒有真的壓下去。',
+        '零件表的長度是線走多遠，不是要用多少線；鞋帶的長度是穿好的部分，不含打結與兩端。',
         'DXF 的圖層：CUT 裁斷線、CENTER 中線、LABEL 片名、LABEL_ZH 中文名稱、CALIBRATION 校正方塊、NOTE 說明；',
         '            STITCH 車線與套結、HOLE 要打的孔、DECO 壓紋、膠條、花樣與印刷、OVERLAY 上面那一片的邊線（對位用）。',
     ]

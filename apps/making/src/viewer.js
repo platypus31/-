@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { owner } from './texts.js';
 
 /**
  * 從哪一邊看：相機在鞋子的哪個方向。檔案裡 X 是鞋子的長度方向，Y 朝上（格式的規定）。
@@ -32,7 +33,7 @@ const ZOOM_STEP = 1.25;
 
 /**
  * @typedef {object} Viewer
- * @property {(source: string, shown: boolean) => void} show 顯示或隱藏一個零件（設計檔裡的代號）
+ * @property {(source: string, shown: boolean) => void} show 顯示或隱藏一個零件（設計檔裡的代號），連同做在它上面的車線、鞋眼這些細節
  * @property {(view: string) => void} look 換一邊看
  * @property {(closer: boolean) => void} zoom
  * @property {() => void} dispose
@@ -47,11 +48,11 @@ export async function openViewer(box, glb) {
   const renderer = new WebGLRenderer({ antialias: true });
   try {
     const { scene: shoe } = await new GLTFLoader().parseAsync(glb.buffer, '');
-    /** @type {Map<string, import('three').Object3D>} */
+    /** @type {Map<string, import('three').Object3D[]>} */
     const parts = new Map();
     shoe.traverse((node) => {
-      const source = node.userData['source'];
-      if (typeof source === 'string') parts.set(source, node);
+      const source = owner(node.userData);
+      if (source !== null) parts.set(source, [...(parts.get(source) ?? []), node]);
     });
 
     const scene = new Scene();
@@ -114,8 +115,7 @@ export async function openViewer(box, glb) {
 
     return {
       show: (source, shown) => {
-        const part = parts.get(source);
-        if (part) part.visible = shown;
+        for (const node of parts.get(source) ?? []) node.visible = shown;
         draw();
       },
       look,

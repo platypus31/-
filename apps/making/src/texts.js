@@ -16,6 +16,8 @@
  * @property {number | null} padding
  * @property {number | null} area_cm2
  * @property {number | null} volume_cm3
+ * @property {number | null} length_mm
+ * @property {number | null} count
  * @property {number | null} grams
  * @property {string} note
  *
@@ -50,6 +52,26 @@ export function thickness(row) {
     ...(row.padding === null ? [] : [`另墊泡棉最厚 ${String(row.padding)}`]),
   ];
   return `${String(row.thickness)}${notes.length > 0 ? `（${notes.join('；')}）` : ''}`;
+}
+
+/** @param {Row} row 細節量到的數字：車線多長、孔有幾個。沒有量到的（做不出來的、花樣）寫「—」 */
+export function measured(row) {
+  if (row.length_mm !== null) return `長 ${row.length_mm.toFixed(1)} 公釐`;
+  return row.count === null ? '—' : `${String(row.count)} 個`;
+}
+
+/** @param {Row} row 在 3D 裡看得到的一項：有體積的零件，以及鞋帶（只有做得出來的才有長度） */
+export const inSolid = (row) => row.volume_cm3 !== null || (row.kind === 'lace' && row.length_mm !== null);
+
+/**
+ * 3D 檔的一個節點跟著哪一項顯示或隱藏：細節跟著它所在的零件，其他的是自己。
+ *
+ * @param {Record<string, unknown>} extras
+ * @returns {string | null}
+ */
+export function owner(extras) {
+  if (extras['kind'] === 'detail') return `parts.${String(extras['part'])}`;
+  return typeof extras['source'] === 'string' ? extras['source'] : null;
 }
 
 /** @param {Bom} bom 總重量，以及哪幾樣沒有算進去 */

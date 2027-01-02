@@ -64,7 +64,7 @@ const LONG = 180_000;
 /**
  * 指令列用同一份範例做出來的成品包，頁面要和它一樣。
  *
- * @returns {{ grams: number, solid: number, files: string[] }} 總重量、有立體的零件數、成品包裡的檔（相對路徑，排序過）
+ * @returns {{ grams: number, solid: number, files: string[] }} 總重量、3D 裡有幾項（零件與鞋帶）、成品包裡的檔（相對路徑，排序過）
  */
 function fromCommandLine() {
   const folder = mkdtempSync(join(tmpdir(), 'try-making-cli-'));
@@ -73,13 +73,16 @@ function fromCommandLine() {
       cwd: root,
       stdio: 'pipe',
     });
-    /** @type {{ grams_known: number, rows: { volume_cm3: number | null }[] }} */
+    /** @type {{ grams_known: number, rows: { kind: string, volume_cm3: number | null, length_mm: number | null }[] }} */
     const bom = JSON.parse(readFileSync(join(folder, 'bom.json'), 'utf8'));
+    const solid = bom.rows.filter(
+      (row) => row.volume_cm3 !== null || (row.kind === 'lace' && row.length_mm !== null),
+    ).length;
     const files = readdirSync(folder, { recursive: true, withFileTypes: true })
       .filter((each) => each.isFile())
       .map((each) => relative(folder, join(each.parentPath, each.name)).split(sep).join('/'))
       .sort();
-    return { grams: bom.grams_known, solid: bom.rows.filter((row) => row.volume_cm3 !== null).length, files };
+    return { grams: bom.grams_known, solid, files };
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

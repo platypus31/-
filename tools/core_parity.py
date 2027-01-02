@@ -7,7 +7,8 @@
 兩邊的函式庫版本不同，不可能逐位元組相同，所以用容差比。紙版檔案裡的座標只寫到千分之一公釐，直接比檔案看不出
 小於它的差，也會在剛好進位的地方跳一格；這裡改成存到小數第 12 位再比，門檻照決策紀錄 0029 是 1e-6 公釐。
 
-比的是：每一片紙版的外形與挖空、紙版上的設計線、每個實體的頂點與三角形、零件表、製成時看到的事、檔案清單。
+比的是：每一片紙版的外形與挖空、紙版上的設計線、每個實體的頂點與三角形、細節與鞋帶的 3D、零件表、
+製成時看到的事、檔案清單。
 
 紙版的外形照順序比（外形是一圈，順序就是形狀）。
 
@@ -38,7 +39,9 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+from shoemaker.assemble.lace import Lace, lace
 from shoemaker.assemble.stack import Assembly
+from shoemaker.assemble.trim import Trim, trim
 from shoemaker.catalog import read_files
 from shoemaker.last.charts import load as load_last
 from shoemaker.pack import patterns
@@ -58,7 +61,7 @@ SPLIT_SHARE = 1e-3
 VOLUME_RATIO = 1e-6
 """同一個實體兩邊的體積可以差多少（比例）。這不是座標的門檻，是「同一塊範圍換一種分法」影響的上限：
 重量是體積乘密度，零件表的重量捨入到 0.01 公克，這個比例連最重的零件都動不到最後一位。"""
-LAST_DIGIT = {'area_cm2': 0.01, 'volume_cm3': 0.001, 'grams': 0.01}
+LAST_DIGIT = {'area_cm2': 0.01, 'volume_cm3': 0.001, 'grams': 0.01, 'length_mm': 0.1}
 """零件表的這幾欄捨入到哪一位。剛好在中間的數字兩邊可能各進一邊，所以容許差一格。"""
 
 
@@ -74,9 +77,17 @@ def measure() -> dict[str, Any]:
     space = LastSpace(last, shoe)
     patterns.DECIMALS = 12  # 正式的輸出捨入到 0.001；這裡要看得到比門檻還小的差
     cut = patterns.pieces(space)
-    assembly = Assembly(space, preflight(shoe, last, read_files()).thickness)
+    details = design_marks(space)
+    holes: dict[str, list[Any]] = {}
+    for each in details.values():
+        holes.setdefault(each.part, []).extend(each.holes)
+    assembly = Assembly(space, preflight(shoe, last, read_files()).thickness, holes)
     solids = {part_id: assembly.part(part_id) for part_id in sorted(shoe['parts'])}
-    marker = Marker(space, design_marks(space), assembly.regions)
+    trims: dict[str, Trim | Lace] = {
+        name: trim(assembly, found, shoe['details'][name]) for name, found in details.items()
+    }
+    trims['lace'] = lace(assembly, details, float(shoe['lace']['width']), float(shoe['lace']['thickness']))
+    marker = Marker(space, details, assembly.regions)
     marks = {
         piece.name: _listed(marker.marks(piece, piece.source.removeprefix('parts.')))
         for piece in cut
@@ -92,6 +103,11 @@ def measure() -> dict[str, Any]:
         'marks': {name: found for name, found in marks.items() if found},
         'solids': {part_id: [solid.points.tolist()] for part_id, solid in solids.items()},
         'faces': {part_id: solid.triangles.tolist() for part_id, solid in solids.items()},
+        'trims': {
+            name: made.points[made.triangles].reshape(-1, 9).tolist()
+            for name, made in trims.items()
+            if len(made.triangles)
+        },
     }
 
 
@@ -125,6 +141,28 @@ def mark_gap(name: str, one: dict[str, Any], other: dict[str, Any]) -> float:
         drawn, same = (shapely.MultiLineString(each['lines']) for each in (one, other))
         worst = max(worst, float(shapely.hausdorff_distance(drawn, same)), abs(drawn.length - same.length))
     return worst
+
+
+def trim_gap(name: str, one: list[Any], other: list[Any]) -> float:
+    """同一筆細節（或鞋帶）的 3D，兩邊最多差多少（公釐）。
+
+    一個三角形換成九個數字：重心，加上兩條邊的外積開根號之後的大小與方向，再加上三個角離重心的遠近。
+    從哪個角開始不影響它們，翻面、變形、搬走都會。幾個三角形疊在同一個位置也沒關係：比的是
+    「這邊的每一個，那邊都有一個一樣的」，兩個方向都比，個數也要相同。
+    """
+    if len(one) != len(other):
+        raise SystemExit(f'{name} 兩邊的三角形不一樣多')
+
+    def signature(rows: list[Any]) -> Any:
+        corners = np.array(rows, dtype=float).reshape(-1, 3, 3)
+        middle = corners.mean(axis=1)
+        around = np.sort(np.linalg.norm(corners - middle[:, None], axis=2), axis=1)
+        turned = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        size = np.maximum(np.sqrt(np.linalg.norm(turned, axis=1, keepdims=True)), 1e-3)
+        return np.hstack([middle, turned / size, around])
+
+    mine, theirs = signature(one), signature(other)
+    return max(float(cKDTree(a).query(b)[0].max()) for a, b in ((mine, theirs), (theirs, mine)))
 
 
 def furthest(name: str, one: list[Any], other: list[Any]) -> float:
@@ -269,6 +307,18 @@ def compare(native: dict[str, Any], browser: dict[str, Any]) -> list[str]:
         )
         if gaps[worst] > TOLERANCE_MM:
             problems.append(f'設計線的位置差 {gaps[worst]:.2g} 公釐（{worst}），門檻是 {TOLERANCE_MM:g}')
+    ours, theirs = native.get('trims', {}), browser.get('trims', {})
+    if sorted(ours) != sorted(theirs):
+        problems.append('有 3D 的細節不一樣')
+    elif ours:
+        gaps = {name: trim_gap(name, found, theirs[name]) for name, found in ours.items()}
+        worst = max(gaps, key=lambda name: gaps[name])
+        count = sum(map(len, ours.values()))
+        print(
+            f'  細節與鞋帶的 3D：{len(ours)} 筆，{count} 個三角形，最多差 {gaps[worst]:.2g} 公釐（{worst}）'
+        )
+        if gaps[worst] > TOLERANCE_MM:
+            problems.append(f'細節的 3D 差 {gaps[worst]:.2g} 公釐（{worst}），門檻是 {TOLERANCE_MM:g}')
     if [row['source'] for row in native['rows']] != [row['source'] for row in browser['rows']]:
         return [*problems, '零件表的列不一樣']
     for one, other in zip(native['rows'], browser['rows'], strict=True):

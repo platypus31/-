@@ -5,6 +5,8 @@ CSV 給試算表打開，JSON 給程式讀。
 
 - **面積**是紙版（淨版）的面積，沒有縫份與損耗；**重量**是體積乘密度的估算（決策紀錄 0024），
   密度沒寫就留空，不用 0 也不用猜的數字。泡棉的重量算在它墊的那一片裡。
+- **長度**是設計線的長度（車線、壓紋線、膠條），和紙版上量到的只差攤平的變形；鞋帶是穿好的部分。**數量**是做出來的孔、鞋眼、網點、套結。
+  都由 3D 那一步量好給進來（``Measure``），這裡不算。長度是線走多遠，不是要用多少線。
 - 材料沒有寫厚度、用了暫定值的，那一列標明「暫定」。
 - **沒有成本**：幅寬、計價單位、損耗率都還沒有欄位，擁有者決定先不做（``docs/ROADMAP.md``）。
 """
@@ -18,7 +20,7 @@ from typing import Any
 
 from shoemaker.shared import constants
 
-__all__ = ['Row', 'detail_rows', 'lace_row', 'swatch', 'weigh', 'write_csv', 'write_json']
+__all__ = ['Measure', 'Row', 'detail_rows', 'lace_row', 'swatch', 'weigh', 'write_csv', 'write_json']
 
 KINDS = {'part': '鞋面零件', 'inner': '夾層', 'sole': '鞋底', 'lace': '鞋帶', 'detail': '細節'}
 
@@ -50,9 +52,21 @@ class Row:
     join: str | None = None
     area_cm2: float | None = None
     volume_cm3: float | None = None
+    length_mm: float | None = None
+    """車線、壓紋線、膠條、鞋帶多長（公釐）。"""
+    count: int | None = None
+    """孔、鞋眼、網點、套結做了幾個。"""
     grams: float | None = None
     """估計的重量（公克）。"""
     note: str = ''
+
+
+@dataclass(frozen=True, slots=True)
+class Measure:
+    """一筆細節量到的數字。沒有的是 ``None``。"""
+
+    length: float | None = None
+    count: int | None = None
 
 
 HEADINGS = {
@@ -72,6 +86,8 @@ HEADINGS = {
     'join': '做法',
     'area_cm2': '淨版面積(cm²)',
     'volume_cm3': '體積(cm³)',
+    'length_mm': '長度(mm)',
+    'count': '數量',
     'grams': '估計重量(g)',
     'note': '說明',
     'source': '設計檔裡的代號',
@@ -132,8 +148,11 @@ WORDS = {
 """細節裡用代號寫的選項，換成給人看的說法。"""
 
 
-def detail_rows(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Row]:
-    """每一筆細節一列，照它所在的零件、再照代號排。"""
+def detail_rows(
+    shoe: Mapping[str, Any], colorway: Mapping[str, Any], measures: Mapping[str, Measure] | None = None
+) -> list[Row]:
+    """每一筆細節一列，照它所在的零件、再照代號排。做不出來的細節沒有量到的數字，那兩格留空。"""
+    measures = measures or {}
     names = constants().detail_kinds
     rows = []
     for detail_id, detail in sorted(shoe['details'].items(), key=lambda item: (item[1]['part'], item[0])):
@@ -167,13 +186,16 @@ def detail_rows(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Ro
                 material=shoe['materials'].get(detail.get('thread'), {}).get('name'),
                 color=paint.get('color'),
                 swatch=swatch(paint),
+                length_mm=_tenth(measures.get(detail_id, Measure()).length),
+                count=measures.get(detail_id, Measure()).count,
                 note='；'.join(said),
             )
         )
     return rows
 
 
-def lace_row(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Row]:
+def lace_row(shoe: Mapping[str, Any], colorway: Mapping[str, Any], length: float | None = None) -> list[Row]:
+    """鞋帶那一列。``length`` 是穿好的部分多長；鞋帶做不出來時是 ``None``。"""
     lace = shoe.get('lace')
     if lace is None:
         return []
@@ -191,9 +213,19 @@ def lace_row(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Row]:
             color=paint.get('color'),
             swatch=swatch(paint),
             thickness=lace['thickness'],
-            note=f'寬 {lace["width"]:g}；長度還沒有算',
+            length_mm=_tenth(length),
+            note=f'寬 {lace["width"]:g}；'
+            + (
+                '長度算不出來'
+                if length is None
+                else '長度是穿好的部分，不含打結、兩端留的長度、鞋眼片底下的一段與鞋帶頭'
+            ),
         )
     ]
+
+
+def _tenth(length: float | None) -> float | None:
+    return None if length is None else round(length, 1)
 
 
 def swatch(paint: Mapping[str, Any]) -> str | None:

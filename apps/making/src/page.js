@@ -297,15 +297,19 @@ function showBom(bom) {
 
   const details = bom.rows.filter((row) => row.kind === 'detail');
   const box = element('details-title');
-  box.textContent = `細節 ${String(details.length)} 筆（車線、沖孔、印刷等，還沒有做成 3D）`;
+  box.textContent = `細節 ${String(details.length)} 筆（車線、沖孔、印刷等）`;
   box.parentElement?.toggleAttribute('hidden', details.length === 0);
   element('details').replaceChildren(
-    heading(['名稱', '說明'], 2),
+    heading(['名稱', '長度或數量', '說明'], 3),
     make(
       'tbody',
       {},
       details.map((row) =>
-        make('tr', {}, [make('td', { text: texts.title(row) }), make('td', { text: row.note })]),
+        make('tr', {}, [
+          make('td', { text: texts.title(row) }),
+          make('td', { text: texts.measured(row) }),
+          make('td', { text: row.note }),
+        ]),
       ),
     ),
   );
@@ -355,7 +359,7 @@ async function showSolid(glb, bom) {
   box.querySelector('.no-3d')?.remove();
   const list = element('parts');
   list.replaceChildren();
-  const solid = bom.rows.filter((row) => row.volume_cm3 !== null);
+  const solid = bom.rows.filter(texts.inSolid);
   for (const [kind, name] of texts.KINDS) {
     const rows = solid.filter((row) => row.kind === kind);
     if (rows.length === 0) continue;
