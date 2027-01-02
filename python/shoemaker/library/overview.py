@@ -193,7 +193,8 @@ def build(files: CatalogFiles, pack: Entry) -> str:
         '',
     ]
     out += _table(
-        ('舊版代號', '舊版名稱', '為什麼沒有搬'),
+        # 名稱是照卡片的寫法改寫過的通用描述，不是舊版原來的名稱，所以欄名不寫「舊版名稱」
+        ('舊版代號', '是什麼', '為什麼沒有搬'),
         [(f'`{entry["legacy"]}`', entry['name'], entry['reason']) for entry in excluded],
     )
     out += [
