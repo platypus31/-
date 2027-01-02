@@ -2,6 +2,8 @@
 //
 // 先 npm run build。擋下並記錄每一個離開本機的連線，量時間與記憶體，把每一段截圖，再試幾種做不出來的情況。
 // 有任何對外連線、頁面錯誤、或結果不對，就以 1 結束。
+// 「結果對不對」是拿同一份範例用指令列做一次來比（總重量、有立體的零件數、成品包裡的檔），不把數字寫在這裡：
+// 範例或核心一改，寫死的數字就過期，而這支不在 npm run check 裡，過期了不會有人發現。
 //
 // Playwright 與 Chromium 用機器上裝好的（NODE_PATH 找得到 playwright 就行），專案不依賴它們，所以不在
 // npm run check 與 CI 裡。下面只宣告用到的功能的型別。
@@ -9,7 +11,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { loadavg, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { readZip } from './zip.mjs';
@@ -58,6 +60,31 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const site = await serveSite(join(root, 'dist'));
 const LONG = 180_000;
+
+/**
+ * 指令列用同一份範例做出來的成品包，頁面要和它一樣。
+ *
+ * @returns {{ grams: number, solid: number, files: string[] }} 總重量、有立體的零件數、成品包裡的檔（相對路徑，排序過）
+ */
+function fromCommandLine() {
+  const folder = mkdtempSync(join(tmpdir(), 'try-making-cli-'));
+  try {
+    execFileSync('uv', ['run', 'shoemaker', 'pack', 'data/examples/runner.shoe.json', '--out', folder], {
+      cwd: root,
+      stdio: 'pipe',
+    });
+    /** @type {{ grams_known: number, rows: { volume_cm3: number | null }[] }} */
+    const bom = JSON.parse(readFileSync(join(folder, 'bom.json'), 'utf8'));
+    const files = readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((each) => each.isFile())
+      .map((each) => relative(folder, join(each.parentPath, each.name)).split(sep).join('/'))
+      .sort();
+    return { grams: bom.grams_known, solid: bom.rows.filter((row) => row.volume_cm3 !== null).length, files };
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+const cli = fromCommandLine();
 /** @type {string[]} */
 const outside = [];
 /** @type {string[]} */
@@ -157,8 +184,16 @@ try {
   await shot(page, '04-3D');
 
   expect((await page.locator('#made').innerText()).includes('做好了'), '做出成品包的初稿');
-  expect((await page.locator('#weight').innerText()).includes('222.5 公克'), '總重量和指令列的一樣');
-  expect((await page.locator('#parts input').count()) === 27, '3D 的零件清單有 27 項');
+  const weight = await page.locator('#weight').innerText();
+  expect(
+    weight.includes(` ${String(cli.grams)} 公克`),
+    `總重量和指令列的一樣（${String(cli.grams)} 公克；頁面寫「${weight}」）`,
+  );
+  const listed = await page.locator('#parts input').count();
+  expect(
+    listed === cli.solid && listed > 0,
+    `3D 的零件清單和指令列的零件表一樣多（${String(cli.solid)} 項；頁面 ${String(listed)} 項）`,
+  );
   await page.locator('[data-view="medial"]').click();
   await page.locator('#parts input[value="parts.part_vamp"]').uncheck();
   await page.waitForTimeout(500);
@@ -174,8 +209,13 @@ try {
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#zip-save').click()]);
   const archive = readFileSync(await download.path());
   numbers['zip_bytes'] = archive.length;
-  const names = readZip(archive).map(({ name }) => name);
-  expect(names.length === 10 && names.includes('runner/patterns/net.pdf'), '下載的整包有 10 個檔，打得開');
+  const names = readZip(archive)
+    .map(({ name }) => name.replace(/^runner\//, ''))
+    .sort();
+  expect(
+    names.length > 0 && names.join('\n') === cli.files.join('\n'),
+    `下載的整包打得開，裡面的檔和指令列做的一樣（${String(cli.files.length)} 個；頁面 ${String(names.length)} 個）`,
+  );
   expect(
     download.suggestedFilename().includes('不可直接打樣'),
     `zip 的檔名寫了不可直接打樣（${String(download.suggestedFilename())}）`,
