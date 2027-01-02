@@ -11,6 +11,7 @@
 | `s1_headless_blender/` | 驗證一：Blender 的 Python 模組在沒有螢幕、沒有顯示卡的機器上能不能算圖、寫 DXF？ | 通過 |
 | `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
+| `s4_canvas_kit/` | 驗證四：設計顧問能不能接受先在楦面地圖上畫線、側面圖當即時預覽？ | 材料備好，等設計顧問做。這裡是要交給顧問的東西：1:1 的地圖與側面圖、示範頁、說明與回覆單 |
 | `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
 | `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 通過。做了四輪，擁有者看過第四輪的圖，判定對產出滿意 |
 
@@ -65,6 +66,13 @@ uv sync --locked --group spikes && npx tsx spikes/s7_side_view/collect.ts
 ```
 uv sync --locked --group blender --group spikes
 uv run --no-sync python -m spikes.s10_realism.collect
+```
+
+驗證四的材料包（給設計顧問的列印檔）只要 `spikes` 這一組，約 1 分鐘：
+
+```
+uv sync --locked --group spikes
+uv run --no-sync python -m spikes.s4_canvas_kit.make
 ```
 
 每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。

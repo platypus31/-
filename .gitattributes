@@ -12,3 +12,4 @@
 *.stl binary
 *.npz binary
 *.zip binary
+*.pdf binary
