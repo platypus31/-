@@ -322,6 +322,42 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
       "archive": "three-npm",
       "member": "package/examples/jsm/utils/SkeletonUtils.js"
+    },
+    {
+      "path": "licenses/pyodide-314.0.8.txt",
+      "group": "notice",
+      "name": "pyodide",
+      "version": "314.0.8",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/314.0.8/LICENSE"
+    },
+    {
+      "path": "licenses/cpython-3.14.2.txt",
+      "group": "notice",
+      "name": "cpython",
+      "version": "3.14.2",
+      "bytes": 13804,
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.2/LICENSE"
+    },
+    {
+      "path": "licenses/geos-3.12.1.txt",
+      "group": "notice",
+      "name": "geos",
+      "version": "3.12.1",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "url": "https://raw.githubusercontent.com/libgeos/geos/3.12.1/COPYING"
+    },
+    {
+      "path": "licenses/openblas-0.3.31.txt",
+      "group": "notice",
+      "name": "openblas",
+      "version": "0.3.31",
+      "bytes": 1548,
+      "sha256": "190b5a9c8d9723fe958ad33916bd7346d96fab3c5ea90832bb02d854f620fcff",
+      "url": "https://raw.githubusercontent.com/OpenMathLib/OpenBLAS/v0.3.31/LICENSE"
     }
   ]
 }

@@ -190,6 +190,7 @@
 
 ```
 apps/design/               設計工作區（TypeScript + React + Vite）                     尚未建立
+apps/making/               製成初稿：在瀏覽器裡跑製成核心，看紙版、零件表與 3D         現況
 apps/cli/                  指令列工具：套用操作、產生組合、檢查設計檔                   尚未建立
 packages/geom/             純數學：向量、貝茲曲線、折線；之後加上楦面地圖查表、視圖投影    現況（前三項）
 packages/catalog/          目錄的格式、讀取與查詢                                       現況

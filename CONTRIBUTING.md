@@ -29,7 +29,7 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 | `python` | 製成核心：程式碼檢查、排版、型別、核心的匯入規則（不載入 Blender、不引用 `spikes/`）、測試、目錄資料 |
 | `browser` | 製成核心在瀏覽器的 Python（Pyodide）裡：用網站要帶的那一包做出範例的成品包，和本機的結果比（門檻 1e-6 公釐），再把核心的測試跑一遍。不需要瀏覽器，約三分鐘；第一次要下載，見下面 |
 | `legacy` | 舊版程式沒被弄壞：程式碼檢查、排版、測試、資料檢查，以及還能打包 |
-| `site` | 打包要部署的網站（只有設計師試看頁），確認它完整、不引用外部網址、沒有混進舊版的東西，並掃過品牌名 |
+| `site` | 打包要部署的網站（設計師試看頁與製成初稿），確認它完整、自己寫的檔不引用外部網址、第三方檔案的指紋和清單一致、沒有混進舊版的東西，並掃過品牌名 |
 | `smoke` | 用瀏覽器實際操作打包好的舊版程式。要指名才跑，要先跑過 `legacy`（它會把舊版打包出來），而且要先安裝：`pip install playwright && python -m playwright install chromium` |
 
 ### 第一次要下載的第三方檔案
@@ -39,6 +39,21 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 - 檔名與指紋寫在 `apps/making/runtime.json`，不管從哪裡拿到、快取放了多久，用之前都重算一次，對不上就不用。
 - 先從單檔的網址拿（cdn.jsdelivr.net、files.pythonhosted.org）；連不到就改下載官方的完整套件包（github.com 與 registry.npmjs.org，約 340 MB，取出需要的檔就刪掉）。解開套件包要系統有 `tar` 與 `bzip2`。
 - 清單不手改。核心多依賴一個套件、或要換版本時，執行 `uv run python tools/pin_runtime.py` 重新產生，把結果一起提交。忘了的話，`python` 那一組的「網頁要帶的套件和核心的依賴一致」會列出少了哪一個。
+
+### 在自己的電腦上看「製成初稿」
+
+```bash
+npm run build                    # 打包。第一次會下載上面說的第三方檔案
+node tools/serve-site.mjs        # 印出網址；直接點兩下 index.html 開不起來
+```
+
+改了 `apps/making/` 或 `python/shoemaker/` 之後要重新打包才看得到。要從頭到尾自動走一遍，用：
+
+```bash
+node tools/try-making.mjs /某個/放截圖的資料夾
+```
+
+它用真的瀏覽器開打包好的頁面：擋下並記錄任何離開本機的連線，量時間與記憶體，把每一段截圖，再試設計有錯誤、鞋楦不在網站上、載入失敗三種情況。要機器上另外裝好 Playwright 與 Chromium，專案不依賴它們，所以不在 `npm run check` 與 CI 裡；改到這一頁時請手動跑。
 
 檢查的清單只寫在 `tools/check.mjs`。CI 呼叫的是同一支工具，所以本機通過的，CI 也會通過；要新增檢查就加在那裡。
 
@@ -72,6 +87,7 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 | 素材包、元素的插入與組合、換鞋楦 | `packages/library/` |
 | 把文件畫成圖形 | `packages/draw/` |
 | 畫面、滑鼠與鍵盤、存檔 | `apps/design/` |
+| 網頁上的「製成初稿」：在瀏覽器裡跑製成核心 | `apps/making/`（計算的入口是 `python/shoemaker/pack/draft.py`） |
 | 指令列：套用操作、產生組合 | `apps/cli/` |
 | 影響尺寸的計算（偏移、攤平、面積、用量）、輸出紙版與報告 | `python/shoemaker/` |
 | 要用到 Blender 才能做的事 | `blender/shoemaker_blender/` |
@@ -86,6 +102,7 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 - **新增套件**或**讓核心套件多引用一個函式庫**之前，先改 `tools/layers.js`。審查的人看那張表的差異，就知道依賴關係變了。
 - 套件之間用套件名稱引用（`@shoemaker/geom`），不用相對路徑伸進別的套件。
 - 任何程式都不引用 `legacy/`。
+- 應用程式（`apps/`）也登記在同一份表，寫明在哪裡執行、可以用哪些外部函式庫。
 
 Python 這一邊有兩條，都寫在 `pyproject.toml` 的 `[tool.importlinter]`，由 `uv run lint-imports` 檢查：
 

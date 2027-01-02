@@ -100,10 +100,10 @@ const GROUPS = {
     ],
   },
   site: {
-    about: '要部署的網站：dist/（只有設計師試看頁）',
+    about: '要部署的網站：dist/（設計師試看頁與製成初稿）',
     steps: [
       ['打包', 'npm', 'run', 'build'],
-      ['只有試看頁、不引用外部網址、沒有舊版的內容', 'node', 'tools/check-site.mjs'],
+      ['不引用外部網址、第三方檔案的指紋都對、沒有舊版的內容', 'node', 'tools/check-site.mjs'],
       ['品牌名掃描', 'python3', 'tools/brand_scan.py', '--require-dist'],
     ],
   },

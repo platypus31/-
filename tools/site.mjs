@@ -1,13 +1,17 @@
 // 要部署的網站裡放什麼，以及怎麼確認它是完整的。
 //
-// 網站現在只有一頁「設計師試看頁」：頁面的原始檔在 spikes/preview/，它展示的圖是技術驗證十的產出
-// （spikes/s10_realism/）。舊版程式不上架（決策紀錄 0025）。
+// 網站有兩頁：根目錄是「設計師試看頁」，原始檔在 spikes/preview/，它展示的圖是技術驗證十的產出
+// （spikes/s10_realism/）；making/ 是「製成初稿」，原始檔在 apps/making/，連同在瀏覽器裡跑製成核心要的
+// 第三方檔案（決策紀錄 0035）。舊版程式不上架（決策紀錄 0025）。
 //
 // 打包（tools/build-site.mjs）、檢查（tools/check-site.mjs）與測試（tools/tests/site.test.ts）用的都是
 // 這裡的兩個函式，所以「網站裡有什麼、什麼不可以有」只寫在這一個地方。
 // 只用 Node 內建的模組：託管服務打包時不一定裝了專案的套件。
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix, relative, sep } from 'node:path';
+import { assembleMaking, CORE_FOLDERS, PAGE, pageHeaders, VENDOR } from './making.mjs';
+import { readManifest, sha256, siteRuntimeFiles } from './runtime.mjs';
+import { readZip } from './zip.mjs';
 
 /** 試看頁自己的檔案，在 spikes/preview/，放在網站的根目錄 */
 export const PAGE_FILES = ['index.html', 'preview.css', 'preview.js'];
@@ -35,8 +39,10 @@ export const ASSET_FILES = [
  *
  * @param {string} root 專案的根目錄
  * @param {string} target 網站要放的資料夾
+ * @param {{ manifest?: import('./runtime.mjs').RuntimeManifest, cache?: string }} [runtime] 第三方檔案的清單與快取；
+ *   不給就用版本庫裡的清單與平常的快取
  */
-export function assembleSite(root, target) {
+export function assembleSite(root, target, { manifest = readManifest(), cache } = {}) {
   const copies = [
     ...PAGE_FILES.map((name) => ({ from: join(root, 'spikes', 'preview', name), to: join(target, name) })),
     ...ASSET_FILES.map((name) => ({
@@ -48,7 +54,15 @@ export function assembleSite(root, target) {
   if (missing.length > 0) throw new Error(`組不出網站，找不到這些來源檔：${missing.join('、')}`);
   mkdirSync(join(target, 'assets'), { recursive: true });
   for (const { from, to } of copies) copyFileSync(from, to);
+  assembleMaking(root, target, { manifest, cache });
 }
+
+/** 託管服務的上限（docs/DEPLOY.md）：單一檔案 25 MiB、免費方案 20,000 個檔 */
+const LARGEST_FILE = 25 * 1024 * 1024;
+const MOST_FILES = 20_000;
+/** 託管服務讀的回應標頭設定，不是給瀏覽器的檔 */
+const HEADERS = '_headers';
+const CORE_NAME = new RegExp(`^${PAGE}/core-([0-9a-f]{12})\\.zip$`);
 
 /** 會被當成文字讀進來檢查的檔 */
 const TEXT_TYPES = new Set(['.html', '.css', '.js', '.json', '.svg']);
@@ -127,6 +141,73 @@ function referencesIn(file, text) {
 }
 
 /**
+ * 腳本引用了哪些別的檔：import 與「相對於這個腳本的網址」。`three` 這種名稱由頁面的 importmap 對到檔案，
+ * 另外檢查。
+ *
+ * @param {string} text
+ */
+function scriptReferences(text) {
+  return [
+    ...captures(text, /\b(?:from|import)\s*\(?\s*['"](\.[^'"]*)['"]/g),
+    ...captures(text, /new URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url/g),
+  ].filter((reference) => !reference.endsWith('/'));
+}
+
+/** @param {string} page 一頁的 importmap 對到哪些檔（結尾是斜線的是整個資料夾） */
+function importMapTargets(page) {
+  const inline = /<script type="importmap">([\s\S]*?)<\/script>/.exec(page)?.[1];
+  if (inline === undefined) return [];
+  /** @type {{ imports?: Record<string, string> }} */
+  const map = JSON.parse(inline);
+  return Object.values(map.imports ?? {});
+}
+
+/**
+ * 第三方檔案照清單核對：每一個都在、指紋都對、沒有多出來的。它們的內容不是我們寫的，裡面本來就有網址（說明、
+ * 授權、命名空間），所以不掃內容；能放過這一關的只有清單上的那幾個檔、那一份內容。
+ *
+ * @param {string} dir
+ * @param {ReadonlySet<string>} present
+ * @param {import('./runtime.mjs').RuntimeManifest} manifest
+ */
+function vendorProblems(dir, present, manifest) {
+  const wanted = new Map(siteRuntimeFiles(manifest).map((file) => [VENDOR + file.path, file]));
+  const problems = [];
+  for (const [path, file] of wanted) {
+    if (!present.has(path)) problems.push(`${path}：清單上的第三方檔案不在網站裡`);
+    else if (sha256(readFileSync(join(dir, path))) !== file.sha256) {
+      problems.push(`${path}：指紋和清單（apps/making/runtime.json）不同`);
+    }
+  }
+  for (const path of present) {
+    if (path.startsWith(VENDOR) && !wanted.has(path)) problems.push(`${path}：不在第三方檔案的清單上`);
+  }
+  return problems;
+}
+
+/**
+ * 製成核心的那一包：檔名的指紋對得上內容，只有該帶的資料夾，沒有舊版的東西。
+ *
+ * @param {string} name 檔名裡的指紋
+ * @param {Buffer} data
+ */
+function coreProblems(name, data) {
+  const problems = sha256(data).startsWith(name) ? [] : ['檔名的指紋和內容不同'];
+  for (const entry of readZip(data)) {
+    if (!CORE_FOLDERS.some((folder) => entry.name.startsWith(`${folder}/`))) {
+      problems.push(`裡面有不該帶的 ${entry.name}`);
+    }
+    const text = Buffer.from(entry.data).toString('utf8');
+    // 格式定義列的是欄位的名稱（素材包也有叫 vendor 的欄位），不是資料，認欄位名稱的規則在那裡不適用
+    for (const { what, pattern } of entry.name.startsWith('schema/') ? [] : LEGACY_MARKS) {
+      if (pattern.test(text)) problems.push(`裡面的 ${entry.name} 有${what}，舊版不上架`);
+    }
+    if (EMAIL.test(text)) problems.push(`裡面的 ${entry.name} 有電子郵件地址`);
+  }
+  return problems;
+}
+
+/**
  * 向量圖裡會讓瀏覽器去抓別的檔、或執行程式的寫法。命名空間與 DOCTYPE 的宣告、說明用的
  * <metadata> 雖然長得像網址，瀏覽器不會去抓，所以不算。
  *
@@ -154,20 +235,39 @@ function svgProblems(text) {
  * 4. 網站裡沒有用不到的檔。沒被首頁引用的東西一律不上架，這樣不會不小心多放。
  * 5. 沒有舊版程式，也沒有它的材料清單。
  * 6. 沒有電子郵件地址（頁面上不放任何人的聯絡方式）。
+ * 7. 第三方檔案（making/vendor/）就是清單上的那幾個，逐檔核對指紋。自己寫的檔照上面全部檢查，不放寬。
+ * 8. 製成核心的那一包只有該帶的東西；回應標頭和頁面對得上；檔案大小與數量在託管服務的上限內。
  *
  * @param {string} dir 網站的資料夾
+ * @param {{ manifest?: import('./runtime.mjs').RuntimeManifest }} [options] 第三方檔案的清單，不給就用版本庫裡的
  * @returns {string[]}
  */
-export function checkSite(dir) {
+export function checkSite(dir, { manifest = readManifest() } = {}) {
   if (!existsSync(join(dir, 'index.html'))) return [`${dir} 裡沒有 index.html`];
   const files = listFiles(dir);
   const present = new Set(files);
   /** @type {string[]} */
-  const problems = [];
+  const problems = vendorProblems(dir, present, manifest);
+  if (files.length > MOST_FILES) problems.push(`網站有 ${String(files.length)} 個檔，超過託管服務的上限`);
+  for (const { file, bytes } of siteFiles(dir)) {
+    if (bytes > LARGEST_FILE) problems.push(`${file}：${(bytes / 1e6).toFixed(1)} MB，超過單一檔案的上限`);
+  }
 
   /** @type {Map<string, string>} */
   const texts = new Map();
+  /** 不必從頁面引用也該在網站裡的檔 @type {Set<string>} */
+  const used = new Set(['index.html', HEADERS]);
   for (const file of files) {
+    if (file.startsWith(VENDOR)) {
+      used.add(file);
+      continue;
+    }
+    const core = CORE_NAME.exec(file)?.[1];
+    if (core !== undefined) {
+      problems.push(...coreProblems(core, readFileSync(join(dir, file))).map((each) => `${file}：${each}`));
+      continue;
+    }
+    if (file === HEADERS) continue;
     const type = extname(file).toLowerCase();
     if (LEGACY_FILE_NAMES.has(posix.basename(file)))
       problems.push(`${file}：這是舊版程式打包出來的檔名，舊版不上架`);
@@ -190,13 +290,18 @@ export function checkSite(dir) {
   }
 
   // 從首頁開始，一路找出被引用到的檔
-  const used = new Set(['index.html']);
   const queue = ['index.html'];
   for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
     const text = texts.get(file);
     const type = extname(file).toLowerCase();
-    if (text === undefined || (type !== '.html' && type !== '.css')) continue;
-    for (const reference of referencesIn(file, text)) {
+    if (text === undefined || !['.html', '.css', '.js'].includes(type)) continue;
+    const references = type === '.js' ? scriptReferences(text) : referencesIn(file, text);
+    for (const target of type === '.html' ? importMapTargets(text) : []) {
+      const path = posix.normalize(posix.join(posix.dirname(file), target));
+      const found = path.endsWith('/') ? files.some((each) => each.startsWith(path)) : present.has(path);
+      if (!found) problems.push(`${file}：importmap 指到的 ${target} 不在網站裡`);
+    }
+    for (const reference of references) {
       if (reference.startsWith('#')) continue;
       if (HAS_SCHEME.test(reference) || reference.startsWith('//')) {
         // 兩條斜線的網址上面已經列過了；這裡補上沒有斜線的那幾種（mailto:、data:、javascript: 之類）
@@ -223,18 +328,42 @@ export function checkSite(dir) {
       }
     }
   }
+  // 背景執行緒照 files.json 下載，所以它列的每一個檔也算被用到；列錯了，頁面會卡在載入
+  const list = `${PAGE}/files.json`;
+  if (used.has(list)) {
+    /** @type {{ files: import('../apps/making/src/download.js').SiteFile[] }} */
+    const listed = JSON.parse(texts.get(list) ?? '{"files":[]}');
+    for (const { path, bytes, sha256: wanted } of listed.files) {
+      const target = `${PAGE}/${path}`;
+      used.add(target);
+      if (!present.has(target)) {
+        problems.push(`${list}：列的 ${path} 不在網站裡`);
+        continue;
+      }
+      const data = readFileSync(join(dir, target));
+      if (data.length !== bytes || sha256(data) !== wanted)
+        problems.push(`${list}：${path} 的大小或指紋不對`);
+    }
+  }
   for (const file of files) {
     if (!used.has(file)) problems.push(`${file}：沒有被首頁引用到，不該放進網站`);
   }
 
-  const page = texts.get('index.html') ?? '';
-  if (!/<meta\s+name="robots"\s+content="[^"]*noindex[^"]*"/i.test(page)) {
-    problems.push('index.html：少了 <meta name="robots" content="noindex">');
+  const making = texts.get(`${PAGE}/index.html`);
+  const headers = present.has(HEADERS) ? readFileSync(join(dir, HEADERS), 'utf8') : '';
+  if (making !== undefined && headers !== pageHeaders(making)) {
+    problems.push(`${HEADERS}：和 ${PAGE}/index.html 對不上，瀏覽器會擋下這一頁的程式或少了保護`);
   }
-  for (const image of page.match(/<img\b[^>]*>/gi) ?? []) {
-    const source = /\ssrc="([^"]*)"/.exec(image)?.[1] ?? image;
-    if (!/\sloading="lazy"/.test(image)) problems.push(`index.html：${source} 這張圖沒有 loading="lazy"`);
-    if (!/\salt="[^"]+"/.test(image)) problems.push(`index.html：${source} 這張圖沒有替代文字（alt）`);
+  for (const [file, page] of texts) {
+    if (extname(file).toLowerCase() !== '.html') continue;
+    if (!/<meta\s+name="robots"\s+content="[^"]*noindex[^"]*"/i.test(page)) {
+      problems.push(`${file}：少了 <meta name="robots" content="noindex">`);
+    }
+    for (const image of page.match(/<img\b[^>]*>/gi) ?? []) {
+      const source = /\ssrc="([^"]*)"/.exec(image)?.[1] ?? image;
+      if (!/\sloading="lazy"/.test(image)) problems.push(`${file}：${source} 這張圖沒有 loading="lazy"`);
+      if (!/\salt="[^"]+"/.test(image)) problems.push(`${file}：${source} 這張圖沒有替代文字（alt）`);
+    }
   }
   // 同一個檔被引用好幾次（例如圖與包著它的連結）時，同一個問題只列一次
   return Array.from(new Set(problems));

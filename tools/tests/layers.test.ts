@@ -5,7 +5,7 @@ import { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 import layers, { checkImport } from '../eslint-plugin-layers.js';
-import { LAYERS, SCOPE } from '../layers.js';
+import { APPS, LAYERS, SCOPE } from '../layers.js';
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const at = (...parts: string[]) => join(root, ...parts);
@@ -44,6 +44,12 @@ describe('依賴方向的表（tools/layers.js）', () => {
       const allowed = [...layer.uses.map((used) => SCOPE + used), ...layer.libs];
       expect(Object.keys(manifest.dependencies ?? {}).sort()).toEqual(allowed.sort());
     }
+  });
+
+  test('apps/ 底下的每個應用程式都有登記', () => {
+    const names = readdirSync(at('apps'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    expect(names.length).toBeGreaterThan(0);
+    for (const { name } of names) expect(Object.keys(APPS), `apps/${name} 沒有登記`).toContain(name);
   });
 
   test('可以用相對路徑引用的資料夾都存在', () => {
@@ -136,7 +142,7 @@ describe('引用規則', () => {
     bad('apps/design/src/main.tsx', '@shoemaker/legacy', '不能引用 legacy/');
   });
 
-  test('應用程式可以引用任何內部套件與函式庫，但不能用相對路徑伸出去', () => {
+  test('應用程式可以引用任何內部套件，但不能用相對路徑伸出去', () => {
     ok('apps/design/src/main.tsx', '@shoemaker/draw');
     ok('apps/design/src/main.tsx', 'react');
     ok('apps/design/src/canvas/view.tsx', '../state');
@@ -145,6 +151,16 @@ describe('引用規則', () => {
       '../../../packages/geom/src/bezier',
       '不能用相對路徑引用應用程式 design 以外的檔案',
     );
+  });
+
+  test('應用程式只能引用登記過的函式庫；在瀏覽器執行的不能用 Node 內建模組，測試可以', () => {
+    ok('apps/making/src/viewer.js', 'three/addons/loaders/GLTFLoader.js');
+    ok('apps/making/tests/texts.test.ts', 'node:fs');
+    ok('apps/making/tests/texts.test.ts', 'vitest');
+    ok('apps/cli/src/main.ts', 'node:fs');
+    bad('apps/making/src/page.js', 'react', '應用程式 making 不能引用 react');
+    bad('apps/making/src/worker.js', 'node:fs', '不能用 Node 內建模組');
+    bad('apps/mystery/src/main.ts', './x', '應用程式 mystery 還沒有登記');
   });
 
   test('沒登記的套件，任何引用都會被擋下', () => {

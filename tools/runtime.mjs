@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /**
  * @typedef {object} RuntimeFile
  * @property {string} path 在網站的第三方資料夾裡放哪裡
- * @property {'runtime' | 'package' | 'viewer' | 'test'} group `test` 只在檢查時用，不放進網站
+ * @property {'runtime' | 'package' | 'viewer' | 'notice' | 'test'} group `notice` 是授權全文；`test` 只在檢查時用，不放進網站
  * @property {string} name
  * @property {string} version
  * @property {number} bytes

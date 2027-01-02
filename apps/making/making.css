@@ -512,6 +512,11 @@ footer.wrap {
   font-size: 14px;
 }
 
+footer ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
 footer p {
   margin: 0;
   padding-top: 20px;

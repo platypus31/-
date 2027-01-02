@@ -55,7 +55,7 @@ export function thickness(row) {
 /** @param {Bom} bom 總重量，以及哪幾樣沒有算進去 */
 export function weight(bom) {
   const names = bom.rows.filter((row) => bom.grams_missing.includes(row.source)).map(title);
-  const missing = names.length > 0 ? `不含沒有寫密度的 ${names.join('、')}，` : '';
+  const missing = names.length > 0 ? `不含沒有寫密度的「${names.join('、')}」，` : '';
   return `估計約 ${String(bom.grams_known)} 公克（一隻腳）。${missing}車線、鞋眼與鞋帶也還沒有算。`;
 }
 

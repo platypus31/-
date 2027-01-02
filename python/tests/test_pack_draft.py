@@ -96,7 +96,10 @@ def test_design_errors_point_at_parts_by_name(changed: Callable[[Change], Path])
     assert (result.status, result.files) == ('design', {})
     errors = [each for each in result.findings if each['severity'] == 'error']
     assert result.message.startswith(f'設計有 {len(errors)} 個錯誤')
-    assert all(each['where'].startswith('零件 ') and 'part_' not in each['where'] for each in errors)
+    assert all(each['where'].startswith('零件 ') for each in errors)
+    told = '\n'.join(each['where'] + each['message'] for each in errors)
+    assert '和「8 鞋頭防撞片」都在第 1 層' in told
+    assert not any(code in told for code in ('part_', 'lateral', 'medial'))
 
 
 @pytest.mark.parametrize(

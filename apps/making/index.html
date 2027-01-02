@@ -143,10 +143,24 @@
     </main>
 
     <footer class="wrap">
-      <p>
-        計算用的是這個專案的製成核心，在瀏覽器裡執行，不連到其他網站。執行環境是 Pyodide（MPL-2.0），3D 檢視用
-        three.js（MIT）；其他套件的授權在各自的檔案裡。
-      </p>
+      <p>計算用的是這個專案的製成核心，在瀏覽器裡執行，不連到其他網站。用到的第三方程式都沒有修改過：</p>
+      <ul>
+        <li>
+          Pyodide（<a href="vendor/licenses/pyodide-314.0.8.txt">MPL-2.0</a>，原始碼在
+          github.com/pyodide/pyodide）、Python（<a href="vendor/licenses/cpython-3.14.2.txt">PSF-2.0</a>）
+        </li>
+        <li>
+          numpy、scipy、shapely（BSD-3-Clause）；scipy 帶了 OpenBLAS（<a
+            href="vendor/licenses/openblas-0.3.31.txt"
+            >BSD-3-Clause</a
+          >），shapely 帶了 GEOS（<a href="vendor/licenses/geos-3.12.1.txt">LGPL-2.1</a>，原始碼在
+          github.com/libgeos/geos）
+        </li>
+        <li>
+          ezdxf、fonttools、pyparsing、jsonschema、jsonschema-specifications、referencing、rpds-py、attrs（MIT）、typing-extensions（PSF-2.0），授權全文在各自的檔案裡
+        </li>
+        <li>three.js（<a href="vendor/three-0.188.0/LICENSE">MIT</a>）</li>
+      </ul>
     </footer>
   </body>
 </html>

@@ -62,6 +62,15 @@ VIEWER_FILES = (
     'examples/jsm/utils/BufferGeometryUtils.js',
     'examples/jsm/utils/SkeletonUtils.js',
 )
+GITHUB = 'https://raw.githubusercontent.com/'
+NOTICES = (
+    ('pyodide', PYODIDE, f'pyodide/pyodide/{PYODIDE}/LICENSE'),
+    ('cpython', '3.14.2', 'python/cpython/v3.14.2/LICENSE'),
+    ('geos', '3.12.1', 'libgeos/geos/3.12.1/COPYING'),
+    ('openblas', '0.3.31', 'OpenMathLib/OpenBLAS/v0.3.31/LICENSE'),
+)
+"""授權要求附上全文、但上面那些檔裡沒有附的：Pyodide 與它編譯進去的 Python，shapely 帶的 GEOS，scipy 帶的 OpenBLAS。
+版本要和檔案裡的一致；換 Pyodide 的版本時一起核對。其他套件的授權全文在各自的檔案裡。"""
 ENVIRONMENT = {
     'sys_platform': 'emscripten',
     'platform_system': 'Emscripten',
@@ -226,6 +235,11 @@ def build(project: str, lock_text: str) -> dict[str, Any]:
         data = viewer[f'package/{name}']
         files.append(
             entry(path, 'viewer', 'three', THREE, data, archive='three-npm', member=f'package/{name}')
+        )
+    for name, version, place in NOTICES:
+        data = download(GITHUB + place)
+        files.append(
+            entry(f'licenses/{name}-{version}.txt', 'notice', name, version, data, url=GITHUB + place)
         )
     return {
         'about': '網頁要帶的第三方檔案與指紋。由 tools/pin_runtime.py 產生，不手改；說明見決策紀錄 0035。',

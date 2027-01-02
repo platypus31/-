@@ -1,7 +1,7 @@
 // 檢查打包好的網站：node tools/check-site.mjs [資料夾]
 //
-// 不給資料夾就檢查 dist/。檢查的內容寫在 tools/site.mjs 的 checkSite：只有設計師試看頁、
-// 引用的檔都在、不引用外部網址、沒有舊版程式與它的材料清單。
+// 不給資料夾就檢查 dist/。檢查的內容寫在 tools/site.mjs 的 checkSite：只有設計師試看頁
+// 與製成初稿、引用的檔都在、不引用外部網址、第三方檔案的指紋都對、沒有舊版程式與它的材料清單。
 // 有問題就列出來並以 1 結束；沒有就列出網站裡有哪些檔。
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

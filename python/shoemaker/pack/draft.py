@@ -12,6 +12,7 @@
 
 import io
 import json
+import re
 import zipfile
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -146,10 +147,20 @@ def _told(finding: Finding, shoe: Mapping[str, Any], catalog: CatalogFiles) -> d
         'severity': finding.severity,
         'at': finding.at,
         'where': where(finding.at, shoe, catalog),
-        'message': finding.message,
+        'message': _plain(finding.message, shoe),
     }
 
 
+def _plain(message: str, shoe: Mapping[str, Any]) -> str:
+    """說明裡提到的其他零件也換成名稱，地圖的代號換成內外側。認不出來的字原樣留著。"""
+    for part_id in shoe['parts']:
+        message = re.sub(
+            rf' ?(?<![\w.]){re.escape(part_id)}(?!\w) ?', f'「{_part_name(shoe, part_id)}」', message
+        )
+    return re.sub(r'(?<!\w)(lateral|medial) 的', lambda found: f'{SIDES[found[1]]}地圖的', message)
+
+
+SIDES = {'lateral': '外側', 'medial': '內側'}
 KINDS = {
     'parts': '零件',
     'edges': '線',
