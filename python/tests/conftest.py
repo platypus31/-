@@ -91,13 +91,15 @@ def paper_last() -> LastCharts:
             a = row * columns + column
             cells += [(a, a + 1, a + columns + 1), (a, a + columns + 1, a + columns)]
     triangles = np.array(cells, dtype=np.int64)
-    # 上下兩個開口各用一把三角形封起來，整支才是封閉的
+    # 上下兩個開口用左右相對的頂點橫著接起來，整支才是封閉的（前後兩端左右是同一個頂點，只剩一個三角形）
     caps: list[tuple[int, ...]] = []
     for row in (0, rows - 1):
         level = slice(row * columns, (row + 1) * columns)
-        ring = [*ids['lateral'][level].tolist(), *ids['medial'][level].tolist()[-2:0:-1]]
-        fan = [(ring[0], ring[k + 1], ring[k]) for k in range(1, len(ring) - 1)]
-        caps += fan if row == 0 else [corners[::-1] for corners in fan]
+        near, far = ids['lateral'][level].tolist(), ids['medial'][level].tolist()
+        for k in range(columns - 1):
+            halves = [(near[k], near[k + 1], far[k + 1]), (near[k], far[k + 1], far[k])]
+            strip = [corners for corners in halves if len(set(corners)) == 3]
+            caps += strip if row else [corners[::-1] for corners in strip]
     whole = np.vstack([ids['lateral'][triangles], ids['medial'][triangles][:, ::-1], np.array(caps)])
     assert closed_problems(whole) == []
     assert signed_volume(vertices, whole) == pytest.approx(80 * 60 / 2 * 40)
