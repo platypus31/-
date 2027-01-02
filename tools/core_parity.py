@@ -7,9 +7,13 @@
 兩邊的函式庫版本不同，不可能逐位元組相同，所以用容差比。紙版檔案裡的座標只寫到千分之一公釐，直接比檔案看不出
 小於它的差，也會在剛好進位的地方跳一格；這裡改成存到小數第 12 位再比，門檻照決策紀錄 0029 是 1e-6 公釐。
 
-比的是：每一片紙版的外形與挖空、每個實體的頂點與三角形、零件表、製成時看到的事、檔案清單。
+比的是：每一片紙版的外形與挖空、紙版上的設計線、每個實體的頂點與三角形、零件表、製成時看到的事、檔案清單。
 
 紙版的外形照順序比（外形是一圈，順序就是形狀）。
+
+設計線（車線、孔、上片的邊線）不能照順序比：一圈線從哪一點開始、幾條線誰先誰後，各版本的幾何函式庫不同。
+所以一片、一種地比：兩邊的線合起來是不是同一批線（每一邊的每個點到另一邊的線的距離都在門檻以內），
+總長是不是相同；兩邊的圓是不是一個對一個、圓心在門檻以內、半徑相同。
 
 實體不能照編號比。零件是拿幾何函式庫把地圖切開、再把切出來的小塊分成三角形做出來的；小塊誰先誰後、
 一個小四邊形用哪一條對角線，各版本的函式庫不同。量到過的：兩邊的點完全相同，有兩對相鄰的頂點編號
@@ -31,6 +35,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 from shoemaker.assemble.stack import Assembly
@@ -38,9 +43,12 @@ from shoemaker.catalog import read_files
 from shoemaker.last.charts import load as load_last
 from shoemaker.pack import patterns
 from shoemaker.pack.draft import bound_last, draft
+from shoemaker.pack.marks import MARK_LAYERS, Marker
+from shoemaker.pack.patterns import Marks
 from shoemaker.pack.preflight import preflight
 from shoemaker.paths import repo_root
 from shoemaker.shoe import read_shoe
+from shoemaker.shoe.details import design_marks
 from shoemaker.shoe.space import LastSpace
 
 TOLERANCE_MM = 1e-6
@@ -68,6 +76,12 @@ def measure() -> dict[str, Any]:
     cut = patterns.pieces(space)
     assembly = Assembly(space, preflight(shoe, last, read_files()).thickness)
     solids = {part_id: assembly.part(part_id) for part_id in sorted(shoe['parts'])}
+    marker = Marker(space, design_marks(space), assembly.regions)
+    marks = {
+        piece.name: _listed(marker.marks(piece, piece.source.removeprefix('parts.')))
+        for piece in cut
+        if piece.source.startswith('parts.')
+    }
     return {
         'files': sorted(made.files),
         'findings': list(made.findings),
@@ -75,9 +89,42 @@ def measure() -> dict[str, Any]:
         'pieces': {
             piece.name: [piece.outline.tolist(), *(hole.tolist() for hole in piece.holes)] for piece in cut
         },
+        'marks': {name: found for name, found in marks.items() if found},
         'solids': {part_id: [solid.points.tolist()] for part_id, solid in solids.items()},
         'faces': {part_id: solid.triangles.tolist() for part_id, solid in solids.items()},
     }
+
+
+def _listed(marks: Marks) -> dict[str, Any]:
+    """一片紙版的設計線，照種類分：每條線的點、每個圓的圓心與半徑。"""
+    found: dict[str, Any] = {}
+    for layer in MARK_LAYERS:
+        lines = [
+            (np.vstack([line.path, line.path[:1]]) if line.closed else line.path).tolist()
+            for line in marks.lines
+            if line.layer == layer
+        ]
+        circles = [[*circle.center, circle.radius] for circle in marks.circles if circle.layer == layer]
+        if lines or circles:
+            found[layer] = {'lines': lines, 'circles': circles}
+    return found
+
+
+def mark_gap(name: str, one: dict[str, Any], other: dict[str, Any]) -> float:
+    """同一片、同一種設計線，兩邊最多差多少（公釐）。不是同一批東西就直接說。"""
+    worst = 0.0
+    if len(one['circles']) != len(other['circles']) or bool(one['lines']) != bool(other['lines']):
+        raise SystemExit(f'{name} 兩邊的設計線不是同一批')
+    if one['circles']:
+        mine, theirs = np.array(one['circles']), np.array(other['circles'])
+        distance, nearest = cKDTree(theirs[:, :2]).query(mine[:, :2])
+        if len(set(nearest.tolist())) != len(mine) or not np.array_equal(mine[:, 2], theirs[nearest, 2]):
+            raise SystemExit(f'{name} 兩邊的圓對不起來')
+        worst = float(distance.max())
+    if one['lines']:
+        drawn, same = (shapely.MultiLineString(each['lines']) for each in (one, other))
+        worst = max(worst, float(shapely.hausdorff_distance(drawn, same)), abs(drawn.length - same.length))
+    return worst
 
 
 def furthest(name: str, one: list[Any], other: list[Any]) -> float:
@@ -203,6 +250,25 @@ def compare(native: dict[str, Any], browser: dict[str, Any]) -> list[str]:
         print(f'  {what}的座標：{len(gaps)} 片，最多差 {gaps[worst]:.2g} 公釐（{worst}）{note}')
         if gaps[worst] > TOLERANCE_MM:
             problems.append(f'{what}的座標差 {gaps[worst]:.2g} 公釐（{worst}），門檻是 {TOLERANCE_MM:g}')
+    ours, theirs = native.get('marks', {}), browser.get('marks', {})
+    if {name: sorted(layers) for name, layers in ours.items()} != {
+        name: sorted(layers) for name, layers in theirs.items()
+    }:
+        problems.append('有設計線的片或種類不一樣')
+    elif ours:
+        gaps = {
+            f'{name} 的 {layer}': mark_gap(f'{name} 的 {layer}', found, theirs[name][layer])
+            for name, layers in ours.items()
+            for layer, found in layers.items()
+        }
+        worst = max(gaps, key=lambda name: gaps[name])
+        lines = sum(len(found['lines']) for layers in ours.values() for found in layers.values())
+        circles = sum(len(found['circles']) for layers in ours.values() for found in layers.values())
+        print(
+            f'  設計線：{len(ours)} 片，{lines} 條線、{circles} 個圓，最多差 {gaps[worst]:.2g} 公釐（{worst}）'
+        )
+        if gaps[worst] > TOLERANCE_MM:
+            problems.append(f'設計線的位置差 {gaps[worst]:.2g} 公釐（{worst}），門檻是 {TOLERANCE_MM:g}')
     if [row['source'] for row in native['rows']] != [row['source'] for row in browser['rows']]:
         return [*problems, '零件表的列不一樣']
     for one, other in zip(native['rows'], browser['rows'], strict=True):

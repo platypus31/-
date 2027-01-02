@@ -245,10 +245,11 @@
 | 3 製成前的診斷 | 設計、鞋楦、目錄 → `Preflight`：問題一次列齊、缺的厚度補暫定值、選好配色方案 | `preflight` | `python/shoemaker/pack/preflight.py` |
 | 4 放到鞋楦上 | 點與線的數字 → 它們在地圖上與 3D 的位置 | `LastSpace` | `python/shoemaker/shoe/space.py` |
 | 5 零件的區域 | 零件的邊界 → 每張地圖上的一塊多邊形 | `part_regions`、`part_edges` | `python/shoemaker/shoe/regions.py` |
-| 5a 細節的位置（還沒接到第 9 步） | 車線、沖孔、鞋眼這些細節的數字 → 地圖上的線、孔、網點與套結 | `design_marks`、`detail_marks` | `python/shoemaker/shoe/details.py` |
+| 5a 細節的位置 | 車線、沖孔、鞋眼這些細節的數字 → 地圖上的線、孔、網點與套結。接到 7c；還沒接到 3D | `design_marks`、`detail_marks` | `python/shoemaker/shoe/details.py` |
 | 6 切成網格 | 區域 → 貼著鞋楦、還沒有厚度的 `Sheet` | `cut_sheet`（一個零件單獨切，紙版用）；`cut_together`、`pick_sheet`（整雙鞋面一起切，3D 用） | `python/shoemaker/assemble/sheet.py` |
 | 7a 疊合、長出厚度 | `Sheet` 與底下各片的高度 → 封閉的 `Solid` | `Assembly.part`、`thicken` | `python/shoemaker/assemble/stack.py`、`python/shoemaker/assemble/sheet.py` |
 | 7b 攤平 | `Sheet` → 紙版 `Piece`（外形、挖空、中線、變形摘要、攤平的網格） | `part_piece`、`lay_out`；`flatten`、`distortion` | `python/shoemaker/pack/patterns.py`；`python/shoemaker/flatten.py` |
+| 7c 紙版上的設計線 | 5a 的位置與上片的邊線 → 每一片紙版上的線與圓（`Marks`），分車線、孔、表面的做工、對位線四種 | `Marker`、`piece_marks` | `python/shoemaker/pack/marks.py` |
 | 8 夾層的硬件 | 鞋楦與幾個尺寸 → 同樣經過 6、7a、7b | `inner_sheet`、`inner_part`、`inner_piece` | `python/shoemaker/assemble/inner.py`、`python/shoemaker/pack/patterns.py` |
 | 9 寫成各種檔 | `Piece` → DXF 與 PDF；`Body` → glTF；`Row` → 零件表 | `write_dxf`、`write_pdf`、`write_glb`、`write_csv`、`write_json` | `python/shoemaker/pack/dxf.py`、`python/shoemaker/pack/pdf.py`、`python/shoemaker/pack/glb.py`、`python/shoemaker/pack/bom.py` |
 | 10 收成一包 | 上面全部 → `Pack`（每個檔的內容與清單），最後才一次寫到磁碟 | `build_pack` 把 3 到 9 串起來；`_pack` 寫檔 | `python/shoemaker/pack/build.py`；`python/shoemaker/cli.py` |

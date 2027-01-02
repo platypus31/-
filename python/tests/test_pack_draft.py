@@ -78,6 +78,7 @@ def test_progress_names_every_part_once_and_in_order(
     assert [step[0] for step in made[1] if not step[2]] == [
         '讀設計檔、鞋楦與鞋底',
         '檢查設計',
+        '算車線與孔的位置',
         '寫出紙版、3D 與零件表',
     ]
 

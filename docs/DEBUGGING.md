@@ -135,7 +135,9 @@ EOF
 | `colorway-none`、`colorway-sole-layer-unknown` | 同上 | 提醒 | 沒有任何配色方案；配色方案寫了鞋底套件沒有的一層 |
 | `part-material-assumed`、`part-thickness-assumed` | 同上 | 提醒 | 沒有材料、材料沒寫厚度，用了暫定值 |
 | `inner-unsupported` | 同上 | 提醒 | 還不會算這種夾層的硬件，成品包裡沒有它 |
-| `details-not-made`、`lace-not-made` | 同上 | 提醒 | 細節、鞋帶還不會做成 3D，不是設計有錯 |
+| `details-not-made`、`lace-not-made` | 同上 | 提醒 | 細節、鞋帶還不會做成 3D，不是設計有錯。細節已經畫在紙版上 |
+| `detail-not-drawn` | `python/shoemaker/pack/build.py` | 提醒 | 一筆細節算不出位置，紙版上沒有它。訊息最後的方括號是原因的代號（定義在 `python/shoemaker/shoe/details.py` 開頭的表），用 `detail_marks(space, '細節的代號')` 單獨重現 |
+| `detail-dropped`、`detail-over-edge` | 同上 | 提醒 | 孔或套結落在零件外面、零件裡放不下，沒有做；孔切到零件的邊、套結超出零件，照畫。數字來自 `DetailMarks.dropped` 與每個孔的 `over_edge` |
 | `weight-unknown` | `python/shoemaker/pack/build.py` | 提醒 | 沒有密度，估不出重量 |
 | `pattern-unsettled` | `python/shoemaker/pack/patterns.py` | 擋下 | 攤平走完最多的輪數還沒穩定。先用上面「縮小到一個零件」找出是哪一片，再看那一片的網格有沒有極細長的三角形（訊息裡會寫最後一輪還移動多少）。不要調大輪數或放寬停止的門檻讓它過：沒穩定的座標寫成紙版，尺寸是錯的 |
 | `pack-name-repeated` | `python/shoemaker/pack/dxf.py` | 擋下 | 兩片的片名相同 |
