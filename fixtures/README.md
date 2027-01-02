@@ -5,6 +5,7 @@
 | 路徑 | 內容 | 誰在用 |
 |---|---|---|
 | `shoe/valid/*.shoe.json` | 合格的範例設計檔，用標準寫法寫的。讀進來再寫回去一個字都不能變，所以**不經過排版工具** | `packages/model/tests/`、`python/tests/test_shoe_check.py`、`npm run check` 的「範例設計檔」 |
+| `shoe/upgrade/<名稱>.v<版本>.shoe.json` | 升級的案例：同一個名稱每個版本各一份。每一個舊版本的檔讀進來、升級、再寫出去，要和最新版本的那一份逐位元組相同。改格式時每一個名稱都要補一份新版本的檔，舊的留著（`CONTRIBUTING.md` 的「改設計檔的格式」） | `packages/model/tests/shoe.test.ts`、`python/tests/test_shoe_upgrade.py` |
 | `shoe/cases/diagnostics.json` | 診斷的案例：拿一份範例檔，照 `edit` 改幾個地方，預期得到 `expect` 這份診斷清單（順序也要一樣） | 同上 |
 | `shoe/cases/shape.json` | 形狀不合格的案例：兩邊都要拒絕，而且指出的位置都在 `at` 之下 | 同上 |
 | `lasts/fixture/last.json` | 測試用的鞋楦套件，只有中繼資料。範例設計檔綁定它的代號與內容指紋，所以這個檔**一個位元組都不能動** | 同上 |
