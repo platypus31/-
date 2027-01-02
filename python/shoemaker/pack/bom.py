@@ -97,7 +97,22 @@ DETAIL_WORDS = {
     'motif': '花樣',
     'direction': '方向',
 }
-"""細節的欄位怎麼寫在說明裡。只列版師要照著做的；位置用的比例在設計檔裡。"""
+"""細節的欄位怎麼寫在說明裡。只列版師要照著做的；位置用的比例在設計檔裡。
+
+``inset`` 是例外：沿著零件的邊做的細節量的是「離邊」，沿著基準線做的（套結）量的是「離線」，
+見 ``detail_rows``。
+"""
+
+DETAIL_SAID_ANOTHER_WAY = frozenset({'at', 'clear', 'frame'})
+"""說法不是「名稱加數字」的欄位：鞋眼的 ``at`` 寫成幾個、花樣的 ``clear`` 與 ``frame`` 各寫成一句。"""
+
+DETAIL_UNSAID = frozenset({'kind', 'part', 'name', 'group', 'thread', 'from', 'to', 't', 'box'})
+"""刻意不寫進說明的欄位：種類、名稱、所在零件、用線在零件表各有自己的一格；
+位置用的比例與印刷的框（``from``、``to``、``t``、``box``）要對著鞋楦才有意義，留在設計檔裡。
+
+細節「只列在零件表」的期間，這裡漏寫一個欄位，成品包裡就沒有別的地方看得到它。
+所以每個欄位都要在這三張表的其中一張（``python/tests/test_pack_build.py`` 會對形狀定義檢查）。
+"""
 
 
 WORDS = {
@@ -124,14 +139,24 @@ def detail_rows(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Ro
     for detail_id, detail in sorted(shoe['details'].items(), key=lambda item: (item[1]['part'], item[0])):
         part = shoe['parts'][detail['part']]
         paint = colorway['details'].get(detail_id, {})
+        if not paint.get('color') and not paint.get('swatch') and detail['kind'] in ('stitch', 'tack'):
+            # 沒有另外指定的車線與套結用配色方案的線色。近似色與色號是一組：
+            # 細節自己寫了其中一個就不再補另一個，不然同一列的兩格說的會是兩種線
+            paint = colorway.get('thread', {})
         said = [f'做在 {part.get("name") or detail["part"]}']
         for key, word in DETAIL_WORDS.items():
             if key in detail:
                 value = detail[key]
                 text = '、'.join(map(_plain, value)) if isinstance(value, list) else _plain(value)
-                said.append(f'{word} {text}')
+                # 沿著基準線做的細節（套結），inset 是離那條線多遠，不是離零件的邊
+                said.append(f'{"離線" if key == "inset" and "line" in detail else word} {text}')
         if 'at' in detail:
             said.append(f'{len(detail["at"])} 個')
+        if 'clear' in detail:
+            clear = detail['clear']
+            said.append(f'離 {"、".join(clear["edges"])} {_plain(clear["distance"])} 以內不鋪')
+        if detail.get('frame'):
+            said.append('外緣加一圈框線')
         rows.append(
             Row(
                 kind='detail',
@@ -140,10 +165,7 @@ def detail_rows(shoe: Mapping[str, Any], colorway: Mapping[str, Any]) -> list[Ro
                 code=None,
                 name=detail.get('name') or names[detail['kind']],
                 material=shoe['materials'].get(detail.get('thread'), {}).get('name'),
-                color=paint.get('color')
-                or (
-                    colorway.get('thread', {}).get('color') if detail['kind'] in ('stitch', 'tack') else None
-                ),
+                color=paint.get('color'),
                 swatch=swatch(paint),
                 note='；'.join(said),
             )

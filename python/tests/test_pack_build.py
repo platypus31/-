@@ -26,7 +26,15 @@ from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
 from shoemaker.mesh import Floats, signed_volume
-from shoemaker.pack.bom import Row, weigh, write_csv
+from shoemaker.pack.bom import (
+    DETAIL_SAID_ANOTHER_WAY,
+    DETAIL_UNSAID,
+    DETAIL_WORDS,
+    Row,
+    detail_rows,
+    weigh,
+    write_csv,
+)
 from shoemaker.pack.glb import Body, write_glb
 from shoemaker.pack.patterns import Piece, lay_out
 from shoemaker.pack.pdf import PAPERS, RULER, paper_for, write_pdf
@@ -202,6 +210,69 @@ def test_unknown_weight_stays_empty_instead_of_zero() -> None:
     written = list(csv.reader(io.StringIO(write_csv(rows).decode('utf-8-sig'))))
     column = written[0].index('估計重量(g)')
     assert [row[column] for row in written[1:]] == ['2.5', '', '']
+
+
+def test_every_detail_field_is_either_described_or_left_out_on_purpose() -> None:
+    """細節只列在零件表，說明漏掉一個欄位，版師就看不到它。
+
+    拿形狀定義裡九種細節的每一個欄位來對：要嘛有說法，要嘛明列為不寫。以後加欄位忘了這裡，這個測試會擋下來。
+    """
+    schema = json.loads((repo_root() / 'schema' / 'shoemaker.shoe.schema.json').read_text('utf-8'))
+    kinds = schema['properties']['details']['additionalProperties']['oneOf']
+    assert len(kinds) == 9
+    fields = {name for kind in kinds for name in kind['properties']}
+    said = set(DETAIL_WORDS) | DETAIL_SAID_ANOTHER_WAY
+    assert said.isdisjoint(DETAIL_UNSAID)
+    assert fields == said | DETAIL_UNSAID
+
+
+def _detail_note(detail: dict[str, Any], paint: dict[str, Any] | None = None, **colorway: Any) -> Row:
+    shoe = {
+        'parts': {'part_a': {'name': '鞋眼片', 'label': '6'}},
+        'details': {'d_a': {'part': 'part_a', **detail}},
+        'materials': {},
+    }
+    chosen = {'details': {} if paint is None else {'d_a': paint}, **colorway}
+    (row,) = detail_rows(shoe, chosen)
+    return row
+
+
+def test_a_tack_is_measured_from_its_line_not_from_an_edge() -> None:
+    """套結沿著基準線做，``inset`` 是離線多遠；寫成「離邊」版師會從零件的邊量。"""
+    tack = {'kind': 'tack', 'line': 'front-center', 't': 0.4, 'inset': 4, 'length': 7, 'width': 1.7}
+    assert _detail_note(tack).note == '做在 鞋眼片；沿著 前中線；離線 4；寬 1.7；長 7'
+    stitch = {'kind': 'stitch', 'edges': ['e_a'], 'inset': 1.5}
+    assert _detail_note(stitch).note == '做在 鞋眼片；沿著 e_a；離邊 1.5'
+
+
+def test_a_pattern_says_what_it_keeps_clear_of_and_its_frame() -> None:
+    pattern = {
+        'kind': 'pattern',
+        'motif': 'diamond',
+        'pitch': 4.2,
+        'angle': 52,
+        'margin': 3.8,
+        'width': 0.6,
+        'clear': {'edges': ['e_a', 'e_b'], 'distance': 11.2},
+        'frame': True,
+    }
+    note = _detail_note(pattern).note
+    assert note.endswith('花樣 菱格；離 e_a、e_b 11.2 以內不鋪；外緣加一圈框線')
+    assert '框線' not in _detail_note({**pattern, 'frame': False}).note
+
+
+def test_thread_colour_and_swatch_go_together() -> None:
+    """打樣對的是色號。預設的線色連色號一起用；細節自己指定了其中一個，就不拿預設的來補另一個。"""
+    stitch = {'kind': 'stitch', 'inset': 1.5}
+    thread = {'color': '#112233', 'swatch': {'system': '示範色卡', 'code': 'T-1'}}
+    plain = _detail_note(stitch, thread=thread)
+    assert (plain.color, plain.swatch) == ('#112233', '示範色卡 T-1')
+    own_swatch = _detail_note(stitch, {'swatch': {'system': '示範色卡', 'code': 'R-045'}}, thread=thread)
+    assert (own_swatch.color, own_swatch.swatch) == (None, '示範色卡 R-045')
+    own_colour = _detail_note(stitch, {'color': '#aabbcc'}, thread=thread)
+    assert (own_colour.color, own_colour.swatch) == ('#aabbcc', None)
+    # 不是用線的細節不套用線色
+    assert _detail_note({'kind': 'bead', 'inset': 2, 'width': 1}, thread=thread).color is None
 
 
 def test_text_from_the_design_cannot_become_a_formula() -> None:
