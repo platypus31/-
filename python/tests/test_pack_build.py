@@ -45,6 +45,9 @@ from shoemaker.pack.bom import (
     write_csv,
 )
 from shoemaker.pack.build import FACE_UP, PDF_NOTES, SIDES, STAMPS, build_pack, names_by_side
+from shoemaker.pack.exploded import PAPER as FIGURE_PAPER
+from shoemaker.pack.exploded import SIDES as FIGURE_SIDES
+from shoemaker.pack.exploded import write_exploded
 from shoemaker.pack.glb import EXPLODE, Body, write_glb
 from shoemaker.pack.lettering import MISSING, Lettering
 from shoemaker.pack.patterns import Piece, lay_out, pieces
@@ -505,6 +508,7 @@ def test_one_command_makes_the_whole_pack(packed: Path) -> None:
         'manifest.json',
         'findings.json',
         'flatten-report.json',
+        'exploded.pdf',
         'bom.csv',
         'bom.json',
         'patterns/net-r12.dxf',
@@ -735,6 +739,39 @@ def test_pack_says_which_foot_and_which_face_is_up(packed: Path) -> None:
         assert all(stamp in drawing for stamp in STAMPS)
 
 
+def test_exploded_figure_has_a_page_for_each_side_with_every_number(packed: Path) -> None:
+    """拆解圖兩頁（外側、內側）。每一樣有實體的東西，編號在圖上一次、在旁邊的清單一次，名稱在清單裡。"""
+    files = _files(packed)
+    pages = _pdf_pages(files['exploded.pdf'])
+    assert len(pages) == len(FIGURE_SIDES) == 2
+    rows = [row for row in json.loads(files['bom.json'])['rows'] if row['kind'] in ('part', 'inner', 'sole')]
+    assert len(rows) == 27
+    for count, (page, said) in enumerate(zip(pages, FIGURE_SIDES.values(), strict=True), start=1):
+        assert page.paper == pytest.approx(FIGURE_PAPER, abs=0.01)
+        assert page.texts[0] == f'拆解圖（{said}）　EXPLODED VIEW'
+        assert page.texts[1] == f'shoe_runner r1 cw_a - RIGHT FOOT, EU 42   {count} / 2'
+        assert 'NOT TO SCALE' in page.texts[2]
+        assert '（圖上沒有）' not in ' '.join(page.texts)
+        for row in rows:
+            callout, third = row['label'] or row['code'], row['piece'] or row['code']
+            # 圖上一次、清單的第一欄一次；沒有片名的，第三欄寫的也是目錄編號
+            assert page.texts.count(callout) == 2 + (third == callout)
+            assert any(text.startswith(row['name']) for text in page.texts)
+            assert third in page.texts
+        # 字都在紙上
+        for _, x, y, _ in page.lines:
+            assert 0 < x < FIGURE_PAPER[0]
+            assert 0 < y < FIGURE_PAPER[1]
+    # 兩頁是兩個方向看過去的，畫出來不一樣
+    assert len(pages[0].paths) == len(pages[1].paths) >= 27
+    assert not all(
+        np.array_equal(one, other) for one, other in zip(pages[0].paths, pages[1].paths, strict=True)
+    )
+    listed = {entry['path'] for entry in json.loads(files['manifest.json'])['outputs']}
+    assert 'exploded.pdf' in listed
+    assert 'exploded.pdf' in files['README.txt'].decode('utf-8-sig')
+
+
 def _built(builtin_catalog: CatalogFiles, **changes: Any) -> dict[str, bytes]:
     shoe = dict(read_shoe(RUNNER))
     last = replace(load_last(repo_root() / 'data' / 'lasts' / 'demo-c'), **changes)
@@ -743,8 +780,20 @@ def _built(builtin_catalog: CatalogFiles, **changes: Any) -> dict[str, bytes]:
     return dict(made.files)
 
 
-def test_a_left_last_makes_a_left_pack(builtin_catalog: CatalogFiles) -> None:
+def test_a_left_last_makes_a_left_pack(
+    builtin_catalog: CatalogFiles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[dict[str, Any]] = []
+
+    def watching(shown: Any, **how: Any) -> Any:
+        asked.append(how)
+        return write_exploded(shown, **how)
+
+    monkeypatch.setattr('shoemaker.pack.build.write_exploded', watching)
     files = _built(builtin_catalog, foot='left')
+    # 拆解圖從這一腳自己的外側看，所以要知道是哪一腳
+    assert [how['foot'] for how in asked] == ['left']
+    assert 'LEFT FOOT' in _pdf_pages(files['exploded.pdf'])[0].texts[1]
     assert json.loads(files['manifest.json'])['patterns']['foot'] == 'left'
     text = files['README.txt'].decode('utf-8-sig')
     assert '這一包是左腳' in text

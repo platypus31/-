@@ -22,6 +22,7 @@ from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
 from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
 from shoemaker.pack.dxf import VERSIONS, write_dxf
+from shoemaker.pack.exploded import Shown, callouts, write_exploded
 from shoemaker.pack.glb import Body, write_glb
 from shoemaker.pack.lettering import MISSING
 from shoemaker.pack.patterns import Piece, inner_piece, part_piece
@@ -130,6 +131,34 @@ def build_pack(
                 f'字型裡沒有這些字：{listed}，紙版 PDF 上印成「{MISSING}」；零件表與其他檔不受影響',
             )
         files['3d/shoe.glb'] = write_glb([item.body for item in made])
+        numbers = callouts([item.row for item in made])
+        figure = write_exploded(
+            [
+                Shown(
+                    item.row.source,
+                    numbers[item.row.source],
+                    item.row.name,
+                    item.row.piece or item.row.code or item.row.source,
+                    item.row.color,
+                    item.body.points,
+                    item.body.triangles,
+                    item.body.pull,
+                )
+                for item in made
+            ],
+            title=title,
+            foot=last.foot,
+        )
+        files['exploded.pdf'] = figure.data
+        # 零件的名稱在紙版那一份已經報過；這裡只補紙版沒有的（鞋底的每一層、標題）
+        for source, lost in figure.missing.items():
+            if source not in pdf.missing:
+                listed = '、'.join(f'「{char}」（U+{ord(char):04X}）' for char in lost)
+                checked.warn(
+                    'pdf-glyph-missing',
+                    source,
+                    f'字型裡沒有這些字：{listed}，拆解圖上印成「{MISSING}」；零件表與其他檔不受影響',
+                )
         files['bom.csv'] = write_csv(rows)
         files['bom.json'] = write_json(rows)
         files['flatten-report.json'] = _json(_flatten_report(pieces))
@@ -451,7 +480,8 @@ def _readme(
         'patterns/net.pdf          紙版，一片一頁，1:1，印有中文名稱與片名。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
         'patterns/net-r2010.dxf    紙版，DXF。先量 CALIBRATION 圖層的方塊是不是 100 公釐',
         'patterns/net-r12.dxf      同一份紙版的舊版 DXF，上面那個打不開時用',
-        'bom.csv                   零件表，用試算表打開',
+        'exploded.pdf              拆解圖：零件照疊合的順序拉開，標了編號；示意用，不是尺寸',
+        'bom.csv                   零件表，用試算表打開。拆解圖上的編號是這裡的「標號」，沒有標號的是「目錄編號」',
         '3d/shoe.glb               組好的鞋，用 3D 檢視軟體打開，每個零件可以分開看',
         'flatten-report.json       每一片攤平時變形了多少',
         'findings.json             做的時候看到的問題與補上的暫定值',
