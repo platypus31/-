@@ -47,7 +47,9 @@
 | 做法 | `JOINS`；`parts.join` | `packages/model/src/constants.ts`；`packages/model/src/network.ts` | 這一片怎麼固定在底下那一層：車縫、熱貼、膠貼、高週波 |
 | 泡棉 | `paddingSchema`、`parts.padding`；`Assembly.padding` | `packages/model/src/network.ts`；`python/shoemaker/assemble/stack.py` | 這一片底下墊的泡棉，邊緣薄、裡面厚 |
 | 群組 | `groupSchema`；`groups` | `packages/model/src/network.ts`；`packages/model/src/shoe.ts` | 一起替換、一起移動的線與零件 |
-| 細節 | `detailSchema`、`DETAIL_KINDS`；`detail_rows` | `packages/model/src/details.ts`；`python/shoemaker/pack/bom.py` | 做在零件上的東西，九種；Python 現在只列進零件表 |
+| 細節 | `detailSchema`、`DETAIL_KINDS`；`detail_rows` | `packages/model/src/details.ts`；`python/shoemaker/pack/bom.py` | 做在零件上的東西，九種；成品包現在只列進零件表 |
+| 細節的位置 | `detail_marks`、`design_marks`；`DetailMarks` | `python/shoemaker/shoe/details.py` | 細節在楦面地圖上是哪些線、孔、網點與套結；還沒有畫進紙版與 3D |
+| 內縮線 | `LineMark`（`role` 是 `inset`） | `python/shoemaker/shoe/details.py` | 零件裡離邊剛好某個距離的那些點連成的線，車線、沖孔都走在上面 |
 | 車線 | `stitch`、`STITCH_STYLES` | `packages/model/src/details.ts` | 細節的一種：離邊多遠、針距、樣式 |
 | 鞋眼 | `eyelets` | `packages/model/src/details.ts` | 細節的一種：沿著開口的邊排一排孔 |
 | 鞋帶 | `laceSchema`、`lace`；`lace_row` | `packages/model/src/shoe.ts`；`python/shoemaker/pack/bom.py` | 寬、厚、要不要打蝴蝶結；整雙鞋一筆 |
