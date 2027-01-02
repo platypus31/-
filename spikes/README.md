@@ -34,6 +34,12 @@ npm run build && open dist/index.html
 
 之後拿掉試看頁時要動的地方：刪掉 `preview/`；`tools/site.mjs` 的清單換成新的網站內容（「不上架舊版」的檢查要留著）；`tools/tests/site.test.ts` 跟著改；`eslint.config.js` 裡給 `spikes/preview` 的那一段拿掉；`docs/DEPLOY.md`、根目錄 `README.md` 與這一節一起更新。
 
+## 設計稿的樣本（`sheet_sample/`）
+
+`sheet_sample/` 也不是技術驗證：它用示範鞋楦 A 與範例設計檔，照實際設計稿的形式（`docs/design-sheet-format.md`）排出一張規格稿與一張材料色塊圖，證明同一份 3D 資料排得成這種稿。成品包裡正式的設計稿在階段 1a、階段 2 做。
+
+重新產生：`uv run --group spikes python -m spikes.sheet_sample.make_sample`（重跑的結果逐位元組相同）。
+
 ## 怎麼跑
 
 需要的函式庫放在另一組依賴裡，平常的安裝不會裝：

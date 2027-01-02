@@ -102,7 +102,7 @@ npm run check      # 跑完所有檢查
 
 1. 這個 repo 不放任何可辨識的資料：品牌名、型號、品牌專有技術名、廠商名稱、料號、公司或個人的 logo、含來源的原始研究資料都不進來。`tools/brand_scan.py` 會掃過每一個檔案。
 2. 商標與品牌識別（例如各家 logo、特定側邊條紋）不畫進設計，只用通用做法取代。
-3. 真實鞋楦的 3D 檔、供應商資料、參考照片屬於私有資料，放在 `private/`（不會被 git 收進來），不進 repo。
+3. 真實鞋楦的 3D 檔、供應商資料、參考照片屬於私有資料，放在 `private/`（不會被 git 收進來），不進 repo。私有資料裡之後用得到的內容，去識別化之後可以公開，做法在 `CONTRIBUTING.md` 的「私有資料要公開時」。
 4. 自己公司的材料表、logo、元件圖在工具裡匯入或上傳，它們只存在你自己的電腦。
 
 ## 文件
@@ -115,6 +115,7 @@ npm run check      # 跑完所有檢查
 | `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，草稿）、鞋楦套件（`last-package.md`，草稿）、素材包（`library.md`，草稿） |
 | `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
+| `docs/design-sheet-format.md` | 設計稿的形式：一張打樣用的設計稿長什麼樣、寫些什麼（整理自實際的稿，已去識別化） |
 | `docs/catalog-review.md` | 請設計顧問確認的清單：零件、材料與鞋款分類 |
 | `docs/library-overview.md` | 素材庫總覽：各結構系統與各庫有哪些零件種類與素材、還缺什麼。由資料自動產生 |
 | `docs/DEPLOY.md` | 把網站放上 Cloudflare Pages：建置設定、分支、誰看得到、怎麼收回饋 |

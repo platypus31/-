@@ -2,7 +2,7 @@
 
 這裡是重寫之前的單頁雛形：依用途隨機生成五面圖線稿，填材料與 Pantone 色號，排編號標註，輸出設計稿 PNG 或可在 Illustrator 編修的 SVG，另有 3D 預覽與爆炸圖。
 
-它被整個搬進這個資料夾保存，**不再加功能**。新功能做在新架構（專案根目錄的 `apps/`、`packages/`、`python/`）。在新的設計工作區完成之前，部署出去的網站仍然是這一版。
+它被整個搬進這個資料夾保存，**不再加功能**。新功能做在新架構（專案根目錄的 `apps/`、`packages/`、`python/`）。這一版已經不再上架（`docs/adr/0025-site-is-the-preview-page-only.md`），要用的人在自己的電腦上打包。
 
 ## 可以改什麼
 
@@ -17,7 +17,7 @@
 
 ```bash
 npm run dev:legacy                                # 開發
-npm run build                                     # 打包，並組出要部署的 dist/
+npm run build --workspace @shoemaker/legacy       # 打包成單一網頁（根目錄的 npm run build 打包的是試看頁，不是這一版）
 npm run check -- legacy                           # 程式碼檢查、排版、單元測試、資料檢查
 python3 legacy/tests/smoke.py                     # 端到端測試（要先打包，並安裝 Python 的 playwright）
 ```
