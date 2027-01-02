@@ -1,0 +1,6053 @@
+{
+  "format": "shoemaker.library",
+  "version": 0,
+  "id": "starter",
+  "name": {
+    "zh": "起始素材包",
+    "en": "Starter pack"
+  },
+  "visibility": "public",
+  "catalog": "0.3.0",
+  "items": [
+    {
+      "id": "last-demo-a",
+      "shelf": "last",
+      "name": {
+        "zh": "示範鞋楦 A（運動鞋型）"
+      },
+      "summary": "專案自己用參數算出來的示範鞋楦，只供流程示範。不是掃描的，也不參照任何商業鞋楦；用它做出來的紙版不能拿去打樣。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "size": {
+        "system": "EU",
+        "value": 42,
+        "side": "right"
+      },
+      "materials": [],
+      "version": 1,
+      "status": "draft",
+      "payload": {
+        "format": "shoemaker.last",
+        "path": "../../lasts/demo-a",
+        "hash": "sha256:cf3381b20663039b63ed0bf92dad353faed0f3e14be35edad422688e0de36777"
+      },
+      "origin": "generated",
+      "tags": ["示範"]
+    },
+    {
+      "id": "last-demo-b",
+      "shelf": "last",
+      "name": {
+        "zh": "示範鞋楦 B（休閒鞋型）"
+      },
+      "summary": "專案自己用參數算出來的示範鞋楦，只供流程示範。不是掃描的，也不參照任何商業鞋楦；用它做出來的紙版不能拿去打樣。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "size": {
+        "system": "EU",
+        "value": 38,
+        "side": "right"
+      },
+      "materials": [],
+      "version": 1,
+      "status": "draft",
+      "payload": {
+        "format": "shoemaker.last",
+        "path": "../../lasts/demo-b",
+        "hash": "sha256:998985be0904d60bc20d9d43e9aa5ce42bb1c424c0eaabe16893530f676c6bc3"
+      },
+      "origin": "generated",
+      "tags": ["示範"]
+    },
+    {
+      "id": "last-demo-c",
+      "shelf": "last",
+      "name": {
+        "zh": "示範鞋楦 C（慢跑鞋型）"
+      },
+      "summary": "專案自己用參數算出來的示範鞋楦，只供流程示範。不是掃描的，也不參照任何商業鞋楦；用它做出來的紙版不能拿去打樣。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "size": {
+        "system": "EU",
+        "value": 42,
+        "side": "right"
+      },
+      "materials": [],
+      "version": 1,
+      "status": "draft",
+      "payload": {
+        "format": "shoemaker.last",
+        "path": "../../lasts/demo-c",
+        "hash": "sha256:fbbb5db05635e01939f259492a06e15f4d0e67d17f6a9c1c6e231056801b68e1"
+      },
+      "origin": "generated",
+      "tags": ["示範"]
+    },
+    {
+      "id": "el-001",
+      "shelf": "outsole",
+      "name": {
+        "zh": "分段式雙密度緩震大底"
+      },
+      "summary": "大底分成前掌與後跟兩段式橡膠底，中間鏤空露出中底以增加彎折度；中底採雙層泡棉，上層吸收衝擊、下層負責能量回彈。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el01"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-002",
+      "shelf": "upper",
+      "name": {
+        "zh": "及踝襪套式鞋領"
+      },
+      "summary": "中筒鞋領以彈性針織材料包覆超過腳踝，並在鞋領下方加一層襯墊，搭配拉繩耳輔助套入，呈現類似運動襪的包覆感。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el02"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-005",
+      "shelf": "material",
+      "name": {
+        "zh": "整片麂皮鞋面"
+      },
+      "summary": "鞋面整體採用麂皮材質，質感柔軟略帶絨面光澤，取代同期以帆布為主的鞋面設計，開創麂皮運動鞋的品類。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el05"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-006",
+      "shelf": "upper",
+      "name": {
+        "zh": "肋紋橡膠鞋頭防撞條"
+      },
+      "summary": "鞋頭包覆一層帶有肋狀紋路與環繞縫線的橡膠防撞條，搭配麂皮或帆布鞋面，兼具耐磨與造型辨識功能。",
+      "types": ["UP-006"],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el06"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-008",
+      "shelf": "outsole",
+      "name": {
+        "zh": "厚底鋸齒大底"
+      },
+      "summary": "誇張加厚的外底搭配鋸齒狀齒紋增加抓地力，鞋面則用合成皮搭配EVA緩震材質，是90年代「老爹鞋」風潮的代表輪廓之一。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el08"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-009",
+      "shelf": "colorway",
+      "name": {
+        "zh": "紅白藍三色配色"
+      },
+      "summary": "承襲網球系列的紅、白、海軍藍三色配色邏輯，常以白色為主體、紅藍作為線條或標誌點綴，是復古系列常見的招牌配色語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el09"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-010",
+      "shelf": "midsole",
+      "name": {
+        "zh": "碳板競速中底"
+      },
+      "summary": "中底採超臨界發泡材質搭配全長碳纖維板（部分為雙密度中底設計），把專業競速跑鞋規格帶進更廣泛的價格帶，追求彎曲承載力與能量回饋兼顧。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el10", "el77"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-011",
+      "shelf": "outsole",
+      "name": {
+        "zh": "顆粒齒紋登山大底"
+      },
+      "summary": "橡膠外底上分佈4-5mm的防滑顆粒齒紋，並在前腳掌加一層耐磨橡膠護片，設計邏輯以低價但通過實測認證的抓地力為主，而非造型話題性。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el11"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-012",
+      "shelf": "colorway",
+      "name": {
+        "zh": "去識別極簡功能設計"
+      },
+      "summary": "鞋款外觀不強調醒目標誌與裝飾線條，以單色或雙色塊面、清楚的功能分區（緩震/抓地/透氣）為主，把設計資源優先放在材料與測試而非造型話題性。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el12"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-013",
+      "shelf": "midsole",
+      "name": {
+        "zh": "誇張加厚極致緩震中底"
+      },
+      "summary": "以遠超同期跑鞋厚度的中底泡棉堆疊出「最大化緩震」風格，搭配比一般跑鞋更寬的鞋底輪廓，是厚底跑鞋類別的核心視覺特徵。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el13"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-014",
+      "shelf": "midsole",
+      "name": {
+        "zh": "滾動大底幾何"
+      },
+      "summary": "鞋底前後端都做出弧形上翹，讓落地到蹬地的重心轉換像被「滾動」帶過去，減少腳踝與膝蓋的負荷。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el14"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-015",
+      "shelf": "midsole",
+      "name": {
+        "zh": "外露式中底泡棉包覆"
+      },
+      "summary": "厚實的中底泡棉不只做緩震，還直接包覆到鞋面下緣，形成一整圈外露的粗曠泡棉輪廓，是厚底鞋一眼可辨的視覺語言。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el15"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-016",
+      "shelf": "outsole",
+      "name": {
+        "zh": "中空氣墊塊大底"
+      },
+      "summary": "大底切割成一排獨立的中空幾何緩震塊，落地時個別壓縮吸震、蹬地時互相鎖定形成穩固支撐面。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el16"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-017",
+      "shelf": "plate",
+      "name": {
+        "zh": "中底推進板"
+      },
+      "summary": "嵌在中底與鞋面之間的彈性推進板（部分競速款用碳纖維），吸收觸地衝擊後在蹬地瞬間釋放能量把腳往前推，材質、厚度與弧度會依鞋款調整力道感受。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el17"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-019",
+      "shelf": "upper",
+      "name": {
+        "zh": "分岔式鞋舌"
+      },
+      "summary": "為解決鞋舌容易偏移的問題，把鞋舌從中間剖開成兩片，穿上後左右合起包覆足背，是復古跑鞋常見的識別造型特徵。",
+      "types": ["TC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el19"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-020",
+      "shelf": "midsole",
+      "name": {
+        "zh": "中底開窗外露緩震材"
+      },
+      "summary": "在中底局部裁切開窗，讓內部的緩震材質或結構（膠體、氣墊、彈性板、格狀支撐等）直接外露可見，讓消費者「看得到」緩震科技所在，是許多跑鞋共用的視覺話題手法。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el20", "el35", "el43", "el45"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-022",
+      "shelf": "upper",
+      "name": {
+        "zh": "馬鞍形側邊補強片"
+      },
+      "summary": "在綁帶區域以一塊馬鞍形的皮革或合成皮補強片包覆，兼具結構支撐與造型層次效果。",
+      "types": [],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el22"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-023",
+      "shelf": "upper",
+      "name": {
+        "zh": "麂皮拼接復古跑鞋輪廓"
+      },
+      "summary": "以麂皮／尼龍與網布拼接出區塊分明的復古跑鞋鞋面，常搭配大地色、灰階或白底配紅金線條的配色，奠定經典復古慢跑鞋的輪廓語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el23", "el69"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-024",
+      "shelf": "upper",
+      "name": {
+        "zh": "菱格橡膠鞋頭防撞片"
+      },
+      "summary": "帆布鞋頭覆蓋一層多層堆疊的橡膠防撞片，帶有菱格與線條紋路，兼具耐磨與造型功能，是帆布鞋類最早期就保留至今的設計元素之一。",
+      "types": ["UP-006"],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el24"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-026",
+      "shelf": "outsole",
+      "name": {
+        "zh": "硫化護條雙線條紋"
+      },
+      "summary": "白色硫化橡膠護條沿鞋身一圈連接帆布鞋面與橡膠底，護條上方另有兩條線條紋路，是帆布鞋護條設計的經典組合。",
+      "types": ["OS-011"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el26"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-028",
+      "shelf": "outsole",
+      "name": {
+        "zh": "華夫格大底"
+      },
+      "summary": "大底表面壓出方格狀凸點紋路，原本是為解決前代菱格紋大底容易在前掌處龜裂的問題而改良，現在已是滑板鞋類常見的抓地紋路語言。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el28"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-029",
+      "shelf": "template",
+      "name": {
+        "zh": "加厚鞋領滑板鞋輪廓"
+      },
+      "summary": "帆布搭配麂皮拼接的滑板鞋鞋面，加上加厚的包覆式鞋領與帶紋理的鞋頭區塊，這一整套元素的相對比例與組合是經典滑板鞋輪廓語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["skate"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el29"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-031",
+      "shelf": "upper",
+      "name": {
+        "zh": "充氣式鞋舌打氣系統"
+      },
+      "summary": "鞋內建可調節式氣囊，按壓鞋舌上的造型按鈕就能讓氣囊充氣、收緊包覆腳型，是全球第一款內建充氣系統的運動鞋設計。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el31"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-032",
+      "shelf": "template",
+      "name": {
+        "zh": "低筒簡約皮革輪廓"
+      },
+      "summary": "全皮革鞋面搭配乾淨無過多拼接線條的低筒輪廓，鞋底側邊可搭配壓花裝飾線條，是復古慢跑／訓練鞋系列最基礎也最長銷的造型語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el32", "el61"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-034",
+      "shelf": "upper",
+      "name": {
+        "zh": "氯丁橡膠內靴包覆"
+      },
+      "summary": "從水上運動氯丁橡膠靴獲得靈感，在鞋身內層做一層貼合腳型的彈性內靴，外層再搭配骨架式支撐結構。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el34"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-038",
+      "shelf": "material",
+      "name": {
+        "zh": "超臨界發泡中底材料"
+      },
+      "summary": "把熱塑性彈性體顆粒以超臨界流體發泡技術製成中底材料，部分做法改用氮氣發泡，追求比傳統EVA更輕、回彈更高且耐用度更好的緩震表現，是這幾年競速跑鞋緩震革命背後的材料核心。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el38", "el44", "el74", "el75"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-039",
+      "shelf": "accessory",
+      "name": {
+        "zh": "快速拉繩收納系統"
+      },
+      "summary": "以單一繩索取代傳統鞋帶，拉緊後靠一個滑動式束扣鎖定，多餘繩段收進鞋舌上的小口袋，是越野跑鞋常見的快速穿脫設計。",
+      "types": ["AC-001", "AC-005"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el39"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-040",
+      "shelf": "upper",
+      "name": {
+        "zh": "連貫包覆式鞋身結構"
+      },
+      "summary": "鞋身用一整片連貫的包覆結構從中底延伸到綁帶區，構造上更像一個「腳的搖籃」，每次拉緊鞋帶時整片結構會同步收緊貼合腳型。",
+      "types": [],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el40"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-041",
+      "shelf": "outsole",
+      "name": {
+        "zh": "分區地形大底系統"
+      },
+      "summary": "依地形與用途（混合地形、泥地、公路、雪地、水域）開發不同橡膠密度與齒紋幾何的大底家族，齒紋角度依前掌、後跟等支撐區域分別設計。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el41"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-042",
+      "shelf": "plate",
+      "name": {
+        "zh": "波浪彈性中底板"
+      },
+      "summary": "中底內嵌一片波浪造型的彈性板，落地時波形展開分散衝擊力，蹬地時回彈形狀推動身體前進，同時提供緩震與穩定雙重功能。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el42"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-046",
+      "shelf": "midsole",
+      "name": {
+        "zh": "混合材質緩震中底"
+      },
+      "summary": "把傳統EVA中底材料混入橡膠與微氣室（部分版本再加入氮氣發泡），做出比純EVA更軟卻不易塌陷的緩震材質，兼顧輕量與長效彈性。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el46"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-047",
+      "shelf": "midsole",
+      "name": {
+        "zh": "局部支撐引導結構"
+      },
+      "summary": "不用大面積硬質泡棉限制整個足弓，而是只在中底兩側局部加高密度支撐塊，平時感覺不到，只有當膝蓋或足部偏移過大時才介入引導回正常路徑。",
+      "types": ["MD-008"],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el47"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-048",
+      "shelf": "outsole",
+      "name": {
+        "zh": "分段式毛蟲狀後跟大底"
+      },
+      "summary": "後跟外底切割成一節一節毛蟲狀的獨立橡膠塊，讓不同角度落地時各節能分別壓縮吸震，做出更平順的腳跟到前掌重心轉換，同時外觀形成一整排規律凸塊的視覺紋理。",
+      "types": ["OS-003"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el48"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-049",
+      "shelf": "midsole",
+      "name": {
+        "zh": "零落差水平中底平台"
+      },
+      "summary": "鞋跟與前掌墊高高度完全相同（不像多數跑鞋墊高後跟6-12mm），讓腳掌落地時保持自然水平姿態，鼓勵中足或前足著地而非過度依賴腳跟撞擊。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el49"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-050",
+      "shelf": "last",
+      "name": {
+        "zh": "仿腳型寬楦鞋頭"
+      },
+      "summary": "鞋頭輪廓不是傳統跑鞋往前收窄成尖形，而是在腳趾末端反而最寬，讓五趾能自然張開不受擠壓，整體楦型跟著人腳的實際外形描邊而非傳統楦具的美觀曲線。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el50"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-051",
+      "shelf": "plate",
+      "name": {
+        "zh": "可抽換防穿刺護片"
+      },
+      "summary": "在鞋墊下方夾一片薰狀切割的塑膠護片，遇到崎嶇多石地形時能防止腳底被硬物頂傷，不需要時可直接抽出減輕重量，部分版本做成模仿人腳蹠骨結構的分段設計以兼顧彈性。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el51"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-052",
+      "shelf": "outsole",
+      "name": {
+        "zh": "複合橡膠通勤大底"
+      },
+      "summary": "專屬複合配方橡膠大底，在抓地力、耐磨度與重量之間取一個平衡點，適用於從技術性健走到日常城市通勤的跨場景需求。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el52"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-053",
+      "shelf": "upper",
+      "name": {
+        "zh": "風箱式鞋舌護片"
+      },
+      "summary": "麂皮與網布拼接的鞋面搭配一片延展到鞋身側邊、像風箱一樣可以拉開防止碎石落入的鞋舌，鞋頭再包一層橡膠護片，是健行鞋維持多年不變的招牌輪廓語言。",
+      "types": ["TC-004"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el53"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-054",
+      "shelf": "upper",
+      "name": {
+        "zh": "整合式過踝防雪套"
+      },
+      "summary": "在鞋領上方一體縫上彈性防雪套包住腳踝，搭配內層防水膜，讓雪、泥水無法從鞋口滲入，同時外觀維持極簡俐落的輪廓不顯得笨重。",
+      "types": [],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el54"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-055",
+      "shelf": "outsole",
+      "name": {
+        "zh": "輕量抓地深齒大底"
+      },
+      "summary": "採用高抓地力橡膠配方搭配減薄基層技術，做出約6mm深齒紋專門對付泥地與雪地，兼顧極端地形抓地力與整體鞋身輕量化的需求。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el55"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-056",
+      "shelf": "material",
+      "name": {
+        "zh": "無縫高強纖維編織鞋面"
+      },
+      "summary": "以生物基高強度纖維一體織成無接縫鞋面，這種纖維以強度重量比高著稱，讓越野跑鞋鞋面同時具備極輕量與高耐磨特性。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el56"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-057",
+      "shelf": "outsole",
+      "name": {
+        "zh": "地形等高線紋大底"
+      },
+      "summary": "外底基底表面刻出模仿地質等高線的紋路，搭配深齒紋與橡膠迷你尖釘，兼顧一般路面與泥濘地形的抓地力。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el57"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-058",
+      "shelf": "last",
+      "name": {
+        "zh": "下彎不對稱競技楦型"
+      },
+      "summary": "楦頭做出誇張下彎且高度不對稱的造型，搭配內部支撐結構長期定型維持該弧度，讓攀岩鞋在懸岩地形上能把力量精準集中在腳尖與腳趾勾點。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el58"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-059",
+      "shelf": "upper",
+      "name": {
+        "zh": "包覆式橡膠護緣"
+      },
+      "summary": "橡膠護緣從鞋頭一路包到後跟，搭配熱塑注入強化的鞋面材質，讓靴子在碰撞岩石與粗糙地形時能保護腳趾與側邊不受磨損，同時強化綁帶區的拉力傳導。",
+      "types": ["UP-007"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el59"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-063",
+      "shelf": "material",
+      "name": {
+        "zh": "野生橡膠大底"
+      },
+      "summary": "大底混入部分來自雨林的野生橡膠，由當地橡膠採集者以不砍樹的傳統方式採集，透過永續認證供應鏈直接向合作社收購，藉此提供保留雨林的經濟替代方案。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["nr"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el63"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-064",
+      "shelf": "material",
+      "name": {
+        "zh": "尤加利纖維針織鞋面"
+      },
+      "summary": "鞋面用尤加利樹纖維製成的萊賽爾紗混紡再生聚酯織成，質感絲滑透氣，內層再搭配羊毛混紡襯裡，走的是天然材質取代合成布料的設計路線。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["knit", "polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el64"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-065",
+      "shelf": "material",
+      "name": {
+        "zh": "甘蔗基發泡大底"
+      },
+      "summary": "以甘蔗提煉的乙烯做成發泡大底，取代石油基原料，兼顧一般發泡材的緩震手感與較低的碳足跡。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["eva-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el65"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-067",
+      "shelf": "plate",
+      "name": {
+        "zh": "貫穿式中底支撐骨架"
+      },
+      "summary": "中底內嵌一片貫穿鞋身全長的支撐骨架，搭配鞋面上的引導條帶包覆足部，兩者共同構成一套從落地到蹬地都維持前進方向穩定的系統。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el67"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-068",
+      "shelf": "outsole",
+      "name": {
+        "zh": "T型齒紋大底"
+      },
+      "summary": "延續早期經典鞋型的T字形齒紋排列邏輯，做成現代版的耐磨抓地大底，是跨越數十年鞋款共通的大底紋路語言。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el68"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-070",
+      "shelf": "midsole",
+      "name": {
+        "zh": "泡棉橡膠緩震中底"
+      },
+      "summary": "混合泡棉與橡膠成分做出的緩震中底材質，應用在復古跑鞋上，是從純粹街頭鞋逐漸被拿來當跑鞋使用時的功能核心。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el70"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-071",
+      "shelf": "upper",
+      "name": {
+        "zh": "分趾鞋頭"
+      },
+      "summary": "鞋頭從中間剖開成兩片，分別包覆大拇趾與其餘四趾，靈感來自傳統分趾鞋履造型，是高辨識度的既有設計語言。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el71"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-072",
+      "shelf": "midsole",
+      "name": {
+        "zh": "圓柱形鞋跟結構"
+      },
+      "summary": "後跟做成從側面看厚實、從正面看窄圓的圓柱體，直徑貼近人類真實腳跟的寬度，營造出「赤腳踩在鞋跟上」的錯覺效果。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el72"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-073",
+      "shelf": "midsole",
+      "name": {
+        "zh": "拱橋式緩震結構"
+      },
+      "summary": "靈感來自拱橋結構與槓桿力學原理，由拱形骨架、張力材料與緩震材質三部分組成，用拱形骨架搭配張力材料做局部彈性緩震支撐系統。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el73"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-076",
+      "shelf": "plate",
+      "name": {
+        "zh": "外側硬質框架穩定結構"
+      },
+      "summary": "在中底外側包覆一層大面積的硬質框架，把柔軟的發泡中底包在裡面限制過度變形，同時提供側向支撐並增加鞋身抗扭轉的剛性，常見於籃球鞋款。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el76"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-078",
+      "shelf": "outsole",
+      "name": {
+        "zh": "長距離耐磨大底"
+      },
+      "summary": "高耐磨橡膠複合大底配合特定紋路設計，提升濕地抓地係數與耐用公里數，用於長距離競速鞋應對長距離比賽的磨損需求。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el78"]
+      },
+      "tags": ["經典款"]
+    },
+    {
+      "id": "el-079",
+      "shelf": "upper",
+      "name": {
+        "zh": "圓弧包頭"
+      },
+      "summary": "鞋頭以一條水平車線分割出一塊獨立包頭皮片，線條乾淨利落，是正裝皮鞋最基礎的鞋頭裝飾語言，可再疊加沖孔或翼紋變化。",
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el079"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-080",
+      "shelf": "upper",
+      "name": {
+        "zh": "翼紋鞋頭"
+      },
+      "summary": "鞋頭包片延伸出左右對稱的W形翼狀線條，從上往下看像展翅的鳥，源自蘇格蘭鄉間鞋款，通常會搭配沖孔裝飾一起出現。",
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el080"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-081",
+      "shelf": "upper",
+      "name": {
+        "zh": "莫卡辛手縫鞋頭"
+      },
+      "summary": "鞋頭用一塊獨立皮片包住腳掌下方，再以明顯的U形手縫線與鞋身接合，源自傳統軟底鞋履的做法，常見於樂福鞋與休閒皮鞋鞋頭。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el081"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-082",
+      "shelf": "last",
+      "name": {
+        "zh": "圓頭楦"
+      },
+      "summary": "鞋頭楦型偏圓潤寬鬆，邊緣線條柔和不收尖，是最中性也最百搭的楦型，幾乎所有鞋類都能套用。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el082"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-083",
+      "shelf": "last",
+      "name": {
+        "zh": "方頭楦"
+      },
+      "summary": "鞋頭楦型收成兩個略帶稜角的邊，前端接近平直但仍保留圓潤過渡，視覺上比圓頭更硬挺利落。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el083"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-084",
+      "shelf": "last",
+      "name": {
+        "zh": "尖頭楦"
+      },
+      "summary": "鞋頭楦型往前收窄成銳角，鞋身通常要拉長留出空間才不會夾腳，線條最修長也最正式。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el084"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-085",
+      "shelf": "upper",
+      "name": {
+        "zh": "翼紋雕花沖孔"
+      },
+      "summary": "在鞋面局部以密集小孔排列出裝飾線條或花樣，源自愛爾蘭鄉間鞋款用來讓沼澤地的水分排出，現在單純作為裝飾語言，依沖孔覆蓋範圍從局部到整片鞋面有不同等級。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el085"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-086",
+      "shelf": "upper",
+      "name": {
+        "zh": "流蘇鞋舌"
+      },
+      "summary": "一片剪成細條流蘇狀的皮革覆蓋在鞋舌區域，早期高球員用來擋泥沙灰塵，後來成為蘇格蘭傳統服飾搭配鞋款的裝飾特徵，現在多為單純造型元素。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el086"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-087",
+      "shelf": "upper",
+      "name": {
+        "zh": "便士帶"
+      },
+      "summary": "一片馬鞍形皮革橫跨在鞋面上，中間留一道窄縫，原本只是造型點綴，後來因為縫隙剛好能塞一枚硬幣而被暱稱為便士帶，是樂福鞋最經典的識別特徵。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el087"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-088",
+      "shelf": "upper",
+      "name": {
+        "zh": "孟克扣帶"
+      },
+      "summary": "鞋面不用鞋帶，改用一條或兩條皮帶搭配扣環固定，最早是歐洲修道院為方便勞動而做的替代鞋履，後來被製鞋工藝發展成正裝鞋的一支，依扣帶數量分單扣與雙扣。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el088"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-089",
+      "shelf": "upper",
+      "name": {
+        "zh": "T字帶"
+      },
+      "summary": "兩條窄皮帶在腳背交叉組成一個T字形狀，搭配扣環固定，鞋頭通常圓潤寬闊，是兒童鞋與復古女鞋最常見的固定帶造型語言之一。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el089"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-090",
+      "shelf": "upper",
+      "name": {
+        "zh": "鞋舌外翻"
+      },
+      "summary": "鞋舌做得特別長，可以整片往外翻蓋住鞋帶區域，原本用來保護腳背不被撞擊並避免鞋帶勾到雜物，翻蓋後也讓鞋面看起來更俐落乾淨。",
+      "types": ["TC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el090"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-091",
+      "shelf": "upper",
+      "name": {
+        "zh": "加厚環繞鞋領"
+      },
+      "summary": "鞋口內側加一圈泡棉襯墊，包覆腳踝防止磨擦同時讓鞋子穿起來更貼合，是運動鞋鞋領最基本也最普遍的舒適性設計。",
+      "types": ["TC-007"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el091"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-092",
+      "shelf": "accessory",
+      "name": {
+        "zh": "D 環鞋眼"
+      },
+      "summary": "鞋眼硬體做成D字型金屬環，開口比一般沖孔鞋眼大，穿繩調整更快，常見於登山靴與工作靴的上半段鞋眼。",
+      "types": ["AC-003"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el092"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-093",
+      "shelf": "accessory",
+      "name": {
+        "zh": "速扣掛鉤"
+      },
+      "summary": "用金屬鉤取代穿孔鞋眼，鞋帶直接勾掛不用穿線，調整鬆緊速度快很多，通常裝在鞋眼上半段跟一般鞋眼混搭使用。",
+      "types": ["AC-012"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el093"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-094",
+      "shelf": "upper",
+      "name": {
+        "zh": "隱閉式鞋耳"
+      },
+      "summary": "綁帶用的鞋耳車縫在鞋面下方，收緊時兩側幾乎完全合起呈V字窄縫，線條乾淨顯得正式，是牛津鞋與德比鞋分類的關鍵差異之一（德比是鞋耳車縫在鞋面上方呈開放式）。",
+      "types": ["UP-009"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el094"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-095",
+      "shelf": "accessory",
+      "name": {
+        "zh": "帆船鞋360度綁帶"
+      },
+      "summary": "鞋帶不只穿過鞋面上方2-3個孔，還繞到鞋身兩側再穿出來一圈，收緊時能把整隻鞋360度包緊，鞋帶材質通常是牛皮繩，是甲板鞋的標誌性綁帶方式。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el095"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-096",
+      "shelf": "upper",
+      "name": {
+        "zh": "吉利式無鞋眼綁帶"
+      },
+      "summary": "鞋面不打洞裝鞋眼，改用皮革縫出一圈一圈的環孔，鞋帶從環孔裡穿過交叉綁到腳踝，沒有鞋舌也沒有硬體五金，源自傳統軟底舞鞋的綁帶做法。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el096"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-097",
+      "shelf": "accessory",
+      "name": {
+        "zh": "扁平鞋帶"
+      },
+      "summary": "鞋帶剖面壓平呈扁帶狀而非圓形，穿過鞋眼後貼合度更高、腳背壓力更小，也更容易維持打結後的形狀，常見於正裝皮鞋與帆布鞋。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el097"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-098",
+      "shelf": "outsole",
+      "name": {
+        "zh": "生膠皺紋底"
+      },
+      "summary": "天然乳膠加酸凝固後捲成薄片乾燥，表面帶著像可麗餅一樣的皺褶紋路，質地軟彈避震又抓地，原色接近淺棕黃，是沙漠靴的標誌性大底材料。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["nr"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el098"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-099",
+      "shelf": "outsole",
+      "name": {
+        "zh": "硫化杯狀底"
+      },
+      "summary": "大底與一圈包邊橡膠帶用高溫硫化方式一起烤製固化，使鞋面下緣與外底熔合成一體，是最經典的帆布運動鞋製法，包邊帶上常見雙線裝飾車縫。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "process": "硫化",
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el099"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-100",
+      "shelf": "technique",
+      "name": {
+        "zh": "沿條車縫工藝"
+      },
+      "summary": "一條窄長皮條沿著鞋底邊緣車縫，把鞋面、內底與沿條三層縫在一起，外底再另外車縫固定在沿條上，拆換底時只需拆最外層車線不傷及鞋面，是可修復耐穿皮鞋的核心工藝。",
+      "types": ["AS-008"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "process": "沿條車縫",
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el100"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-101",
+      "shelf": "outsole",
+      "name": {
+        "zh": "人字紋大底"
+      },
+      "summary": "大底刻出交錯排列成連續V字的紋路，原本是球鞋在潮濕草地上抓地用的紋路，後來被借用成跑鞋大底的經典紋路語言。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el101"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-102",
+      "shelf": "outsole",
+      "name": {
+        "zh": "厚齒登山大底"
+      },
+      "summary": "大底整片布滿粗大方塊狀齒紋，齒深且間距寬，專為崎嶇地形設計抓地與排泥，誇張的齒紋輪廓本身也變成靴款的視覺重點，常見於軍靴與登山靴。",
+      "types": ["OS-010"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el102"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-103",
+      "shelf": "outsole",
+      "name": {
+        "zh": "平底皮革外底"
+      },
+      "summary": "大底整片使用平整無紋皮革，薄而輕，彎折度好但抓地力與防水性不如橡膠，是傳統正裝皮鞋沒有加裝防滑膠底時最原始的底材做法。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el103"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-104",
+      "shelf": "outsole",
+      "name": {
+        "zh": "楔形繩底"
+      },
+      "summary": "大底整片編織成一塊三角楔形，從後跟到前掌逐漸墊高，傳統做法用黃麻繩一圈圈纏繞壓製成型，是夏季帆布便鞋常見的墊高做法。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el104"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-105",
+      "shelf": "outsole",
+      "name": {
+        "zh": "不留痕白色甲板底"
+      },
+      "summary": "大底用白色或淺色不含碳黑的橡膠製成，表面切割出細密刀槎狀溝紋增加濕滑甲板上的抓地力又不刮傷木頭表面，是甲板鞋維持多年不變的底材語言。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el105"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-106",
+      "shelf": "upper",
+      "name": {
+        "zh": "後跟拉環"
+      },
+      "summary": "鞋跟開口上方縫一個小布環或皮環，方便手指勾住把鞋子整隻拉上腳，對免鞋帶的靴款和工作鞋特別實用，也能兼做懸掛收納用。",
+      "types": ["TC-009"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el106"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-107",
+      "shelf": "outsole",
+      "name": {
+        "zh": "層疊皮革後跟"
+      },
+      "summary": "鞋跟用一片一片薄皮革堆疊黏合壓實而成，側面會露出一圈一圈的分層線，兼具結構強度與視覺質感，16世紀末開始被歐洲貴族當作身份地位的象徵沿用至今。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el107"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-108",
+      "shelf": "hard-part",
+      "name": {
+        "zh": "外露式護跟杯"
+      },
+      "summary": "鞋跟外側包一層獨立的硬質杯型結構，把柔軟的鞋身在後跟處框住加強穩定，結構本身外露可見成為造型焦點，常見於球鞋與健行鞋。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el108"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-109",
+      "shelf": "upper",
+      "name": {
+        "zh": "加厚護跟襯墊"
+      },
+      "summary": "鞋跟內側加一層厚實泡棉襯墊包住腳踝後方，防止長時間行走磨破皮膚也提供額外側向支撐，是靴款與健行鞋內裡常見的舒適性配置。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el109"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-110",
+      "shelf": "template",
+      "name": {
+        "zh": "切爾西靴"
+      },
+      "summary": "貼合腳踝的低筒短靴，兩側各嵌一塊彈性鬆緊布取代鞋帶或扣具，後跟通常再加一個拉環方便穿脫，19世紀為了方便騎馬穿脫不勾到馬鐙而設計，線條乾淨俐落。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el110"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-111",
+      "shelf": "template",
+      "name": {
+        "zh": "沙漠靴"
+      },
+      "summary": "麂皮鞋面搭配兩個鞋眼的簡單綁帶與生膠皺紋底，楦型寬鬆圓潤，源自二戰時期士兵在乾熱地區穿的輕便軍靴，後來變成休閒鞋的入門經典款。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el111"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-112",
+      "shelf": "template",
+      "name": {
+        "zh": "契卡靴"
+      },
+      "summary": "貼合腳踝的短靴，鞋面通常由兩片皮革組成，兩到三個鞋眼，楦型圓潤，鞋底較薄且無襯裡，源自英國殖民時期馬球運動員穿的靴款，材質與底料選擇比沙漠靴更多元。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el112"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-113",
+      "shelf": "template",
+      "name": {
+        "zh": "登山靴"
+      },
+      "summary": "中高筒包覆腳踝，鞋面用厚實皮革或搭配防水膜，大底是深齒紋橡膠，鞋舌通常整片縫住兩側防止碎石進入，是長距離越野行走演化出的機能靴款輪廓。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["backpacking-boot"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el113"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-114",
+      "shelf": "template",
+      "name": {
+        "zh": "便士樂福鞋"
+      },
+      "summary": "完全不用鞋帶，鞋口直接套入，鞋面用一整片莫卡辛式接縫包住腳掌，鞋面中央常搭配一條便士帶，源自北歐農夫的輕便便鞋，後來變成美式學院風的代表鞋款。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["dress-loafer"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el114"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-115",
+      "shelf": "template",
+      "name": {
+        "zh": "德比鞋"
+      },
+      "summary": "鞋耳車縫在鞋面上方呈開放式，收緊鞋帶時兩側能撐得比較開，楦型包容度較高，適合較寬的腳型，是介於正裝與休閒之間最泛用的綁帶皮鞋輪廓。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["oxford-derby"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el115"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-116",
+      "shelf": "template",
+      "name": {
+        "zh": "牛津鞋"
+      },
+      "summary": "鞋耳車縫在鞋面下方呈閉合式，收緊時兩側幾乎完全合起，線條最乾淨扁平，是西式正裝皮鞋裡最正式的綁帶鞋輪廓，黑色包頭牛津鞋常用於最高規格的西裝場合。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["oxford-derby"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el116"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-117",
+      "shelf": "template",
+      "name": {
+        "zh": "甲板鞋"
+      },
+      "summary": "低筒莫卡辛式鞋面，鞋帶以360度方式繞行鞋身兩側，大底用白色不留痕橡膠並切出細密刀槎溝紋防滑，源自遊艇甲板上需要抓地又不能刮傷木板的需求。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["boat-shoe"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el117"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-118",
+      "shelf": "template",
+      "name": {
+        "zh": "高筒帆布運動鞋"
+      },
+      "summary": "帆布鞋面包覆到腳踝以上，搭配一圈硫化橡膠包邊底與圓潤鞋頭防撞片，源自早期室內球類運動鞋款，是最長銷的帆布鞋輪廓語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el118"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-119",
+      "shelf": "material",
+      "name": {
+        "zh": "帆布鞋面材質"
+      },
+      "summary": "用棉或棉混紡纖維織成的厚實平紋布料，比皮革更透氣輕量，早期用於船帆與帳篷，19世紀末開始搭配橡膠底做成便鞋鞋面，是最早的量產運動鞋材質。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["cotton"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el119"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-120",
+      "shelf": "material",
+      "name": {
+        "zh": "全粒面皮革"
+      },
+      "summary": "取自牛皮最外層、保留原始毛孔紋理沒有磨皮處理的皮革，質地最緻密耐磨，穿久會隨使用產生自然光澤與皺痕，是耐穿正裝與工作鞋最基礎的皮料等級。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el120"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-121",
+      "shelf": "material",
+      "name": {
+        "zh": "麂皮"
+      },
+      "summary": "皮革翻面磨出絨毛狀短毛的一面朝外使用，觸感柔軟帶點霧面光澤，比全粒面皮更輕透氣但較不耐水，是休閒皮鞋、樂福鞋與靴款常用的鞋面材質。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el121"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-122",
+      "shelf": "colorway",
+      "name": {
+        "zh": "經典大地色系"
+      },
+      "summary": "以棕、卡其、駝、橄欖、鐵鏽等低飽和暖色調為主的配色概念，呼應皮革、麂皮、生膠等天然材質原色，百搭耐看不挑季節，是休閒鞋款最基本的配色語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el122"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-123",
+      "shelf": "colorway",
+      "name": {
+        "zh": "黑白雙色觀賽鞋配色"
+      },
+      "summary": "鞋身用兩種對比明顯的顏色分區塊拼接，深色通常用在鞋頭、後跟與鞋耳這幾個最容易髒的區域，淺色留給鞋身其他部分，源自19世紀板球鞋為了掩蓋泥漬而設計的配色邏輯。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el123"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-124",
+      "shelf": "colorway",
+      "name": {
+        "zh": "海軍藍白紅甲板配色"
+      },
+      "summary": "以海軍藍、白、紅三色組合為主的配色概念，呼應遊艇甲板與航海服飾的視覺語言，常見白色鞋身搭配海軍藍或紅色線條、鞋帶或標籤點綴，是學院預科風夏季便鞋的招牌配色。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el124"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-125",
+      "shelf": "midsole",
+      "name": {
+        "zh": "雙氣室彈性中底"
+      },
+      "summary": "中底內嵌兩顆獨立氣室、外圍包覆一層柔軟高回彈發泡材料，鞋面局部開窗讓氣室隱約可見，主打日常訓練時的緩震回彈感。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el125"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-126",
+      "shelf": "upper",
+      "name": {
+        "zh": "工程網布拼接鞋面"
+      },
+      "summary": "鞋面用不同密度的工程網布分區拼接，前掌透氣、中足加強包覆，線條走向服務跑步時的自然彎折。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el126"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-127",
+      "shelf": "hard-part",
+      "name": {
+        "zh": "拉環支撐後跟杯"
+      },
+      "summary": "後跟杯拉高並加一個立起的拉環方便穿脫，杯體結構偏硬以穩定腳踝，跟前掌的軟中底形成軟硬對比。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el127"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-128",
+      "shelf": "outsole",
+      "name": {
+        "zh": "華夫紋緩震大底"
+      },
+      "summary": "大底刻上規則的方格華夫紋路，兼顧抓地與輕量，紋路本身也成為鞋底視覺辨識的一部分。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el128"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-129",
+      "shelf": "template",
+      "name": {
+        "zh": "厚底雙氣墊訓練跑鞋"
+      },
+      "summary": "2026 流行鞋型 P01：厚疊層中底內嵌雙氣室、鞋面局部開窗透視，搭配拉環後跟杯與華夫紋大底，是這兩年日常訓練鞋把「氣墊視覺化」推到最明顯的方向。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el129"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-130",
+      "shelf": "midsole",
+      "name": {
+        "zh": "超高疊層競速中底"
+      },
+      "summary": "中底疊層堆得很高、前掌翹度明顯，走的是長距離競速鞋「又高又滾」的路線，讓步伐更容易往前推進。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el130"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-131",
+      "shelf": "upper",
+      "name": {
+        "zh": "極簡輕量競速鞋面"
+      },
+      "summary": "鞋面用單層極薄網布、幾乎沒有額外補強片，把重量壓到最低，是比賽日鞋款常見的取捨。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el131"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-132",
+      "shelf": "upper",
+      "name": {
+        "zh": "低裁減量後領口"
+      },
+      "summary": "後領口裁得比一般訓練鞋低，用最少的包材換取最輕的重量，只靠鞋面結構固定腳跟。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el132"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-133",
+      "shelf": "accessory",
+      "name": {
+        "zh": "低孔位速綁鞋帶"
+      },
+      "summary": "鞋孔數量比一般跑鞋少，改用快速穿脫的綁帶方式，強調上腳效率。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el133"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-134",
+      "shelf": "template",
+      "name": {
+        "zh": "碳板厚疊層競速跑鞋"
+      },
+      "summary": "2026 流行鞋型 P02：超高疊層中底＋前掌翹度＋內嵌硬質推進板，搭配極輕鞋面與低領口、速綁鞋帶，是馬拉松「super shoe」等級競速鞋的典型輪廓。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["racing"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el134"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-135",
+      "shelf": "midsole",
+      "name": {
+        "zh": "輕量日常緩震中底"
+      },
+      "summary": "中底厚度適中、以日常穿著的舒適回彈為主，不追求比賽等級的硬挺推進力。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el135"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-136",
+      "shelf": "upper",
+      "name": {
+        "zh": "一體針織襪套鞋面"
+      },
+      "summary": "鞋面用一體成型的針織材質做成襪套式構造，領口拉高包住腳踝，穿脫像穿襪子一樣直接套入。",
+      "types": ["UP-015"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el136"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-137",
+      "shelf": "upper",
+      "name": {
+        "zh": "加厚回彈領口鞋舌"
+      },
+      "summary": "領口與鞋舌都加厚一層高回彈泡棉，減少長時間穿著時腳踝與腳背的壓迫感。",
+      "types": ["TC-003", "TC-007"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el137"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-138",
+      "shelf": "colorway",
+      "name": {
+        "zh": "灰階日常配色"
+      },
+      "summary": "整鞋以低調的灰階為主色，方便日常搭配任何服裝，不搶眼但耐看。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el138"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-139",
+      "shelf": "template",
+      "name": {
+        "zh": "針織襪套緩震訓練鞋"
+      },
+      "summary": "2026 流行鞋型 P03：一體針織襪套鞋面配上輕量日常緩震中底、加厚領口鞋舌，走的是舒適回彈導向的日常訓練鞋路線，配色低調好搭。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el139"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-140",
+      "shelf": "upper",
+      "name": {
+        "zh": "無縫噴塑網面"
+      },
+      "summary": "鞋面用噴塑成型工藝做出蜘蛛網狀的無縫包覆結構，沒有傳統車縫接合線，貼合度像第二層皮膚。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el140"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-141",
+      "shelf": "outsole",
+      "name": {
+        "zh": "分離式緩震膠囊底"
+      },
+      "summary": "大底底部切分成一顆一顆獨立的緩震膠囊塊，各自受力互不干擾，走路踩起來像踩在雲朵切塊上。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el141"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-142",
+      "shelf": "upper",
+      "name": {
+        "zh": "拉繩式後跟環"
+      },
+      "summary": "後跟加一個外露的拉繩環，方便單手穿脫，同時外形本身也是視覺焦點。",
+      "types": ["TC-009"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el142"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-143",
+      "shelf": "midsole",
+      "name": {
+        "zh": "高回彈訓練中底"
+      },
+      "summary": "中底發泡材料回彈力偏高、踩踏反饋明顯，適合中長距離的訓練跑步使用。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el143"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-144",
+      "shelf": "template",
+      "name": {
+        "zh": "噴塑網面雲感訓練鞋"
+      },
+      "summary": "2026 流行鞋型 P04：無縫噴塑網面包覆全腳，中底切分成一顆顆獨立緩震膠囊塊，加上外露拉繩後跟環，是把「一體成型」與「分區緩震」同時做到極致的訓練鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el144"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-145",
+      "shelf": "midsole",
+      "name": {
+        "zh": "分區彈性可折中底"
+      },
+      "summary": "中底依部位做出不同軟硬密度，前掌軟、後跟稍硬，整支鞋可以對半彎折，強調自然的步態彈性。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el145"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-146",
+      "shelf": "hard-part",
+      "name": {
+        "zh": "柔軟支撐後跟杯"
+      },
+      "summary": "後跟杯用較軟的材料包覆，兼顧支撐與舒適，減少長跑後段對跟骨的壓迫感。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el146"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-147",
+      "shelf": "outsole",
+      "name": {
+        "zh": "可對折彎曲大底"
+      },
+      "summary": "大底分割線設計讓整片橡膠可以隨中底一起對折彎曲，走路彎折感更自然不卡頓。",
+      "types": ["OS-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el147"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-148",
+      "shelf": "upper",
+      "name": {
+        "zh": "輕量透氣網布鞋面"
+      },
+      "summary": "鞋面採單層透氣網布、補強片減到最少，讓整鞋重量維持在日常訓練鞋偏輕的區間。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el148"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-149",
+      "shelf": "template",
+      "name": {
+        "zh": "分區可折訓練跑鞋"
+      },
+      "summary": "2026 流行鞋型 P05：分區軟硬彈性中底搭配可對折彎曲大底、柔軟後跟杯與輕量透氣鞋面，主打「能對半彎折」的自然步態訓練鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el149"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-150",
+      "shelf": "upper",
+      "name": {
+        "zh": "分層籠架穩定網面"
+      },
+      "summary": "鞋面用多層網布疊加一層外部支撐籠架，把腳掌整個包住，提供越野地形需要的側向穩定。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el150"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-151",
+      "shelf": "upper",
+      "name": {
+        "zh": "加厚防護包頭"
+      },
+      "summary": "鞋頭加一塊加厚的橡膠包頭，用來防護行走時踢到石頭或障礙物，是越野鞋常見的保護設計。",
+      "types": ["UP-006"],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el151"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-152",
+      "shelf": "accessory",
+      "name": {
+        "zh": "低孔速綁繫帶"
+      },
+      "summary": "鞋孔數量精簡、綁帶走向設計成能快速拉緊穿脫，適合戶外場合快速上下腳。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el152"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-153",
+      "shelf": "upper",
+      "name": {
+        "zh": "疊層科技側片"
+      },
+      "summary": "側面用多層合成材質拼接出格狀分割線，層與層之間刻意留出高低差，營造機能感的視覺層次。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el153"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-154",
+      "shelf": "template",
+      "name": {
+        "zh": "分層籠架越野機能鞋"
+      },
+      "summary": "2026 流行鞋型 P06：多層網布外罩支撐籠架、加厚防護包頭與格狀疊層側片，搭配快速綁帶，是越野健行鞋直接穿進城市街頭的機能戶外通勤鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el154"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-155",
+      "shelf": "midsole",
+      "name": {
+        "zh": "透視緩震窗後跟"
+      },
+      "summary": "後跟開一個鏤空小窗，讓內部的緩震膠料透出來，把緩震結構直接變成外觀設計語言。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el155"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-156",
+      "shelf": "midsole",
+      "name": {
+        "zh": "誇張堆疊雕塑中底"
+      },
+      "summary": "中底刻意堆疊出誇張的雕塑感輪廓、前掌翹度明顯，讓整鞋側面看起來像未來感的建築結構。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el156"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-157",
+      "shelf": "upper",
+      "name": {
+        "zh": "銳角拼接科技網面"
+      },
+      "summary": "鞋面用鋸齒狀的銳角線條拼接不同材質區塊，邊緣不做圓化處理,強調科技老爹鞋的稜角感。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el157"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-158",
+      "shelf": "upper",
+      "name": {
+        "zh": "立體支撐外骨骼片"
+      },
+      "summary": "側邊加一片立體塑型的硬質支撐片,像外骨骼一樣包在鞋面外層,兼顧視覺張力與側向支撐。",
+      "types": ["UR-005"],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el158"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-159",
+      "shelf": "template",
+      "name": {
+        "zh": "透視緩震窗科技老爹鞋"
+      },
+      "summary": "2026 流行鞋型 P07：誇張堆疊的雕塑中底配上後跟透視緩震窗、銳角拼接網面與立體外骨骼支撐片，是「把緩震結構外顯」路線裡最誇張的科技老爹鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el159"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-160",
+      "shelf": "upper",
+      "name": {
+        "zh": "麂皮拼接復古板鞋面"
+      },
+      "summary": "鞋面用麂皮分片拼接出復古球鞋輪廓，側邊加一條裝飾條紋，是低筒板鞋最經典的組成方式。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el160"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-161",
+      "shelf": "upper",
+      "name": {
+        "zh": "繫扣橫跨綁帶"
+      },
+      "summary": "在鞋背加一條橫跨腳背的繫扣綁帶，把瑪莉珍鞋的甜美感嫁接到板鞋楦型上。",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el161"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-162",
+      "shelf": "outsole",
+      "name": {
+        "zh": "生膠平底大底"
+      },
+      "summary": "大底扁平且薄，用生膠色澤呈現復古板鞋的低調質感，貼地感明顯。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el162"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-163",
+      "shelf": "last",
+      "name": {
+        "zh": "圓頭低翹鞋頭"
+      },
+      "summary": "鞋頭做成圓潤且低翹度的造型，延續板鞋不誇張、好穿搭的基本輪廓。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el163"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-164",
+      "shelf": "template",
+      "name": {
+        "zh": "繫扣橫帶復古板鞋"
+      },
+      "summary": "2026 流行鞋型 L01：麂皮拼接的復古低筒板鞋輪廓，加一條橫跨腳背的繫扣綁帶，把瑪莉珍甜美感嫁接到運動板鞋上，是本季女性穿搭圈的混血鞋型代表。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["skate"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el164"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-165",
+      "shelf": "accessory",
+      "name": {
+        "zh": "緞面絲帶式綁帶"
+      },
+      "summary": "鞋帶改用緞面絲帶質感的材料，繫法帶點芭蕾舞鞋緞帶纏繞的味道，柔化整體運動感。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el165"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-166",
+      "shelf": "outsole",
+      "name": {
+        "zh": "超薄柔性大底"
+      },
+      "summary": "大底極薄且柔軟，走路時能感受到腳掌自然彎折，主打輕量貼地的休閒穿著感。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el166"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-167",
+      "shelf": "upper",
+      "name": {
+        "zh": "微分趾鞋頭輪廓"
+      },
+      "summary": "鞋頭前端做出淺淺的分趾線條，帶一點分趾足袋鞋的味道，但幅度收得比傳統足袋鞋更含蓄。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el167"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-168",
+      "shelf": "upper",
+      "name": {
+        "zh": "起絨布面緞帶飾邊"
+      },
+      "summary": "鞋面用略帶絨感的柔軟布料，邊緣加一條緞帶裝飾滾邊，增添女性化的細節。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el168"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-169",
+      "shelf": "template",
+      "name": {
+        "zh": "緞帶輕量分趾便鞋"
+      },
+      "summary": "2026 流行鞋型 L02：超薄柔性大底配上淺分趾鞋頭與緞面絲帶式綁帶，用運動鞋的輕量結構包裝芭蕾舞鞋的浪漫細節，是本季女性穿搭圈熱門的混血休閒鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el169"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-170",
+      "shelf": "outsole",
+      "name": {
+        "zh": "低筒薄底賽車大底"
+      },
+      "summary": "大底扁平且薄、幾乎沒有多餘厚度，延續賽車鞋貼地感強烈的基本形狀。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el170"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-171",
+      "shelf": "upper",
+      "name": {
+        "zh": "柔軟緞帶繞踝綁帶"
+      },
+      "summary": "鞋身延伸出柔軟的緞帶式綁帶，繞過腳踝打結固定，把賽車鞋的俐落感軟化成芭蕾風格。",
+      "types": [],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el171"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-172",
+      "shelf": "upper",
+      "name": {
+        "zh": "窄楦賽車麂皮鞋面"
+      },
+      "summary": "鞋面楦型收窄、鞋頭偏尖長，用麂皮材質呈現賽車鞋一貫的低調運動感。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el172"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-173",
+      "shelf": "accessory",
+      "name": {
+        "zh": "低孔位交叉綁帶"
+      },
+      "summary": "鞋孔數量精簡、綁帶在低裁鞋口處交叉繫起，維持賽車鞋一貫的簡潔輪廓。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el173"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-174",
+      "shelf": "template",
+      "name": {
+        "zh": "低筒薄底賽車鞋"
+      },
+      "summary": "2026 流行鞋型 L03：低筒薄底賽車鞋楦型配上柔軟緞帶繞踝綁帶，把賽車鞋的俐落貼地感和芭蕾舞鞋的柔美細節結合在一起，是這季芭蕾風混血鞋型的代表之一。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el174"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-175",
+      "shelf": "upper",
+      "name": {
+        "zh": "極簡素面皮革鞋面"
+      },
+      "summary": "鞋面用素面皮革整片包覆，幾乎沒有多餘裝飾或品牌標誌，走極簡低調的路線。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el175"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-176",
+      "shelf": "technique",
+      "name": {
+        "zh": "外露粗縫拼接飾邊"
+      },
+      "summary": "刻意把接合處的粗縫線露在外面當裝飾，鞋身局部像被削去一層皮革，露出內裡結構，呈現解構風格。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el176"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-177",
+      "shelf": "outsole",
+      "name": {
+        "zh": "包邊硫化平底"
+      },
+      "summary": "大底邊緣包一條硫化橡膠邊條，鞋身低矮扁平，是經典休閒板鞋的基本大底構造。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el177"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-178",
+      "shelf": "colorway",
+      "name": {
+        "zh": "純白極簡配色"
+      },
+      "summary": "整鞋維持單一白色調，不做撞色，讓解構縫線細節成為唯一視覺焦點。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el178"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-179",
+      "shelf": "template",
+      "name": {
+        "zh": "極簡分趾經典板鞋"
+      },
+      "summary": "2026 流行鞋型 L04：素面皮革包覆經典低筒板鞋輪廓，局部露出外露粗縫拼接與解構細節，鞋頭延續傳統足袋分趾造型，是聯名系列把前衛剪裁帶入主流運動鞋市場的代表鞋型。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["skate"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el179"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-180",
+      "shelf": "outsole",
+      "name": {
+        "zh": "極簡低筒平底"
+      },
+      "summary": "大底扁平、厚度極低，鞋身沒有多餘的分割線，追求「線條乾淨」的極簡感。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el180"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-181",
+      "shelf": "upper",
+      "name": {
+        "zh": "無側邊裝飾素面鞋面"
+      },
+      "summary": "鞋面用整片材質包覆、側邊不加任何條紋或裝飾線條，強調「少即是多」的低調風格。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el181"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-182",
+      "shelf": "upper",
+      "name": {
+        "zh": "隱藏式拉環後跟"
+      },
+      "summary": "後跟只留一個小巧不張揚的拉環，裁得比一般休閒鞋更低，維持整體乾淨的輪廓。",
+      "types": ["TC-009"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el182"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-183",
+      "shelf": "accessory",
+      "name": {
+        "zh": "細版簡約綁帶"
+      },
+      "summary": "鞋帶偏細、鞋孔數量少,綁法簡單直白,不做花俏的交叉或裝飾。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el183"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-184",
+      "shelf": "template",
+      "name": {
+        "zh": "極簡低筒素面便鞋"
+      },
+      "summary": "2026 流行鞋型 L05：極簡低筒平底配上無側邊裝飾的素面鞋面、隱藏式拉環後跟與細版簡約綁帶，是這波「清晰線條、少即是多」低筒鞋潮流的代表輪廓。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el184"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-185",
+      "shelf": "upper",
+      "name": {
+        "zh": "多層網布麂皮拼接鞋面"
+      },
+      "summary": "鞋面用網布與麂皮多層拼接、分割線條複雜，重現千禧年代跑鞋層層疊疊的視覺語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el185"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-186",
+      "shelf": "accessory",
+      "name": {
+        "zh": "反光細節裝飾條"
+      },
+      "summary": "側邊加一條反光材質裝飾條，白天是低調的細節，夜晚燈光下才會亮起來。",
+      "types": ["AC-010"],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el186"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-187",
+      "shelf": "midsole",
+      "name": {
+        "zh": "側牆外露復古中底"
+      },
+      "summary": "中底側牆刻意外露不包覆，厚度中等偏厚，是千禧年代慢跑鞋常見的復古緩震輪廓。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el187"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-188",
+      "shelf": "upper",
+      "name": {
+        "zh": "拼接車線後跟片"
+      },
+      "summary": "後跟用麂皮加一片車線明顯的拼接片包覆，強化跑鞋復古年代的手工拼接質感。",
+      "types": ["UP-011"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el188"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-189",
+      "shelf": "template",
+      "name": {
+        "zh": "復古千禧拼接慢跑鞋"
+      },
+      "summary": "2026 流行鞋型 L06：多層網布麂皮拼接鞋面配上側牆外露的復古中底、反光裝飾條與拼接車線後跟片，重現 1990-2000 年代跑鞋層層堆疊的復古慢跑鞋輪廓。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el189"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-190",
+      "shelf": "upper",
+      "name": {
+        "zh": "波浪拼接復古跑鞋面"
+      },
+      "summary": "鞋面用網布搭配麂皮飾條，側邊線條走波浪弧形拼接，延續 90 年代復古慢跑鞋的輪廓語言。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el190"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-191",
+      "shelf": "midsole",
+      "name": {
+        "zh": "後跟緩震透視窗"
+      },
+      "summary": "後跟開一個較含蓄的鏤空小窗，隱約透出內部緩震膠料，是復古跑鞋常見的緩震外顯細節，但幅度比科技風鞋款更收斂。",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el191"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-192",
+      "shelf": "midsole",
+      "name": {
+        "zh": "低疊層復古跑鞋底"
+      },
+      "summary": "中底厚度屬於中低疊層,不追求誇張的高度,延續 90 年代慢跑鞋的貼地比例。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el192"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-193",
+      "shelf": "accessory",
+      "name": {
+        "zh": "圓繩經典綁帶"
+      },
+      "summary": "鞋帶用經典圓繩、鞋孔數量中等,是最傳統、辨識度最高的慢跑鞋繫帶方式。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el193"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-194",
+      "shelf": "template",
+      "name": {
+        "zh": "復古麂皮拼接慢跑鞋"
+      },
+      "summary": "2026 流行鞋型 L07：波浪拼接的復古慢跑鞋面配上中低疊層跑鞋底、含蓄的後跟緩震透視窗與經典圓繩綁帶，是這波退燒後回歸溫和比例的復古慢跑鞋型代表。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el194"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-195",
+      "shelf": "outsole",
+      "name": {
+        "zh": "淺齒輕量越野競速大底"
+      },
+      "summary": "【大底層】全覆蓋的薄橡膠大底，配 4mm 左右的低矮 V 形齒，重點是減重和硬地速度，不是泥地抓力。大底和中底之間在前掌夾一片防石墊。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el195"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-196",
+      "shelf": "midsole",
+      "name": {
+        "zh": "白紅黑三段漸層越野中底"
+      },
+      "summary": "【中底層】中等疊層、低落差的越野中底，顏色由後跟的米白、中段的亮紅漸變到前掌的黑色，後跟下方另墊一塊淺色楔形發泡；側牆有順著前進方向的放射狀刻紋。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el196"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-197",
+      "shelf": "upper",
+      "name": {
+        "zh": "高筒彈性針織防砂襪領"
+      },
+      "summary": "【內裡／領口層】鞋領往上延伸成一截彈性針織襪筒，包住腳踝擋砂石，沒有獨立鞋舌，穿脫靠襪領彈性；後方留一小片提帶。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el197"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-198",
+      "shelf": "upper",
+      "name": {
+        "zh": "等高線提花單層編織鞋面"
+      },
+      "summary": "【鞋面層】極薄的單層編織鞋面，表面用對比色紗線織出一圈圈像地形等高線的流線紋，紋路同時是補強走向，沒有另外貼補強片。",
+      "types": ["UP-015"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el198"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-199",
+      "shelf": "upper",
+      "name": {
+        "zh": "鞋頭深色熱熔耐磨漸層"
+      },
+      "summary": "【補強層】不另外縫鞋頭片，改在前掌到鞋頭噴塗一層深色耐磨膜，顏色由鞋身往鞋頭逐漸變深，兼顧耐磨和視覺上的速度感。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el199"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-200",
+      "shelf": "accessory",
+      "name": {
+        "zh": "襪領內藏細圓繩綁帶"
+      },
+      "summary": "【鞋帶層】細圓繩穿過編織鞋面上直接織出的鞋孔，孔數少、位置低，繩頭收在襪領下方。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el200"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-201",
+      "shelf": "colorway",
+      "name": {
+        "zh": "白身亮紅漸入黑鞋頭配色"
+      },
+      "summary": "【配色】後半段米白，中段轉亮紅，到鞋頭收成黑色的三段漸層；色值是近似，以實體色票為準。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el201"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-202",
+      "shelf": "template",
+      "name": {
+        "zh": "襪領等高線越野競速鞋"
+      },
+      "summary": "2027 流行鞋型 P01：高筒針織襪領接羅紋單層編織鞋面，鞋頭、後跟、中足只用熱貼補強；中底是一整塊高回彈發泡，沒有推進板，前掌夾一片防石墊；全覆蓋淺齒大底。是把公路競速鞋的輕量做法搬到越野的代表。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el202"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-203",
+      "shelf": "midsole",
+      "name": {
+        "zh": "上下分離鏤空橋接中底"
+      },
+      "summary": "【中底層】中底分成上下兩層發泡：上層包著腳，下層是對比色的弧形底座，足弓外側整段挖穿，側面看得到貫穿的開口；腳底另有一排中空的緩衝凹穴。不放推進板。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el203"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-204",
+      "shelf": "midsole",
+      "name": {
+        "zh": "珠粒熔接發泡上層中底"
+      },
+      "summary": "【中底層】上層中底用發泡珠粒熔接成型，表面看得到一顆顆珠粒的紋理，側牆切成幾個大斜面。",
+      "types": ["MD-002"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el204"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-205",
+      "shelf": "upper",
+      "name": {
+        "zh": "極薄網布折線飾條鞋面"
+      },
+      "summary": "【鞋面層】單層透氣網布，側身只用細細的對比色折線勾出幾個銳角區塊，區塊內換成更疏的網眼；整體低矮貼腳。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el205"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-206",
+      "shelf": "upper",
+      "name": {
+        "zh": "鋸齒車線後跟提帶"
+      },
+      "summary": "【補強層】後跟外側直立一條織帶提帶，表面車一道鋸齒線固定，旁邊的領口只墊薄薄一圈泡棉。",
+      "types": ["TC-009"],
+      "zone": "heel",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el206"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-207",
+      "shelf": "accessory",
+      "name": {
+        "zh": "圓孔補強環扁繩綁帶"
+      },
+      "summary": "【鞋帶層】鞋孔外圈加一圈對比色補強環，穿扁平薄鞋帶，孔數中等。",
+      "types": ["AC-001", "AC-003"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el207"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-208",
+      "shelf": "colorway",
+      "name": {
+        "zh": "白身正紅下層中底配色"
+      },
+      "summary": "【配色】鞋面和上層中底全白，只有下層中底用正紅，大底黑色；色值是近似，以實體色票為準。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el208"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-209",
+      "shelf": "template",
+      "name": {
+        "zh": "鏤空雙層中底長距離訓練鞋"
+      },
+      "summary": "2027 流行鞋型 P02：極高疊層的長距離訓練鞋，不放推進板。中底分上下兩層發泡，足弓外側挖穿一個開口，腳底另有一排中空的緩衝凹穴；鞋面是工程網布加內部包覆套，後跟一條直立的鋸齒車線提帶；大底是寬而平的公路橡膠塊。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el209"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-210",
+      "shelf": "midsole",
+      "name": {
+        "zh": "高疊層圍邊包覆緩震中底"
+      },
+      "summary": "【中底層】很厚的日常緩震中底，側牆往上翻起包住鞋面下緣，後跟向後外擴；側牆有幾道順著滾動方向的弧形刻線。",
+      "types": ["MD-001"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el210"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-211",
+      "shelf": "technique",
+      "name": {
+        "zh": "中底網點漸層噴色"
+      },
+      "summary": "【中底層】中底側牆用細小網點做出兩個顏色的漸層過渡，後跟一色、前掌一色，中間靠網點疏密混色。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el211"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-212",
+      "shelf": "outsole",
+      "name": {
+        "zh": "耐磨橡膠分區貼片大底"
+      },
+      "summary": "【大底層】只在後跟外側和前掌著地區貼耐磨橡膠，其餘露出中底發泡，減重同時保留耐磨。",
+      "types": ["OS-004"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el212"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-213",
+      "shelf": "upper",
+      "name": {
+        "zh": "分區打孔工程針織鞋面"
+      },
+      "summary": "【鞋面層】一片式工程針織，前掌和側身織出一排排大小漸變的透氣孔，受力區改織成密實的深色流線帶，不另外貼補強片。",
+      "types": ["UP-015"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el213"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-214",
+      "shelf": "upper",
+      "name": {
+        "zh": "側身半透明流線熱熔膜"
+      },
+      "summary": "【補強層】中足側面貼一片半透明的流線形熱熔膜，從鞋眼片往前下方延伸到中底，顏色淡淡帶一點漸層。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el214"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-215",
+      "shelf": "upper",
+      "name": {
+        "zh": "外翻加厚後領加提環"
+      },
+      "summary": "【內裡／領口層】後領口加厚並向後外翻，不磨跟腱，最上緣縫一個對比色的小提環。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el215"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-216",
+      "shelf": "accessory",
+      "name": {
+        "zh": "加襯鞋舌圓繩日常綁帶"
+      },
+      "summary": "【鞋帶層】有填充的厚鞋舌配圓繩鞋帶，最上方一個鞋孔用對比色點綴。",
+      "types": ["AC-001"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el216"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-217",
+      "shelf": "colorway",
+      "name": {
+        "zh": "白身薄荷綠中底配色"
+      },
+      "summary": "【配色】鞋面灰白，中底由後跟的暖色過渡到前掌的薄荷綠，鞋面只在側身帶一抹同色；色值是近似，以實體色票為準。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el217"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-218",
+      "shelf": "template",
+      "name": {
+        "zh": "厚底網點漸層日常慢跑鞋"
+      },
+      "summary": "2027 流行鞋型 P03：高疊層日常緩震鞋。中底是一體成型的氮氣發泡，後跟軟、前掌較硬，側牆做網點漸層噴色；鞋面是工程透氣網布配外翻加厚後領；大底分區貼耐磨橡膠。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running"],
+      "style": {
+        "tier": "trend",
+        "years": ["2027"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el218"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-219",
+      "shelf": "outsole",
+      "name": {
+        "zh": "人字紋波浪大底"
+      },
+      "summary": "【大底層】球場鞋最常見的抓地紋：整片連續的鋸齒波，急停和側向移動時每一道邊緣都咬地。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el219"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-220",
+      "shelf": "outsole",
+      "name": {
+        "zh": "同心圓軸心大底"
+      },
+      "summary": "【大底層】以前掌著地點為圓心的同心圓，轉身時腳掌可以順著圓心旋轉；後跟另有一組圓。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el220"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-221",
+      "shelf": "outsole",
+      "name": {
+        "zh": "等高線地形大底"
+      },
+      "summary": "【大底層】像地形圖的不規則等高線，由著地壓力分佈變形而來，線條在前掌和後跟最密。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el221"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-222",
+      "shelf": "outsole",
+      "name": {
+        "zh": "橫向彎折溝大底"
+      },
+      "summary": "【大底層】一道道橫向的淺波溝，讓鞋底順著腳掌彎折；路跑鞋的基本做法。",
+      "types": ["OS-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el222"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-223",
+      "shelf": "outsole",
+      "name": {
+        "zh": "流線導水溝大底"
+      },
+      "summary": "【大底層】沿鞋長方向流動的曲線溝槽，把水往兩端帶走；線條繞著著地點彎曲。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el223"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-224",
+      "shelf": "outsole",
+      "name": {
+        "zh": "鋸齒流動彈性溝大底"
+      },
+      "summary": "【大底層】鋸齒波經過變形後像水流一樣起伏，溝槽深淺不一，踩下去各方向都能展開。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el224"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-225",
+      "shelf": "outsole",
+      "name": {
+        "zh": "流線格柵大底"
+      },
+      "summary": "【大底層】流線之間加上短橫格，形成順著流向彎曲的梯狀格柵，輕量又保有抓地邊緣。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el225"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-226",
+      "shelf": "outsole",
+      "name": {
+        "zh": "壓力分佈顆粒大底"
+      },
+      "summary": "【大底層】圓形顆粒的大小跟著著地壓力變化：前掌和後跟的顆粒最大，足弓最小。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el226"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-227",
+      "shelf": "outsole",
+      "name": {
+        "zh": "干涉波紋大底"
+      },
+      "summary": "【大底層】前掌與後跟兩組波紋互相干涉，交會處形成菱形節點，視覺辨識度高。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el227"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-228",
+      "shelf": "outsole",
+      "name": {
+        "zh": "前掌同心圓後跟人字紋分區大底"
+      },
+      "summary": "【大底層】前掌用同心圓方便轉身，後跟用人字紋負責煞停，兩區各司其職。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el228"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-229",
+      "shelf": "outsole",
+      "name": {
+        "zh": "前掌顆粒後跟橫溝分區大底"
+      },
+      "summary": "【大底層】前掌用變徑顆粒增加抓地，後跟用橫向溝槽吸收落地衝擊。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el229"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-230",
+      "shelf": "midsole",
+      "name": {
+        "zh": "橫向肋條中底側牆"
+      },
+      "summary": "【中底層】側牆上一道道平行肋條，順著鞋底弧度走，受壓時像風箱一樣收合。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el230"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-231",
+      "shelf": "midsole",
+      "name": {
+        "zh": "波浪紋中底側牆"
+      },
+      "summary": "【中底層】側牆刻出連續波浪，波峰波谷交錯，讓厚中底看起來輕、壓縮時有導向。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el231"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-232",
+      "shelf": "midsole",
+      "name": {
+        "zh": "鋸齒紋中底側牆"
+      },
+      "summary": "【中底層】側牆的鋸齒折線，角度銳利，常見於強調回彈的厚底跑鞋。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el232"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-233",
+      "shelf": "midsole",
+      "name": {
+        "zh": "斜向格柵中底側牆"
+      },
+      "summary": "【中底層】肋條加上斜向支柱，形成像桁架的格柵，視覺上表達支撐與穩定。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el233"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-234",
+      "shelf": "midsole",
+      "name": {
+        "zh": "流線雕刻中底側牆"
+      },
+      "summary": "【中底層】不規則的流動線條，像被水或風刻出來的紋理，每一道疏密都不同。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el234"]
+      },
+      "tags": []
+    },
+    {
+      "id": "el-235",
+      "shelf": "midsole",
+      "name": {
+        "zh": "漸變顆粒中底側牆"
+      },
+      "summary": "【中底層】側牆佈滿顆粒，後跟最大、往鞋頭逐漸變小，表現緩震由後往前遞減。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["el235"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-01",
+      "shelf": "technique",
+      "name": {
+        "zh": "單邊翻"
+      },
+      "summary": "鞋面拼接邊緣單側車翻處理，呈現立體滾邊效果",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-01"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-02",
+      "shelf": "technique",
+      "name": {
+        "zh": "logo印+高週波"
+      },
+      "summary": "logo以膠印/亮油方式呈現並施以高週波壓合定形",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-02"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-03",
+      "shelf": "midsole",
+      "name": {
+        "zh": "8MM EVA*2"
+      },
+      "summary": "中底以8mm EVA雙層疊加增加緩震厚度",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "materials": ["eva-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-03"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-04",
+      "shelf": "accessory",
+      "name": {
+        "zh": "六角眼扣"
+      },
+      "summary": "鞋帶孔採六角形金屬眼扣造型",
+      "types": ["AC-003"],
+      "zone": "instep",
+      "categories": [],
+      "materials": ["metal"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-04"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-05",
+      "shelf": "technique",
+      "name": {
+        "zh": "logo電繡"
+      },
+      "summary": "品牌logo以電腦刺繡方式呈現於鞋面",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-05"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-06",
+      "shelf": "upper",
+      "name": {
+        "zh": "飛織收納口袋"
+      },
+      "summary": "鞋舌處以飛織工法做出可收納小口袋結構",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-06"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-07",
+      "shelf": "technique",
+      "name": {
+        "zh": "削斜邊"
+      },
+      "summary": "橡膠片/大底邊緣削出斜角，減少厚重感",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-07"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-08",
+      "shelf": "technique",
+      "name": {
+        "zh": "雷雕logo"
+      },
+      "summary": "大底以雷射雕刻方式刻印品牌標誌",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-08"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-09",
+      "shelf": "technique",
+      "name": {
+        "zh": "後跟油邊+粗縫線"
+      },
+      "summary": "後跟皮革邊緣上油處理並以20番粗線車縫",
+      "types": [],
+      "zone": "heel",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-09"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-10",
+      "shelf": "technique",
+      "name": {
+        "zh": "打霧蠟"
+      },
+      "summary": "皮面表層施以霧感蠟處理，呈現做舊霧面質感",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-10"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-11",
+      "shelf": "accessory",
+      "name": {
+        "zh": "內腰紅標/綠標"
+      },
+      "summary": "鞋身內腰處縫製紅色或綠色小標籤作生產/尺寸辨識",
+      "types": ["AC-008"],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-11"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-12",
+      "shelf": "technique",
+      "name": {
+        "zh": "漸進噴漆"
+      },
+      "summary": "中大底以噴槍做出顏色漸層噴塗效果",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-12"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-13",
+      "shelf": "upper",
+      "name": {
+        "zh": "隱藏式織帶/鞋帶扣"
+      },
+      "summary": "鞋帶或織帶穿入鞋身內部形成隱藏式收納結構",
+      "types": [],
+      "zone": "instep",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-13"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-14",
+      "shelf": "accessory",
+      "name": {
+        "zh": "快速釦+反光細繩"
+      },
+      "summary": "鞋帶末端搭配快速調節釦，並使用反光細繩提升夜間辨識度",
+      "types": ["AC-001", "AC-005"],
+      "zone": "instep",
+      "categories": [],
+      "materials": ["reflective"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-14"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-15",
+      "shelf": "upper",
+      "name": {
+        "zh": "彈性襪套結構+喇叭滾邊"
+      },
+      "summary": "仿襪套彈性材料包覆楦型，開口處以喇叭狀滾邊收邊",
+      "types": [],
+      "zone": "collar",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-15"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-16",
+      "shelf": "technique",
+      "name": {
+        "zh": "復古做舊蠟感處理(Vintage waxed treatment)"
+      },
+      "summary": "皮革表面做舊上蠟，呈現使用感做舊效果",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-16"]
+      },
+      "tags": []
+    },
+    {
+      "id": "detail-17",
+      "shelf": "technique",
+      "name": {
+        "zh": "刷色做舊處理(Brushed-off leather)"
+      },
+      "summary": "皮面局部刷除塗層呈現斑駁做舊色感",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["company-detail-17"]
+      },
+      "tags": []
+    },
+    {
+      "id": "trend-max-cushion-super-shoe",
+      "shelf": "template",
+      "name": {
+        "zh": "高疊層極致緩震跑鞋"
+      },
+      "summary": "中底疊層堆得又高又厚，搭配碳板與火箭狀翹度（rocker），主打長距離跑步的極致緩震與推進力，是這兩年競速/訓練跑鞋外型改變最大的方向，甚至比一般厚底鞋更誇張。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["road-running", "racing"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["max-cushion-super-shoe"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-zero-drop-barefoot",
+      "shelf": "template",
+      "name": {
+        "zh": "零落差赤足訓練鞋"
+      },
+      "summary": "鞋跟與前掌幾乎等高、鞋底極薄，模擬赤足觸地的感覺，用來訓練足部本體感覺與自然步態，2026 年從小眾利基快速滲透進主流訓練市場，跟前一項的極致緩震形成兩個極端。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["zero-drop-barefoot"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-foot-shaped-toebox",
+      "shelf": "last",
+      "name": {
+        "zh": "解剖學寬楦頭"
+      },
+      "summary": "前楦大幅放寬呈自然腳掌形狀，讓五趾能在跑步時自然展開（toe splay），修正傳統跑鞋窄頭楦造成的擠壓，是極簡/赤足系跑鞋共同的設計語言，也開始出現在一般訓練鞋上。",
+      "types": [],
+      "zone": "toe",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["foot-shaped-toebox"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-carbon-plate-race",
+      "shelf": "plate",
+      "name": {
+        "zh": "碳纖維推進板"
+      },
+      "summary": "中底內嵌一片硬質碳纖維板，搭配超臨界發泡材料，兼顧回彈力與剛性，是馬拉松「super shoe」等級競速鞋的標準配備，實測約可提升 2-3% 的完賽時間。",
+      "types": ["MD-010"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": ["carbon-fiber-composite"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["carbon-plate-race"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-pullcord-toggle",
+      "shelf": "accessory",
+      "name": {
+        "zh": "一拉式束帶鞋帶系統"
+      },
+      "summary": "用圓形彈性鞋帶取代傳統綁帶，靠單一拉繩束緊、線扣收在鞋舌小口袋，原本是越野跑鞋為求快速穿脫的設計，如今這條垂墜的束繩本身變成機能風穿搭的視覺標誌。",
+      "types": ["AC-001", "AC-005"],
+      "zone": "instep",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["pullcord-toggle"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-lug-trail-outsole",
+      "shelf": "outsole",
+      "name": {
+        "zh": "越野厚齒紋大底"
+      },
+      "summary": "大底刻上又深又密的多向齒紋（lug），原本是越野抓地用途，隨 gorpcore 風潮被直接穿進城市，厚齒紋輪廓成為鞋款「存在感」與話題性的主要來源。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["lug-trail-outsole"]
+      },
+      "tags": ["兩者"]
+    },
+    {
+      "id": "trend-weatherproof-membrane-material",
+      "shelf": "material",
+      "name": {
+        "zh": "防水透氣膜材"
+      },
+      "summary": "鞋身內裡或外層加入防水透氣膜，兼顧雨天防水與運動排汗需求，是越野健行鞋能直接跨進日常通勤鞋款的關鍵材料升級。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": ["eptfe", "pu-membrane"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["weatherproof-membrane-material"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-peba-super-foam",
+      "shelf": "material",
+      "name": {
+        "zh": "PEBA 超臨界發泡中底"
+      },
+      "summary": "用 PEBA（聚醚嵌段醯胺）取代傳統 EVA，透過超臨界發泡工藝在成型時打入氣體，讓泡棉更輕、回彈更好，是近幾年競速跑鞋緩震革命背後真正的材料核心。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": ["peba-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["peba-super-foam"]
+      },
+      "tags": ["功能型"]
+    },
+    {
+      "id": "trend-low-profile-racer",
+      "shelf": "template",
+      "name": {
+        "zh": "低筒賽車鞋型"
+      },
+      "summary": "鞋身扁平、鞋頭窄長，靈感來自賽車鞋與復古足球鞋，是對前幾年厚底醜鞋（chunky sneaker）風潮的反向修正，強調俐落貼地、跟任何穿搭都好配。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["low-profile-racer"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-chunky-dad-shoe",
+      "shelf": "template",
+      "name": {
+        "zh": "復古老爹鞋"
+      },
+      "summary": "厚底、多層次網布與麂皮拼接、誇張分色，重現 1990-2000 年代跑鞋「不酷之酷」的味道，跟低筒鞋型同時流行，形成 2026 街頭穿搭兩個相反方向的拉扯。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["chunky-dad-shoe"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-mary-jane-sneaker",
+      "shelf": "template",
+      "name": {
+        "zh": "瑪莉珍運動鞋"
+      },
+      "summary": "在經典運動鞋楦型上加一條橫跨腳背的扣帶，把芭蕾平底鞋的甜美感和運動鞋的機能性揉在一起，是 2026 春夏最受女性穿搭圈追捧的混血鞋型之一。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["mary-jane-sneaker"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-ballet-sneaker",
+      "shelf": "template",
+      "name": {
+        "zh": "芭蕾運動鞋"
+      },
+      "summary": "鞋面收窄、常見緞面材質或緞帶式繫帶，視覺上接近芭蕾軟鞋，但鞋底換成運動鞋大底以增加支撐，是「安靜奢華」風潮下對厚底鞋的一種柔性反擊，也稱 balletcore/sneakerina。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["ballet-sneaker"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-tabi-split-toe",
+      "shelf": "template",
+      "name": {
+        "zh": "分趾足袋鞋"
+      },
+      "summary": "鞋頭一分為二，模仿傳統足袋造型，源自前衛時尚設計師的作品，近年隨多個大型聯名系列正式跨入主流運動鞋市場，不再只是小眾實驗。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["tabi-split-toe"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-gorpcore-trail-lifestyle",
+      "shelf": "template",
+      "name": {
+        "zh": "機能戶外通勤鞋"
+      },
+      "summary": "原本是越野健行用的科技鞋款，被直接穿進城市日常，搭配剪裁俐落的褲裝製造反差感；2026 年的走向從誇張炫技的「重裝感」轉為低調融入的「安靜戶外」（Quiet Outdoors）。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["gorpcore-trail-lifestyle"]
+      },
+      "tags": ["兩者"]
+    },
+    {
+      "id": "trend-metallic-chrome",
+      "shelf": "colorway",
+      "name": {
+        "zh": "金屬鍍鉻銀色"
+      },
+      "summary": "鞋面大面積使用反光銀色鍍層或亮面漆皮，逐漸取代過去十幾年「小白鞋」的中性基本款地位，被多篇 2026 趨勢報導稱為「新百搭色」。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["metallic-chrome"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-mocha-chocolate-brown",
+      "shelf": "colorway",
+      "name": {
+        "zh": "摩卡巧克力棕"
+      },
+      "summary": "從淺褐麂皮到深可可色皮革，棕色系逐漸取代黑白成為 2026 秋季鞋款的「新基本色」，常搭配麂皮材質營造低調奢華（quiet luxury）的氛圍。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["mocha-chocolate-brown"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-jelly-translucent-pvc",
+      "shelf": "material",
+      "name": {
+        "zh": "透明果凍 PVC"
+      },
+      "summary": "用半透明或全透明 PVC 模造鞋身或鞋底，重現 2000 年代「果凍鞋」的復古質感，常見於運動涼鞋，也開始出現在復刻慢跑鞋的鞋面鏤空設計上，是 2026 夏季 Y2K 復興的代表材質之一。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": ["pvc"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["jelly-translucent-pvc"]
+      },
+      "tags": ["生活型"]
+    },
+    {
+      "id": "trend-recycled-biomaterial",
+      "shelf": "material",
+      "name": {
+        "zh": "回收與生物基材質"
+      },
+      "summary": "中底混入甘蔗基泡棉、鞋面採回收聚酯與天然萊賽爾纖維，大底加入回收橡膠；品牌開始強調「可拆解回收」而不只是行銷式的環保口號，逐步朝真循環經濟邁進。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["recycled-biomaterial"]
+      },
+      "tags": ["兩者"]
+    },
+    {
+      "id": "trend-color-of-the-year-white",
+      "shelf": "colorway",
+      "name": {
+        "zh": "年度代表色：暖白"
+      },
+      "summary": "2026 年被色彩機構選為年度代表色的白色家族色調，訴求極簡、純淨與留白；放進鞋款設計時適合當主色，襯托金屬或亮色的細節配件。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["pantone-cloud-dancer"]
+      },
+      "tags": ["兩者"]
+    },
+    {
+      "id": "trend-color-of-the-year-teal",
+      "shelf": "colorway",
+      "name": {
+        "zh": "年度代表色：藍綠"
+      },
+      "summary": "2026 年被趨勢機構選為年度代表色的藍綠色調，是深藍與森綠交融出的顏色，訴求生態復育的意象；適合當機能與戶外風鞋款的主色，呼應永續材質的趨勢。",
+      "types": [],
+      "zone": "whole",
+      "categories": [],
+      "style": {
+        "tier": "trend",
+        "years": ["2026"]
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "legacy",
+      "legacy": {
+        "ids": ["transformative-teal"]
+      },
+      "tags": ["兩者"]
+    }
+  ],
+  "excluded": [
+    {
+      "legacy": "el04",
+      "name": "側邊弧形波浪對比色飾條",
+      "reason": "描述的是後來成為鞋款識別的側邊飾條（特定的側邊條紋屬於品牌識別）。單純的側邊補強片請另外寫成通用的素材。舊版已經把 el27 併進這一筆。"
+    },
+    {
+      "legacy": "el07",
+      "name": "對比色方框識別標誌",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。"
+    },
+    {
+      "legacy": "el18",
+      "name": "側邊交叉線條標誌",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。舊版已經把 el60 併進這一筆。"
+    },
+    {
+      "legacy": "el25",
+      "name": "鞋踝圓形織標護墊",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。"
+    },
+    {
+      "legacy": "el30",
+      "name": "側邊速度感幾何標誌",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。舊版已經把 el33 併進這一筆。"
+    },
+    {
+      "legacy": "el36",
+      "name": "側邊多條斜紋標誌",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。"
+    },
+    {
+      "legacy": "el37",
+      "name": "圓弧殼型鞋頭",
+      "reason": "說明寫的是一組整體商業外觀（殼型鞋頭、側邊條紋、後跟補丁的組合），有疑慮所以先不收。單獨的橡膠鞋頭防撞片已經有 el06 與 el24。"
+    },
+    {
+      "legacy": "el62",
+      "name": "單字母橡膠貼標",
+      "reason": "本質是品牌識別的標誌。素材規則不收商標與品牌識別，設計裡只用通用做法取代。"
+    },
+    {
+      "legacy": "el66",
+      "name": "早期皮革斜紋補強條",
+      "reason": "說明寫的是側邊斜紋識別的早期原型，有疑慮所以先不收。"
+    },
+    {
+      "legacy": "company-detail-18",
+      "name": "金屬盾牌logo牌/銀箔燙印logo",
+      "reason": "描述的是特定形狀的識別牌（盾牌）。燙印與金屬牌的做法本身，之後可以另外寫成通用的做法卡。"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "format": "shoemaker.library",
+  "version": 0,
+  "id": "minimal",
+  "name": {
+    "zh": "最小的素材包"
+  },
+  "visibility": "public",
+  "catalog": "0.3.0",
+  "items": [
+    {
+      "id": "plain-toe-cap",
+      "shelf": "upper",
+      "name": {
+        "zh": "素面鞋頭片"
+      },
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "original",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "format": "shoemaker.shoe",
+  "version": 1,
+  "id": "shoe_toecap",
+  "revision": 7,
+  "name": "範例：鞋頭片、鞋身與側邊飾片",
+  "brief": {
+    "category": "road-running",
+    "season": { "year": 2027, "half": "SS" }
+  },
+  "last": { "id": "last_fixture", "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04" },
+  "catalog": { "version": "0.3.0" },
+  "points": {
+    "p_b1": { "on": "lateral", "at": [60, 9.5] },
+    "p_b2": { "on": "lateral", "at": [230, 12] },
+    "p_back": { "on": "back-center", "t": 0.62 },
+    "p_fl1": { "on": "feather-lateral", "t": 0.28 },
+    "p_fm1": { "on": "feather-medial", "t": 0.27 },
+    "p_h1": { "on": "lateral", "at": [135, 34] },
+    "p_h2": { "on": "lateral", "at": [148, 36] },
+    "p_heel": { "on": "back-center", "t": 0 },
+    "p_q1": { "on": "lateral", "at": [120, 22.5] },
+    "p_q2": { "on": "lateral", "at": [165.25, 30] },
+    "p_q3": { "on": "lateral", "at": [140, 58.125] },
+    "p_throat": { "on": "front-center", "t": 0.55 },
+    "p_toe": { "on": "front-center", "t": 0 },
+    "p_vamp": { "on": "front-center", "t": 0.32 }
+  },
+  "edges": {
+    "e_bc": { "on": "back-center", "from": "p_heel", "to": "p_back" },
+    "e_bite": { "on": "lateral", "from": "p_b1", "to": "p_b2", "h1": [55, 4], "h2": [-60, 3.5], "role": "bite-line" },
+    "e_capl": { "on": "lateral", "from": "p_vamp", "to": "p_fl1", "h1": [-8.5, -12], "h2": [4, 15.25] },
+    "e_capm": { "on": "medial", "from": "p_vamp", "to": "p_fm1", "h1": [-8, -12.5], "h2": [4.5, 14] },
+    "e_fc": { "on": "front-center", "from": "p_vamp", "to": "p_throat" },
+    "e_flrest": { "on": "feather-lateral", "from": "p_fl1", "to": "p_heel" },
+    "e_fltoe": { "on": "feather-lateral", "from": "p_toe", "to": "p_fl1" },
+    "e_fmtoe": { "on": "feather-medial", "from": "p_toe", "to": "p_fm1" },
+    "e_h1": { "on": "lateral", "from": "p_h1", "to": "p_h2", "h1": [3, 5], "h2": [-3, 5], "group": "g_side" },
+    "e_h2": { "on": "lateral", "from": "p_h2", "to": "p_h1", "h1": [-3, -5], "h2": [3, -5], "group": "g_side" },
+    "e_q1": { "on": "lateral", "from": "p_q1", "to": "p_q2", "h1": [15, -4], "h2": [-12, -6], "group": "g_side" },
+    "e_q2": { "on": "lateral", "from": "p_q2", "to": "p_q3", "h1": [0, 0], "h2": [0, 0], "group": "g_side" },
+    "e_q3": { "on": "lateral", "from": "p_q3", "to": "p_q1", "h1": [-10, -5], "h2": [-2, 14], "group": "g_side" },
+    "e_top": { "on": "lateral", "from": "p_throat", "to": "p_back", "h1": [-40, -18], "h2": [35, -6.5] }
+  },
+  "parts": {
+    "part_overlay": {
+      "code": "UP-008",
+      "name": "側邊飾片",
+      "label": "3",
+      "layer": 3,
+      "group": "g_side",
+      "boundary": [
+        { "edge": "e_q1", "dir": 1 },
+        { "edge": "e_q2", "dir": 1 },
+        { "edge": "e_q3", "dir": 1 }
+      ],
+      "holes": [
+        [
+          { "edge": "e_h1", "dir": 1 },
+          { "edge": "e_h2", "dir": 1 }
+        ]
+      ]
+    },
+    "part_quarter": {
+      "code": "UP-002",
+      "label": "1",
+      "layer": 1,
+      "boundary": [
+        { "edge": "e_capl", "dir": -1 },
+        { "edge": "e_fc", "dir": 1 },
+        { "edge": "e_top", "dir": 1 },
+        { "edge": "e_bc", "dir": -1 },
+        { "edge": "e_flrest", "dir": -1 }
+      ]
+    },
+    "part_toecap": {
+      "code": "UP-005",
+      "label": "2",
+      "layer": 2,
+      "boundary": [
+        { "edge": "e_capl", "dir": 1 },
+        { "edge": "e_fltoe", "dir": -1 },
+        { "edge": "e_fmtoe", "dir": 1 },
+        { "edge": "e_capm", "dir": -1 }
+      ]
+    }
+  },
+  "details": {},
+  "groups": {
+    "g_side": { "name": "側邊飾片" }
+  },
+  "inner": {},
+  "colorways": {
+    "cw_a": {
+      "name": "A",
+      "assign": {
+        "part_overlay": { "material": "m_tpu" },
+        "part_quarter": { "material": "m_mesh", "color": "#e8e8e8" },
+        "part_toecap": { "material": "m_synth", "color": "#2b2b2b" }
+      },
+      "details": {},
+      "sole": {}
+    },
+    "cw_b": {
+      "name": "B",
+      "assign": {
+        "part_toecap": { "color": "#a03020" }
+      },
+      "details": {},
+      "sole": {}
+    }
+  },
+  "materials": {
+    "m_mesh": { "class": "mesh", "name": "工程網布" },
+    "m_synth": { "class": "synthetic-leather", "name": "合成皮 1.2 mm" },
+    "m_tpu": { "class": "tpu-film", "name": "TPU 薄膜 0.5 mm" }
+  }
+}

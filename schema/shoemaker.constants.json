@@ -1,0 +1,152 @@
+{
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "about": "設計檔與鞋楦套件共用的固定值。長度的單位是公釐。",
+  "versions": {
+    "shoe": 1,
+    "last": 0
+  },
+  "charts": [
+    "medial",
+    "lateral"
+  ],
+  "datumLines": [
+    {
+      "id": "front-center",
+      "charts": [
+        "medial",
+        "lateral"
+      ]
+    },
+    {
+      "id": "back-center",
+      "charts": [
+        "medial",
+        "lateral"
+      ]
+    },
+    {
+      "id": "feather-medial",
+      "charts": [
+        "medial"
+      ]
+    },
+    {
+      "id": "feather-lateral",
+      "charts": [
+        "lateral"
+      ]
+    }
+  ],
+  "junctions": [
+    {
+      "id": "toe",
+      "canonical": {
+        "on": "front-center",
+        "t": 0
+      },
+      "also": [
+        {
+          "on": "feather-medial",
+          "t": 0
+        },
+        {
+          "on": "feather-lateral",
+          "t": 0
+        }
+      ]
+    },
+    {
+      "id": "heel",
+      "canonical": {
+        "on": "back-center",
+        "t": 0
+      },
+      "also": [
+        {
+          "on": "feather-medial",
+          "t": 1
+        },
+        {
+          "on": "feather-lateral",
+          "t": 1
+        }
+      ]
+    }
+  ],
+  "tolerance": {
+    "pointCoincidence": 0.01,
+    "ratioCoincidence": 0.000001,
+    "flattenChord": 0.05,
+    "length": 0.001,
+    "maxSubdivisionDepth": 24
+  },
+  "decimals": {
+    "coordinate": 3,
+    "ratio": 6,
+    "measure": 3,
+    "density": 3
+  },
+  "limits": {
+    "coordinate": 10000,
+    "layer": 999,
+    "length": 1000,
+    "density": 25,
+    "batch": 1000
+  },
+  "joins": [
+    {
+      "id": "stitched",
+      "zh": "車縫"
+    },
+    {
+      "id": "bonded",
+      "zh": "熱貼（熱熔膠膜貼合，不車線）"
+    },
+    {
+      "id": "cemented",
+      "zh": "膠貼"
+    },
+    {
+      "id": "welded",
+      "zh": "高週波熔接"
+    }
+  ],
+  "detailKinds": [
+    {
+      "id": "stitch",
+      "zh": "車線"
+    },
+    {
+      "id": "emboss-line",
+      "zh": "壓紋線"
+    },
+    {
+      "id": "bead",
+      "zh": "熱熔膠條"
+    },
+    {
+      "id": "punch-row",
+      "zh": "沖孔"
+    },
+    {
+      "id": "eyelets",
+      "zh": "鞋眼"
+    },
+    {
+      "id": "perforation",
+      "zh": "透氣孔"
+    },
+    {
+      "id": "pattern",
+      "zh": "整片花樣"
+    },
+    {
+      "id": "print",
+      "zh": "印刷"
+    },
+    {
+      "id": "tack",
+      "zh": "套結"
+    }
+  ]
+}

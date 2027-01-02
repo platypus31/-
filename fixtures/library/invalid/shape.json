@@ -1,0 +1,797 @@
+{
+  "format": "shoemaker.fixture.library-shape",
+  "about": "把合格的素材包改成形狀不合格的樣子：兩種語言都要拒絕，而且指出的位置都在 at 之下（空字串代表不限位置）。base 是 valid/ 裡的檔名（不含 .library.json）。",
+  "cases": [
+    {
+      "name": "整個檔案不是物件",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "",
+          "value": []
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "格式名稱不對",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/format",
+          "value": "shoemaker.libraries"
+        }
+      ],
+      "at": "format"
+    },
+    {
+      "name": "版本比程式認得的新",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/version",
+          "value": 1
+        }
+      ],
+      "at": "version"
+    },
+    {
+      "name": "少了素材清單",
+      "base": "minimal",
+      "edit": [
+        {
+          "remove": "/items"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "素材清單不是清單",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/items",
+          "value": {}
+        }
+      ],
+      "at": "items"
+    },
+    {
+      "name": "整包多了不認得的欄位",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/colors",
+          "value": []
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "素材包的代號有大寫",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/id",
+          "value": "Starter"
+        }
+      ],
+      "at": "id"
+    },
+    {
+      "name": "素材包沒有中文名稱",
+      "base": "minimal",
+      "edit": [
+        {
+          "remove": "/name/zh"
+        }
+      ],
+      "at": "name"
+    },
+    {
+      "name": "素材包的名稱多了別種語言",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/name/ja",
+          "value": "x"
+        }
+      ],
+      "at": "name"
+    },
+    {
+      "name": "公開或私有寫了別的值",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/visibility",
+          "value": "internal"
+        }
+      ],
+      "at": "visibility"
+    },
+    {
+      "name": "少了公開或私有",
+      "base": "minimal",
+      "edit": [
+        {
+          "remove": "/visibility"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "目錄版本不是三段數字",
+      "base": "minimal",
+      "edit": [
+        {
+          "set": "/catalog",
+          "value": "0.3"
+        }
+      ],
+      "at": "catalog"
+    },
+    {
+      "name": "少了目錄版本",
+      "base": "minimal",
+      "edit": [
+        {
+          "remove": "/catalog"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "沒有搬的清單少了原因",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/excluded/0/reason"
+        }
+      ],
+      "at": "excluded.0"
+    },
+    {
+      "name": "沒有搬的清單多了欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/excluded/0/kind",
+          "value": "toe"
+        }
+      ],
+      "at": "excluded.0"
+    },
+    {
+      "name": "沒有搬的清單的原因是空白",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/excluded/0/reason",
+          "value": "  "
+        }
+      ],
+      "at": "excluded.0.reason"
+    },
+    {
+      "name": "素材的代號有空白",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/id",
+          "value": "last fixture"
+        }
+      ],
+      "at": "items.0.id"
+    },
+    {
+      "name": "素材的代號用底線",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/id",
+          "value": "last_fixture"
+        }
+      ],
+      "at": "items.0.id"
+    },
+    {
+      "name": "少了素材的代號",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/id"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "庫別不在清單裡",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/shelf",
+          "value": "sole"
+        }
+      ],
+      "at": "items.0.shelf"
+    },
+    {
+      "name": "少了庫別",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/shelf"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "少了名稱",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/name"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "名稱是空字串",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/name/zh",
+          "value": ""
+        }
+      ],
+      "at": "items.0.name.zh"
+    },
+    {
+      "name": "名稱只寫了字串",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/name",
+          "value": "測試用鞋楦"
+        }
+      ],
+      "at": "items.0.name"
+    },
+    {
+      "name": "說明是空白",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/summary",
+          "value": " "
+        }
+      ],
+      "at": "items.0.summary"
+    },
+    {
+      "name": "零件編號的格式不對",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/types",
+          "value": ["UP-5"]
+        }
+      ],
+      "at": "items.1.types.0"
+    },
+    {
+      "name": "零件種類不是清單",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/types",
+          "value": "UP-005"
+        }
+      ],
+      "at": "items.1.types"
+    },
+    {
+      "name": "少了零件種類",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/1/types"
+        }
+      ],
+      "at": "items.1"
+    },
+    {
+      "name": "部位不在清單裡",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/zone",
+          "value": "side"
+        }
+      ],
+      "at": "items.1.zone"
+    },
+    {
+      "name": "少了部位",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/1/zone"
+        }
+      ],
+      "at": "items.1"
+    },
+    {
+      "name": "鞋款的代號有大寫",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/categories",
+          "value": ["Road"]
+        }
+      ],
+      "at": "items.0.categories.0"
+    },
+    {
+      "name": "少了鞋款",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/categories"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "風格的層級不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/style/tier",
+          "value": "retro"
+        }
+      ],
+      "at": "items.1.style.tier"
+    },
+    {
+      "name": "風格少了年份清單",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/1/style/years"
+        }
+      ],
+      "at": "items.1.style"
+    },
+    {
+      "name": "年份不是四位數",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/2/style/years/0",
+          "value": "26"
+        }
+      ],
+      "at": "items.2.style.years.0"
+    },
+    {
+      "name": "年份寫成數字",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/2/style/years/0",
+          "value": 2026
+        }
+      ],
+      "at": "items.2.style.years.0"
+    },
+    {
+      "name": "風格多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/style/season",
+          "value": "SS"
+        }
+      ],
+      "at": "items.1.style"
+    },
+    {
+      "name": "尺碼系統不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/size/system",
+          "value": "CN"
+        }
+      ],
+      "at": "items.0.size.system"
+    },
+    {
+      "name": "尺碼寫成文字",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/size/value",
+          "value": "42"
+        }
+      ],
+      "at": "items.0.size.value"
+    },
+    {
+      "name": "尺碼是零",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/size/value",
+          "value": 0
+        }
+      ],
+      "at": "items.0.size.value"
+    },
+    {
+      "name": "少了尺碼的數字",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/size/value"
+        }
+      ],
+      "at": "items.0.size"
+    },
+    {
+      "name": "左右腳不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/size/side",
+          "value": "both"
+        }
+      ],
+      "at": "items.0.size.side"
+    },
+    {
+      "name": "材料類別不是清單",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/materials",
+          "value": "leather"
+        }
+      ],
+      "at": "items.1.materials"
+    },
+    {
+      "name": "材料類別的代號有大寫",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/materials",
+          "value": ["Leather"]
+        }
+      ],
+      "at": "items.1.materials.0"
+    },
+    {
+      "name": "做法是空白",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/process",
+          "value": ""
+        }
+      ],
+      "at": "items.1.process"
+    },
+    {
+      "name": "量測的項目不在清單裡",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/colour",
+          "value": {
+            "value": 1,
+            "unit": "mm",
+            "basis": "measured"
+          }
+        }
+      ],
+      "at": "items.1.measured"
+    },
+    {
+      "name": "量測少了單位",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/1/measured/thickness/unit"
+        }
+      ],
+      "at": "items.1.measured.thickness"
+    },
+    {
+      "name": "量測的依據不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/thickness/basis",
+          "value": "guess"
+        }
+      ],
+      "at": "items.1.measured.thickness.basis"
+    },
+    {
+      "name": "量測的數字寫成文字",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/thickness/value",
+          "value": "1.4"
+        }
+      ],
+      "at": "items.1.measured.thickness.value"
+    },
+    {
+      "name": "量測多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/measured/thickness/tool",
+          "value": "卡尺"
+        }
+      ],
+      "at": "items.1.measured.thickness"
+    },
+    {
+      "name": "素材的版本是 0",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/version",
+          "value": 0
+        }
+      ],
+      "at": "items.0.version"
+    },
+    {
+      "name": "素材的版本不是整數",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/version",
+          "value": 1.5
+        }
+      ],
+      "at": "items.0.version"
+    },
+    {
+      "name": "狀態不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/status",
+          "value": "final"
+        }
+      ],
+      "at": "items.0.status"
+    },
+    {
+      "name": "少了內容的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/1/payload"
+        }
+      ],
+      "at": "items.1"
+    },
+    {
+      "name": "內容少了指紋",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/payload/hash"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的指紋不是 sha256",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/hash",
+          "value": "md5:0123456789abcdef"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的指紋有大寫",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/hash",
+          "value": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的路徑是絕對路徑",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/path",
+          "value": "/lasts/fixture"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的路徑用反斜線",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/path",
+          "value": "..\\lasts\\fixture"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的路徑中途往上走",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/path",
+          "value": "lasts/../../fixture"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容的路徑有大寫",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/path",
+          "value": "../../lasts/Fixture"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload/size",
+          "value": 12
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "內容寫成字串",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/payload",
+          "value": "../../lasts/fixture"
+        }
+      ],
+      "at": "items.0.payload"
+    },
+    {
+      "name": "來源不認得",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/origin",
+          "value": "copied"
+        }
+      ],
+      "at": "items.0.origin"
+    },
+    {
+      "name": "少了來源",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/origin"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "舊版代號的清單是空的",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/legacy/ids",
+          "value": []
+        }
+      ],
+      "at": "items.1.legacy.ids"
+    },
+    {
+      "name": "舊版代號多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/legacy/file",
+          "value": "elements.json"
+        }
+      ],
+      "at": "items.1.legacy"
+    },
+    {
+      "name": "私有區塊多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/private/price",
+          "value": 100
+        }
+      ],
+      "at": "items.0.private"
+    },
+    {
+      "name": "私有區塊的料號是數字",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/private/code",
+          "value": 1
+        }
+      ],
+      "at": "items.0.private.code"
+    },
+    {
+      "name": "標籤不是清單",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/tags",
+          "value": "測試"
+        }
+      ],
+      "at": "items.0.tags"
+    },
+    {
+      "name": "標籤是空白",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/0/tags",
+          "value": [" "]
+        }
+      ],
+      "at": "items.0.tags.0"
+    },
+    {
+      "name": "少了標籤",
+      "base": "full",
+      "edit": [
+        {
+          "remove": "/items/0/tags"
+        }
+      ],
+      "at": "items.0"
+    },
+    {
+      "name": "卡片多了不認得的欄位",
+      "base": "full",
+      "edit": [
+        {
+          "set": "/items/1/recipe",
+          "value": {
+            "toe": "wingtip"
+          }
+        }
+      ],
+      "at": "items.1"
+    }
+  ]
+}

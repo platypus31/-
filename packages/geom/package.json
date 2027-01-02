@@ -1,0 +1,14 @@
+{
+  "name": "@shoemaker/geom",
+  "version": "0.1.0",
+  "description": "純數學：向量、三次貝茲曲線、折線、容差。",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

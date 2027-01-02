@@ -1,0 +1,20 @@
+{
+  "name": "@shoemaker/model",
+  "version": "0.1.0",
+  "description": "設計檔與鞋楦套件的格式、診斷、操作與復原。",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./json-schema": "./src/json-schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shoemaker/catalog": "0.1.0",
+    "@shoemaker/geom": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,7 +1,48 @@
+# 鞋楦與 CAD 的 3D 檔預設不進專案（真實鞋楦是別人的智財）。
+# 自己做的示範鞋楦與測試用的形狀放在下面這幾個資料夾，才會被收進來。
+#
+# 這一段要放在最前面：「!資料夾/**」會把那個資料夾裡被前面的規則忽略的東西全部放回來，
+# 放在後面的話連 __pycache__ 這類暫存檔也會被放回來。後面的規則不受影響。
+*.stl
+*.obj
+*.ply
+*.3dm
+*.step
+*.stp
+*.igs
+*.iges
+!data/lasts/**
+!fixtures/**
+!spikes/**
+
 .DS_Store
-dist/
 *.tmp
-__pycache__/
-research/
+
+# 打包與安裝產生的
+dist/
 node_modules/
+*.tsbuildinfo
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+
+# 代理工具（AI 助手）的工作目錄：裡面是同一個專案的其他工作複本，不是專案的內容
+.claude/worktrees/
+
+# 舊版的畫面比對截圖
 .snapshot/
+
+# 技術驗證跑出來、不需要留的大檔（例如匯出的 3D 模型）
+spikes/*/out/
+
+# 不進專案的私有資料：研究素材、真實鞋楦、供應商資料、參考照片
+research/
+private/

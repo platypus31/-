@@ -1,0 +1,448 @@
+{
+  "developable": [
+    {
+      "surface": "圓柱",
+      "mesh": "對齊直紋的格子 40×30",
+      "method": "lscm",
+      "vertices": 1271,
+      "edge_strain_max": 3.5608960224919883e-11,
+      "area_error": 1.1102230246251565e-16,
+      "position_error_mm": 1.2056306369377183e-09,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓柱",
+      "mesh": "對齊直紋的格子 40×30",
+      "method": "arap",
+      "vertices": 1271,
+      "edge_strain_max": 7.895240017319338e-12,
+      "area_error": 3.2862601528904634e-14,
+      "position_error_mm": 5.184223383365987e-10,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓柱",
+      "mesh": "亂撒的點，約 900 個",
+      "method": "lscm",
+      "vertices": 961,
+      "edge_strain_max": 0.0003587510408502581,
+      "area_error": 0.0,
+      "position_error_mm": 0.03579545415464079,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓柱",
+      "mesh": "亂撒的點，約 900 個",
+      "method": "arap",
+      "vertices": 961,
+      "edge_strain_max": 0.00028025700795475395,
+      "area_error": 1.5415574150523526e-08,
+      "position_error_mm": 0.034517945667212224,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓柱",
+      "mesh": "亂撒的點，約 3600 個",
+      "method": "lscm",
+      "vertices": 3721,
+      "edge_strain_max": 0.00010322829473863315,
+      "area_error": 0.0,
+      "position_error_mm": 0.00897469377009468,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓柱",
+      "mesh": "亂撒的點，約 3600 個",
+      "method": "arap",
+      "vertices": 3721,
+      "edge_strain_max": 7.796148990824037e-05,
+      "area_error": 1.2261285320391835e-09,
+      "position_error_mm": 0.008776373303350803,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "對齊直紋的格子 40×30",
+      "method": "lscm",
+      "vertices": 1271,
+      "edge_strain_max": 1.5345946735578764e-11,
+      "area_error": 1.1102230246251565e-16,
+      "position_error_mm": 8.996720245997695e-10,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "對齊直紋的格子 40×30",
+      "method": "arap",
+      "vertices": 1271,
+      "edge_strain_max": 4.884537219140839e-12,
+      "area_error": 5.551115123125783e-15,
+      "position_error_mm": 2.3133493766406462e-10,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "亂撒的點，約 900 個",
+      "method": "lscm",
+      "vertices": 961,
+      "edge_strain_max": 0.0007085851112906827,
+      "area_error": 2.220446049250313e-16,
+      "position_error_mm": 0.06229047032995673,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "亂撒的點，約 900 個",
+      "method": "arap",
+      "vertices": 961,
+      "edge_strain_max": 0.0005704437637532589,
+      "area_error": 4.126154096173451e-08,
+      "position_error_mm": 0.061626257959738036,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "亂撒的點，約 3600 個",
+      "method": "lscm",
+      "vertices": 3721,
+      "edge_strain_max": 0.0002331921661218317,
+      "area_error": 1.1102230246251565e-16,
+      "position_error_mm": 0.015571375261717368,
+      "flipped": 0,
+      "pass": true
+    },
+    {
+      "surface": "圓錐",
+      "mesh": "亂撒的點，約 3600 個",
+      "method": "arap",
+      "vertices": 3721,
+      "edge_strain_max": 0.00013677812003010104,
+      "area_error": 3.0746239998435954e-09,
+      "position_error_mm": 0.01523489275475069,
+      "flipped": 0,
+      "pass": true
+    }
+  ],
+  "known": [
+    {
+      "case": "平面，x 拉長 5%、y 縮短 3%",
+      "checks": {
+        "每條邊的長度比和手算的差最多": 6.439293542825908e-15,
+        "最大伸長量（應為 1.05）": 1.050000000000005,
+        "最大伸長量的最小值（應為 1.05）": 1.0499999999999925,
+        "最小伸長量（應為 0.97）": 0.9699999999999941,
+        "面積比（應為 1.0185）": 1.0184999999999997
+      },
+      "pass": true
+    },
+    {
+      "case": "球冠，等距方位投影",
+      "checks": {
+        "各種網格密度": [
+          {
+            "grid": 30,
+            "max_stretch_deviation": 0.0059393921170094455,
+            "min_stretch_deviation": 0.009871950824150044,
+            "reported_stretch_max": 1.1940933191931988,
+            "expected_stretch_max": 1.2091995761561452
+          },
+          {
+            "grid": 60,
+            "max_stretch_deviation": 0.002985399267174005,
+            "min_stretch_deviation": 0.004912365825840981,
+            "reported_stretch_max": 1.201439449000088,
+            "expected_stretch_max": 1.2091995761561452
+          },
+          {
+            "grid": 120,
+            "max_stretch_deviation": 0.001495321762263302,
+            "min_stretch_deviation": 0.0024500487837024743,
+            "reported_stretch_max": 1.2052674802161703,
+            "expected_stretch_max": 1.2091995761561452
+          },
+          {
+            "grid": 240,
+            "max_stretch_deviation": 0.0007484177162015992,
+            "min_stretch_deviation": 0.001223462500717698,
+            "reported_stretch_max": 1.2072204850974704,
+            "expected_stretch_max": 1.2091995761561452
+          }
+        ],
+        "加密一倍後差距縮小的倍數": [
+          1.9894799942895767,
+          1.996492890369855,
+          1.997977506268052
+        ]
+      },
+      "pass": true
+    }
+  ],
+  "lasts": [
+    {
+      "last": "demo-a",
+      "side": "lateral",
+      "method": "lscm",
+      "vertices": 4093,
+      "iterations": 1,
+      "edge_strain_max": 0.1285662798886732,
+      "edge_strain_rms": 0.03770586418483955,
+      "edge_strain_p95": 0.08519071046965564,
+      "stretch_max": 1.0647466210913823,
+      "stretch_min": 0.8713764551630663,
+      "area_ratio_min": 0.759651985435742,
+      "area_ratio_max": 1.1285362537872592,
+      "flipped": 0,
+      "lines": {
+        "feather-lateral": {
+          "mm_3d": 324.4783038091982,
+          "mm_flat": 327.6662072858177,
+          "difference_mm": 3.1879034766194536
+        },
+        "front-center": {
+          "mm_3d": 205.33987439295478,
+          "mm_flat": 208.47510231104536,
+          "difference_mm": 3.135227918090578
+        },
+        "back-center": {
+          "mm_3d": 72.85570609012596,
+          "mm_flat": 73.44076953973638,
+          "difference_mm": 0.5850634496104163
+        }
+      }
+    },
+    {
+      "last": "demo-a",
+      "side": "lateral",
+      "method": "arap",
+      "vertices": 4093,
+      "iterations": 164,
+      "edge_strain_max": 0.12441805249362448,
+      "edge_strain_rms": 0.013898740252606073,
+      "edge_strain_p95": 0.026752422641437602,
+      "stretch_max": 1.126443229461409,
+      "stretch_min": 0.9579118276749562,
+      "area_ratio_min": 0.941622797478356,
+      "area_ratio_max": 1.1216801022200864,
+      "flipped": 0,
+      "lines": {
+        "feather-lateral": {
+          "mm_3d": 324.4783038091982,
+          "mm_flat": 331.8357687967116,
+          "difference_mm": 7.357464987513367
+        },
+        "front-center": {
+          "mm_3d": 205.33987439295478,
+          "mm_flat": 207.18973454371866,
+          "difference_mm": 1.849860150763874
+        },
+        "back-center": {
+          "mm_3d": 72.85570609012596,
+          "mm_flat": 76.29151986048232,
+          "difference_mm": 3.4358137703563614
+        }
+      }
+    },
+    {
+      "last": "demo-a",
+      "side": "medial",
+      "method": "lscm",
+      "vertices": 4093,
+      "iterations": 1,
+      "edge_strain_max": 0.15164032447028286,
+      "edge_strain_rms": 0.04445573650817714,
+      "edge_strain_p95": 0.10449798505517982,
+      "stretch_max": 1.0716556230459053,
+      "stretch_min": 0.8482848571079475,
+      "area_ratio_min": 0.7199330403064027,
+      "area_ratio_max": 1.1446578132372247,
+      "flipped": 0,
+      "lines": {
+        "feather-medial": {
+          "mm_3d": 323.9710741228427,
+          "mm_flat": 325.55375614104037,
+          "difference_mm": 1.5826820181976586
+        },
+        "front-center": {
+          "mm_3d": 205.33987439295478,
+          "mm_flat": 207.02105088956574,
+          "difference_mm": 1.6811764966109592
+        },
+        "back-center": {
+          "mm_3d": 72.85570609012596,
+          "mm_flat": 73.55537664185707,
+          "difference_mm": 0.6996705517311028
+        }
+      }
+    },
+    {
+      "last": "demo-a",
+      "side": "medial",
+      "method": "arap",
+      "vertices": 4093,
+      "iterations": 201,
+      "edge_strain_max": 0.13738593204064942,
+      "edge_strain_rms": 0.014551895000965091,
+      "edge_strain_p95": 0.028319222186193378,
+      "stretch_max": 1.139489772192858,
+      "stretch_min": 0.9556305637635125,
+      "area_ratio_min": 0.936742503028039,
+      "area_ratio_max": 1.134228165637614,
+      "flipped": 0,
+      "lines": {
+        "feather-medial": {
+          "mm_3d": 323.9710741228427,
+          "mm_flat": 330.9412583454986,
+          "difference_mm": 6.9701842226559165
+        },
+        "front-center": {
+          "mm_3d": 205.33987439295478,
+          "mm_flat": 205.9873327568858,
+          "difference_mm": 0.6474583639310083
+        },
+        "back-center": {
+          "mm_3d": 72.85570609012596,
+          "mm_flat": 76.30573447154492,
+          "difference_mm": 3.45002838141896
+        }
+      }
+    },
+    {
+      "last": "demo-b",
+      "side": "lateral",
+      "method": "lscm",
+      "vertices": 3814,
+      "iterations": 1,
+      "edge_strain_max": 0.09922467415646041,
+      "edge_strain_rms": 0.030783783701453647,
+      "edge_strain_p95": 0.0694522657620156,
+      "stretch_max": 1.1057152219750985,
+      "stretch_min": 0.9129661738865464,
+      "area_ratio_min": 0.8336894636488448,
+      "area_ratio_max": 1.205222613118853,
+      "flipped": 0,
+      "lines": {
+        "feather-lateral": {
+          "mm_3d": 288.99616121262284,
+          "mm_flat": 292.73788925558904,
+          "difference_mm": 3.7417280429662014
+        },
+        "front-center": {
+          "mm_3d": 185.70963950646134,
+          "mm_flat": 189.53849588768327,
+          "difference_mm": 3.828856381221925
+        },
+        "back-center": {
+          "mm_3d": 66.05950341431308,
+          "mm_flat": 65.86668941898564,
+          "difference_mm": -0.19281399532744103
+        }
+      }
+    },
+    {
+      "last": "demo-b",
+      "side": "lateral",
+      "method": "arap",
+      "vertices": 3814,
+      "iterations": 160,
+      "edge_strain_max": 0.07639377018584703,
+      "edge_strain_rms": 0.011422556782873487,
+      "edge_strain_p95": 0.022898779935647293,
+      "stretch_max": 1.076664931951282,
+      "stretch_min": 0.9613898359238998,
+      "area_ratio_min": 0.9567935820296448,
+      "area_ratio_max": 1.0739902900319105,
+      "flipped": 0,
+      "lines": {
+        "feather-lateral": {
+          "mm_3d": 288.99616121262284,
+          "mm_flat": 294.00135142128613,
+          "difference_mm": 5.005190208663294
+        },
+        "front-center": {
+          "mm_3d": 185.70963950646134,
+          "mm_flat": 186.61554880240416,
+          "difference_mm": 0.9059092959428199
+        },
+        "back-center": {
+          "mm_3d": 66.05950341431308,
+          "mm_flat": 68.85734033798455,
+          "difference_mm": 2.7978369236714684
+        }
+      }
+    },
+    {
+      "last": "demo-b",
+      "side": "medial",
+      "method": "lscm",
+      "vertices": 3814,
+      "iterations": 1,
+      "edge_strain_max": 0.09456815264325735,
+      "edge_strain_rms": 0.032590721463305314,
+      "edge_strain_p95": 0.07086560770929737,
+      "stretch_max": 1.1009352979256788,
+      "stretch_min": 0.9091579255796568,
+      "area_ratio_min": 0.8268430170681544,
+      "area_ratio_max": 1.1935871020927755,
+      "flipped": 0,
+      "lines": {
+        "feather-medial": {
+          "mm_3d": 289.6983288403906,
+          "mm_flat": 291.91008891061745,
+          "difference_mm": 2.2117600702268305
+        },
+        "front-center": {
+          "mm_3d": 185.70963950646134,
+          "mm_flat": 188.80119562271057,
+          "difference_mm": 3.0915561162492224
+        },
+        "back-center": {
+          "mm_3d": 66.05950341431308,
+          "mm_flat": 65.66803233486839,
+          "difference_mm": -0.39147107944469894
+        }
+      }
+    },
+    {
+      "last": "demo-b",
+      "side": "medial",
+      "method": "arap",
+      "vertices": 3814,
+      "iterations": 208,
+      "edge_strain_max": 0.0772721753931025,
+      "edge_strain_rms": 0.011954913979042124,
+      "edge_strain_p95": 0.023715468326818184,
+      "stretch_max": 1.0775564226002543,
+      "stretch_min": 0.9600491101155317,
+      "area_ratio_min": 0.957066047917877,
+      "area_ratio_max": 1.0748855790621388,
+      "flipped": 0,
+      "lines": {
+        "feather-medial": {
+          "mm_3d": 289.6983288403906,
+          "mm_flat": 294.26260174619796,
+          "difference_mm": 4.564272905807343
+        },
+        "front-center": {
+          "mm_3d": 185.70963950646134,
+          "mm_flat": 185.0386689736931,
+          "difference_mm": -0.6709705327682514
+        },
+        "back-center": {
+          "mm_3d": 66.05950341431308,
+          "mm_flat": 68.87406800817423,
+          "difference_mm": 2.8145645938611494
+        }
+      }
+    }
+  ]
+}

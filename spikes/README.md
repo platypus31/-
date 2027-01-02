@@ -1,0 +1,85 @@
+# 技術驗證
+
+做法的結果事先不知道時，先在這裡做一個小實驗，確定可行再蓋正式的程式。每一項的問題與通過標準列在 `docs/ROADMAP.md` 的「技術驗證」，結果寫成一頁 README 與一頁決策紀錄（`docs/adr/`）。
+
+**這裡不是產品程式。** 實驗的程式求的是把問題問清楚，不求完整：沒有進型別檢查的嚴格模式，不處理所有邊界情況，也不保證介面穩定。正式版在 `packages/` 與 `python/shoemaker/` 重寫，可以參考這裡的算法，不能直接引用這裡的程式。
+
+## 清單
+
+| 資料夾 | 問題 | 狀態 |
+|---|---|---|
+| `s1_headless_blender/` | 驗證一：Blender 的 Python 模組在沒有螢幕、沒有顯示卡的機器上能不能算圖、寫 DXF？ | 通過 |
+| `s2_last_charts/` | 驗證二：線存在楦面地圖上行不行？能不能從一支鞋楦搬到另一支？ | 通過 |
+| `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
+| `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
+| `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 通過。做了四輪，擁有者看過第四輪的圖，判定對產出滿意 |
+
+## 試看頁（`preview/`）
+
+`preview/` 不是一項技術驗證，是把驗證十的產出排成一頁給設計師看的**設計師試看頁**：向量設計稿、第二套配色、整鞋算圖、拆解圖、材料樣片、換元素的對照，每一區附幾題回饋問卷。它是現在唯一上架的東西（`docs/adr/0025-site-is-the-preview-page-only.md`），怎麼上架與怎麼收回饋見 `docs/DEPLOY.md`。
+
+放在這裡的原因：它展示的是實驗的產出，用的圖直接取自 `s10_realism/`（不另存一份，重算之後不會對不上）；它也是暫時的，正式的設計工作區做好之後就拿掉，不該放進 `apps/` 或 `packages/`。
+
+| 檔案 | 內容 |
+|---|---|
+| `preview/index.html` | 頁面與問卷的題目。每一題的 `data-question` 是回饋檔裡的代號，改題目文字時不要改它 |
+| `preview/preview.css` | 樣式。只用系統字型 |
+| `preview/preview.js` | 放大與拖曳；問卷的答案存在瀏覽器裡，可以複製成文字或下載成檔案。不送出任何資料 |
+
+規矩（打包時與 `npm run check` 都會檢查，寫在 `tools/site.mjs`）：純靜態、不加框架、不引用任何外部網址、頁面上不出現任何人的姓名或聯絡方式；要放進網站的檔列在 `tools/site.mjs` 的清單裡，沒列的不會上架，列了但沒被頁面用到的會被擋下。
+
+```
+npm run build && open dist/index.html
+```
+
+之後拿掉試看頁時要動的地方：刪掉 `preview/`；`tools/site.mjs` 的清單換成新的網站內容（「不上架舊版」的檢查要留著）；`tools/tests/site.test.ts` 跟著改；`eslint.config.js` 裡給 `spikes/preview` 的那一段拿掉；`docs/DEPLOY.md`、根目錄 `README.md` 與這一節一起更新。
+
+## 怎麼跑
+
+需要的函式庫放在另一組依賴裡，平常的安裝不會裝：
+
+```
+uv run --group spikes python -m spikes.s3_flatten_check.run
+uv run --group spikes python -m spikes.s2_last_charts.run
+uv run --group blender --group spikes python -m spikes.s1_headless_blender.run
+```
+
+驗證一另外要 `blender` 這一組（Blender 的 Python 模組，384 MiB）。
+
+驗證七有一半在瀏覽器裡跑，要這台機器上另外裝好 Playwright 與 Chromium（專案本身不依賴它們，所以不在 CI 裡）：
+
+```
+uv sync --locked --group spikes && npx tsx spikes/s7_side_view/collect.ts
+```
+
+跑完之後 `spikes/s7_side_view/out/index.html` 是一個可以直接用瀏覽器開的編輯頁。
+
+驗證十要 `blender` 與 `spikes` 兩組，算七張圖加一張樣片約 15 分鐘，不在 CI 裡：
+
+```
+uv sync --locked --group blender --group spikes
+uv run --no-sync python -m spikes.s10_realism.collect
+```
+
+每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
+
+## 共用的程式（`common/`）
+
+| 檔案 | 內容 |
+|---|---|
+| `demo_last.py` | 用參數算出一支示範鞋楦的網格、基準線與基準點 |
+| `mesh.py` | 網格的基本工具：合併頂點、面積、體積、邊界、是否封閉 |
+| `flatten.py` | 兩種攤平演算法與誤差報告 |
+| `charts.py` | 楦面地圖與通用座標：怎麼算、怎麼存、怎麼查 |
+| `design.py` | 把設計檔的點與線放到鞋楦上；跨中線的方向；搬到另一支鞋楦 |
+| `parts.py` | 零件在地圖上的範圍、面積、3D 網格 |
+| `plot.py` | 畫圖用的投影與明暗 |
+| `pattern_files.py` | 逐零件攤平成紙版的外形；寫 DXF、讀回來檢查 |
+
+## 示範鞋楦
+
+`python -m spikes.make_demo_lasts` 把三支示範鞋楦寫到 `data/lasts/`；加上 `--check` 只比對、不寫檔。
+
+三支都是程式用參數算出來的外形：不是掃描，不參照任何商業鞋楦，也沒有經過版師確認。它們只用來驗證流程，**用它們做出來的紙版不能拿去打樣**。同一台機器上重新產生的結果逐位元組相同；不同機器的浮點數運算可能差在最後一位，所以這項比對沒有放進 CI。
+
+改了產生的程式之後，套件的指紋會變，綁在舊指紋上的設計檔（`s2_last_charts/example.shoe.json`）要跟著重新產生。

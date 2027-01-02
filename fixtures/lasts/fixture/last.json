@@ -1,0 +1,13 @@
+{
+  "format": "shoemaker.last",
+  "version": 0,
+  "id": "last_fixture",
+  "name": "測試用鞋楦（只有中繼資料）",
+  "origin": {
+    "kind": "demo",
+    "note": "格式測試用，沒有網格與地圖。不是真實鞋楦，也不參照任何商業鞋楦。"
+  },
+  "foot": "right",
+  "size": { "system": "EU", "value": "42" },
+  "files": []
+}

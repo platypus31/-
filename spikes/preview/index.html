@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>設計師試看：新架構的產出示範</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到內容</a>
+
+    <header class="top wrap">
+      <p class="eyebrow">製鞋設計工具 · 設計師試看頁</p>
+      <h1>同一份 3D 算出來的設計稿、算圖與拆解圖</h1>
+      <p class="lead">
+        這一頁請設計師與版師試看：新架構現在能產出什麼、離你工作上用得到的東西還差多少。每一區下面有幾個問題，邊看邊填，全部大約十分鐘。
+      </p>
+
+      <div class="notice">
+        <h2>看之前請先知道</h2>
+        <ul>
+          <li>
+            <strong>這是新架構的產出示範。</strong>下面的設計稿、算圖、拆解圖與材料清單，都是程式從同一份 3D
+            算出來的，沒有另外手畫的線。
+          </li>
+          <li>
+            <strong>不可直接打樣。</strong
+            >鞋楦與鞋底是程式產生的示範外形，不是掃描來的鞋楦，也沒有經過版師確認。
+          </li>
+          <li>
+            <strong>目前還沒有可以操作的編輯器。</strong
+            >這一頁只能看，不能改設計。你最想先有什麼功能，請寫在最後一題。
+          </li>
+          <li>
+            螢幕上的顏色是近似值。清單上的色號（D-001
+            這一類）是自己編的示範色卡，不是任何一家的色票。圖上的「驗證十」是這次實驗的編號。
+          </li>
+        </ul>
+      </div>
+
+      <p class="how">
+        你的答案只存在這台裝置的瀏覽器裡，不會自動送出。填完以後到<a href="#feedback">最下面</a
+        >按「複製回饋文字」或「下載回饋檔」，再傳給把這個連結給你的人。
+      </p>
+      <noscript
+        ><p class="nojs">這個瀏覽器關掉了 JavaScript：圖照樣可以看，但問卷不能填，圖也不能放大。</p></noscript
+      >
+    </header>
+
+    <nav class="toc wrap" aria-label="這一頁的內容">
+      <ol>
+        <li><a href="#sheet">向量設計稿</a></li>
+        <li><a href="#colorway">第二套配色</a></li>
+        <li><a href="#renders">整鞋算圖</a></li>
+        <li><a href="#teardown">拆解圖與拆解紀錄</a></li>
+        <li><a href="#materials">材料與車線的樣片</a></li>
+        <li><a href="#swap">換側邊元素</a></li>
+        <li><a href="#feedback">整體回饋與送出</a></li>
+      </ol>
+    </nav>
+
+    <main id="main" class="wrap">
+      <section id="sheet" aria-labelledby="sheet-title">
+        <h2 id="sheet-title"><span class="num">1</span>向量設計稿</h2>
+        <p>
+          一張 A3 橫式的設計稿：外側、內側、上方、底面四個視圖，旁邊是 32 列的材料清單，編號用細線指到零件上。
+        </p>
+
+        <figure class="viewer" data-viewer>
+          <div class="viewer-bar">
+            <div class="viewer-zoom" role="group" aria-label="放大與縮小">
+              <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              <span class="viewer-scale" data-scale aria-live="polite">100%</span>
+              <button type="button" data-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-zoom="fit">看全圖</button>
+            </div>
+            <a href="assets/sheet.svg" target="_blank" rel="noopener">在新分頁開向量檔</a>
+          </div>
+          <div
+            class="viewer-stage"
+            data-stage
+            tabindex="0"
+            role="group"
+            aria-label="向量設計稿。可以放大與拖曳；鍵盤用方向鍵移動，加號、減號與 0 是放大、縮小與看全圖"
+          >
+            <img
+              src="assets/sheet.svg"
+              alt="向量設計稿：一雙公路慢跑鞋的外側、內側、上方、底面四個視圖，零件上有編號，右邊是 32 列的材料清單"
+              width="1191"
+              height="842"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <figcaption>
+            向量設計稿（配色 A：白底橘）。四個視圖是把組好的 3D
+            從四個方向正投影出來的，所以它和下面的算圖一定是同一雙鞋，編號與數字也對得起來。
+          </figcaption>
+        </figure>
+        <p class="hint">
+          <span class="hint-mouse"
+            >放大後按住滑鼠拖曳可以移動；按住 Ctrl（Mac 是 ⌘）再滾滾輪，或點兩下，可以就地放大。</span
+          ><span class="hint-touch">先按「＋」放大，再用手指拖著看。</span
+          ><span>下面幾張可以放大的圖，操作方式都一樣。</span>
+        </p>
+
+        <ul class="facts">
+          <li>車線畫成虛線，位置是從「離零件的邊幾公釐」算出來的；被上面的零件蓋住的不畫。</li>
+          <li>布料用花紋區分：網布是點，針織布是直紋，織帶與鞋帶是斜紋。</li>
+          <li>文字是文字、外形是路徑，可以在向量軟體裡接著改。</li>
+          <li>估計重量（單隻 226 g）是體積乘密度算出來的，只是估算。</li>
+        </ul>
+        <p class="small">
+          這份向量檔指定的字型你的電腦不一定有，瀏覽器會換成別的字，字距可能和原稿略有不同。要看原稿的樣子，請開<a
+            href="assets/sheet.png"
+            target="_blank"
+            rel="noopener"
+            >點陣圖版本</a
+          >。
+        </p>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset class="question" data-question="sheet-views" data-low="完全不夠" data-high="很夠用">
+            <legend>四個視圖（外側、內側、上方、底面）夠不夠你用？</legend>
+            <div class="rate" data-rate></div>
+            <label for="sheet-views-note">還缺哪個視圖或角度？</label>
+            <textarea id="sheet-views-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset class="question" data-question="sheet-list" data-low="很不合用" data-high="很合用">
+            <legend>零件編號與材料清單的欄位（編號、零件、材料、顏色、做法、估重）合不合用？</legend>
+            <div class="rate" data-rate></div>
+            <label for="sheet-list-note">缺哪些欄位？哪些用不到？</label>
+            <textarea id="sheet-list-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset
+            class="question"
+            data-question="sheet-stitching"
+            data-low="完全看不懂"
+            data-high="一看就懂"
+          >
+            <legend>車線、打孔、壓紋這些裝飾做法在圖上的表示方式，看不看得懂？</legend>
+            <div class="rate" data-rate></div>
+            <label for="sheet-stitching-note">哪一種做法的畫法和你習慣的不一樣？</label>
+            <textarea id="sheet-stitching-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="colorway" aria-labelledby="colorway-title">
+        <h2 id="colorway-title"><span class="num">2</span>第二套配色</h2>
+        <p>同一份設計，換一組顏色與材料，重新產生一次設計稿與算圖。</p>
+
+        <figure class="viewer" data-viewer>
+          <div class="viewer-bar">
+            <div class="viewer-zoom" role="group" aria-label="放大與縮小">
+              <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              <span class="viewer-scale" data-scale aria-live="polite">100%</span>
+              <button type="button" data-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-zoom="fit">看全圖</button>
+            </div>
+            <a href="assets/sheet-cw.png" target="_blank" rel="noopener">在新分頁開原圖</a>
+          </div>
+          <div
+            class="viewer-stage"
+            data-stage
+            tabindex="0"
+            role="group"
+            aria-label="第二套配色的設計稿。可以放大與拖曳；鍵盤用方向鍵移動，加號、減號與 0 是放大、縮小與看全圖"
+          >
+            <img
+              src="assets/sheet-cw.png"
+              alt="第二套配色的設計稿：版面與第一張相同，鞋身換成深藍色的針織布，配螢光黃綠"
+              width="2480"
+              height="1753"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <figcaption>
+            配色
+            B（深藍針織）的設計稿。和上一張是同一份設計，外形與零件的編號都一樣；清單上的材料、色號與估重（233
+            g）跟著配色變。
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <a href="assets/render-hero-cw.jpg" target="_blank" rel="noopener"
+            ><img
+              src="assets/render-hero-cw.jpg"
+              alt="配色 B 的整鞋算圖，從外側看：深藍色鞋身、螢光黃綠的支撐片、米白的中底"
+              width="1500"
+              height="940"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            配色 B 的整鞋算圖（外側）。和上面那張設計稿用的是同一份 3D、同一組顏色，所以不必另外對色。
+          </figcaption>
+        </figure>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset class="question" data-question="colorway-compare" data-low="完全不夠" data-high="很夠用">
+            <legend>換配色之後的設計稿與算圖，拿來討論配色夠不夠用？</legend>
+            <div class="rate" data-rate></div>
+            <label for="colorway-compare-note">你平常比較配色時，還會看什麼？</label>
+            <textarea id="colorway-compare-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="renders" aria-labelledby="renders-title">
+        <h2 id="renders-title"><span class="num">3</span>整鞋算圖</h2>
+        <p>
+          把同一份 3D
+          交給算圖程式，從四個角度各算一張。每一種材料類別有自己的一組質感（粗糙度、絨毛的光澤、亮面層、紋理的大小）；這些數字是照感覺調的，還沒有對過實物。點圖可以開原圖。
+        </p>
+
+        <div class="shots">
+          <figure class="shot">
+            <a href="assets/render-hero.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-hero.jpg"
+                alt="整鞋算圖，外側：白色網布鞋身、橘色的中足支撐片、深色的後跟與鞋頭"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              外側。和設計稿的外側視圖是同一份 3D，所以每一片零件的位置、車線與打孔都對得上。
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="assets/render-medial.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-medial.jpg"
+                alt="整鞋算圖，內側"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>內側。對應設計稿的內側視圖，同樣是從那一份 3D 算出來的。</figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="assets/render-top.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-top.jpg"
+                alt="整鞋算圖，由上往下看：鞋帶、鞋舌與鞋口"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              由上往下看。鞋帶、鞋舌與鞋口的位置和設計稿的上方視圖一致，因為兩邊讀的是同一份資料。
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="assets/render-bottom.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-bottom.jpg"
+                alt="整鞋算圖，底面：黑色與橘色的橡膠塊，上面是連續的流線紋"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>底面。大底的橡膠塊與流線紋，和設計稿的底面視圖是同一組資料畫出來的。</figcaption>
+          </figure>
+        </div>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset class="question" data-question="render-materials" data-low="完全不像" data-high="很像">
+            <legend>算圖上的材質（網布、絨面、熱貼膜、泡棉、橡膠）像不像真的？</legend>
+            <div class="rate" data-rate></div>
+            <label for="render-materials-note">哪一種材質最不像？差在哪裡？</label>
+            <textarea id="render-materials-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset class="question" data-question="render-match" data-low="完全不像" data-high="就是同一雙">
+            <legend>算圖和設計稿，看起來像不像同一雙鞋？</legend>
+            <div class="rate" data-rate></div>
+            <label for="render-match-note">哪裡對不起來？</label>
+            <textarea id="render-match-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset class="question" data-question="render-angles" data-low="完全不夠" data-high="很夠用">
+            <legend>外側、內側、由上往下、底面這四個角度夠不夠？</legend>
+            <div class="rate" data-rate></div>
+            <label for="render-angles-note">還想看哪個角度？</label>
+            <textarea id="render-angles-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="teardown" aria-labelledby="teardown-title">
+        <h2 id="teardown-title"><span class="num">4</span>拆解圖與拆解紀錄</h2>
+        <p>把同一份 3D 的零件一件一件拉開來看。拆解圖上的編號和設計稿、材料清單是同一套。</p>
+
+        <figure class="shot shot-tall">
+          <a href="assets/render-exploded.jpg" target="_blank" rel="noopener"
+            ><img
+              src="assets/render-exploded.jpg"
+              alt="拆開來的算圖：鞋帶、鞋舌、鞋面的各片零件、鞋墊、兩層中底與大底由上到下分開"
+              width="1500"
+              height="1300"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            拆開來的算圖。每一件都是 3D 裡實際有厚度的零件，拉開的就是設計稿上畫的那幾片，不是另外畫的示意圖。
+          </figcaption>
+        </figure>
+
+        <figure class="viewer" data-viewer>
+          <div class="viewer-bar">
+            <div class="viewer-zoom" role="group" aria-label="放大與縮小">
+              <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              <span class="viewer-scale" data-scale aria-live="polite">100%</span>
+              <button type="button" data-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-zoom="fit">看全圖</button>
+            </div>
+            <a href="assets/teardown.jpg" target="_blank" rel="noopener">在新分頁開原圖</a>
+          </div>
+          <div
+            class="viewer-stage"
+            data-stage
+            tabindex="0"
+            role="group"
+            aria-label="拆解圖與拆解紀錄。可以放大與拖曳；鍵盤用方向鍵移動，加號、減號與 0 是放大、縮小與看全圖"
+          >
+            <img
+              src="assets/teardown.jpg"
+              alt="拆解圖與拆解紀錄：拆開的零件上有編號，旁邊是依結構系統分組的 32 列表格"
+              width="2811"
+              height="1753"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <figcaption>
+            拆解圖與拆解紀錄。32
+            列，每一列有種類、材料、厚度、估計的重量與做法，依結構系統分組；編號和設計稿是同一套，因為兩張圖讀的是同一份
+            3D。
+          </figcaption>
+        </figure>
+
+        <p class="small">
+          依結構系統的估計重量（單隻）：鞋面系統 29 g、鞋頭系統 3.5 g、後跟系統 11.1 g、中足支撐系統 6
+          g、內部承托系統 10.3 g、中底系統 103.7 g、大底系統 59.1 g、配件 2.9 g、接合與製程 0.4 g，合計 225.8
+          g。數字都是估算。給開發人員的<a href="assets/teardown.json" target="_blank" rel="noopener"
+            >資料檔（JSON，格式還是草稿）</a
+          >。
+        </p>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset class="question" data-question="teardown-use" data-low="完全沒幫助" data-high="很有幫助">
+            <legend>拆解圖與拆解紀錄，對打樣或和工廠溝通有沒有幫助？</legend>
+            <div class="rate" data-rate></div>
+            <label for="teardown-use-note">你會用在哪個環節？</label>
+            <textarea id="teardown-use-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset class="question" data-question="teardown-fields" data-low="很不合用" data-high="很合用">
+            <legend>拆解紀錄的欄位與分組方式（依結構系統分）合不合用？</legend>
+            <div class="rate" data-rate></div>
+            <label for="teardown-fields-note">缺什麼？哪裡想改？</label>
+            <textarea id="teardown-fields-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="materials" aria-labelledby="materials-title">
+        <h2 id="materials-title"><span class="num">5</span>材料與車線的樣片</h2>
+        <p>這雙鞋用到的材料各算一塊樣片，最下面一排是五種車線的樣式。</p>
+
+        <figure class="viewer" data-viewer>
+          <div class="viewer-bar">
+            <div class="viewer-zoom" role="group" aria-label="放大與縮小">
+              <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              <span class="viewer-scale" data-scale aria-live="polite">100%</span>
+              <button type="button" data-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-zoom="fit">看全圖</button>
+            </div>
+            <a href="assets/materials.jpg" target="_blank" rel="noopener">在新分頁開原圖</a>
+          </div>
+          <div
+            class="viewer-stage"
+            data-stage
+            tabindex="0"
+            role="group"
+            aria-label="材料與車線的樣片。可以放大與拖曳；鍵盤用方向鍵移動，加號、減號與 0 是放大、縮小與看全圖"
+          >
+            <img
+              src="assets/materials.jpg"
+              alt="樣片板：十五種材料各一塊方形樣片，下面標著質感的數字；最下面一排是單針、雙針、人字車、粗線長針距、對比色線五種車線"
+              width="1753"
+              height="1579"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <figcaption>
+            材料與車線的樣片：15 種材料、5 種車線樣式，每一格 46 mm
+            見方。每一格下面的數字就是整鞋算圖用的那一組質感，所以樣片上看到的質感和鞋上的是同一個。
+          </figcaption>
+        </figure>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset
+            class="question"
+            data-question="materials-swatches"
+            data-low="完全不夠"
+            data-high="很夠用"
+          >
+            <legend>這樣的材料樣片，夠不夠讓你判斷質感？</legend>
+            <div class="rate" data-rate></div>
+            <label for="materials-swatches-note">還缺哪些你常用的材料？</label>
+            <textarea id="materials-swatches-note" rows="2"></textarea>
+          </fieldset>
+          <fieldset
+            class="question"
+            data-question="materials-stitches"
+            data-low="完全不夠"
+            data-high="很夠用"
+          >
+            <legend>五種車線樣式（單針、雙針、人字車、粗線長針距、對比色線）夠不夠用？</legend>
+            <div class="rate" data-rate></div>
+            <label for="materials-stitches-note">還缺哪些車法或裝飾做法？</label>
+            <textarea id="materials-stitches-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="swap" aria-labelledby="swap-title">
+        <h2 id="swap-title"><span class="num">6</span>換側邊元素</h2>
+        <p>
+          把側邊的元素從「中足支撐片」換成「側向支撐片」，其他的零件都不動。這是之後「從素材庫挑元素來組合」的最小示範。
+        </p>
+
+        <figure class="viewer" data-viewer>
+          <div class="viewer-bar">
+            <div class="viewer-zoom" role="group" aria-label="放大與縮小">
+              <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              <span class="viewer-scale" data-scale aria-live="polite">100%</span>
+              <button type="button" data-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-zoom="fit">看全圖</button>
+            </div>
+            <a href="assets/swap.png" target="_blank" rel="noopener">在新分頁開原圖</a>
+          </div>
+          <div
+            class="viewer-stage"
+            data-stage
+            tabindex="0"
+            role="group"
+            aria-label="換側邊元素的對照。可以放大與拖曳；鍵盤用方向鍵移動，加號、減號與 0 是放大、縮小與看全圖"
+          >
+            <img
+              src="assets/swap.png"
+              alt="兩張外側視圖並排：左邊是側邊元素甲（中足支撐片），右邊是側邊元素乙（側向支撐片），其餘的零件相同"
+              width="2480"
+              height="885"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <figcaption>
+            設計稿上的對照：左邊是元素甲，右邊是元素乙。兩張只差側邊那一個元素；元素以外的 85 條線、17
+            個零件完全相同。
+          </figcaption>
+        </figure>
+
+        <div class="shots">
+          <figure class="shot">
+            <a href="assets/render-hero.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-hero.jpg"
+                alt="元素甲的整鞋算圖，外側：橘色的中足支撐片"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>元素甲（中足支撐片）的算圖。</figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="assets/render-hero-b.jpg" target="_blank" rel="noopener"
+              ><img
+                src="assets/render-hero-b.jpg"
+                alt="元素乙的整鞋算圖，外側：橘色的側向支撐片"
+                width="1500"
+                height="940"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              元素乙（側向支撐片）的算圖。換的是設計檔裡的元素，算圖跟著重算，所以和上面的對照圖對得起來。
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="ask">
+          <h3>這一區想請你回答</h3>
+          <fieldset class="question" data-question="swap-use" data-low="完全沒幫助" data-high="很有幫助">
+            <legend>「只換一個元素、其他不動」這樣的對照，對你試不同的組合有沒有幫助？</legend>
+            <div class="rate" data-rate></div>
+            <label for="swap-use-note">你最常想換的是哪一類零件或元素？</label>
+            <textarea id="swap-use-note" rows="2"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section id="feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title"><span class="num">7</span>整體回饋與送出</h2>
+
+        <div class="ask">
+          <fieldset class="question role">
+            <legend>你的角色</legend>
+            <div class="choices">
+              <label><input type="radio" name="role" value="設計師" /><span>設計師</span></label>
+              <label><input type="radio" name="role" value="版師" /><span>版師</span></label>
+              <label><input type="radio" name="role" value="開發" /><span>開發</span></label>
+              <label><input type="radio" name="role" value="其他" /><span>其他</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="question" data-question="overall-distance" data-low="差很遠" data-high="很接近">
+            <legend>整體來說，這樣的產出離你工作上用得到的東西有多近？</legend>
+            <div class="rate" data-rate></div>
+            <label for="overall-distance-note">最大的差距在哪裡？</label>
+            <textarea id="overall-distance-note" rows="3"></textarea>
+          </fieldset>
+          <fieldset
+            class="question"
+            data-question="first-feature"
+            data-low="有沒有都可以"
+            data-high="沒有就不會用"
+          >
+            <legend>接下來要做可以直接操作的編輯器。你最想先有的功能是什麼？它對你有多重要？</legend>
+            <div class="rate" data-rate></div>
+            <label for="first-feature-note"
+              >最想先有的功能（例如：在側面圖上直接拖線條、換材料與配色、帶進自己畫的向量圖、輸出給工廠的規格）</label
+            >
+            <textarea id="first-feature-note" rows="3"></textarea>
+          </fieldset>
+        </div>
+
+        <div class="send">
+          <h3>把回饋傳回來</h3>
+          <p>
+            這一頁沒有伺服器，也不會送出任何資料。請按其中一個按鈕，再把文字貼到訊息裡，或把檔案傳給把這個連結給你的人。
+          </p>
+          <p class="progress" data-progress></p>
+          <div class="send-buttons">
+            <button type="button" class="primary" data-action="copy">複製回饋文字</button>
+            <button type="button" data-action="download">下載回饋檔</button>
+            <button type="button" class="quiet" data-action="clear">清除我的答案</button>
+          </div>
+          <p class="status" data-status role="status" aria-live="polite"></p>
+          <div class="output" data-output-box hidden>
+            <label for="feedback-text"
+              >這就是要傳出去的內容。如果沒有複製成功，請在這一格裡全選再複製。</label
+            >
+            <textarea id="feedback-text" rows="12" readonly data-output></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        這一頁展示的是實驗的產出，正式的設計工作區做好之後會拿掉。它不使用
+        cookie、不載入任何外部資源；你的答案只存在這台裝置的瀏覽器裡，按「清除我的答案」就會刪掉。
+      </p>
+    </footer>
+  </body>
+</html>

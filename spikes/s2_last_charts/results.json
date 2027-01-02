@@ -1,0 +1,432 @@
+{
+  "charts": {
+    "demo-a/lateral": {
+      "shared_skew": {
+        "upper": {
+          "mean": 1.31,
+          "p95": 1.685,
+          "flipped": 0
+        },
+        "square": {
+          "mean": 2.798,
+          "p95": 3.846,
+          "flipped": 0
+        }
+      },
+      "vertices": 4093,
+      "triangles": 7890,
+      "edge_strain_max": 0.1244,
+      "edge_strain_rms": 0.0139,
+      "flipped": 0,
+      "shared_flipped": 0,
+      "kink_median_deg": 0.1752,
+      "kink_p99_deg": 2.287,
+      "kink_max_deg": 4.045,
+      "from_side_view_mean_mm": 6.248,
+      "from_side_view_max_mm": 22.45
+    },
+    "demo-a/medial": {
+      "shared_skew": {
+        "upper": {
+          "mean": 1.338,
+          "p95": 1.738,
+          "flipped": 0
+        },
+        "square": {
+          "mean": 2.899,
+          "p95": 3.982,
+          "flipped": 0
+        }
+      },
+      "vertices": 4093,
+      "triangles": 7890,
+      "edge_strain_max": 0.1374,
+      "edge_strain_rms": 0.01455,
+      "flipped": 0,
+      "shared_flipped": 0,
+      "kink_median_deg": 0.1748,
+      "kink_p99_deg": 2.419,
+      "kink_max_deg": 4.419,
+      "from_side_view_mean_mm": 5.226,
+      "from_side_view_max_mm": 21.83
+    },
+    "demo-b/lateral": {
+      "shared_skew": {
+        "upper": {
+          "mean": 1.309,
+          "p95": 1.672,
+          "flipped": 0
+        },
+        "square": {
+          "mean": 2.808,
+          "p95": 3.826,
+          "flipped": 0
+        }
+      },
+      "vertices": 3814,
+      "triangles": 7350,
+      "edge_strain_max": 0.07639,
+      "edge_strain_rms": 0.01142,
+      "flipped": 0,
+      "shared_flipped": 0,
+      "kink_median_deg": 0.1886,
+      "kink_p99_deg": 1.654,
+      "kink_max_deg": 2.522,
+      "from_side_view_mean_mm": 5.773,
+      "from_side_view_max_mm": 21.28
+    },
+    "demo-b/medial": {
+      "shared_skew": {
+        "upper": {
+          "mean": 1.336,
+          "p95": 1.731,
+          "flipped": 0
+        },
+        "square": {
+          "mean": 2.901,
+          "p95": 3.963,
+          "flipped": 0
+        }
+      },
+      "vertices": 3814,
+      "triangles": 7350,
+      "edge_strain_max": 0.07727,
+      "edge_strain_rms": 0.01195,
+      "flipped": 0,
+      "shared_flipped": 0,
+      "kink_median_deg": 0.196,
+      "kink_p99_deg": 1.769,
+      "kink_max_deg": 2.72,
+      "from_side_view_mean_mm": 5.124,
+      "from_side_view_max_mm": 20.69
+    }
+  },
+  "round_trip": {
+    "demo-a/lateral": {
+      "points": 2191,
+      "max_map_mm": 6.011e-14,
+      "max_space_mm": 5.178e-14
+    },
+    "demo-a/medial": {
+      "points": 2102,
+      "max_map_mm": 8.534e-14,
+      "max_space_mm": 3.273e-14
+    },
+    "demo-b/lateral": {
+      "points": 2000,
+      "max_map_mm": 5.859e-14,
+      "max_space_mm": 2.945e-14
+    },
+    "demo-b/medial": {
+      "points": 2000,
+      "max_map_mm": 5.783e-14,
+      "max_space_mm": 3.358e-14
+    },
+    "limit_mm": 0.1,
+    "pass": true
+  },
+  "crossing": {
+    "crossings": [
+      {
+        "point": "p_capc",
+        "line": "front-center",
+        "t": 0.24,
+        "turn_on_surface_deg": 0.001979,
+        "turn_in_space_deg": 1.684,
+        "surface_bend_deg": 1.686,
+        "naive_turn_on_surface_deg": 0.00244
+      },
+      {
+        "point": "p_cntc",
+        "line": "back-center",
+        "t": 0.55,
+        "turn_on_surface_deg": 0.0018,
+        "turn_in_space_deg": 5.08,
+        "surface_bend_deg": 5.184,
+        "naive_turn_on_surface_deg": 0.7575
+      },
+      {
+        "point": "p_colb",
+        "line": "back-center",
+        "t": 0.86,
+        "turn_on_surface_deg": 0.000716,
+        "turn_in_space_deg": 6.44,
+        "surface_bend_deg": 6.458,
+        "naive_turn_on_surface_deg": 1.058
+      },
+      {
+        "point": "p_throat",
+        "line": "front-center",
+        "t": 0.46,
+        "turn_on_surface_deg": 0.0001565,
+        "turn_in_space_deg": 2.96,
+        "surface_bend_deg": 2.978,
+        "naive_turn_on_surface_deg": 0.2419
+      }
+    ],
+    "limit_deg": 2.0,
+    "pass": true,
+    "pass_measured_in_space": false
+  },
+  "parts": {
+    "part_counter": {
+      "code": "UP-011",
+      "charts": [
+        "lateral",
+        "medial"
+      ],
+      "closing_gap_mm": 3.553e-15,
+      "area_by_clipping_mm2": 4015.0,
+      "area_by_mesh_mm2": 4015.0,
+      "area_difference": 9.061e-16,
+      "flat_edge_strain_max": 0.06663,
+      "flat_edge_strain_rms": 0.01498,
+      "flat_area_ratio": 0.9997,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 302.8,
+      "outline_flat_mm": 310.9
+    },
+    "part_overlay": {
+      "code": "UP-008",
+      "charts": [
+        "lateral"
+      ],
+      "closing_gap_mm": 0.0,
+      "area_by_clipping_mm2": 2184.0,
+      "area_by_mesh_mm2": 2184.0,
+      "area_difference": 2.082e-16,
+      "flat_edge_strain_max": 0.03232,
+      "flat_edge_strain_rms": 0.003762,
+      "flat_area_ratio": 1.0,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 188.0,
+      "outline_flat_mm": 187.1
+    },
+    "part_quarter": {
+      "code": "UP-004",
+      "charts": [
+        "lateral"
+      ],
+      "closing_gap_mm": 1.426e-14,
+      "area_by_clipping_mm2": 8498.0,
+      "area_by_mesh_mm2": 8498.0,
+      "area_difference": 4.495e-15,
+      "flat_edge_strain_max": 0.03317,
+      "flat_edge_strain_rms": 0.00447,
+      "flat_area_ratio": 1.0,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 471.7,
+      "outline_flat_mm": 470.9
+    },
+    "part_quarterm": {
+      "code": "UP-003",
+      "charts": [
+        "medial"
+      ],
+      "closing_gap_mm": 3.553e-15,
+      "area_by_clipping_mm2": 8221.0,
+      "area_by_mesh_mm2": 8221.0,
+      "area_difference": 2.213e-16,
+      "flat_edge_strain_max": 0.03795,
+      "flat_edge_strain_rms": 0.005565,
+      "flat_area_ratio": 0.9999,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 471.1,
+      "outline_flat_mm": 468.7
+    },
+    "part_toecap": {
+      "code": "UP-005",
+      "charts": [
+        "lateral",
+        "medial"
+      ],
+      "closing_gap_mm": 2.842e-14,
+      "area_by_clipping_mm2": 4079.0,
+      "area_by_mesh_mm2": 4079.0,
+      "area_difference": 6.689e-16,
+      "flat_edge_strain_max": 0.2097,
+      "flat_edge_strain_rms": 0.04663,
+      "flat_area_ratio": 0.9972,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 227.5,
+      "outline_flat_mm": 246.6
+    },
+    "part_vamp": {
+      "code": "UP-001",
+      "charts": [
+        "lateral",
+        "medial"
+      ],
+      "closing_gap_mm": 2.931e-14,
+      "area_by_clipping_mm2": 9354.0,
+      "area_by_mesh_mm2": 9354.0,
+      "area_difference": 2.333e-15,
+      "flat_edge_strain_max": 0.04023,
+      "flat_edge_strain_rms": 0.00626,
+      "flat_area_ratio": 0.9999,
+      "flat_flipped": 0,
+      "outline_on_last_mm": 445.9,
+      "outline_flat_mm": 445.4
+    },
+    "pass": true
+  },
+  "languages": {
+    "edges": 28,
+    "same_point_counts": true,
+    "max_map_mm": 3.553e-15,
+    "max_space_mm": 1.421e-14,
+    "limit_mm": 0.01,
+    "pass": true
+  },
+  "algorithm_swap": {
+    "design_file_unchanged": true,
+    "toecap_flat_strain_rms": {
+      "arap": 0.04663,
+      "lscm": 0.08286
+    },
+    "rechart_line_shift": {
+      "1": {
+        "max_mm": 0.3604,
+        "median_mm": 0.06305
+      },
+      "2": {
+        "max_mm": 0.07271,
+        "median_mm": 0.0318
+      },
+      "4": {
+        "max_mm": 0.04915,
+        "median_mm": 0.02448
+      }
+    },
+    "pass": true
+  },
+  "transfer": {
+    "round_trip_exact": {
+      "points_on_map_max_mm": 2.848e-14,
+      "points_in_space_max_mm": 3.222e-14,
+      "handles_max_mm": 7.324e-15,
+      "curves_in_space_max_mm": 6.675e-14
+    },
+    "round_trip_through_files": {
+      "points_on_map_max_mm": 0.001,
+      "points_in_space_max_mm": 0.0009999,
+      "handles_max_mm": 0.001,
+      "curves_in_space_max_mm": 0.00103
+    },
+    "datum_points": 12,
+    "datum_points_unchanged": true,
+    "chart_points_inside": true,
+    "smooth_joints": {
+      "count": 6,
+      "kink_max_deg": 1.207e-06,
+      "kink_max_deg_naive": 1.002
+    },
+    "crossings_after_transfer_deg": {
+      "p_capc": 3.587,
+      "p_cntc": 1.743,
+      "p_colb": 2.707,
+      "p_throat": 11.98
+    },
+    "crossings_after_repair_deg": {
+      "p_capc": 0.0,
+      "p_cntc": 0.0,
+      "p_colb": 0.0,
+      "p_throat": 0.0
+    },
+    "curve_vs_pointwise_mm": {
+      "max": 0.1637,
+      "median": 0.04948,
+      "worst_edge": "e_eye1m",
+      "max_naive": 0.1472
+    },
+    "pass": true
+  },
+  "transfer_with_square_template": {
+    "round_trip_exact": {
+      "points_on_map_max_mm": 6.071e-14,
+      "points_in_space_max_mm": 8.796e-14,
+      "handles_max_mm": 7.105e-15,
+      "curves_in_space_max_mm": 1.162e-13
+    },
+    "round_trip_through_files": {
+      "points_on_map_max_mm": 0.001,
+      "points_in_space_max_mm": 0.0009983,
+      "handles_max_mm": 0.001,
+      "curves_in_space_max_mm": 0.0009983
+    },
+    "datum_points": 12,
+    "datum_points_unchanged": true,
+    "chart_points_inside": true,
+    "smooth_joints": {
+      "count": 6,
+      "kink_max_deg": 8.538e-07,
+      "kink_max_deg_naive": 2.395
+    },
+    "crossings_after_transfer_deg": {
+      "p_capc": 2.754,
+      "p_cntc": 2.312,
+      "p_colb": 2.638,
+      "p_throat": 12.97
+    },
+    "crossings_after_repair_deg": {
+      "p_capc": 0.0,
+      "p_cntc": 0.0,
+      "p_colb": 0.0,
+      "p_throat": 0.0
+    },
+    "curve_vs_pointwise_mm": {
+      "max": 0.5337,
+      "median": 0.107,
+      "worst_edge": "e_o4",
+      "max_naive": 0.2923
+    }
+  },
+  "parameter": {
+    "ball-medial": {
+      "t_on_a": 0.3291,
+      "t_on_b": 0.3285,
+      "miss_on_b_mm": 0.1937
+    },
+    "ball-lateral": {
+      "t_on_a": 0.4059,
+      "t_on_b": 0.4052,
+      "miss_on_b_mm": 0.2046
+    },
+    "vamp": {
+      "t_on_a": 0.6187,
+      "t_on_b": 0.6194,
+      "miss_on_b_mm": 0.124
+    },
+    "counter": {
+      "t_on_a": 0.719,
+      "t_on_b": 0.722,
+      "miss_on_b_mm": 0.1962
+    }
+  },
+  "package_sizes": {
+    "demo-a/charts.json": {
+      "bytes": 618169,
+      "gzip_bytes": 239198
+    },
+    "demo-a/last.json": {
+      "bytes": 730,
+      "gzip_bytes": 538
+    },
+    "demo-a/surface.json": {
+      "bytes": 598555,
+      "gzip_bytes": 172137
+    },
+    "demo-b/charts.json": {
+      "bytes": 574651,
+      "gzip_bytes": 223276
+    },
+    "demo-b/last.json": {
+      "bytes": 730,
+      "gzip_bytes": 539
+    },
+    "demo-b/surface.json": {
+      "bytes": 551268,
+      "gzip_bytes": 159407
+    }
+  }
+}

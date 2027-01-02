@@ -1,0 +1,239 @@
+{
+  "format": "shoemaker.shoe",
+  "version": 1,
+  "id": "shoe_toecap",
+  "revision": 7,
+  "name": "範例：鞋頭片、鞋身與側邊飾片",
+  "brief": {
+    "category": "road-running",
+    "season": { "year": 2027, "half": "SS" }
+  },
+  "last": { "id": "last_fixture", "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04" },
+  "sole": { "id": "sole_fixture", "hash": "sha256:a4aa9d2586794f3795dfaa6f3b79641f6b78a2362c721200cfda37c032e97027" },
+  "catalog": { "version": "0.3.0" },
+  "points": {
+    "p_b1": { "on": "lateral", "at": [60, 9.5] },
+    "p_b2": { "on": "lateral", "at": [230, 12] },
+    "p_back": { "on": "back-center", "t": 0.62 },
+    "p_c1": { "on": "lateral", "at": [205, 52] },
+    "p_c2": { "on": "lateral", "at": [236, 44.5] },
+    "p_fl1": { "on": "feather-lateral", "t": 0.28 },
+    "p_fm1": { "on": "feather-medial", "t": 0.27 },
+    "p_h1": { "on": "lateral", "at": [135, 34] },
+    "p_h2": { "on": "lateral", "at": [148, 36] },
+    "p_heel": { "on": "back-center", "t": 0 },
+    "p_q1": { "on": "lateral", "at": [120, 22.5] },
+    "p_q2": { "on": "lateral", "at": [165.25, 30] },
+    "p_q3": { "on": "lateral", "at": [140, 58.125] },
+    "p_s1": {
+      "on": "front-center",
+      "t": 0.34,
+      "inset": { "by": 9, "toward": "lateral" }
+    },
+    "p_s2": {
+      "on": "front-center",
+      "t": 0.54,
+      "inset": { "by": 9, "toward": "lateral" }
+    },
+    "p_throat": { "on": "front-center", "t": 0.55 },
+    "p_toe": { "on": "front-center", "t": 0 },
+    "p_vamp": { "on": "front-center", "t": 0.32 }
+  },
+  "edges": {
+    "e_bc": { "on": "back-center", "from": "p_heel", "to": "p_back" },
+    "e_bite": { "on": "lateral", "from": "p_b1", "to": "p_b2", "h1": [55, 4], "h2": [-60, 3.5], "role": "bite-line" },
+    "e_c1": { "on": "lateral", "from": "p_c1", "to": "p_c2", "h1": [10, 6], "h2": [-10, 5] },
+    "e_c2": { "on": "lateral", "from": "p_c2", "to": "p_c1", "h1": [-8, -7], "h2": [9, -6.5] },
+    "e_capl": { "on": "lateral", "from": "p_vamp", "to": "p_fl1", "h1": [-8.5, -12], "h2": [4, 15.25] },
+    "e_capm": { "on": "medial", "from": "p_vamp", "to": "p_fm1", "h1": [-8, -12.5], "h2": [4.5, 14] },
+    "e_fc": { "on": "front-center", "from": "p_vamp", "to": "p_throat" },
+    "e_flrest": { "on": "feather-lateral", "from": "p_fl1", "to": "p_heel" },
+    "e_fltoe": { "on": "feather-lateral", "from": "p_toe", "to": "p_fl1" },
+    "e_fmbite": { "on": "feather-medial", "from": "p_fm1", "to": "p_heel", "role": "bite-line", "group": "g_deco" },
+    "e_fmtoe": { "on": "feather-medial", "from": "p_toe", "to": "p_fm1" },
+    "e_h1": { "on": "lateral", "from": "p_h1", "to": "p_h2", "h1": [3, 5], "h2": [-3, 5], "group": "g_side" },
+    "e_h2": { "on": "lateral", "from": "p_h2", "to": "p_h1", "h1": [-3, -5], "h2": [3, -5], "group": "g_side" },
+    "e_q1": { "on": "lateral", "from": "p_q1", "to": "p_q2", "h1": [15, -4], "h2": [-12, -6], "group": "g_side" },
+    "e_q2": { "on": "lateral", "from": "p_q2", "to": "p_q3", "h1": [0, 0], "h2": [0, 0], "group": "g_side" },
+    "e_q3": { "on": "lateral", "from": "p_q3", "to": "p_q1", "h1": [-10, -5], "h2": [-2, 14], "group": "g_side" },
+    "e_st1": { "on": "lateral", "from": "p_s1", "to": "p_s2", "h1": [8, 1], "h2": [-8, 1] },
+    "e_st2": { "on": "lateral", "from": "p_s2", "to": "p_s1", "h1": [-6, -14], "h2": [7, -13.5] },
+    "e_top": { "on": "lateral", "from": "p_throat", "to": "p_back", "h1": [-40, -18], "h2": [35, -6.5] }
+  },
+  "parts": {
+    "part_collar": {
+      "code": "TC-006",
+      "label": "5",
+      "layer": 5,
+      "join": "cemented",
+      "padding": { "thickness": 6, "reach": 8, "density": 0.045 },
+      "boundary": [
+        { "edge": "e_c1", "dir": 1 },
+        { "edge": "e_c2", "dir": 1 }
+      ]
+    },
+    "part_eyestay": {
+      "code": "UP-009",
+      "label": "4",
+      "layer": 4,
+      "join": "stitched",
+      "boundary": [
+        { "edge": "e_st1", "dir": 1 },
+        { "edge": "e_st2", "dir": 1 }
+      ]
+    },
+    "part_overlay": {
+      "code": "UP-008",
+      "name": "側邊飾片",
+      "label": "3",
+      "layer": 3,
+      "group": "g_side",
+      "join": "welded",
+      "boundary": [
+        { "edge": "e_q1", "dir": 1 },
+        { "edge": "e_q2", "dir": 1 },
+        { "edge": "e_q3", "dir": 1 }
+      ],
+      "holes": [
+        [
+          { "edge": "e_h1", "dir": 1 },
+          { "edge": "e_h2", "dir": 1 }
+        ]
+      ]
+    },
+    "part_quarter": {
+      "code": "UP-002",
+      "label": "1",
+      "layer": 1,
+      "boundary": [
+        { "edge": "e_capl", "dir": -1 },
+        { "edge": "e_fc", "dir": 1 },
+        { "edge": "e_top", "dir": 1 },
+        { "edge": "e_bc", "dir": -1 },
+        { "edge": "e_flrest", "dir": -1 }
+      ]
+    },
+    "part_toecap": {
+      "code": "UP-005",
+      "label": "2",
+      "layer": 2,
+      "join": "stitched",
+      "boundary": [
+        { "edge": "e_capl", "dir": 1 },
+        { "edge": "e_fltoe", "dir": -1 },
+        { "edge": "e_fmtoe", "dir": 1 },
+        { "edge": "e_capm", "dir": -1 }
+      ]
+    }
+  },
+  "details": {
+    "d_bead": { "kind": "bead", "part": "part_overlay", "name": "飾片邊膠條", "group": "g_side", "edges": ["e_q1", "e_q2"], "inset": 1, "width": 1.2 },
+    "d_emboss": { "kind": "emboss-line", "part": "part_quarter", "name": "鞋口壓線", "group": "g_deco", "edges": ["e_top"], "inset": 3, "width": 0.8 },
+    "d_eyes": { "kind": "eyelets", "part": "part_eyestay", "name": "鞋眼", "group": "g_deco", "edges": ["e_st1"], "inset": 5, "at": [0.1, 0.3, 0.5, 0.7, 0.9], "radius": 2 },
+    "d_grid": {
+      "kind": "pattern",
+      "part": "part_quarter",
+      "name": "菱格壓紋",
+      "group": "g_deco",
+      "motif": "diamond",
+      "pitch": 8,
+      "angle": 45,
+      "margin": 4,
+      "clear": { "edges": ["e_top"], "distance": 6 },
+      "frame": true,
+      "width": 0.6
+    },
+    "d_perf": { "kind": "perforation", "part": "part_toecap", "name": "鞋頭透氣孔", "group": "g_deco", "line": "front-center", "from": 0.08, "to": 0.24, "count": 5, "insets": [6, 12], "radius": 0.6 },
+    "d_print": {
+      "kind": "print",
+      "part": "part_quarter",
+      "name": "側邊漸層網點",
+      "group": "g_deco",
+      "on": "lateral",
+      "motif": "halftone",
+      "box": [
+        [150, 15],
+        [215, 50]
+      ],
+      "pitch": 3,
+      "dots": [0.3, 1.1],
+      "margin": 3
+    },
+    "d_punch": { "kind": "punch-row", "part": "part_toecap", "name": "鞋頭雕花", "group": "g_deco", "edges": ["e_capl"], "inset": 5, "step": 4, "radii": [1, 0.5, 0.5] },
+    "d_st1": { "kind": "stitch", "part": "part_toecap", "name": "雙針外", "group": "g_deco", "edges": ["e_capl", "e_capm"], "inset": 1.5, "style": "straight", "pitch": 2.5, "thread": "m_thread" },
+    "d_st2": { "kind": "stitch", "part": "part_toecap", "name": "雙針內", "edges": ["e_capl", "e_capm"], "inset": 3.5 },
+    "d_st3": { "kind": "stitch", "part": "part_eyestay", "inset": 1.5, "style": "zigzag" },
+    "d_tack": { "kind": "tack", "part": "part_eyestay", "name": "開口套結", "group": "g_deco", "line": "front-center", "t": 0.54, "inset": 9, "length": 6, "width": 1.2, "direction": "across" }
+  },
+  "groups": {
+    "g_deco": { "name": "裝飾與細節" },
+    "g_side": { "name": "側邊飾片" }
+  },
+  "inner": {
+    "IN-002": { "thickness": 1 },
+    "UR-001": { "thickness": 0.8, "reach": 55 },
+    "UR-003": { "thickness": 1.2, "reach": 70, "height": 45, "material": "m_counter" }
+  },
+  "lace": { "width": 6, "thickness": 1.5, "bow": true, "material": "m_lace" },
+  "colorways": {
+    "cw_a": {
+      "name": "A",
+      "assign": {
+        "part_collar": { "material": "m_mesh", "color": "#3a3a3a" },
+        "part_eyestay": { "material": "m_synth", "color": "#2b2b2b" },
+        "part_overlay": { "material": "m_tpu" },
+        "part_quarter": {
+          "material": "m_mesh",
+          "color": "#e8e8e8",
+          "swatch": { "system": "示範色卡", "code": "N-210" }
+        },
+        "part_toecap": { "material": "m_synth", "color": "#2b2b2b" }
+      },
+      "details": {
+        "d_bead": {
+          "color": "#ff5a1f",
+          "swatch": { "system": "示範色卡", "code": "R-045" }
+        },
+        "d_eyes": { "color": "#c0c0c0" },
+        "d_print": { "color": "#1a1a1a" },
+        "d_st1": { "color": "#f4f4f4" }
+      },
+      "sole": {
+        "midsole": { "material": "m_eva", "color": "#ffffff" },
+        "outsole": {
+          "color": "#2b2b2b",
+          "swatch": { "system": "示範色卡", "code": "K-900" }
+        }
+      },
+      "thread": {
+        "color": "#d9d9d9",
+        "swatch": { "system": "示範色卡", "code": "N-080" }
+      },
+      "lace": {
+        "color": "#ffffff",
+        "swatch": { "system": "示範色卡", "code": "W-001" }
+      },
+      "laceTip": {
+        "color": "#2b2b2b",
+        "swatch": { "system": "示範色卡", "code": "K-900" }
+      }
+    },
+    "cw_b": {
+      "name": "B",
+      "assign": {
+        "part_toecap": { "color": "#a03020" }
+      },
+      "details": {},
+      "sole": {}
+    }
+  },
+  "materials": {
+    "m_counter": { "class": "thermoplastic-sheet", "name": "熱塑片", "thickness": 1.2, "density": 1.1 },
+    "m_eva": { "class": "eva-foam", "name": "EVA 發泡", "density": 0.22 },
+    "m_lace": { "class": "polyester", "name": "扁織鞋帶", "thickness": 1.5 },
+    "m_mesh": { "class": "mesh", "name": "工程網布" },
+    "m_synth": { "class": "synthetic-leather", "name": "合成皮 1.2 mm" },
+    "m_thread": { "class": "thread", "name": "尼龍車縫線", "thickness": 0.4 },
+    "m_tpu": { "class": "tpu-film", "name": "TPU 薄膜 0.5 mm" }
+  }
+}

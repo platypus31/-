@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/catalog/src/schema.ts。",
+  "title": "shoemaker.catalog",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.catalog"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "errorMessage": "版本要寫成 1.2.3 的形式"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "released"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\u3000]",
+      "errorMessage": "不能是空白"
+    },
+    "note": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\u3000]",
+      "errorMessage": "不能是空白"
+    },
+    "vocab": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "part",
+                  "feature",
+                  "treatment",
+                  "edge-allowance",
+                  "consumable"
+                ]
+              },
+              "zh": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "desc": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "required": [
+              "id",
+              "zh",
+              "desc"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "geometry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "panel",
+                  "strip",
+                  "molded",
+                  "standard-item",
+                  "none"
+                ]
+              },
+              "zh": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "desc": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "required": [
+              "id",
+              "zh",
+              "desc"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "visibility": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "exposed",
+                  "sandwiched",
+                  "lining",
+                  "none"
+                ]
+              },
+              "zh": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "desc": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "required": [
+              "id",
+              "zh",
+              "desc"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "role",
+        "geometry",
+        "visibility"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "status",
+    "source",
+    "vocab"
+  ],
+  "additionalProperties": false
+}

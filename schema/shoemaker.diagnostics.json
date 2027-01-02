@@ -1,0 +1,166 @@
+{
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "about": "設計檔的診斷：代號、嚴重程度與說明。順序就是同一個對象上有好幾個問題時的先後。",
+  "diagnostics": [
+    {
+      "code": "point-unused",
+      "severity": "warning",
+      "zh": "沒有任何線用到這個點"
+    },
+    {
+      "code": "point-at-line-end",
+      "severity": "error",
+      "zh": "楦底線的兩端是鞋頭點與後跟點，請寫成前中線或後中線上的 t = 0"
+    },
+    {
+      "code": "point-inset-off-chart",
+      "severity": "error",
+      "zh": "往裡偏的點要偏向基準線旁邊的地圖，這張地圖不在這條基準線旁邊"
+    },
+    {
+      "code": "point-duplicate",
+      "severity": "warning",
+      "zh": "和另一個點在同一個位置"
+    },
+    {
+      "code": "edge-endpoint-missing",
+      "severity": "error",
+      "zh": "線的端點不存在"
+    },
+    {
+      "code": "edge-self-loop",
+      "severity": "error",
+      "zh": "線的起點和終點是同一個點"
+    },
+    {
+      "code": "edge-endpoint-off-chart",
+      "severity": "error",
+      "zh": "線的端點不在這條線所在的地圖上"
+    },
+    {
+      "code": "edge-endpoint-off-line",
+      "severity": "error",
+      "zh": "線的端點不在這條線沿著走的基準線上"
+    },
+    {
+      "code": "edge-group-missing",
+      "severity": "error",
+      "zh": "線所屬的群組不存在"
+    },
+    {
+      "code": "part-code-missing",
+      "severity": "warning",
+      "zh": "還沒有指定零件種類"
+    },
+    {
+      "code": "part-code-unknown",
+      "severity": "error",
+      "zh": "目錄裡沒有這個零件種類"
+    },
+    {
+      "code": "part-code-deprecated",
+      "severity": "warning",
+      "zh": "這個零件種類已經停用"
+    },
+    {
+      "code": "part-code-not-a-part",
+      "severity": "error",
+      "zh": "這個目錄條目不是零件（是特徵、表面處理、加量或耗材）"
+    },
+    {
+      "code": "part-edge-missing",
+      "severity": "error",
+      "zh": "零件的邊界用到不存在的線"
+    },
+    {
+      "code": "part-boundary-open",
+      "severity": "error",
+      "zh": "零件的邊界沒有封口：這條線的終點接不上下一條線的起點"
+    },
+    {
+      "code": "part-group-missing",
+      "severity": "error",
+      "zh": "零件所屬的群組不存在"
+    },
+    {
+      "code": "detail-part-missing",
+      "severity": "error",
+      "zh": "細節所屬的零件不存在"
+    },
+    {
+      "code": "detail-edge-missing",
+      "severity": "error",
+      "zh": "細節提到不存在的線"
+    },
+    {
+      "code": "detail-edge-not-on-part",
+      "severity": "error",
+      "zh": "細節提到的線不在它所屬零件的邊界或挖空上"
+    },
+    {
+      "code": "detail-group-missing",
+      "severity": "error",
+      "zh": "細節所屬的群組不存在"
+    },
+    {
+      "code": "detail-thread-missing",
+      "severity": "error",
+      "zh": "車線用到設計檔裡沒有的線材"
+    },
+    {
+      "code": "group-empty",
+      "severity": "warning",
+      "zh": "這個群組裡沒有任何線、零件或細節"
+    },
+    {
+      "code": "inner-code-unknown",
+      "severity": "error",
+      "zh": "目錄裡沒有這個零件種類"
+    },
+    {
+      "code": "inner-code-not-a-part",
+      "severity": "error",
+      "zh": "這個目錄條目不是零件（是特徵、表面處理、加量或耗材）"
+    },
+    {
+      "code": "inner-material-missing",
+      "severity": "error",
+      "zh": "夾層的硬件用到設計檔裡沒有的材料"
+    },
+    {
+      "code": "lace-material-missing",
+      "severity": "error",
+      "zh": "鞋帶用到設計檔裡沒有的材料"
+    },
+    {
+      "code": "colorway-part-missing",
+      "severity": "error",
+      "zh": "配色方案提到不存在的零件"
+    },
+    {
+      "code": "colorway-material-missing",
+      "severity": "error",
+      "zh": "配色方案用到設計檔裡沒有的材料"
+    },
+    {
+      "code": "colorway-detail-missing",
+      "severity": "error",
+      "zh": "配色方案提到不存在的細節"
+    },
+    {
+      "code": "material-class-unknown",
+      "severity": "error",
+      "zh": "目錄裡沒有這個材料類別"
+    },
+    {
+      "code": "brief-category-unknown",
+      "severity": "error",
+      "zh": "目錄裡沒有這種鞋款"
+    },
+    {
+      "code": "catalog-version-differs",
+      "severity": "warning",
+      "zh": "存檔時用的目錄版本和現在的不同"
+    }
+  ]
+}

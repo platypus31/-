@@ -1,0 +1,19 @@
+{
+  "name": "@shoemaker/catalog",
+  "version": "0.1.0",
+  "description": "零件與材料目錄：型別、讀取與查詢。",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./builtin": "./src/builtin.ts",
+    "./json-schema": "./src/json-schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

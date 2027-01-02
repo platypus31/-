@@ -1,0 +1,408 @@
+{
+  "ver": "demo-2027-01",
+  "mats": [
+    {
+      "name": "反毛皮",
+      "vendor": "",
+      "code": "",
+      "cname": "灰",
+      "hex": "#8B8D8F",
+      "tex": "suede"
+    },
+    {
+      "name": "超細纖維反毛",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "suede"
+    },
+    {
+      "name": "磨砂皮",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "suede"
+    },
+    {
+      "name": "長毛反毛皮",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "suede"
+    },
+    {
+      "name": "光面皮",
+      "vendor": "",
+      "code": "",
+      "cname": "白",
+      "hex": "#F2F1EC",
+      "tex": "leather"
+    },
+    {
+      "name": "軟面皮",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "leather"
+    },
+    {
+      "name": "超細纖維合成皮",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "leather"
+    },
+    {
+      "name": "防水皮革",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "leather"
+    },
+    {
+      "name": "壓紋皮革",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "leather"
+    },
+    {
+      "name": "水洗效果皮革",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "leather"
+    },
+    {
+      "name": "植鞣皮革",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "leather"
+    },
+    {
+      "name": "裂紋皮革",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "leather"
+    },
+    {
+      "name": "尼龍布",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "nylon"
+    },
+    {
+      "name": "水洗尼龍布",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "nylon"
+    },
+    {
+      "name": "粗紋尼龍布",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "nylon"
+    },
+    {
+      "name": "防撕裂格紋布",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "nylon"
+    },
+    {
+      "name": "織帶",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "nylon"
+    },
+    {
+      "name": "鬆緊帶",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "nylon"
+    },
+    {
+      "name": "鞋帶",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "nylon"
+    },
+    {
+      "name": "針織鞋面",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "knit"
+    },
+    {
+      "name": "提花針織",
+      "vendor": "",
+      "code": "",
+      "cname": "白",
+      "hex": "#F2F1EC",
+      "tex": "knit"
+    },
+    {
+      "name": "毛巾布內裡",
+      "vendor": "",
+      "code": "",
+      "cname": "白",
+      "hex": "#F2F1EC",
+      "tex": "knit"
+    },
+    {
+      "name": "刷毛內裡",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "knit"
+    },
+    {
+      "name": "彈性襪套布",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "knit"
+    },
+    {
+      "name": "三明治網布",
+      "vendor": "",
+      "code": "",
+      "cname": "白",
+      "hex": "#F2F1EC",
+      "tex": "mesh"
+    },
+    {
+      "name": "單絲網布",
+      "vendor": "",
+      "code": "",
+      "cname": "灰",
+      "hex": "#8B8D8F",
+      "tex": "mesh"
+    },
+    {
+      "name": "吸濕排汗內裡",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "mesh"
+    },
+    {
+      "name": "防水透濕內裡",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "mesh"
+    },
+    {
+      "name": "TPU 薄膜",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "tpu"
+    },
+    {
+      "name": "霧面 TPU",
+      "vendor": "",
+      "code": "",
+      "cname": "黑",
+      "hex": "#232323",
+      "tex": "tpu"
+    },
+    {
+      "name": "半透明 TPU",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "tpu"
+    },
+    {
+      "name": "熱切 TPU 補強片",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "tpu"
+    },
+    {
+      "name": "鏡面 PU",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "tpu"
+    },
+    {
+      "name": "金屬感 PU",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "tpu"
+    },
+    {
+      "name": "模壓 EVA",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "eva"
+    },
+    {
+      "name": "記憶泡棉",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "eva"
+    },
+    {
+      "name": "輕量泡棉",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "eva"
+    },
+    {
+      "name": "橡膠大底",
+      "vendor": "",
+      "code": "",
+      "cname": "",
+      "hex": "#CCCCCC",
+      "tex": "rubber"
+    },
+    {
+      "name": "橡膠片",
+      "vendor": "",
+      "code": "",
+      "cname": "生膠色",
+      "hex": "#B8864B",
+      "tex": "rubber"
+    },
+    {
+      "name": "回收橡膠大底",
+      "vendor": "",
+      "code": "",
+      "cname": "白",
+      "hex": "#F2F1EC",
+      "tex": "rubber"
+    }
+  ],
+  "pantone": [],
+  "details": [
+    {
+      "name": "單邊翻",
+      "desc": "拼接邊緣單側車翻，做出立體的滾邊"
+    },
+    {
+      "name": "削斜邊",
+      "desc": "橡膠片或大底的邊緣削出斜角，減少厚重感"
+    },
+    {
+      "name": "油邊",
+      "desc": "皮料的裁邊上邊油收邊"
+    },
+    {
+      "name": "粗線車縫",
+      "desc": "用粗線車縫，當作裝飾線"
+    },
+    {
+      "name": "打霧蠟",
+      "desc": "皮面上霧感的蠟，呈現霧面質感"
+    },
+    {
+      "name": "做舊上蠟",
+      "desc": "皮面做舊後上蠟，呈現使用過的質感"
+    },
+    {
+      "name": "刷色做舊",
+      "desc": "皮面局部刷掉塗層，呈現斑駁的顏色"
+    },
+    {
+      "name": "漸層噴漆",
+      "desc": "中底或大底用噴槍做出顏色漸層"
+    },
+    {
+      "name": "膠印",
+      "desc": "圖案用膠印或亮油印在鞋面上"
+    },
+    {
+      "name": "高週波壓合",
+      "desc": "用高週波把圖案或補強片壓合定形"
+    },
+    {
+      "name": "電繡",
+      "desc": "圖案用電腦刺繡做在鞋面上"
+    },
+    {
+      "name": "雷射雕刻",
+      "desc": "用雷射在大底或皮面刻出圖案"
+    },
+    {
+      "name": "燙印",
+      "desc": "用燙金或燙銀箔把圖案印在皮面上"
+    },
+    {
+      "name": "金屬眼扣",
+      "desc": "鞋帶孔裝金屬眼扣"
+    },
+    {
+      "name": "隱藏式鞋帶扣",
+      "desc": "鞋帶或織帶穿進鞋身內部，外面看不到鞋帶孔"
+    },
+    {
+      "name": "快速釦",
+      "desc": "鞋帶末端裝快速調節釦"
+    },
+    {
+      "name": "反光細繩",
+      "desc": "鞋帶用反光細繩，提高夜間的辨識度"
+    },
+    {
+      "name": "襪套結構",
+      "desc": "用彈性材料做成襪套包住腳，開口用滾邊收邊"
+    },
+    {
+      "name": "雙層中底",
+      "desc": "中底用兩層泡棉疊起來，增加緩震的厚度"
+    },
+    {
+      "name": "鞋舌口袋",
+      "desc": "鞋舌做出可以收鞋帶的小口袋"
+    }
+  ]
+}

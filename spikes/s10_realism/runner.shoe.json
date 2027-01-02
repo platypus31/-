@@ -1,0 +1,2590 @@
+{
+  "format": "shoemaker.shoe",
+  "version": 0,
+  "id": "shoe_runnera",
+  "revision": 1,
+  "name": "驗證十：公路慢跑鞋（側邊元素甲）",
+  "brief": {
+    "category": "road-running",
+    "season": {
+      "year": 2027,
+      "half": "SS"
+    }
+  },
+  "last": {
+    "id": "last_democ",
+    "hash": "sha256:fbbb5db05635e01939f259492a06e15f4d0e67d17f6a9c1c6e231056801b68e1"
+  },
+  "catalog": {
+    "version": "0.3.0"
+  },
+  "points": {
+    "p_bumpc": {
+      "on": "front-center",
+      "t": 0.085
+    },
+    "p_bumpl": {
+      "on": "feather-lateral",
+      "t": 0.245
+    },
+    "p_bumpm": {
+      "on": "feather-medial",
+      "t": 0.245
+    },
+    "p_cnt1l": {
+      "on": "lateral",
+      "at": [
+        27.0,
+        40.0
+      ]
+    },
+    "p_cnt1m": {
+      "on": "medial",
+      "at": [
+        27.0,
+        40.0
+      ]
+    },
+    "p_cntc": {
+      "on": "back-center",
+      "t": 0.49
+    },
+    "p_cntl": {
+      "on": "feather-lateral",
+      "t": 0.765
+    },
+    "p_cntm": {
+      "on": "feather-medial",
+      "t": 0.765
+    },
+    "p_collarc": {
+      "on": "back-center",
+      "t": 0.87
+    },
+    "p_collarlow": {
+      "on": "back-center",
+      "t": 0.63
+    },
+    "p_dipl": {
+      "on": "lateral",
+      "at": [
+        40.0,
+        62.5
+      ]
+    },
+    "p_dipm": {
+      "on": "medial",
+      "at": [
+        40.0,
+        62.5
+      ]
+    },
+    "p_gap1l": {
+      "on": "lateral",
+      "at": [
+        145.374,
+        84.174
+      ]
+    },
+    "p_gap1m": {
+      "on": "medial",
+      "at": [
+        141.041,
+        79.131
+      ]
+    },
+    "p_gap2l": {
+      "on": "lateral",
+      "at": [
+        176.981,
+        72.008
+      ]
+    },
+    "p_gap2m": {
+      "on": "medial",
+      "at": [
+        171.496,
+        64.283
+      ]
+    },
+    "p_heel": {
+      "on": "back-center",
+      "t": 0.0
+    },
+    "p_laba": {
+      "on": "front-center",
+      "t": 0.8
+    },
+    "p_labb": {
+      "on": "front-center",
+      "t": 0.91
+    },
+    "p_mud0l": {
+      "on": "lateral",
+      "at": [
+        82.472,
+        22.347
+      ]
+    },
+    "p_mud0m": {
+      "on": "medial",
+      "at": [
+        82.807,
+        23.78
+      ]
+    },
+    "p_mud1l": {
+      "on": "lateral",
+      "at": [
+        115.084,
+        11.97
+      ]
+    },
+    "p_mud1m": {
+      "on": "medial",
+      "at": [
+        115.458,
+        14.439
+      ]
+    },
+    "p_mud2l": {
+      "on": "lateral",
+      "at": [
+        152.212,
+        9.683
+      ]
+    },
+    "p_mud2m": {
+      "on": "medial",
+      "at": [
+        152.178,
+        12.439
+      ]
+    },
+    "p_mud3l": {
+      "on": "lateral",
+      "at": [
+        185.953,
+        2.365
+      ]
+    },
+    "p_mud3m": {
+      "on": "medial",
+      "at": [
+        185.168,
+        2.21
+      ]
+    },
+    "p_mud4l": {
+      "on": "lateral",
+      "at": [
+        205.869,
+        6.989
+      ]
+    },
+    "p_mud4m": {
+      "on": "medial",
+      "at": [
+        204.467,
+        5.061
+      ]
+    },
+    "p_pad1l": {
+      "on": "lateral",
+      "at": [
+        36.0,
+        46.0
+      ]
+    },
+    "p_pad1m": {
+      "on": "medial",
+      "at": [
+        36.0,
+        46.0
+      ]
+    },
+    "p_pad2l": {
+      "on": "lateral",
+      "at": [
+        79.0,
+        59.0
+      ]
+    },
+    "p_pad2m": {
+      "on": "medial",
+      "at": [
+        79.0,
+        59.0
+      ]
+    },
+    "p_r1l": {
+      "on": "lateral",
+      "at": [
+        -4.0,
+        31.0
+      ]
+    },
+    "p_r1m": {
+      "on": "medial",
+      "at": [
+        -4.0,
+        31.0
+      ]
+    },
+    "p_r2l": {
+      "on": "lateral",
+      "at": [
+        16.0,
+        26.5
+      ]
+    },
+    "p_r2m": {
+      "on": "medial",
+      "at": [
+        16.0,
+        26.5
+      ]
+    },
+    "p_r3l": {
+      "on": "lateral",
+      "at": [
+        18.0,
+        33.0
+      ]
+    },
+    "p_r3m": {
+      "on": "medial",
+      "at": [
+        18.0,
+        33.0
+      ]
+    },
+    "p_r4l": {
+      "on": "lateral",
+      "at": [
+        -2.0,
+        37.5
+      ]
+    },
+    "p_r4m": {
+      "on": "medial",
+      "at": [
+        -2.0,
+        37.5
+      ]
+    },
+    "p_risel": {
+      "on": "lateral",
+      "at": [
+        80.0,
+        76.0
+      ]
+    },
+    "p_risem": {
+      "on": "medial",
+      "at": [
+        80.0,
+        76.0
+      ]
+    },
+    "p_sal": {
+      "on": "feather-lateral",
+      "t": 0.47
+    },
+    "p_sam": {
+      "on": "feather-medial",
+      "t": 0.47
+    },
+    "p_sbl": {
+      "on": "feather-lateral",
+      "t": 0.7
+    },
+    "p_sbm": {
+      "on": "feather-medial",
+      "t": 0.7
+    },
+    "p_sc2l": {
+      "on": "lateral",
+      "at": [
+        132.162,
+        79.758
+      ]
+    },
+    "p_sc2m": {
+      "on": "medial",
+      "at": [
+        127.254,
+        76.876
+      ]
+    },
+    "p_scl": {
+      "on": "lateral",
+      "at": [
+        121.285,
+        84.68
+      ]
+    },
+    "p_scm": {
+      "on": "medial",
+      "at": [
+        117.794,
+        83.196
+      ]
+    },
+    "p_sd1l": {
+      "on": "lateral",
+      "at": [
+        148.332,
+        72.934
+      ]
+    },
+    "p_sd1m": {
+      "on": "medial",
+      "at": [
+        142.621,
+        67.537
+      ]
+    },
+    "p_sdl": {
+      "on": "lateral",
+      "at": [
+        159.116,
+        68.451
+      ]
+    },
+    "p_sdm": {
+      "on": "medial",
+      "at": [
+        153.231,
+        61.835
+      ]
+    },
+    "p_seaml": {
+      "on": "feather-lateral",
+      "t": 0.455
+    },
+    "p_seamm": {
+      "on": "feather-medial",
+      "t": 0.455
+    },
+    "p_snl": {
+      "on": "lateral",
+      "at": [
+        129.39,
+        51.346
+      ]
+    },
+    "p_snm": {
+      "on": "medial",
+      "at": [
+        120.352,
+        49.045
+      ]
+    },
+    "p_stay1l": {
+      "on": "lateral",
+      "at": [
+        136.83,
+        72.133
+      ]
+    },
+    "p_stay1m": {
+      "on": "medial",
+      "at": [
+        130.793,
+        68.497
+      ]
+    },
+    "p_stay2l": {
+      "on": "lateral",
+      "at": [
+        170.189,
+        58.076
+      ]
+    },
+    "p_stay2m": {
+      "on": "medial",
+      "at": [
+        164.334,
+        50.537
+      ]
+    },
+    "p_stayc": {
+      "on": "front-center",
+      "t": 0.345
+    },
+    "p_staytopl": {
+      "on": "lateral",
+      "at": [
+        101.645,
+        91.186
+      ]
+    },
+    "p_staytopm": {
+      "on": "medial",
+      "at": [
+        100.601,
+        90.771
+      ]
+    },
+    "p_stripa": {
+      "on": "back-center",
+      "t": 0.13
+    },
+    "p_stripb": {
+      "on": "back-center",
+      "t": 0.455
+    },
+    "p_taba": {
+      "on": "back-center",
+      "t": 0.53
+    },
+    "p_tabb": {
+      "on": "back-center",
+      "t": 0.84
+    },
+    "p_throat": {
+      "on": "front-center",
+      "t": 0.425
+    },
+    "p_toe": {
+      "on": "front-center",
+      "t": 0.0
+    },
+    "p_tonguec": {
+      "on": "front-center",
+      "t": 0.975
+    },
+    "p_topl": {
+      "on": "lateral",
+      "at": [
+        111.645,
+        98.596
+      ]
+    },
+    "p_topm": {
+      "on": "medial",
+      "at": [
+        110.685,
+        97.674
+      ]
+    },
+    "p_wingf1l": {
+      "on": "feather-lateral",
+      "t": 0.285
+    },
+    "p_wingf1m": {
+      "on": "feather-medial",
+      "t": 0.285
+    },
+    "p_wingf2l": {
+      "on": "feather-lateral",
+      "t": 0.452
+    },
+    "p_wingf2m": {
+      "on": "feather-medial",
+      "t": 0.452
+    },
+    "p_wingt1l": {
+      "on": "lateral",
+      "at": [
+        163.192,
+        66.491
+      ]
+    },
+    "p_wingt1m": {
+      "on": "medial",
+      "at": [
+        157.211,
+        59.556
+      ]
+    },
+    "p_wingt2l": {
+      "on": "lateral",
+      "at": [
+        190.313,
+        64.56
+      ]
+    },
+    "p_wingt2m": {
+      "on": "medial",
+      "at": [
+        185.136,
+        56.765
+      ]
+    }
+  },
+  "edges": {
+    "e_bc1": {
+      "on": "back-center",
+      "from": "p_heel",
+      "to": "p_stripa"
+    },
+    "e_bc2": {
+      "on": "back-center",
+      "from": "p_stripa",
+      "to": "p_stripb"
+    },
+    "e_bc3": {
+      "on": "back-center",
+      "from": "p_stripb",
+      "to": "p_cntc"
+    },
+    "e_bc4": {
+      "on": "back-center",
+      "from": "p_cntc",
+      "to": "p_taba"
+    },
+    "e_bc5": {
+      "on": "back-center",
+      "from": "p_taba",
+      "to": "p_collarlow"
+    },
+    "e_bc6": {
+      "on": "back-center",
+      "from": "p_collarlow",
+      "to": "p_tabb"
+    },
+    "e_bc7": {
+      "on": "back-center",
+      "from": "p_tabb",
+      "to": "p_collarc"
+    },
+    "e_bumpl": {
+      "on": "lateral",
+      "from": "p_bumpl",
+      "to": "p_bumpc",
+      "h1": [
+        16.0,
+        10.0
+      ],
+      "h2": [
+        -4.353,
+        -12.25
+      ]
+    },
+    "e_bumpm": {
+      "on": "medial",
+      "from": "p_bumpm",
+      "to": "p_bumpc",
+      "h1": [
+        16.0,
+        10.0
+      ],
+      "h2": [
+        -3.654,
+        -12.476
+      ]
+    },
+    "e_cntl1": {
+      "on": "lateral",
+      "from": "p_cntl",
+      "to": "p_cnt1l",
+      "h1": [
+        -3.0,
+        13.0
+      ],
+      "h2": [
+        26.948,
+        -16.856
+      ]
+    },
+    "e_cntl2": {
+      "on": "lateral",
+      "from": "p_cnt1l",
+      "to": "p_cntc",
+      "h1": [
+        -26.948,
+        16.856
+      ],
+      "h2": [
+        19.208,
+        -5.252
+      ]
+    },
+    "e_cntm1": {
+      "on": "medial",
+      "from": "p_cntm",
+      "to": "p_cnt1m",
+      "h1": [
+        -3.0,
+        13.0
+      ],
+      "h2": [
+        27.095,
+        -16.569
+      ]
+    },
+    "e_cntm2": {
+      "on": "medial",
+      "from": "p_cnt1m",
+      "to": "p_cntc",
+      "h1": [
+        -27.095,
+        16.569
+      ],
+      "h2": [
+        19.115,
+        -5.047
+      ]
+    },
+    "e_f1l": {
+      "on": "feather-lateral",
+      "from": "p_toe",
+      "to": "p_bumpl"
+    },
+    "e_f1m": {
+      "on": "feather-medial",
+      "from": "p_toe",
+      "to": "p_bumpm"
+    },
+    "e_f2l": {
+      "on": "feather-lateral",
+      "from": "p_bumpl",
+      "to": "p_seaml"
+    },
+    "e_f2m": {
+      "on": "feather-medial",
+      "from": "p_bumpm",
+      "to": "p_seamm"
+    },
+    "e_f3l": {
+      "on": "feather-lateral",
+      "from": "p_seaml",
+      "to": "p_cntl"
+    },
+    "e_f3m": {
+      "on": "feather-medial",
+      "from": "p_seamm",
+      "to": "p_cntm"
+    },
+    "e_f4l": {
+      "on": "feather-lateral",
+      "from": "p_cntl",
+      "to": "p_heel"
+    },
+    "e_f4m": {
+      "on": "feather-medial",
+      "from": "p_cntm",
+      "to": "p_heel"
+    },
+    "e_gapl1": {
+      "on": "lateral",
+      "from": "p_topl",
+      "to": "p_gap1l",
+      "h1": [
+        12.0,
+        -0.5
+      ],
+      "h2": [
+        -19.601,
+        7.976
+      ]
+    },
+    "e_gapl2": {
+      "on": "lateral",
+      "from": "p_gap1l",
+      "to": "p_gap2l",
+      "h1": [
+        19.601,
+        -7.976
+      ],
+      "h2": [
+        -15.618,
+        3.883
+      ]
+    },
+    "e_gapl3": {
+      "on": "lateral",
+      "from": "p_gap2l",
+      "to": "p_throat",
+      "h1": [
+        15.618,
+        -3.883
+      ],
+      "h2": [
+        -2.853,
+        -6.459
+      ]
+    },
+    "e_gapm1": {
+      "on": "medial",
+      "from": "p_topm",
+      "to": "p_gap1m",
+      "h1": [
+        12.0,
+        -0.5
+      ],
+      "h2": [
+        -18.243,
+        10.017
+      ]
+    },
+    "e_gapm2": {
+      "on": "medial",
+      "from": "p_gap1m",
+      "to": "p_gap2m",
+      "h1": [
+        18.243,
+        -10.017
+      ],
+      "h2": [
+        -15.283,
+        4.616
+      ]
+    },
+    "e_gapm3": {
+      "on": "medial",
+      "from": "p_gap2m",
+      "to": "p_throat",
+      "h1": [
+        15.283,
+        -4.616
+      ],
+      "h2": [
+        -2.494,
+        -6.617
+      ]
+    },
+    "e_labell": {
+      "on": "lateral",
+      "from": "p_laba",
+      "to": "p_labb",
+      "h1": [
+        -7.91,
+        -10.45
+      ],
+      "h2": [
+        -1.283,
+        -11.71
+      ]
+    },
+    "e_labelm": {
+      "on": "medial",
+      "from": "p_laba",
+      "to": "p_labb",
+      "h1": [
+        -9.549,
+        -9.556
+      ],
+      "h2": [
+        -1.998,
+        -11.41
+      ]
+    },
+    "e_mudl1": {
+      "on": "lateral",
+      "from": "p_cntl",
+      "to": "p_mud0l",
+      "h1": [
+        8.906,
+        4.388
+      ],
+      "h2": [
+        -17.528,
+        -0.703
+      ]
+    },
+    "e_mudl2": {
+      "on": "lateral",
+      "from": "p_mud0l",
+      "to": "p_mud1l",
+      "h1": [
+        17.528,
+        0.703
+      ],
+      "h2": [
+        -20.922,
+        3.799
+      ]
+    },
+    "e_mudl3": {
+      "on": "lateral",
+      "from": "p_mud1l",
+      "to": "p_mud2l",
+      "h1": [
+        20.922,
+        -3.799
+      ],
+      "h2": [
+        -21.26,
+        2.882
+      ]
+    },
+    "e_mudl4": {
+      "on": "lateral",
+      "from": "p_mud2l",
+      "to": "p_mud3l",
+      "h1": [
+        21.26,
+        -2.882
+      ],
+      "h2": [
+        -16.097,
+        0.808
+      ]
+    },
+    "e_mudl5": {
+      "on": "lateral",
+      "from": "p_mud3l",
+      "to": "p_mud4l",
+      "h1": [
+        16.097,
+        -0.808
+      ],
+      "h2": [
+        -11.339,
+        1.969
+      ]
+    },
+    "e_mudl6": {
+      "on": "lateral",
+      "from": "p_mud4l",
+      "to": "p_bumpl",
+      "h1": [
+        11.339,
+        -1.969
+      ],
+      "h2": [
+        -6.169,
+        3.86
+      ]
+    },
+    "e_mudm1": {
+      "on": "medial",
+      "from": "p_cntm",
+      "to": "p_mud0m",
+      "h1": [
+        8.77,
+        4.652
+      ],
+      "h2": [
+        -17.422,
+        -1.243
+      ]
+    },
+    "e_mudm2": {
+      "on": "medial",
+      "from": "p_mud0m",
+      "to": "p_mud1m",
+      "h1": [
+        17.422,
+        1.243
+      ],
+      "h2": [
+        -20.812,
+        3.402
+      ]
+    },
+    "e_mudm3": {
+      "on": "medial",
+      "from": "p_mud1m",
+      "to": "p_mud2m",
+      "h1": [
+        20.812,
+        -3.402
+      ],
+      "h2": [
+        -20.913,
+        3.669
+      ]
+    },
+    "e_mudm4": {
+      "on": "medial",
+      "from": "p_mud2m",
+      "to": "p_mud3m",
+      "h1": [
+        20.913,
+        -3.669
+      ],
+      "h2": [
+        -15.687,
+        2.213
+      ]
+    },
+    "e_mudm5": {
+      "on": "medial",
+      "from": "p_mud3m",
+      "to": "p_mud4m",
+      "h1": [
+        15.687,
+        -2.213
+      ],
+      "h2": [
+        -11.324,
+        2.29
+      ]
+    },
+    "e_mudm6": {
+      "on": "medial",
+      "from": "p_mud4m",
+      "to": "p_bumpm",
+      "h1": [
+        11.324,
+        -2.29
+      ],
+      "h2": [
+        -6.364,
+        3.618
+      ]
+    },
+    "e_padl1": {
+      "on": "lateral",
+      "from": "p_collarlow",
+      "to": "p_pad1l",
+      "h1": [
+        16.453,
+        -6.526
+      ],
+      "h2": [
+        -26.152,
+        2.505
+      ]
+    },
+    "e_padl2": {
+      "on": "lateral",
+      "from": "p_pad1l",
+      "to": "p_pad2l",
+      "h1": [
+        26.152,
+        -2.505
+      ],
+      "h2": [
+        -18.38,
+        -12.652
+      ]
+    },
+    "e_padl3": {
+      "on": "lateral",
+      "from": "p_pad2l",
+      "to": "p_staytopl",
+      "h1": [
+        18.38,
+        12.652
+      ],
+      "h2": [
+        -6.0,
+        -12.0
+      ]
+    },
+    "e_padm1": {
+      "on": "medial",
+      "from": "p_collarlow",
+      "to": "p_pad1m",
+      "h1": [
+        16.436,
+        -6.358
+      ],
+      "h2": [
+        -26.089,
+        2.48
+      ]
+    },
+    "e_padm2": {
+      "on": "medial",
+      "from": "p_pad1m",
+      "to": "p_pad2m",
+      "h1": [
+        26.089,
+        -2.48
+      ],
+      "h2": [
+        -18.088,
+        -12.536
+      ]
+    },
+    "e_padm3": {
+      "on": "medial",
+      "from": "p_pad2m",
+      "to": "p_staytopm",
+      "h1": [
+        18.088,
+        12.536
+      ],
+      "h2": [
+        -6.0,
+        -12.0
+      ]
+    },
+    "e_r1l": {
+      "on": "lateral",
+      "from": "p_r1l",
+      "to": "p_r2l",
+      "h1": [
+        6.0,
+        -1.35
+      ],
+      "h2": [
+        -6.0,
+        1.35
+      ]
+    },
+    "e_r1m": {
+      "on": "medial",
+      "from": "p_r1m",
+      "to": "p_r2m",
+      "h1": [
+        6.0,
+        -1.35
+      ],
+      "h2": [
+        -6.0,
+        1.35
+      ]
+    },
+    "e_r2l": {
+      "on": "lateral",
+      "from": "p_r2l",
+      "to": "p_r3l",
+      "h1": [
+        0.6,
+        1.95
+      ],
+      "h2": [
+        -0.6,
+        -1.95
+      ]
+    },
+    "e_r2m": {
+      "on": "medial",
+      "from": "p_r2m",
+      "to": "p_r3m",
+      "h1": [
+        0.6,
+        1.95
+      ],
+      "h2": [
+        -0.6,
+        -1.95
+      ]
+    },
+    "e_r3l": {
+      "on": "lateral",
+      "from": "p_r3l",
+      "to": "p_r4l",
+      "h1": [
+        -6.0,
+        1.35
+      ],
+      "h2": [
+        6.0,
+        -1.35
+      ]
+    },
+    "e_r3m": {
+      "on": "medial",
+      "from": "p_r3m",
+      "to": "p_r4m",
+      "h1": [
+        -6.0,
+        1.35
+      ],
+      "h2": [
+        6.0,
+        -1.35
+      ]
+    },
+    "e_r4l": {
+      "on": "lateral",
+      "from": "p_r4l",
+      "to": "p_r1l",
+      "h1": [
+        -0.6,
+        -1.95
+      ],
+      "h2": [
+        0.6,
+        1.95
+      ]
+    },
+    "e_r4m": {
+      "on": "medial",
+      "from": "p_r4m",
+      "to": "p_r1m",
+      "h1": [
+        -0.6,
+        -1.95
+      ],
+      "h2": [
+        0.6,
+        1.95
+      ]
+    },
+    "e_sal": {
+      "on": "feather-lateral",
+      "from": "p_sal",
+      "to": "p_sbl",
+      "group": "g_sidel"
+    },
+    "e_sam": {
+      "on": "feather-medial",
+      "from": "p_sam",
+      "to": "p_sbm",
+      "group": "g_sidem"
+    },
+    "e_sbl": {
+      "on": "lateral",
+      "from": "p_sbl",
+      "to": "p_scl",
+      "h1": [
+        24.0,
+        11.0
+      ],
+      "h2": [
+        -3.0,
+        -32.0
+      ],
+      "group": "g_sidel"
+    },
+    "e_sbm": {
+      "on": "medial",
+      "from": "p_sbm",
+      "to": "p_scm",
+      "h1": [
+        24.0,
+        11.0
+      ],
+      "h2": [
+        -3.0,
+        -32.0
+      ],
+      "group": "g_sidem"
+    },
+    "e_scl": {
+      "on": "lateral",
+      "from": "p_scl",
+      "to": "p_sc2l",
+      "h1": [
+        3.59,
+        -1.624
+      ],
+      "h2": [
+        -3.59,
+        1.624
+      ],
+      "group": "g_sidel"
+    },
+    "e_scm": {
+      "on": "medial",
+      "from": "p_scm",
+      "to": "p_sc2m",
+      "h1": [
+        3.122,
+        -2.086
+      ],
+      "h2": [
+        -3.122,
+        2.086
+      ],
+      "group": "g_sidem"
+    },
+    "e_sd1l": {
+      "on": "lateral",
+      "from": "p_sd1l",
+      "to": "p_sdl",
+      "h1": [
+        3.559,
+        -1.479
+      ],
+      "h2": [
+        -3.559,
+        1.479
+      ],
+      "group": "g_sidel"
+    },
+    "e_sd1m": {
+      "on": "medial",
+      "from": "p_sd1m",
+      "to": "p_sdm",
+      "h1": [
+        3.501,
+        -1.882
+      ],
+      "h2": [
+        -3.501,
+        1.882
+      ],
+      "group": "g_sidem"
+    },
+    "e_sdl": {
+      "on": "lateral",
+      "from": "p_sdl",
+      "to": "p_sal",
+      "h1": [
+        -2.0,
+        -30.0
+      ],
+      "h2": [
+        -13.0,
+        14.0
+      ],
+      "group": "g_sidel"
+    },
+    "e_sdm": {
+      "on": "medial",
+      "from": "p_sdm",
+      "to": "p_sam",
+      "h1": [
+        -2.0,
+        -30.0
+      ],
+      "h2": [
+        -13.0,
+        14.0
+      ],
+      "group": "g_sidem"
+    },
+    "e_seaml": {
+      "on": "lateral",
+      "from": "p_seaml",
+      "to": "p_gap2l",
+      "h1": [
+        6.0,
+        26.0
+      ],
+      "h2": [
+        -10.0,
+        -24.0
+      ]
+    },
+    "e_seamm": {
+      "on": "medial",
+      "from": "p_seamm",
+      "to": "p_gap2m",
+      "h1": [
+        6.0,
+        26.0
+      ],
+      "h2": [
+        -10.0,
+        -24.0
+      ]
+    },
+    "e_sn1l": {
+      "on": "lateral",
+      "from": "p_sc2l",
+      "to": "p_snl",
+      "h1": [
+        -1.247,
+        -12.785
+      ],
+      "h2": [
+        -5.528,
+        2.333
+      ],
+      "group": "g_sidel"
+    },
+    "e_sn1m": {
+      "on": "medial",
+      "from": "p_sc2m",
+      "to": "p_snm",
+      "h1": [
+        -3.106,
+        -12.524
+      ],
+      "h2": [
+        -5.127,
+        3.116
+      ],
+      "group": "g_sidem"
+    },
+    "e_sn2l": {
+      "on": "lateral",
+      "from": "p_snl",
+      "to": "p_sd1l",
+      "h1": [
+        5.528,
+        -2.333
+      ],
+      "h2": [
+        -8.524,
+        -9.714
+      ],
+      "group": "g_sidel"
+    },
+    "e_sn2m": {
+      "on": "medial",
+      "from": "p_snm",
+      "to": "p_sd1m",
+      "h1": [
+        5.127,
+        -3.116
+      ],
+      "h2": [
+        -10.021,
+        -8.321
+      ],
+      "group": "g_sidem"
+    },
+    "e_stayl1": {
+      "on": "lateral",
+      "from": "p_staytopl",
+      "to": "p_stay1l",
+      "h1": [
+        10.0,
+        -7.0
+      ],
+      "h2": [
+        -20.563,
+        9.933
+      ]
+    },
+    "e_stayl2": {
+      "on": "lateral",
+      "from": "p_stay1l",
+      "to": "p_stay2l",
+      "h1": [
+        20.563,
+        -9.933
+      ],
+      "h2": [
+        -23.665,
+        2.535
+      ]
+    },
+    "e_stayl3": {
+      "on": "lateral",
+      "from": "p_stay2l",
+      "to": "p_stayc",
+      "h1": [
+        23.665,
+        -2.535
+      ],
+      "h2": [
+        -5.792,
+        -14.726
+      ]
+    },
+    "e_staym1": {
+      "on": "medial",
+      "from": "p_staytopm",
+      "to": "p_stay1m",
+      "h1": [
+        10.0,
+        -7.0
+      ],
+      "h2": [
+        -19.12,
+        12.07
+      ]
+    },
+    "e_staym2": {
+      "on": "medial",
+      "from": "p_stay1m",
+      "to": "p_stay2m",
+      "h1": [
+        19.12,
+        -12.07
+      ],
+      "h2": [
+        -24.075,
+        3.194
+      ]
+    },
+    "e_staym3": {
+      "on": "medial",
+      "from": "p_stay2m",
+      "to": "p_stayc",
+      "h1": [
+        24.075,
+        -3.194
+      ],
+      "h2": [
+        -4.134,
+        -15.778
+      ]
+    },
+    "e_stripl": {
+      "on": "lateral",
+      "from": "p_stripa",
+      "to": "p_stripb",
+      "h1": [
+        7.0,
+        3.92
+      ],
+      "h2": [
+        6.812,
+        -5.61
+      ]
+    },
+    "e_stripm": {
+      "on": "medial",
+      "from": "p_stripa",
+      "to": "p_stripb",
+      "h1": [
+        7.0,
+        3.979
+      ],
+      "h2": [
+        6.826,
+        -5.55
+      ]
+    },
+    "e_tabl": {
+      "on": "lateral",
+      "from": "p_taba",
+      "to": "p_tabb",
+      "h1": [
+        9.095,
+        0.331
+      ],
+      "h2": [
+        7.364,
+        -7.378
+      ]
+    },
+    "e_tabm": {
+      "on": "medial",
+      "from": "p_taba",
+      "to": "p_tabb",
+      "h1": [
+        9.118,
+        0.406
+      ],
+      "h2": [
+        7.398,
+        -7.315
+      ]
+    },
+    "e_tonguel": {
+      "on": "lateral",
+      "from": "p_topl",
+      "to": "p_tonguec",
+      "h1": [
+        -9.0,
+        4.0
+      ],
+      "h2": [
+        -1.403,
+        -6.858
+      ]
+    },
+    "e_tonguem": {
+      "on": "medial",
+      "from": "p_topm",
+      "to": "p_tonguec",
+      "h1": [
+        -9.0,
+        4.0
+      ],
+      "h2": [
+        -1.581,
+        -6.819
+      ]
+    },
+    "e_topl1": {
+      "on": "lateral",
+      "from": "p_collarc",
+      "to": "p_dipl",
+      "h1": [
+        13.793,
+        -7.976
+      ],
+      "h2": [
+        -23.073,
+        2.783
+      ]
+    },
+    "e_topl2": {
+      "on": "lateral",
+      "from": "p_dipl",
+      "to": "p_risel",
+      "h1": [
+        23.073,
+        -2.783
+      ],
+      "h2": [
+        -16.644,
+        -7.745
+      ]
+    },
+    "e_topl3": {
+      "on": "lateral",
+      "from": "p_risel",
+      "to": "p_staytopl",
+      "h1": [
+        16.644,
+        7.745
+      ],
+      "h2": [
+        -8.544,
+        -6.101
+      ]
+    },
+    "e_topl4": {
+      "on": "lateral",
+      "from": "p_staytopl",
+      "to": "p_topl",
+      "h1": [
+        8.544,
+        6.101
+      ],
+      "h2": [
+        -3.105,
+        -2.301
+      ]
+    },
+    "e_topm1": {
+      "on": "medial",
+      "from": "p_collarc",
+      "to": "p_dipm",
+      "h1": [
+        13.836,
+        -7.856
+      ],
+      "h2": [
+        -23.051,
+        2.784
+      ]
+    },
+    "e_topm2": {
+      "on": "medial",
+      "from": "p_dipm",
+      "to": "p_risem",
+      "h1": [
+        23.051,
+        -2.784
+      ],
+      "h2": [
+        -16.362,
+        -7.633
+      ]
+    },
+    "e_topm3": {
+      "on": "medial",
+      "from": "p_risem",
+      "to": "p_staytopm",
+      "h1": [
+        16.362,
+        7.633
+      ],
+      "h2": [
+        -8.285,
+        -5.852
+      ]
+    },
+    "e_topm4": {
+      "on": "medial",
+      "from": "p_staytopm",
+      "to": "p_topm",
+      "h1": [
+        8.285,
+        5.852
+      ],
+      "h2": [
+        -3.131,
+        -2.143
+      ]
+    },
+    "e_wingbl": {
+      "on": "feather-lateral",
+      "from": "p_wingf1l",
+      "to": "p_wingf2l"
+    },
+    "e_wingbm": {
+      "on": "feather-medial",
+      "from": "p_wingf1m",
+      "to": "p_wingf2m"
+    },
+    "e_wingfl": {
+      "on": "lateral",
+      "from": "p_wingt2l",
+      "to": "p_wingf1l",
+      "h1": [
+        7.0,
+        -22.0
+      ],
+      "h2": [
+        9.0,
+        24.0
+      ]
+    },
+    "e_wingfm": {
+      "on": "medial",
+      "from": "p_wingt2m",
+      "to": "p_wingf1m",
+      "h1": [
+        7.0,
+        -22.0
+      ],
+      "h2": [
+        9.0,
+        24.0
+      ]
+    },
+    "e_wingrl": {
+      "on": "lateral",
+      "from": "p_wingf2l",
+      "to": "p_wingt1l",
+      "h1": [
+        -13.0,
+        14.0
+      ],
+      "h2": [
+        -2.0,
+        -30.0
+      ]
+    },
+    "e_wingrm": {
+      "on": "medial",
+      "from": "p_wingf2m",
+      "to": "p_wingt1m",
+      "h1": [
+        -13.0,
+        14.0
+      ],
+      "h2": [
+        -2.0,
+        -30.0
+      ]
+    },
+    "e_wingtl": {
+      "on": "lateral",
+      "from": "p_wingt1l",
+      "to": "p_wingt2l",
+      "h1": [
+        8.95,
+        -0.638
+      ],
+      "h2": [
+        -8.95,
+        0.638
+      ]
+    },
+    "e_wingtm": {
+      "on": "medial",
+      "from": "p_wingt1m",
+      "to": "p_wingt2m",
+      "h1": [
+        9.215,
+        -0.921
+      ],
+      "h2": [
+        -9.215,
+        0.921
+      ]
+    }
+  },
+  "parts": {
+    "part_bumper": {
+      "code": "UP-006",
+      "name": "鞋頭防撞片",
+      "label": "8",
+      "layer": 3,
+      "boundary": [
+        {
+          "edge": "e_bumpl",
+          "dir": 1
+        },
+        {
+          "edge": "e_bumpm",
+          "dir": -1
+        },
+        {
+          "edge": "e_f1m",
+          "dir": -1
+        },
+        {
+          "edge": "e_f1l",
+          "dir": 1
+        }
+      ]
+    },
+    "part_collar": {
+      "code": "TC-006",
+      "name": "鞋口／鞋領",
+      "label": "7",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_topl1",
+          "dir": 1
+        },
+        {
+          "edge": "e_topl2",
+          "dir": 1
+        },
+        {
+          "edge": "e_topl3",
+          "dir": 1
+        },
+        {
+          "edge": "e_padl3",
+          "dir": -1
+        },
+        {
+          "edge": "e_padl2",
+          "dir": -1
+        },
+        {
+          "edge": "e_padl1",
+          "dir": -1
+        },
+        {
+          "edge": "e_padm1",
+          "dir": 1
+        },
+        {
+          "edge": "e_padm2",
+          "dir": 1
+        },
+        {
+          "edge": "e_padm3",
+          "dir": 1
+        },
+        {
+          "edge": "e_topm3",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm2",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm1",
+          "dir": -1
+        }
+      ]
+    },
+    "part_counter": {
+      "code": "UP-011",
+      "name": "後跟外覆片",
+      "label": "9",
+      "layer": 4,
+      "boundary": [
+        {
+          "edge": "e_cntl1",
+          "dir": 1
+        },
+        {
+          "edge": "e_cntl2",
+          "dir": 1
+        },
+        {
+          "edge": "e_cntm2",
+          "dir": -1
+        },
+        {
+          "edge": "e_cntm1",
+          "dir": -1
+        },
+        {
+          "edge": "e_f4m",
+          "dir": 1
+        },
+        {
+          "edge": "e_f4l",
+          "dir": -1
+        }
+      ]
+    },
+    "part_eyestay": {
+      "code": "UP-009",
+      "name": "鞋眼片",
+      "label": "6",
+      "layer": 5,
+      "boundary": [
+        {
+          "edge": "e_stayl1",
+          "dir": 1
+        },
+        {
+          "edge": "e_stayl2",
+          "dir": 1
+        },
+        {
+          "edge": "e_stayl3",
+          "dir": 1
+        },
+        {
+          "edge": "e_staym3",
+          "dir": -1
+        },
+        {
+          "edge": "e_staym2",
+          "dir": -1
+        },
+        {
+          "edge": "e_staym1",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm4",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm1",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm2",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm3",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapl3",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapl2",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapl1",
+          "dir": -1
+        },
+        {
+          "edge": "e_topl4",
+          "dir": -1
+        }
+      ]
+    },
+    "part_label": {
+      "code": "TC-005",
+      "name": "鞋舌標",
+      "label": "5",
+      "layer": 3,
+      "boundary": [
+        {
+          "edge": "e_labell",
+          "dir": 1
+        },
+        {
+          "edge": "e_labelm",
+          "dir": -1
+        }
+      ]
+    },
+    "part_mudl": {
+      "code": "UP-007",
+      "name": "擋泥片",
+      "label": "15",
+      "layer": 3,
+      "boundary": [
+        {
+          "edge": "e_f2l",
+          "dir": 1
+        },
+        {
+          "edge": "e_f3l",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl1",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl2",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl3",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl4",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl5",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudl6",
+          "dir": 1
+        }
+      ]
+    },
+    "part_mudm": {
+      "code": "UP-007",
+      "name": "擋泥片",
+      "label": "16",
+      "layer": 3,
+      "boundary": [
+        {
+          "edge": "e_f2m",
+          "dir": 1
+        },
+        {
+          "edge": "e_f3m",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm1",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm2",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm3",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm4",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm5",
+          "dir": 1
+        },
+        {
+          "edge": "e_mudm6",
+          "dir": 1
+        }
+      ]
+    },
+    "part_quarterl": {
+      "code": "UP-004",
+      "name": "鞋身外側片",
+      "label": "2",
+      "layer": 1,
+      "boundary": [
+        {
+          "edge": "e_seaml",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapl2",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapl1",
+          "dir": -1
+        },
+        {
+          "edge": "e_topl4",
+          "dir": -1
+        },
+        {
+          "edge": "e_topl3",
+          "dir": -1
+        },
+        {
+          "edge": "e_topl2",
+          "dir": -1
+        },
+        {
+          "edge": "e_topl1",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc7",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc6",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc5",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc4",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc3",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc2",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc1",
+          "dir": -1
+        },
+        {
+          "edge": "e_f4l",
+          "dir": -1
+        },
+        {
+          "edge": "e_f3l",
+          "dir": -1
+        }
+      ]
+    },
+    "part_quarterm": {
+      "code": "UP-003",
+      "name": "鞋身內側片",
+      "label": "3",
+      "layer": 1,
+      "boundary": [
+        {
+          "edge": "e_seamm",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm2",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapm1",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm4",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm3",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm2",
+          "dir": -1
+        },
+        {
+          "edge": "e_topm1",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc7",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc6",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc5",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc4",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc3",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc2",
+          "dir": -1
+        },
+        {
+          "edge": "e_bc1",
+          "dir": -1
+        },
+        {
+          "edge": "e_f4m",
+          "dir": -1
+        },
+        {
+          "edge": "e_f3m",
+          "dir": -1
+        }
+      ]
+    },
+    "part_reflectl": {
+      "code": "AC-010",
+      "name": "反光片",
+      "label": "11",
+      "layer": 5,
+      "boundary": [
+        {
+          "edge": "e_r1l",
+          "dir": 1
+        },
+        {
+          "edge": "e_r2l",
+          "dir": 1
+        },
+        {
+          "edge": "e_r3l",
+          "dir": 1
+        },
+        {
+          "edge": "e_r4l",
+          "dir": 1
+        }
+      ]
+    },
+    "part_reflectm": {
+      "code": "AC-010",
+      "name": "反光片",
+      "label": "12",
+      "layer": 5,
+      "boundary": [
+        {
+          "edge": "e_r1m",
+          "dir": 1
+        },
+        {
+          "edge": "e_r2m",
+          "dir": 1
+        },
+        {
+          "edge": "e_r3m",
+          "dir": 1
+        },
+        {
+          "edge": "e_r4m",
+          "dir": 1
+        }
+      ]
+    },
+    "part_sidel": {
+      "code": "UR-006",
+      "name": "中足支撐片",
+      "label": "13",
+      "layer": 4,
+      "group": "g_sidel",
+      "boundary": [
+        {
+          "edge": "e_sal",
+          "dir": 1
+        },
+        {
+          "edge": "e_sbl",
+          "dir": 1
+        },
+        {
+          "edge": "e_scl",
+          "dir": 1
+        },
+        {
+          "edge": "e_sn1l",
+          "dir": 1
+        },
+        {
+          "edge": "e_sn2l",
+          "dir": 1
+        },
+        {
+          "edge": "e_sd1l",
+          "dir": 1
+        },
+        {
+          "edge": "e_sdl",
+          "dir": 1
+        }
+      ]
+    },
+    "part_sidem": {
+      "code": "UR-006",
+      "name": "中足支撐片",
+      "label": "14",
+      "layer": 4,
+      "group": "g_sidem",
+      "boundary": [
+        {
+          "edge": "e_sam",
+          "dir": 1
+        },
+        {
+          "edge": "e_sbm",
+          "dir": 1
+        },
+        {
+          "edge": "e_scm",
+          "dir": 1
+        },
+        {
+          "edge": "e_sn1m",
+          "dir": 1
+        },
+        {
+          "edge": "e_sn2m",
+          "dir": 1
+        },
+        {
+          "edge": "e_sd1m",
+          "dir": 1
+        },
+        {
+          "edge": "e_sdm",
+          "dir": 1
+        }
+      ]
+    },
+    "part_strip": {
+      "code": "UP-012",
+      "name": "後跟中線片",
+      "label": "17",
+      "layer": 5,
+      "boundary": [
+        {
+          "edge": "e_stripl",
+          "dir": 1
+        },
+        {
+          "edge": "e_stripm",
+          "dir": -1
+        }
+      ]
+    },
+    "part_tab": {
+      "code": "TC-009",
+      "name": "後跟拉環",
+      "label": "10",
+      "layer": 6,
+      "boundary": [
+        {
+          "edge": "e_tabl",
+          "dir": 1
+        },
+        {
+          "edge": "e_tabm",
+          "dir": -1
+        }
+      ]
+    },
+    "part_tongue": {
+      "code": "TC-001",
+      "name": "鞋舌主體",
+      "label": "4",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_gapl1",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapl2",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapl3",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm3",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapm2",
+          "dir": -1
+        },
+        {
+          "edge": "e_gapm1",
+          "dir": -1
+        },
+        {
+          "edge": "e_tonguem",
+          "dir": 1
+        },
+        {
+          "edge": "e_tonguel",
+          "dir": -1
+        }
+      ]
+    },
+    "part_vamp": {
+      "code": "UP-001",
+      "name": "鞋面前片",
+      "label": "1",
+      "layer": 1,
+      "boundary": [
+        {
+          "edge": "e_f1l",
+          "dir": 1
+        },
+        {
+          "edge": "e_f2l",
+          "dir": 1
+        },
+        {
+          "edge": "e_seaml",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapl3",
+          "dir": 1
+        },
+        {
+          "edge": "e_gapm3",
+          "dir": -1
+        },
+        {
+          "edge": "e_seamm",
+          "dir": -1
+        },
+        {
+          "edge": "e_f2m",
+          "dir": -1
+        },
+        {
+          "edge": "e_f1m",
+          "dir": -1
+        }
+      ]
+    },
+    "part_wingl": {
+      "code": "UP-008",
+      "name": "前掌側飾片",
+      "label": "18",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_wingbl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingrl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingtl",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingfl",
+          "dir": 1
+        }
+      ]
+    },
+    "part_wingm": {
+      "code": "UP-008",
+      "name": "前掌側飾片",
+      "label": "19",
+      "layer": 2,
+      "boundary": [
+        {
+          "edge": "e_wingbm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingrm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingtm",
+          "dir": 1
+        },
+        {
+          "edge": "e_wingfm",
+          "dir": 1
+        }
+      ]
+    }
+  },
+  "groups": {
+    "g_sidel": {
+      "name": "中足支撐片（外側）"
+    },
+    "g_sidem": {
+      "name": "中足支撐片（內側）"
+    }
+  },
+  "colorways": {
+    "cw_a": {
+      "name": "A 白底橘",
+      "assign": {
+        "part_bumper": {
+          "material": "m_film",
+          "color": "#23262b"
+        },
+        "part_collar": {
+          "material": "m_knit",
+          "color": "#9aa1a8"
+        },
+        "part_counter": {
+          "material": "m_synth",
+          "color": "#23262b"
+        },
+        "part_eyestay": {
+          "material": "m_synth",
+          "color": "#23262b"
+        },
+        "part_label": {
+          "material": "m_label",
+          "color": "#23262b"
+        },
+        "part_mudl": {
+          "material": "m_clear",
+          "color": "#b9c1c8"
+        },
+        "part_mudm": {
+          "material": "m_clear",
+          "color": "#b9c1c8"
+        },
+        "part_quarterl": {
+          "material": "m_mesh",
+          "color": "#eeeeea"
+        },
+        "part_quarterm": {
+          "material": "m_mesh",
+          "color": "#eeeeea"
+        },
+        "part_reflectl": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_reflectm": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_sidel": {
+          "material": "m_film",
+          "color": "#e4572e"
+        },
+        "part_sidem": {
+          "material": "m_film",
+          "color": "#e4572e"
+        },
+        "part_strip": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_tab": {
+          "material": "m_webbing",
+          "color": "#e4572e"
+        },
+        "part_tongue": {
+          "material": "m_knit",
+          "color": "#9aa1a8"
+        },
+        "part_vamp": {
+          "material": "m_mesh",
+          "color": "#eeeeea"
+        },
+        "part_wingl": {
+          "material": "m_micro",
+          "color": "#d3d0c6"
+        },
+        "part_wingm": {
+          "material": "m_micro",
+          "color": "#d3d0c6"
+        }
+      }
+    },
+    "cw_b": {
+      "name": "B 深藍針織",
+      "assign": {
+        "part_bumper": {
+          "material": "m_film",
+          "color": "#1b1e24"
+        },
+        "part_collar": {
+          "material": "m_knit",
+          "color": "#3a4152"
+        },
+        "part_counter": {
+          "material": "m_leather",
+          "color": "#ddd8cb"
+        },
+        "part_eyestay": {
+          "material": "m_micro",
+          "color": "#4a5266"
+        },
+        "part_label": {
+          "material": "m_label",
+          "color": "#ddd8cb"
+        },
+        "part_mudl": {
+          "material": "m_micro",
+          "color": "#59617a"
+        },
+        "part_mudm": {
+          "material": "m_micro",
+          "color": "#59617a"
+        },
+        "part_quarterl": {
+          "material": "m_knitbody",
+          "color": "#2b3140"
+        },
+        "part_quarterm": {
+          "material": "m_knitbody",
+          "color": "#2b3140"
+        },
+        "part_reflectl": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_reflectm": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_sidel": {
+          "material": "m_film",
+          "color": "#c8f03c"
+        },
+        "part_sidem": {
+          "material": "m_film",
+          "color": "#c8f03c"
+        },
+        "part_strip": {
+          "material": "m_reflect",
+          "color": "#c9ced3"
+        },
+        "part_tab": {
+          "material": "m_webbing",
+          "color": "#c8f03c"
+        },
+        "part_tongue": {
+          "material": "m_nylon",
+          "color": "#4a5266"
+        },
+        "part_vamp": {
+          "material": "m_knitbody",
+          "color": "#2b3140"
+        },
+        "part_wingl": {
+          "material": "m_micro",
+          "color": "#59617a"
+        },
+        "part_wingm": {
+          "material": "m_micro",
+          "color": "#59617a"
+        }
+      }
+    }
+  },
+  "materials": {
+    "m_mesh": {
+      "class": "mesh",
+      "name": "工程網布"
+    },
+    "m_knit": {
+      "class": "knit",
+      "name": "針織布（鞋舌、鞋領面布）"
+    },
+    "m_synth": {
+      "class": "synthetic-leather",
+      "name": "合成皮 1.2 mm"
+    },
+    "m_film": {
+      "class": "tpu-film",
+      "name": "TPU 膜 0.5 mm（熱貼）"
+    },
+    "m_webbing": {
+      "class": "webbing",
+      "name": "織帶 12 mm"
+    },
+    "m_label": {
+      "class": "polyester",
+      "name": "織標"
+    },
+    "m_reflect": {
+      "class": "reflective",
+      "name": "反光膜 0.3 mm（熱貼）"
+    },
+    "m_clear": {
+      "class": "tpu-film",
+      "name": "半透明 TPU 膜 0.4 mm（熱貼）"
+    },
+    "m_knitbody": {
+      "class": "knit",
+      "name": "工程針織布（鞋身）"
+    },
+    "m_micro": {
+      "class": "microfiber",
+      "name": "超纖絨面 1.0 mm"
+    },
+    "m_leather": {
+      "class": "leather",
+      "name": "牛皮 1.3 mm"
+    },
+    "m_nylon": {
+      "class": "nylon",
+      "name": "尼龍平織布"
+    }
+  }
+}

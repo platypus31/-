@@ -1,0 +1,1429 @@
+{
+  "format": "shoemaker.fixture.shoe-shape",
+  "about": "把範例設計檔改成形狀不合格的樣子：兩種語言都要拒絕，而且指出的位置都在 at 之下（空字串代表不限位置）。",
+  "cases": [
+    {
+      "name": "整個檔案不是物件",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "",
+          "value": []
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "格式名稱不對",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/format",
+          "value": "shoemaker.shoes"
+        }
+      ],
+      "at": "format"
+    },
+    {
+      "name": "版本比程式認得的新",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/version",
+          "value": 2
+        }
+      ],
+      "at": "version"
+    },
+    {
+      "name": "少了名稱",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/name"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "多了不認得的欄位",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/lining",
+          "value": {}
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "設計檔的代號用了別種前綴",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/id",
+          "value": "last_x"
+        }
+      ],
+      "at": "id"
+    },
+    {
+      "name": "代號有大寫",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/id",
+          "value": "shoe_ABC"
+        }
+      ],
+      "at": "id"
+    },
+    {
+      "name": "修訂序號是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/revision",
+          "value": -1
+        }
+      ],
+      "at": "revision"
+    },
+    {
+      "name": "修訂序號不是整數",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/revision",
+          "value": 1.5
+        }
+      ],
+      "at": "revision"
+    },
+    {
+      "name": "名稱是空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/name",
+          "value": ""
+        }
+      ],
+      "at": "name"
+    },
+    {
+      "name": "名稱只有空白",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/name",
+          "value": "   "
+        }
+      ],
+      "at": "name"
+    },
+    {
+      "name": "地圖上的點多了比例",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/t",
+          "value": 0.5
+        }
+      ],
+      "at": "points.p_q1"
+    },
+    {
+      "name": "基準線上的點多了座標",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_toe/at",
+          "value": [0, 0]
+        }
+      ],
+      "at": "points.p_toe"
+    },
+    {
+      "name": "點在不認得的地方",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/on",
+          "value": "bottom"
+        }
+      ],
+      "at": "points.p_q1"
+    },
+    {
+      "name": "點沒有寫在哪裡",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/points/p_q1/on"
+        }
+      ],
+      "at": "points.p_q1"
+    },
+    {
+      "name": "座標有三個數字",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/at",
+          "value": [1, 2, 3]
+        }
+      ],
+      "at": "points.p_q1.at"
+    },
+    {
+      "name": "座標只有一個數字",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/at",
+          "value": [1]
+        }
+      ],
+      "at": "points.p_q1.at"
+    },
+    {
+      "name": "座標是字串",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/at",
+          "value": ["1", 2]
+        }
+      ],
+      "at": "points.p_q1.at"
+    },
+    {
+      "name": "座標超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/at",
+          "value": [10001, 0]
+        }
+      ],
+      "at": "points.p_q1.at"
+    },
+    {
+      "name": "比例大於 1",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_vamp/t",
+          "value": 1.5
+        }
+      ],
+      "at": "points.p_vamp.t"
+    },
+    {
+      "name": "比例小於 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_vamp/t",
+          "value": -0.1
+        }
+      ],
+      "at": "points.p_vamp.t"
+    },
+    {
+      "name": "點的代號用了線的前綴",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/e_x",
+          "value": {
+            "on": "lateral",
+            "at": [0, 0]
+          }
+        }
+      ],
+      "at": "points"
+    },
+    {
+      "name": "點的代號超過 16 個字",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_0123456789abcdefg",
+          "value": {
+            "on": "lateral",
+            "at": [0, 0]
+          }
+        }
+      ],
+      "at": "points"
+    },
+    {
+      "name": "點不是物件",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1",
+          "value": "lateral"
+        }
+      ],
+      "at": "points.p_q1"
+    },
+    {
+      "name": "地圖上的線少了控制點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/edges/e_bite/h1"
+        }
+      ],
+      "at": "edges.e_bite"
+    },
+    {
+      "name": "沿基準線的線多了控制點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fc/h1",
+          "value": [0, 0]
+        }
+      ],
+      "at": "edges.e_fc"
+    },
+    {
+      "name": "線的起點寫成線的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/from",
+          "value": "e_q1"
+        }
+      ],
+      "at": "edges.e_bite.from"
+    },
+    {
+      "name": "線沒有起點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/edges/e_bite/from"
+        }
+      ],
+      "at": "edges.e_bite"
+    },
+    {
+      "name": "不認得的線的用途",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_bite/role",
+          "value": "seam"
+        }
+      ],
+      "at": "edges.e_bite.role"
+    },
+    {
+      "name": "零件少了疊合順序",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_toecap/layer"
+        }
+      ],
+      "at": "parts.part_toecap"
+    },
+    {
+      "name": "疊合順序超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/layer",
+          "value": 1000
+        }
+      ],
+      "at": "parts.part_toecap.layer"
+    },
+    {
+      "name": "疊合順序不是整數",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/layer",
+          "value": 1.5
+        }
+      ],
+      "at": "parts.part_toecap.layer"
+    },
+    {
+      "name": "邊界是空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/boundary",
+          "value": []
+        }
+      ],
+      "at": "parts.part_toecap.boundary"
+    },
+    {
+      "name": "邊界的方向是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/boundary/0/dir",
+          "value": 0
+        }
+      ],
+      "at": "parts.part_toecap.boundary.0.dir"
+    },
+    {
+      "name": "邊界的一段多了欄位",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/boundary/0/flip",
+          "value": true
+        }
+      ],
+      "at": "parts.part_toecap.boundary.0"
+    },
+    {
+      "name": "挖空的清單是空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/holes",
+          "value": []
+        }
+      ],
+      "at": "parts.part_overlay.holes"
+    },
+    {
+      "name": "挖空的那一圈是空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_overlay/holes/0",
+          "value": []
+        }
+      ],
+      "at": "parts.part_overlay.holes.0"
+    },
+    {
+      "name": "零件編號的格式不對",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/code",
+          "value": "UP-5"
+        }
+      ],
+      "at": "parts.part_toecap.code"
+    },
+    {
+      "name": "顏色有大寫",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/assign/part_toecap/color",
+          "value": "#2B2B2B"
+        }
+      ],
+      "at": "colorways.cw_a.assign.part_toecap.color"
+    },
+    {
+      "name": "顏色只有三碼",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/assign/part_toecap/color",
+          "value": "#fff"
+        }
+      ],
+      "at": "colorways.cw_a.assign.part_toecap.color"
+    },
+    {
+      "name": "配色提到的零件寫成點的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/assign/p_x",
+          "value": {}
+        }
+      ],
+      "at": "colorways.cw_a.assign"
+    },
+    {
+      "name": "材料少了名稱",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/materials/m_mesh/name"
+        }
+      ],
+      "at": "materials.m_mesh"
+    },
+    {
+      "name": "鞋楦的內容指紋格式不對",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/last/hash",
+          "value": "sha256:abc"
+        }
+      ],
+      "at": "last.hash"
+    },
+    {
+      "name": "目錄版本的格式不對",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/catalog/version",
+          "value": "v1"
+        }
+      ],
+      "at": "catalog.version"
+    },
+    {
+      "name": "年度太早",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/brief/season/year",
+          "value": 1999
+        }
+      ],
+      "at": "brief.season.year"
+    },
+    {
+      "name": "不認得的季別",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/brief/season/half",
+          "value": "FW"
+        }
+      ],
+      "at": "brief.season.half"
+    },
+    {
+      "name": "企劃資訊多了欄位",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/brief/note",
+          "value": "備註"
+        }
+      ],
+      "at": "brief"
+    },
+    {
+      "name": "版本是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/version",
+          "value": -1
+        }
+      ],
+      "at": "version"
+    },
+    {
+      "name": "版本不是整數",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/version",
+          "value": 0.5
+        }
+      ],
+      "at": "version"
+    },
+    {
+      "name": "版本是字串",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/version",
+          "value": "1"
+        }
+      ],
+      "at": "version"
+    },
+    {
+      "name": "少了細節的區塊",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "少了夾層的區塊",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/inner"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "往裡偏的距離是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_s1/inset/by",
+          "value": 0
+        }
+      ],
+      "at": "points.p_s1.inset.by"
+    },
+    {
+      "name": "往裡偏的距離是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_s1/inset/by",
+          "value": -3
+        }
+      ],
+      "at": "points.p_s1.inset.by"
+    },
+    {
+      "name": "往裡偏的方向不是地圖",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_s1/inset/toward",
+          "value": "front-center"
+        }
+      ],
+      "at": "points.p_s1.inset.toward"
+    },
+    {
+      "name": "往裡偏少了方向",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/points/p_s1/inset/toward"
+        }
+      ],
+      "at": "points.p_s1.inset"
+    },
+    {
+      "name": "往裡偏多了欄位",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_s1/inset/angle",
+          "value": 90
+        }
+      ],
+      "at": "points.p_s1.inset"
+    },
+    {
+      "name": "地圖上的點不能往裡偏",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_q1/inset",
+          "value": {
+            "by": 5,
+            "toward": "lateral"
+          }
+        }
+      ],
+      "at": "points.p_q1"
+    },
+    {
+      "name": "不認得的做法",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_toecap/join",
+          "value": "glued"
+        }
+      ],
+      "at": "parts.part_toecap.join"
+    },
+    {
+      "name": "泡棉少了延伸的距離",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/parts/part_collar/padding/reach"
+        }
+      ],
+      "at": "parts.part_collar.padding"
+    },
+    {
+      "name": "泡棉的厚度是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_collar/padding/thickness",
+          "value": -1
+        }
+      ],
+      "at": "parts.part_collar.padding.thickness"
+    },
+    {
+      "name": "泡棉的密度是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/parts/part_collar/padding/density",
+          "value": 0
+        }
+      ],
+      "at": "parts.part_collar.padding.density"
+    },
+    {
+      "name": "不認得的細節種類",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/kind",
+          "value": "glitter"
+        }
+      ],
+      "at": "details.d_st1"
+    },
+    {
+      "name": "細節沒有寫種類",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_st1/kind"
+        }
+      ],
+      "at": "details.d_st1"
+    },
+    {
+      "name": "細節少了所屬的零件",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_st1/part"
+        }
+      ],
+      "at": "details.d_st1"
+    },
+    {
+      "name": "細節所屬的零件寫成線的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/part",
+          "value": "e_capl"
+        }
+      ],
+      "at": "details.d_st1.part"
+    },
+    {
+      "name": "細節的代號用了點的前綴",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/p_x",
+          "value": {
+            "kind": "stitch",
+            "part": "part_toecap",
+            "inset": 1
+          }
+        }
+      ],
+      "at": "details"
+    },
+    {
+      "name": "車線多了壓紋線才有的寬度",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/width",
+          "value": 1
+        }
+      ],
+      "at": "details.d_st1"
+    },
+    {
+      "name": "車線離邊的距離是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/inset",
+          "value": -1
+        }
+      ],
+      "at": "details.d_st1.inset"
+    },
+    {
+      "name": "車線離邊的距離超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/inset",
+          "value": 1000.5
+        }
+      ],
+      "at": "details.d_st1.inset"
+    },
+    {
+      "name": "車線的針距是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/pitch",
+          "value": 0
+        }
+      ],
+      "at": "details.d_st1.pitch"
+    },
+    {
+      "name": "不認得的車線樣式",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st3/style",
+          "value": "chain"
+        }
+      ],
+      "at": "details.d_st3.style"
+    },
+    {
+      "name": "車線的線材寫成零件的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/thread",
+          "value": "part_toecap"
+        }
+      ],
+      "at": "details.d_st1.thread"
+    },
+    {
+      "name": "沿著的邊是空清單",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/edges",
+          "value": []
+        }
+      ],
+      "at": "details.d_st1.edges"
+    },
+    {
+      "name": "沿著的邊寫成點的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/edges/0",
+          "value": "p_vamp"
+        }
+      ],
+      "at": "details.d_st1.edges.0"
+    },
+    {
+      "name": "壓紋線少了寬度",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_emboss/width"
+        }
+      ],
+      "at": "details.d_emboss"
+    },
+    {
+      "name": "膠條的寬度小到存不下來",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_bead/width",
+          "value": 0.0004
+        }
+      ],
+      "at": "details.d_bead.width"
+    },
+    {
+      "name": "沖孔的半徑清單是空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_punch/radii",
+          "value": []
+        }
+      ],
+      "at": "details.d_punch.radii"
+    },
+    {
+      "name": "沖孔的半徑超過八個",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_punch/radii",
+          "value": [1, 1, 1, 1, 1, 1, 1, 1, 1]
+        }
+      ],
+      "at": "details.d_punch.radii"
+    },
+    {
+      "name": "沖孔的間距是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_punch/step",
+          "value": 0
+        }
+      ],
+      "at": "details.d_punch.step"
+    },
+    {
+      "name": "鞋眼沒有寫沿著哪幾條邊",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_eyes/edges"
+        }
+      ],
+      "at": "details.d_eyes"
+    },
+    {
+      "name": "鞋眼的位置超過 1",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_eyes/at/0",
+          "value": 1.2
+        }
+      ],
+      "at": "details.d_eyes.at.0"
+    },
+    {
+      "name": "鞋眼的位置是空清單",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_eyes/at",
+          "value": []
+        }
+      ],
+      "at": "details.d_eyes.at"
+    },
+    {
+      "name": "鞋眼的半徑是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_eyes/radius",
+          "value": -2
+        }
+      ],
+      "at": "details.d_eyes.radius"
+    },
+    {
+      "name": "透氣孔的排數是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/count",
+          "value": 0
+        }
+      ],
+      "at": "details.d_perf.count"
+    },
+    {
+      "name": "透氣孔的排數不是整數",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/count",
+          "value": 2.5
+        }
+      ],
+      "at": "details.d_perf.count"
+    },
+    {
+      "name": "透氣孔的排數超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/count",
+          "value": 201
+        }
+      ],
+      "at": "details.d_perf.count"
+    },
+    {
+      "name": "透氣孔沿著不認得的基準線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/line",
+          "value": "top-line"
+        }
+      ],
+      "at": "details.d_perf.line"
+    },
+    {
+      "name": "透氣孔離基準線的距離是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/insets/0",
+          "value": 0
+        }
+      ],
+      "at": "details.d_perf.insets.0"
+    },
+    {
+      "name": "透氣孔的起點比例是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_perf/from",
+          "value": -0.1
+        }
+      ],
+      "at": "details.d_perf.from"
+    },
+    {
+      "name": "不認得的花樣",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_grid/motif",
+          "value": "hexagon"
+        }
+      ],
+      "at": "details.d_grid.motif"
+    },
+    {
+      "name": "花樣的角度是 -180",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_grid/angle",
+          "value": -180
+        }
+      ],
+      "at": "details.d_grid.angle"
+    },
+    {
+      "name": "花樣的角度超過 180",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_grid/angle",
+          "value": 180.5
+        }
+      ],
+      "at": "details.d_grid.angle"
+    },
+    {
+      "name": "花樣要讓開的邊少了距離",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_grid/clear/distance"
+        }
+      ],
+      "at": "details.d_grid.clear"
+    },
+    {
+      "name": "花樣的框線不是是非值",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_grid/frame",
+          "value": "yes"
+        }
+      ],
+      "at": "details.d_grid.frame"
+    },
+    {
+      "name": "印刷的範圍只有一個點",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_print/box",
+          "value": [[150, 15]]
+        }
+      ],
+      "at": "details.d_print.box"
+    },
+    {
+      "name": "印刷的範圍座標超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_print/box/1",
+          "value": [10001, 50]
+        }
+      ],
+      "at": "details.d_print.box.1"
+    },
+    {
+      "name": "印刷的網點半徑只有一個",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_print/dots",
+          "value": [0.3]
+        }
+      ],
+      "at": "details.d_print.dots"
+    },
+    {
+      "name": "印刷在不認得的地圖上",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_print/on",
+          "value": "front-center"
+        }
+      ],
+      "at": "details.d_print.on"
+    },
+    {
+      "name": "不認得的印刷種類",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_print/motif",
+          "value": "stripe"
+        }
+      ],
+      "at": "details.d_print.motif"
+    },
+    {
+      "name": "不認得的套結方向",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_tack/direction",
+          "value": "diagonal"
+        }
+      ],
+      "at": "details.d_tack.direction"
+    },
+    {
+      "name": "套結的長度是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_tack/length",
+          "value": 0
+        }
+      ],
+      "at": "details.d_tack.length"
+    },
+    {
+      "name": "套結的比例大於 1",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_tack/t",
+          "value": 1.01
+        }
+      ],
+      "at": "details.d_tack.t"
+    },
+    {
+      "name": "夾層的鍵不是目錄編號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/counter",
+          "value": {
+            "thickness": 1
+          }
+        }
+      ],
+      "at": "inner"
+    },
+    {
+      "name": "夾層少了厚度",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/inner/UR-001/thickness"
+        }
+      ],
+      "at": "inner.UR-001"
+    },
+    {
+      "name": "夾層的厚度是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-001/thickness",
+          "value": 0
+        }
+      ],
+      "at": "inner.UR-001.thickness"
+    },
+    {
+      "name": "夾層的高度超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-003/height",
+          "value": 1001
+        }
+      ],
+      "at": "inner.UR-003.height"
+    },
+    {
+      "name": "夾層多了外形",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-001/boundary",
+          "value": []
+        }
+      ],
+      "at": "inner.UR-001"
+    },
+    {
+      "name": "鞋帶少了寬度",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/lace/width"
+        }
+      ],
+      "at": "lace"
+    },
+    {
+      "name": "鞋帶的厚度是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/lace/thickness",
+          "value": -1
+        }
+      ],
+      "at": "lace.thickness"
+    },
+    {
+      "name": "鞋帶要不要打結不是是非值",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/lace/bow",
+          "value": "yes"
+        }
+      ],
+      "at": "lace.bow"
+    },
+    {
+      "name": "鞋底的代號用了鞋楦的前綴",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/sole/id",
+          "value": "last_fixture"
+        }
+      ],
+      "at": "sole.id"
+    },
+    {
+      "name": "鞋底少了內容指紋",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/sole/hash"
+        }
+      ],
+      "at": "sole"
+    },
+    {
+      "name": "材料的厚度是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_thread/thickness",
+          "value": 0
+        }
+      ],
+      "at": "materials.m_thread.thickness"
+    },
+    {
+      "name": "材料的厚度是負的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_thread/thickness",
+          "value": -0.4
+        }
+      ],
+      "at": "materials.m_thread.thickness"
+    },
+    {
+      "name": "材料的厚度超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_thread/thickness",
+          "value": 1000.001
+        }
+      ],
+      "at": "materials.m_thread.thickness"
+    },
+    {
+      "name": "材料的密度是 0",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_eva/density",
+          "value": 0
+        }
+      ],
+      "at": "materials.m_eva.density"
+    },
+    {
+      "name": "材料的密度超過上限",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_eva/density",
+          "value": 25.5
+        }
+      ],
+      "at": "materials.m_eva.density"
+    },
+    {
+      "name": "材料的密度是字串",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/materials/m_eva/density",
+          "value": "0.22"
+        }
+      ],
+      "at": "materials.m_eva.density"
+    },
+    {
+      "name": "色號少了號碼",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/colorways/cw_a/assign/part_quarter/swatch/code"
+        }
+      ],
+      "at": "colorways.cw_a.assign.part_quarter.swatch"
+    },
+    {
+      "name": "色號少了色彩系統",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/colorways/cw_a/lace/swatch/system"
+        }
+      ],
+      "at": "colorways.cw_a.lace.swatch"
+    },
+    {
+      "name": "色號的號碼是空白",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/details/d_bead/swatch/code",
+          "value": "  "
+        }
+      ],
+      "at": "colorways.cw_a.details.d_bead.swatch.code"
+    },
+    {
+      "name": "色號多了色值",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/sole/outsole/swatch/hex",
+          "value": "#2b2b2b"
+        }
+      ],
+      "at": "colorways.cw_a.sole.outsole.swatch"
+    },
+    {
+      "name": "配色方案少了細節的顏色",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/colorways/cw_b/details"
+        }
+      ],
+      "at": "colorways.cw_b"
+    },
+    {
+      "name": "配色方案少了鞋底的顏色",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/colorways/cw_b/sole"
+        }
+      ],
+      "at": "colorways.cw_b"
+    },
+    {
+      "name": "配色方案裡細節的鍵寫成零件的代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_b/details/part_toecap",
+          "value": {}
+        }
+      ],
+      "at": "colorways.cw_b.details"
+    },
+    {
+      "name": "配色方案裡鞋底那一層的鍵不是代號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_b/sole/Mid Sole",
+          "value": {}
+        }
+      ],
+      "at": "colorways.cw_b.sole"
+    },
+    {
+      "name": "細節的顏色不能指定材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/details/d_bead/material",
+          "value": "m_tpu"
+        }
+      ],
+      "at": "colorways.cw_a.details.d_bead"
+    },
+    {
+      "name": "車線的顏色格式不對",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/thread/color",
+          "value": "white"
+        }
+      ],
+      "at": "colorways.cw_a.thread.color"
+    },
+    {
+      "name": "鞋帶頭的顏色多了欄位",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/laceTip/finish",
+          "value": "matte"
+        }
+      ],
+      "at": "colorways.cw_a.laceTip"
+    }
+  ]
+}

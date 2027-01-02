@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/library/src/schema.ts。",
+  "title": "shoemaker.library",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.library"
+    },
+    "version": {
+      "type": "number",
+      "const": 0
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "errorMessage": "代號要用小寫英數與連字號"
+    },
+    "name": {
+      "type": "object",
+      "properties": {
+        "zh": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n\\u3000]",
+          "errorMessage": "不能是空白"
+        },
+        "en": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n\\u3000]",
+          "errorMessage": "不能是空白"
+        }
+      },
+      "required": [
+        "zh"
+      ],
+      "additionalProperties": false
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private"
+      ]
+    },
+    "catalog": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "errorMessage": "版本要寫成 1.2.3 的形式"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "shelf": {
+            "type": "string",
+            "enum": [
+              "last",
+              "template",
+              "upper",
+              "hard-part",
+              "midsole",
+              "plate",
+              "outsole",
+              "insole",
+              "accessory",
+              "material",
+              "colorway",
+              "technique"
+            ]
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "zh": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "en": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "required": [
+              "zh"
+            ],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+              "errorMessage": "編號要寫成 UP-001 的形式"
+            }
+          },
+          "zone": {
+            "type": "string",
+            "enum": [
+              "toe",
+              "forefoot",
+              "midfoot",
+              "heel",
+              "instep",
+              "collar",
+              "whole",
+              "any"
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "classic",
+                  "trend",
+                  "avant"
+                ]
+              },
+              "years": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}$",
+                  "errorMessage": "年份要寫成四位數字，例如 2026"
+                }
+              }
+            },
+            "required": [
+              "tier",
+              "years"
+            ],
+            "additionalProperties": false
+          },
+          "size": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "enum": [
+                  "EU",
+                  "US",
+                  "UK",
+                  "JP",
+                  "Mondopoint"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "required": [
+              "system",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "errorMessage": "代號要用小寫英數與連字號"
+            }
+          },
+          "process": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "measured": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "weight",
+                "thickness",
+                "hardness",
+                "density",
+                "stack-heel",
+                "stack-forefoot",
+                "drop",
+                "length",
+                "width",
+                "girth"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "measured",
+                    "estimated",
+                    "nominal"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "draft",
+              "reviewed"
+            ]
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "pattern": "[^ \\t\\r\\n\\u3000]",
+                    "errorMessage": "不能是空白"
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^(\\.\\.\\/)*[0-9a-z][0-9a-z._-]*(\\/[0-9a-z][0-9a-z._-]*)*$",
+                    "errorMessage": "路徑要是相對於素材包資料夾的路徑，只用小寫英數、句點、底線與連字號，往上一層寫 ../"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "errorMessage": "內容指紋要寫成 sha256: 加上 64 個十六進位字元"
+                  }
+                },
+                "required": [
+                  "format",
+                  "path",
+                  "hash"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "original",
+              "redrawn",
+              "generated",
+              "measured",
+              "supplier",
+              "legacy"
+            ]
+          },
+          "legacy": {
+            "type": "object",
+            "properties": {
+              "ids": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "[^ \\t\\r\\n\\u3000]",
+                  "errorMessage": "不能是空白"
+                }
+              }
+            },
+            "required": [
+              "ids"
+            ],
+            "additionalProperties": false
+          },
+          "private": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "vendor": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              },
+              "note": {
+                "type": "string",
+                "pattern": "[^ \\t\\r\\n\\u3000]",
+                "errorMessage": "不能是空白"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "[^ \\t\\r\\n\\u3000]",
+              "errorMessage": "不能是空白"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "shelf",
+          "name",
+          "types",
+          "zone",
+          "categories",
+          "materials",
+          "version",
+          "status",
+          "payload",
+          "origin",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "legacy": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          }
+        },
+        "required": [
+          "legacy",
+          "name",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "id",
+    "name",
+    "visibility",
+    "catalog",
+    "items"
+  ],
+  "additionalProperties": false
+}

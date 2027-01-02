@@ -1,0 +1,118 @@
+{
+  "format": "shoemaker.catalog.library",
+  "zones": [
+    { "id": "toe", "zh": "鞋頭", "en": "Toe", "scope": "腳趾這一段：包頭、防撞片、鞋頭硬襯。" },
+    { "id": "forefoot", "zh": "前足", "en": "Forefoot", "scope": "腳掌最寬、彎折的這一段：鞋面前片、前掌。" },
+    { "id": "midfoot", "zh": "中足", "en": "Midfoot", "scope": "足弓這一段：鞋身側面、鞋腰、中足的支撐。" },
+    { "id": "heel", "zh": "後跟", "en": "Heel", "scope": "腳跟這一段：後跟片、硬襯、拉環、後跟的鞋底。" },
+    { "id": "instep", "zh": "鞋背", "en": "Instep", "scope": "鞋舌、鞋眼、鞋帶這一帶。" },
+    {
+      "id": "collar",
+      "zh": "鞋口",
+      "en": "Collar",
+      "scope": "腳伸進去的開口與它周圍：鞋領、滾邊、襪套式的領口。"
+    },
+    {
+      "id": "whole",
+      "zh": "整隻",
+      "en": "Whole shoe",
+      "scope": "從頭到尾一整件，或同時佔好幾個部位：整片鞋面、整片大底、整雙鞋的鞋型。"
+    },
+    {
+      "id": "any",
+      "zh": "不限",
+      "en": "Any",
+      "scope": "位置由設計決定，或位置沒有意義（例如黏著劑、車縫線、材料）。"
+    }
+  ],
+  "shelves": [
+    {
+      "id": "last",
+      "zh": "鞋楦庫",
+      "en": "Lasts",
+      "scope": "鞋楦套件，以及還只有文字說明的楦型（例如圓頭、方頭）。"
+    },
+    {
+      "id": "template",
+      "zh": "範本庫",
+      "en": "Templates",
+      "scope": "整雙鞋的基本架構與鞋型，組合時當成起點。"
+    },
+    {
+      "id": "upper",
+      "zh": "鞋面庫",
+      "en": "Upper",
+      "scope": "裁片、外覆片、外露的補強與裝飾、鞋舌與鞋口、內裡。"
+    },
+    {
+      "id": "hard-part",
+      "zh": "硬件庫",
+      "en": "Hard parts",
+      "scope": "夾在中間的硬襯與補強：鞋頭硬襯、後跟硬襯、鞋眼區的襯、護趾件。"
+    },
+    {
+      "id": "midsole",
+      "zh": "中底庫",
+      "en": "Midsoles",
+      "scope": "中底本體、分層與分區、側牆的造型、局部的緩震件。"
+    },
+    {
+      "id": "plate",
+      "zh": "底板與支撐件庫",
+      "en": "Plates & shanks",
+      "scope": "碳板、尼龍板、抗扭片、足弓支撐件。"
+    },
+    {
+      "id": "outsole",
+      "zh": "大底庫",
+      "en": "Outsoles",
+      "scope": "大底本體、分區的底片、包邊，以及鞋紋與溝槽。"
+    },
+    {
+      "id": "insole",
+      "zh": "鞋墊與內底庫",
+      "en": "Insoles & footbeds",
+      "scope": "鞋墊、中底布、定型中底板，以及鞋墊裡的墊片。"
+    },
+    {
+      "id": "accessory",
+      "zh": "配件庫",
+      "en": "Accessories",
+      "scope": "鞋帶與鞋帶五金、標籤、反光片、拉鍊與扣件。"
+    },
+    {
+      "id": "material",
+      "zh": "材料庫",
+      "en": "Materials",
+      "scope": "一種料：布、皮、膜、泡棉、橡膠。零件用什麼料從這裡挑。"
+    },
+    { "id": "colorway", "zh": "配色庫", "en": "Colorways", "scope": "整雙鞋的配色概念。" },
+    {
+      "id": "technique",
+      "zh": "做法庫",
+      "en": "Techniques",
+      "scope": "接合、製程與表面處理：黏著、車縫、沿條、貼合、做舊、噴色。"
+    }
+  ],
+  "systems": [
+    { "id": "upper", "zh": "鞋面系統", "en": "Upper system", "scope": "包覆、固定足部。" },
+    { "id": "toe", "zh": "鞋頭系統", "en": "Toe system", "scope": "保護腳趾、控制鞋頭的形狀。" },
+    { "id": "heel", "zh": "後跟系統", "en": "Heel system", "scope": "穩定後跟。" },
+    {
+      "id": "midfoot-support",
+      "zh": "中足支撐系統",
+      "en": "Midfoot support system",
+      "scope": "控制扭轉、支撐足弓。"
+    },
+    { "id": "insole", "zh": "內部承托系統", "en": "Footbed system", "scope": "承托足部、連結鞋面與鞋底。" },
+    { "id": "midsole", "zh": "中底系統", "en": "Midsole system", "scope": "緩震、支撐。" },
+    { "id": "outsole", "zh": "大底系統", "en": "Outsole system", "scope": "抓地、耐磨。" },
+    { "id": "accessory", "zh": "配件", "en": "Accessories", "scope": "閉合與調整、標示、其他功能件。" },
+    {
+      "id": "joining",
+      "zh": "接合與製程",
+      "en": "Joining & process",
+      "scope": "把各個系統接成一雙鞋的材料與做法。"
+    }
+  ]
+}

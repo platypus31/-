@@ -1,31 +1,39 @@
 {
   "name": "shoemaker",
   "version": "0.1.0",
+  "description": "製鞋匠：鞋類設計（五面圖、爆炸圖）與製成（紙版、tech pack、3D）的工具。",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "legacy"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run tests/unit",
-    "lint": "eslint src",
-    "format": "prettier --write src tests/unit vite.config.js eslint.config.js",
-    "format:check": "prettier --check src tests/unit vite.config.js eslint.config.js"
+    "dev:legacy": "npm run dev --workspace @shoemaker/legacy",
+    "build": "node tools/build-site.mjs",
+    "schema": "tsx tools/generate-schema.ts",
+    "schema:check": "tsx tools/generate-schema.ts --check",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "node tools/check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
-    "vite": "^8.4.2",
-    "vite-plugin-singlefile": "^2.3.4",
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {
-    "three": "^0.128.0"
   }
 }

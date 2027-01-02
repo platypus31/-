@@ -86,3 +86,7 @@ jordan
 matryx
 sympatex
 aerolite
+ortholite
+poron
+kevlar
+pebax
