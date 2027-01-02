@@ -16,6 +16,26 @@
 
 選這個字型的原因見 `docs/adr/0034-chinese-font-in-pattern-pdf.md`。
 
+## 網站帶的第三方程式
+
+「製成初稿」頁面（`/making/`）會把下面這些程式一起放上網站，都是官方的原檔、沒有修改，各自的授權不變。**它們不在版本庫裡**，打包時才取得；版本、來源與指紋在 `apps/making/runtime.json`，取得與核對的方式見決策紀錄 0035。
+
+| 程式 | 授權 | 授權全文在網站的哪裡 |
+|---|---|---|
+| Pyodide | MPL-2.0 | `making/vendor/licenses/` |
+| Python（編譯在 Pyodide 裡） | PSF-2.0 | 同上 |
+| numpy | BSD-3-Clause，另含 0BSD、MIT、Zlib、CC0-1.0 的部分 | 套件檔裡 |
+| scipy | BSD-3-Clause | 套件檔裡 |
+| OpenBLAS（scipy 帶的） | BSD-3-Clause | `making/vendor/licenses/` |
+| shapely | BSD-3-Clause | 套件檔裡 |
+| GEOS（shapely 帶的） | LGPL-2.1 | `making/vendor/licenses/` |
+| ezdxf、fonttools、pyparsing、jsonschema、jsonschema-specifications、referencing、rpds-py、attrs | MIT | 各自的套件檔裡 |
+| typing-extensions | PSF-2.0 | 套件檔裡 |
+| three.js | MIT | `making/vendor/three-<版本>/LICENSE` |
+
+- MPL-2.0 與 LGPL-2.1 都要求告訴拿到的人原始碼在哪裡；頁面最下面寫了。GEOS 是獨立的動態函式庫檔，可以換成別的版本。
+- Pyodide 與 Python 的標準函式庫裡還編譯了其他小的函式庫（例如壓縮與資料庫用的），**沒有逐一盤點**。
+
 ## 還沒決定的事
 
 ### 一、`blender/` 資料夾的授權

@@ -31,7 +31,10 @@ from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 from shoemaker.sole.package import SoleLayer, SolePackage
 
-__all__ = ['MANIFEST', 'NOTICE', 'SIDES', 'Pack', 'build_pack', 'names_by_side']
+__all__ = ['MANIFEST', 'NOTICE', 'SIDES', 'Pack', 'Report', 'build_pack', 'names_by_side']
+
+type Report = Callable[[str, int, int], None]
+"""做到哪裡了：現在在做什麼、第幾步、一共幾步。算一份要十幾秒的地方（網頁）用它讓人知道還在動。"""
 
 MANIFEST = 'manifest.json'
 NOTICE = '流程示範，不可直接打樣：紙版是淨版，沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度。'
@@ -84,15 +87,18 @@ def build_pack(
     sole: SolePackage | None = None,
     colorway: str | None = None,
     date: str | None = None,
+    report: Report = lambda _doing, _step, _steps: None,
 ) -> Pack:
     """做出成品包的每一個檔。``shoe`` 是讀好的設計檔，``source`` 是它原本的位元組（算指紋用）。
 
     設計有問題時不丟例外：``Pack.checked`` 有每一項，``Pack.files`` 是空的。
+    ``report`` 在每一步開始之前叫一次，不影響結果。
     """
+    report('檢查設計', 0, 0)
     checked = preflight(shoe, last, catalog, sole=sole, colorway=colorway)
     if not checked.ok:
         return Pack(checked, {})
-    made = checked.attempt(lambda: _Workshop(shoe, last, catalog, checked).everything())
+    made = checked.attempt(lambda: _Workshop(shoe, last, catalog, checked).everything(report))
     if made is None or not checked.ok:
         return Pack(checked, {})
     rows = [item.row for item in made]
@@ -128,6 +134,7 @@ def build_pack(
         files['flatten-report.json'] = _json(_flatten_report(pieces))
         return files
 
+    report('寫出紙版、3D 與零件表', 0, 0)
     files = checked.attempt(write)
     if files is None:
         return Pack(checked, {})
@@ -207,17 +214,22 @@ class _Workshop:
         self.assumed = {assumption.at for assumption in checked.assumptions}
         self.components = {entry['code']: entry for entry in catalog.components['components']}
 
-    def everything(self) -> list[_Made]:
-        steps: list[Callable[[], _Made]] = []
+    def everything(self, report: Report) -> list[_Made]:
+        steps: list[tuple[str, Callable[[], _Made]]] = []
         for part_id in sorted(self.shoe['parts'], key=self._order):
-            steps.append(lambda part_id=part_id: self._part(part_id))  # type: ignore[misc]
+            name = self.shoe['parts'][part_id].get('name') or part_id
+            steps.append((name, lambda part_id=part_id: self._part(part_id)))  # type: ignore[misc]
         for code in self.checked.inner:
-            steps.append(lambda code=code: self._inner(code))  # type: ignore[misc]
+            steps.append((self.components[code]['zh'], lambda code=code: self._inner(code)))  # type: ignore[misc]
         for layer in self.checked.sole:
-            steps.append(lambda layer=layer: self._sole(layer))  # type: ignore[misc]
-        return self._named_by_side(
-            [made for step in steps if (made := self.checked.attempt(step)) is not None]
-        )
+            steps.append((layer.name, lambda layer=layer: self._sole(layer)))  # type: ignore[misc]
+        made = []
+        for index, (name, step) in enumerate(steps, start=1):
+            report(f'做零件：{name}', index, len(steps))
+            one = self.checked.attempt(step)
+            if one is not None:
+                made.append(one)
+        return self._named_by_side(made)
 
     def _named_by_side(self, made: list[_Made]) -> list[_Made]:
         """同名的零件分內外側，各種輸出拿到的都是改好的名稱。"""

@@ -3,7 +3,7 @@
 // 檢查的清單只寫在這裡。CI（.github/workflows/ci.yml）也是呼叫這支工具，
 // 所以本機跑的和 CI 跑的是同一份，不會一邊加了另一邊忘記。
 //
-// 用法：npm run check                 跑預設的幾組（new、python、legacy、site）
+// 用法：npm run check                 跑預設的幾組（new、python、browser、legacy、site）
 //       npm run check -- new python   只跑指定的組
 //       npm run check -- --list       列出每一組有哪些檢查
 //
@@ -57,6 +57,7 @@ const GROUPS = {
       ['型別檢查', 'uv', 'run', 'mypy'],
       ['核心的匯入規則（不載入 Blender、不引用 spikes）', 'uv', 'run', 'lint-imports'],
       ['測試', 'uv', 'run', 'pytest', '-q'],
+      ['網頁要帶的套件和核心的依賴一致', 'uv', 'run', 'python', 'tools/pin_runtime.py', '--check'],
       ['目錄資料', 'uv', 'run', 'shoemaker', 'catalog', 'check'],
       ['目錄審核清單是最新的', 'uv', 'run', 'shoemaker', 'catalog', 'review', '--check'],
       ['起始素材包', 'uv', 'run', 'shoemaker', 'library', 'check', 'data/library/starter'],
@@ -79,6 +80,15 @@ const GROUPS = {
       ],
     ],
   },
+  browser: {
+    about:
+      '製成核心在瀏覽器的 Python（Pyodide）裡：網頁上算得出來，而且和本機一樣（第一次要下載，見 CONTRIBUTING.md）',
+    steps: [
+      ['第三方檔案在快取裡、指紋都對', 'node', 'tools/runtime.mjs', '--tests'],
+      ['範例的成品包和本機的一致（門檻 1e-6 公釐）', 'node', 'tools/core-in-browser.mjs', 'pack'],
+      ['核心的測試', 'node', 'tools/core-in-browser.mjs', 'tests'],
+    ],
+  },
   legacy: {
     about: '舊版程式：legacy/（已凍結，只確認沒被弄壞）',
     steps: [
@@ -91,10 +101,10 @@ const GROUPS = {
     ],
   },
   site: {
-    about: '要部署的網站：dist/（只有設計師試看頁）',
+    about: '要部署的網站：dist/（設計師試看頁與製成初稿）',
     steps: [
       ['打包', 'npm', 'run', 'build'],
-      ['只有試看頁、不引用外部網址、沒有舊版的內容', 'node', 'tools/check-site.mjs'],
+      ['不引用外部網址、第三方檔案的指紋都對、沒有舊版的內容', 'node', 'tools/check-site.mjs'],
       ['品牌名掃描', 'python3', 'tools/brand_scan.py', '--require-dist'],
     ],
   },

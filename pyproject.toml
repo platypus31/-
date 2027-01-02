@@ -25,6 +25,8 @@ shoemaker = "shoemaker.cli:main"
 dev = [
   "import-linter>=2.18",
   "mypy>=1.19",
+  # tools/pin_runtime.py 用它讀依賴的版本條件（pytest 本來就會帶進來，這裡寫明是因為直接用到）
+  "packaging>=26",
   "pytest>=9.2",
   "ruff>=0.17.8",
   # scipy 與 shapely 本身不帶型別標註；少了這兩個，嚴格模式的型別檢查會把它們的回傳值全部當成「任何型別」

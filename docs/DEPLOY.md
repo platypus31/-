@@ -6,7 +6,7 @@
 
 ## 先知道這四件事
 
-1. **上架的只有設計師試看頁。** `npm run build` 產生的 `dist/` 裡只有一頁試看頁與它用到的圖，放在網站的根目錄，所以網址就是網站本身（`/`），沒有另外的路徑。舊版程式不上架，原因見 `docs/adr/0025-site-is-the-preview-page-only.md`。
+1. **上架的有兩頁。** 網站的根目錄（`/`）是設計師試看頁；`/making/` 是「製成初稿」，在看的人的瀏覽器裡從設計檔算出紙版、零件表與 3D（`docs/adr/0035-making-page-in-the-browser.md`）。舊版程式不上架，原因見 `docs/adr/0025-site-is-the-preview-page-only.md`。
 2. **新的內容已經在 `main`。** PR #1 在 2027-01-02 合併，`main` 上執行 `npm run build` 打包出來的就是試看頁，所以正式分支直接用 `main`。做法見「正式分支與預覽分支」。
 3. **這個版本庫是公開的。** 試看頁上的每一張圖本來就在版本庫裡，任何人都看得到。在 Cloudflare 限制存取，擋的只是「網站這個入口」，不是這些圖。`legacy/` 資料夾（連同裡面那份示範的材料清單 `legacy/data/company.json`）已經不在上架的內容裡，但仍然在這個公開的版本庫裡。
 4. **Cloudflare 內建的限制存取只保護預覽部署，不保護正式網址。** 而且預覽部署預設不給搜尋引擎收錄，正式網址沒有這一層。細節見「誰看得到」。
@@ -17,16 +17,21 @@
 |---|---|
 | `index.html`、`preview.css`、`preview.js` | 試看頁。原始檔在 `spikes/preview/` |
 | `assets/` | 14 個檔：向量設計稿與它的點陣圖版本、第二套配色的設計稿、七張算圖、拆解圖與拆解紀錄、材料樣片、換元素的對照。直接取自 `spikes/s10_realism/` |
+| `making/` | 「製成初稿」頁面。原始檔在 `apps/making/`；`core-<指紋>.zip` 是製成核心的程式、格式定義、目錄、示範鞋楦與鞋底；`files.json` 是頁面要下載的清單 |
+| `making/vendor/` | 第三方檔案：瀏覽器裡的 Python、它的套件、3D 檢視的函式庫、授權全文。版本與指紋在 `apps/making/runtime.json` |
+| `_headers` | 給 Cloudflare 讀的回應標頭，打包時產生。見「回應標頭」 |
 
-一共 17 個檔、5.6 MB，最大的一個檔是向量設計稿（1.4 MB）。清單寫在 `tools/site.mjs`，要增減檔案只改那裡。
+一共 56 個檔、44 MB，最大的一個檔是 scipy 的套件檔（14 MB）。要增減檔案，試看頁改 `tools/site.mjs`，製成初稿改 `tools/making.mjs`。
 
-試看頁是純靜態的：沒有伺服器程式，不引用任何外部網址，不送出任何資料。打包時會當場檢查這幾件事（還有「沒有混進舊版的東西」），沒過的話 `npm run build` 會失敗，Cloudflare 就不會把壞掉的版本換上去。
+兩頁都是純靜態的：沒有伺服器程式，執行時不連到別的網站，不送出任何資料；設計檔只在看的人的瀏覽器裡讀。打包時會當場檢查（自己寫的檔不引用外部網址、第三方檔案的指紋都對、沒有混進舊版的東西），沒過的話 `npm run build` 會失敗，Cloudflare 就不會把壞掉的版本換上去。
+
+**打包時要連得到外面。** 第三方檔案不在版本庫裡，`npm run build` 會下載約 37 MB（cdn.jsdelivr.net、files.pythonhosted.org、registry.npmjs.org、raw.githubusercontent.com；連不到 cdn.jsdelivr.net 時改從 github.com 下載約 340 MB 的完整套件包，這時系統要有 `tar` 與 `bzip2`）。下載不到就算建置失敗。
 
 上架之前可以先在自己的電腦看一次：
 
 ```bash
-npm run build          # 產生 dist/。這一步只用 Node 內建的功能，不必先 npm install
-open dist/index.html   # 直接用瀏覽器開，不需要伺服器
+npm run build                 # 產生 dist/。只用 Node 內建的功能，不必先 npm install；第一次要下載第三方檔案
+node tools/serve-site.mjs     # 起一個只有自己連得到的伺服器，照正式的回應標頭送；網址會印出來
 ```
 
 ## 建置設定
@@ -68,7 +73,7 @@ open dist/index.html   # 直接用瀏覽器開，不需要伺服器
 
 所以照預設建立新專案，拿到的應該就是 Node 22。沒查到的是：`.nvmrc` 只寫主版號 `22` 時，Pages 會解析成哪一個小版本（文件上的例子都是完整的版本號）。**這一點請以 Cloudflare 的畫面為準**：第一次部署後看建置紀錄印出來的 Node 版本。如果不是 22.13 以上，或建置在安裝 Node 的階段就失敗，到專案的 **Settings** > **Variables and Secrets** 加一個環境變數 `NODE_VERSION`，值填完整的版本號（例如 `22.23.4`）。
 
-版本庫根目錄另有 `.python-version`（內容是 `3.13`），Pages 的建置環境也會讀它。網站的打包用不到 Python；這個檔會不會讓建置多做事或失敗，見「還沒查證的事」。
+版本庫根目錄另有 `.python-version`（內容是 `3.13`），Pages 的建置環境也會讀它。網站的打包用不到 Python（瀏覽器裡的 Python 是下載來的檔）；這個檔會不會讓建置多做事或失敗，見「還沒查證的事」。
 
 ## 正式分支與預覽分支
 
@@ -114,7 +119,23 @@ open dist/index.html   # 直接用瀏覽器開，不需要伺服器
 
 查證到的：單一檔案最大 25 MiB；免費方案每個網站最多 20,000 個檔（付費方案 100,000 個，要另外設一個環境變數）。
 
-現在的網站是 17 個檔、最大 1.4 MB，離上限很遠。之後要加算圖時留意單檔的大小就好。
+現在的網站是 56 個檔、最大 14 MB，還有空間。打包時會檢查這兩個上限，超過就失敗。
+
+## 回應標頭
+
+打包時會產生 `_headers`（內容在 `tools/making.mjs` 的 `pageHeaders`），只作用在 `/making/`，不影響試看頁：
+
+| 標頭 | 為什麼 |
+|---|---|
+| 內容安全政策（`Content-Security-Policy`） | 只准連自己的網站，由瀏覽器強制，所以設計檔送不出去。`wasm-unsafe-eval` 是執行 WebAssembly 要的；頁面裡那一段 importmap 用指紋放行 |
+| `Cache-Control: immutable`（`vendor/` 與核心的那一包） | 檔名或資料夾帶版本與指紋，內容變了網址就變，瀏覽器可以一直留著，第二次不用再下載 |
+| `X-Content-Type-Options`、`Referrer-Policy` | 一般的保護 |
+
+在 Cloudflare 開會「自動在網頁裡加程式」的功能（例如訪客統計）會被這份政策擋下；要用的話先改政策，不要直接關掉。
+
+## 下載量
+
+「製成初稿」第一次開要下載 38 MB。壓縮後約 28 MB（brotli 27.7、gzip 28.8；在自己的電腦上算的，不是從 Cloudflare 量的）。用網速換算：每秒 50 百萬位元約 4 秒，10 百萬位元約 22 秒。試看頁不會下載這些。
 
 ## 把回饋收回來
 
@@ -161,3 +182,6 @@ open dist/index.html   # 直接用瀏覽器開，不需要伺服器
 | 版本庫裡的 `.python-version`、`pyproject.toml`、`uv.lock` 會不會讓建置多裝東西或失敗 | 文件說建置環境會讀 `.python-version` 決定 Python 版本，沒有提到另外兩個檔 | 看建置紀錄。網站的打包不需要 Python，也不需要任何 npm 套件；文件有一個環境變數 `SKIP_DEPENDENCY_INSTALL`（設成 `1`）可以跳過自動安裝相依套件，需要時可以用 |
 | Zero Trust 免費方案可以讓幾個人登入 | 沒查 | 建立 Zero Trust 組織時看方案的說明 |
 | 控制台每個按鈕實際的位置與名稱 | 這一頁照官方文件寫，畫面可能已經改版 | 以畫面為準 |
+| `.wasm` 與套件檔會不會自動壓縮 | 沒查。套件檔本身已經壓縮過，有差的主要是 9.6 MB 的 `pyodide.asm.wasm` | 部署後在瀏覽器的開發者工具看這個檔實際傳了多少 |
+| 建置環境連不連得到 cdn.jsdelivr.net | 沒試過。連不到會自動改從 github.com 取完整套件包 | 看第一次建置的紀錄 |
+| `_headers` 有沒有照預期生效 | 語法照官方文件的寫法，只在本機的伺服器驗證過 | 部署後看 `/making/` 的回應標頭 |

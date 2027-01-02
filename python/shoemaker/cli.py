@@ -17,13 +17,14 @@ from shoemaker import sole as sole_package
 from shoemaker.catalog import CatalogFiles, read_files
 from shoemaker.catalog.check import check, summary
 from shoemaker.catalog.review import build
-from shoemaker.last import binding_problems, content_hash, fingerprint, package_problems
+from shoemaker.last import binding_problems, fingerprint, package_problems
 from shoemaker.last.charts import load as load_last
 from shoemaker.library import check as library_check
 from shoemaker.library import export_public, pack_file, read_pack
 from shoemaker.library import overview as library_overview
 from shoemaker.pack.build import build_pack
-from shoemaker.paths import lasts_dir, repo_root, soles_dir, starter_pack_dir
+from shoemaker.pack.draft import bound_last, bound_sole
+from shoemaker.paths import repo_root, starter_pack_dir
 from shoemaker.shared import diagnostic_kinds
 from shoemaker.shoe import normalize, read_json, read_shoe, shoe_shape_problems, upgrade_shoe
 from shoemaker.shoe.check import describe, diagnose
@@ -213,21 +214,6 @@ def _shoe_check(paths: Sequence[Path], files: CatalogFiles, last: Path | None) -
     return 1 if failed else 0
 
 
-def _bound_package(root: Path, metadata: str, bound: dict[str, str]) -> Path | None:
-    """在專案內建的套件裡找設計檔引用的那一個。
-
-    代號與指紋都對的優先；只有代號對的也回傳，讓製成前的診斷去說「是另一個版本」，比「找不到」清楚。
-    """
-    same_id = None
-    for path in sorted(root.glob(f'*/{metadata}')):
-        document = read_json(path)
-        if isinstance(document, dict) and document.get('id') == bound['id']:
-            if content_hash(path.read_bytes()) == bound['hash']:
-                return path.parent
-            same_id = same_id or path.parent
-    return same_id
-
-
 def _pack(
     path: Path,
     out: Path,
@@ -242,11 +228,10 @@ def _pack(
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError(f'{out} 已經有東西了。請給一個空的或還不存在的資料夾，才不會和舊的成品包混在一起')
     shoe = read_shoe(path)
-    last = last or _bound_package(lasts_dir(), 'last.json', shoe['last'])
+    last = last or bound_last(shoe)
     if last is None:
         raise ValueError(f'專案裡沒有設計綁定的鞋楦 {shoe["last"]["id"]}，請用 --last 指定它的資料夾')
-    if sole is None and 'sole' in shoe:
-        sole = _bound_package(soles_dir(), sole_package.METADATA, shoe['sole'])
+    sole = sole or bound_sole(shoe)
     made = build_pack(
         shoe,
         load_last(last),

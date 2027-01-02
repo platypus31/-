@@ -27,7 +27,8 @@
 | 部分 | 狀態 |
 |---|---|
 | 舊版網頁（`legacy/`） | 可以在自己的電腦上用。已凍結，不再加功能，也不上架 |
-| 設計師試看頁（`spikes/preview/`） | 上架的網站現在只有這一頁：把技術驗證十的設計稿、算圖與拆解圖排成一頁，附一份回饋問卷。暫時的，設計工作區做好之後拿掉 |
+| 設計師試看頁（`spikes/preview/`） | 上架的網站的首頁：把技術驗證十的設計稿、算圖與拆解圖排成一頁，附一份回饋問卷。暫時的，設計工作區做好之後拿掉 |
+| 製成初稿（`apps/making/`） | 網站的 `/making/`：開一份設計檔，在瀏覽器裡用同一份製成核心算出成品包的初稿，看 3D、零件表與要注意的事，下載紙版。設計檔不離開自己的電腦。流程示範，不可直接打樣 |
 | 零件與材料目錄（`data/catalog/`） | 草稿，等設計顧問確認名稱與分類 |
 | 工具鏈、依賴方向的檢查、格式定義的產生 | 完成 |
 | 鞋款分類（`data/catalog/categories.json`） | 草稿，36 種鞋款已整理，等設計顧問確認類型的分法與對不到的零件 |
@@ -38,7 +39,7 @@
 | 製成核心（第 6 步，`shoemaker pack`） | 一個指令從範例設計檔做出成品包：DXF、1:1 PDF、3D、零件表、報告。紙版是淨版，細節與鞋帶還沒有做成 3D，還沒有版師看過 |
 | 其他五步的工具（設計工作區、素材庫） | 還沒開始 |
 
-在新的設計工作區完成之前，部署出去的網站是設計師試看頁，不是舊版（`docs/adr/0025-site-is-the-preview-page-only.md`）。
+在新的設計工作區完成之前，部署出去的網站是設計師試看頁與製成初稿，不是舊版（`docs/adr/0025-site-is-the-preview-page-only.md`）。
 
 ## 做成品包
 
@@ -68,11 +69,11 @@ open "legacy/dist/製鞋匠.html"                 # 打包後是單一個網頁�
 
 ## 部署成網站
 
-上架的網站只有設計師試看頁。它是純靜態網頁，可以放在任何靜態託管：連結這個 repo，build command 填 `npm run build`，output directory 填 `dist`。Node.js 的版本寫在 `.nvmrc`。
+上架的網站有設計師試看頁（首頁）與製成初稿（`/making/`）。它是純靜態網頁，可以放在任何靜態託管：連結這個 repo，build command 填 `npm run build`，output directory 填 `dist`。Node.js 的版本寫在 `.nvmrc`。
 
 ```bash
-npm run build          # 產生 dist/，首頁就是試看頁
-open dist/index.html   # 可以離線直接開
+npm run build               # 產生 dist/，首頁是試看頁。第一次會下載約 37 MB 的第三方檔案
+node tools/serve-site.mjs   # 在自己的電腦上看，網址會印出來
 ```
 
 放上 Cloudflare Pages 的步驟、分支要怎麼設、誰看得到、怎麼把設計師的回饋收回來，見 `docs/DEPLOY.md`。

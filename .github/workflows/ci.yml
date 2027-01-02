@@ -68,6 +68,30 @@ jobs:
       - run: python -m pip install 'uv>=0.11'
       - run: node tools/check.mjs python
 
+  # 網頁在瀏覽器裡跑的是同一份核心（決策紀錄 0029、0035）。Pyodide 在 Node 裡就能跑，這裡不需要瀏覽器。
+  browser:
+    name: 製成核心（瀏覽器的 Python）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      # 第三方檔案約 38 MB。快取的鑰匙就是那份清單：清單變了才重新下載，而且不管從哪裡來都會再核對指紋
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/shoemaker
+          key: runtime-${{ hashFiles('apps/making/runtime.json') }}
+      - run: python -m pip install 'uv>=0.11'
+      - run: node tools/check.mjs browser
+
   # 要上架的網站只有設計師試看頁，不含舊版程式（docs/adr/0025）。兩件事放同一個工作只是因為環境相同：
   # legacy 那一組確認舊版沒被弄壞並把它打包到 legacy/dist，最後的 smoke 用瀏覽器開的就是那一份，順序不能換。
   site:

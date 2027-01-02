@@ -4,12 +4,13 @@
  * - `packages/<名稱>/src/`：只能引用自己套件裡的檔案、tools/layers.js 允許的內部套件與外部函式庫。
  *   不能引用 Node 內建模組（核心要能在瀏覽器執行）。
  * - `packages/<名稱>/tests/`：另外可以用 Node 內建模組、測試工具，以及 data/、fixtures/ 的檔案。
- * - `apps/<名稱>/`：可以引用任何內部套件，但不能用相對路徑伸進別的資料夾。
+ * - `apps/<名稱>/`：可以引用任何內部套件，但不能用相對路徑伸進別的資料夾；程式（src/）只能引用表上列的
+ *   外部函式庫，在瀏覽器執行的也不能引用 Node 內建模組。
  * - 任何地方都不能引用 legacy/。
  */
 import { builtinModules } from 'node:module';
 import path from 'node:path';
-import { LAYERS, SCOPE } from './layers.js';
+import { APPS, LAYERS, SCOPE } from './layers.js';
 
 const ROOT = path.dirname(import.meta.dirname);
 const BUILTINS = new Set(builtinModules);
@@ -57,7 +58,12 @@ export function checkImport(file, specifier) {
   if (unit.kind === 'package' && layer === undefined) {
     return `套件 ${unit.name} 還沒有登記。請先在 tools/layers.js 寫明它可以引用什麼。`;
   }
+  const app = unit.kind === 'app' ? APPS[unit.name] : undefined;
+  if (unit.kind === 'app' && app === undefined) {
+    return `應用程式 ${unit.name} 還沒有登記。請先在 tools/layers.js 寫明它可以引用什麼。`;
+  }
   const inSource = unit.kind === 'package' && unit.area === 'src';
+  const inApp = app !== undefined && unit.area === 'src';
 
   if (specifier.startsWith('.')) {
     const target = path.resolve(path.dirname(file), specifier);
@@ -80,11 +86,16 @@ export function checkImport(file, specifier) {
   }
 
   if (specifier.startsWith('node:') || BUILTINS.has(packageName(specifier))) {
+    if (inApp && app.runs === 'browser') return `應用程式 ${unit.name} 在瀏覽器執行，不能用 Node 內建模組。`;
     return inSource ? '核心套件的程式不能用 Node 內建模組，它要能在瀏覽器執行。' : null;
   }
 
-  if (!inSource) return null;
   const library = packageName(specifier);
+  if (inApp && !app.libs.includes(library)) {
+    const listed = app.libs.length ? app.libs.join('、') : '沒有';
+    return `應用程式 ${unit.name} 不能引用 ${library}（可以引用的外部函式庫：${listed}）。要新增請先改 tools/layers.js。`;
+  }
+  if (!inSource) return null;
   if (layer?.libs.includes(library)) return null;
   const allowed = layer?.libs.length ? layer.libs.join('、') : '沒有';
   return `核心套件 ${unit.name} 不能引用 ${library}（可以引用的外部函式庫：${allowed}）。要新增請先改 tools/layers.js。`;

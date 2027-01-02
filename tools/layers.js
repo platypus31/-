@@ -43,5 +43,33 @@ export const LAYERS = {
   },
 };
 
+/**
+ * 應用程式：把套件接到畫面或指令列的最外層。可以用任何內部套件；外部函式庫要列在 `libs`。
+ *
+ * @typedef {object} App
+ * @property {string} does 這個應用程式負責什麼
+ * @property {'browser' | 'node'} runs 在哪裡執行。在瀏覽器執行的，程式（src/）不能用 Node 內建模組
+ * @property {readonly string[]} libs 程式可以引用的外部函式庫
+ */
+
+/** @type {Readonly<Record<string, App>>} */
+export const APPS = {
+  design: {
+    does: '設計工作區：畫面、滑鼠與鍵盤、存檔',
+    runs: 'browser',
+    libs: ['react', 'react-dom'],
+  },
+  making: {
+    does: '製成初稿：在瀏覽器裡跑製成核心，看紙版、零件表與 3D',
+    runs: 'browser',
+    libs: ['three'],
+  },
+  cli: {
+    does: '指令列：套用操作、產生組合',
+    runs: 'node',
+    libs: [],
+  },
+};
+
 /** 內部套件在 npm 上的名稱前綴，例如 `@shoemaker/geom`。 */
 export const SCOPE = '@shoemaker/';
