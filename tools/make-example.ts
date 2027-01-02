@@ -11,15 +11,25 @@
  * 用法：npm run example          重新產生
  *       npm run example:check    只檢查是不是最新的（CI 用）
  */
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCatalog } from '@shoemaker/catalog';
-import { describeDiagnostic, diagnose, parseShoe, serializeShoe, type Shoe } from '@shoemaker/model';
+import {
+  describeDiagnostic,
+  diagnose,
+  parseShoe,
+  parseSole,
+  serializeShoe,
+  type Shoe,
+} from '@shoemaker/model';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const source = join(root, 'spikes', 's10_realism');
 const output = join(root, 'data', 'examples', 'runner.shoe.json');
+
+const soleFile = join(root, 'data', 'soles', 'demo-c-road', 'sole.json');
 
 const json = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -232,10 +242,15 @@ function build(): Shoe {
   const colorway = (id: 'cw_a' | 'cw_b', lace: { color: string; tip: string }): Record<string, unknown> => ({
     ...base.colorways[id],
     details: colors[id],
+    sole: painted({ ...extras.sole.colors, ...(id === 'cw_b' ? other.sole.colors : {}) }),
     thread: { color: THREAD_COLOR },
     lace: { color: lace.color },
     laceTip: { color: lace.tip },
   });
+  // 鞋底套件有自己的層；設定檔裡還寫了抗扭片的顏色，示範套件沒有那一層，不帶過來
+  const sole = parseSole(json(soleFile));
+  const painted = (colorsOf: Record<string, string>): Record<string, { color: string | undefined }> =>
+    Object.fromEntries(Object.keys(sole.layers).map((layer) => [layer, { color: colorsOf[layer] }]));
   const hardware = (spec: Record<string, unknown>): Record<string, unknown> =>
     Object.fromEntries(Object.entries(spec).filter(([key]) => key !== 'code'));
 
@@ -243,6 +258,10 @@ function build(): Shoe {
     ...base,
     id: 'shoe_runner',
     name: '範例：公路慢跑鞋',
+    sole: {
+      id: sole.id,
+      hash: `sha256:${createHash('sha256').update(readFileSync(soleFile)).digest('hex')}`,
+    },
     catalog: { version: catalogFile('catalog').version },
     parts,
     details,

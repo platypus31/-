@@ -144,6 +144,16 @@ uv run shoemaker library check data/library/starter   # 起始素材包
 uv run shoemaker library overview   # 重新產生 docs/library-overview.md（由目錄與起始素材包產生，不要手改）
 ```
 
+## 改鞋底套件
+
+格式定義在 `packages/model/src/sole.ts`，規格在 `docs/spec/sole-package.md`；還是草稿（第 0 版），改格式時照「改檔案格式」，把示範套件重新產生：
+
+```bash
+uv run python tools/make_demo_sole.py       # 重新產生 data/soles/demo-c-road/（不要手改）
+npm run example                             # 指紋變了，引用它的範例設計檔要跟著換
+uv run shoemaker sole check data/soles/demo-c-road
+```
+
 ## 檢查設計檔
 
 ```bash

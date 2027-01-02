@@ -28,6 +28,9 @@ export {
   RATIO_DECIMALS,
   SHOE_FORMAT,
   SHOE_VERSION,
+  SOLE_FORMAT,
+  SOLE_MESH_FORMAT,
+  SOLE_VERSION,
   type ChartId,
   type DatumLineId,
   type Join,
@@ -128,5 +131,14 @@ export {
   type Shoe,
   type Swatch,
 } from './shoe';
+export {
+  parseSole,
+  parseSoleMesh,
+  soleFileSchema,
+  soleLayerSchema,
+  soleMeshSchema,
+  type SoleFile,
+  type SoleMesh,
+} from './sole';
 export type { DeepReadonly } from './types';
 export { SHOE_UPGRADES, upgradeShoe } from './upgrade';

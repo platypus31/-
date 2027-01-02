@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "由 tools/generate-schema.ts 產生，請勿手改。定義在 packages/model/src/。",
+  "title": "shoemaker.sole",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "shoemaker.sole"
+    },
+    "version": {
+      "type": "number",
+      "const": 0
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sole_[0-9a-z]{1,16}$",
+      "errorMessage": "鞋底的代號要寫成 sole_ 加上小寫英數，最多 16 個字"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\u3000]",
+      "errorMessage": "不能是空白"
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "demo",
+            "scan",
+            "cad"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[^ \\t\\r\\n\\u3000]",
+          "errorMessage": "不能是空白"
+        }
+      },
+      "required": [
+        "kind",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "fits": {
+      "type": "object",
+      "properties": {
+        "last": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^last_[0-9a-z]{1,16}$",
+              "errorMessage": "鞋楦的代號要寫成 last_ 加上小寫英數，最多 16 個字"
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "errorMessage": "內容指紋要寫成 sha256: 加上 64 個十六進位字元"
+            }
+          },
+          "required": [
+            "id",
+            "hash"
+          ],
+          "additionalProperties": false
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "last",
+        "tolerance"
+      ],
+      "additionalProperties": false
+    },
+    "layers": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "errorMessage": "代號要用小寫英數與連字號"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(UP|UR|TC|LN|IN|MD|OS|AS|AC)-[0-9]{3}$",
+            "errorMessage": "編號要寫成 UP-001 的形式"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "[^ \\t\\r\\n\\u3000]",
+            "errorMessage": "不能是空白"
+          },
+          "class": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "errorMessage": "代號要用小寫英數與連字號"
+          },
+          "density": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 25
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[0-9a-z][0-9a-z._-]*(\\/[0-9a-z][0-9a-z._-]*)*$",
+            "errorMessage": "路徑要是套件資料夾裡的相對路徑，只用小寫英數、句點、底線與連字號"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "class",
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[0-9a-z][0-9a-z._-]*(\\/[0-9a-z][0-9a-z._-]*)*$",
+            "errorMessage": "路徑要是套件資料夾裡的相對路徑，只用小寫英數、句點、底線與連字號"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "errorMessage": "內容指紋要寫成 sha256: 加上 64 個十六進位字元"
+          }
+        },
+        "required": [
+          "path",
+          "hash"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "id",
+    "name",
+    "origin",
+    "fits",
+    "layers",
+    "files"
+  ],
+  "additionalProperties": false
+}

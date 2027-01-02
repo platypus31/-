@@ -9,6 +9,7 @@
     "season": { "year": 2027, "half": "SS" }
   },
   "last": { "id": "last_democ", "hash": "sha256:fbbb5db05635e01939f259492a06e15f4d0e67d17f6a9c1c6e231056801b68e1" },
+  "sole": { "id": "sole_democroad", "hash": "sha256:d518bfd278a0f2a681428edaaa77bd82ffc9b3a733ba2bd33ab9c64caa2b2ff0" },
   "catalog": { "version": "0.3.0" },
   "points": {
     "p_bumpc": { "on": "front-center", "t": 0.085 },
@@ -629,7 +630,13 @@
         "d_tack2": { "color": "#e4572e" },
         "d_tack3": { "color": "#e4572e" }
       },
-      "sole": {},
+      "sole": {
+        "insole": { "color": "#3b4048" },
+        "lower": { "color": "#c2c8ce" },
+        "outsole": { "color": "#2a2c30" },
+        "upper": { "color": "#f6f5f1" },
+        "wear": { "color": "#e4572e" }
+      },
       "thread": { "color": "#f2f0e8" },
       "lace": { "color": "#f4f2ec" },
       "laceTip": { "color": "#23262b" }
@@ -668,7 +675,13 @@
         "d_tack2": { "color": "#c8f03c" },
         "d_tack3": { "color": "#c8f03c" }
       },
-      "sole": {},
+      "sole": {
+        "insole": { "color": "#c8f03c" },
+        "lower": { "color": "#4a5266" },
+        "outsole": { "color": "#1b1e24" },
+        "upper": { "color": "#ddd8cb" },
+        "wear": { "color": "#c8f03c" }
+      },
       "thread": { "color": "#f2f0e8" },
       "lace": { "color": "#ddd8cb" },
       "laceTip": { "color": "#1b1e24" }

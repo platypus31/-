@@ -22,6 +22,9 @@
 | ``colorway-missing`` | 錯誤 | 沒有指名的那個配色方案 |
 | ``part-overlap-same-layer`` | 錯誤 | 兩片在同一層又互相重疊，不知道誰在上面 |
 | ``pattern-wraps-around`` | 錯誤 | 零件繞了鞋子一整圈，攤不平 |
+| ``sole-unbound`` | 警告 | 設計沒有引用鞋底，用的是指令指定的那一個 |
+| ``sole-missing`` | 警告 | 沒有鞋底可以用，成品包裡沒有鞋底 |
+| ``colorway-sole-layer-unknown`` | 警告 | 配色方案寫了鞋底套件裡沒有的一層 |
 | ``colorway-none`` | 警告 | 設計檔沒有任何配色方案，材料全部是暫定的 |
 | ``part-material-assumed`` | 警告 | 零件沒有指定材料，厚度用暫定值 |
 | ``part-thickness-assumed`` | 警告 | 材料沒有寫厚度，用暫定值 |
@@ -45,6 +48,7 @@ from shoemaker.shared import constants, diagnostic_kinds
 from shoemaker.shoe.check import describe, diagnose
 from shoemaker.shoe.regions import Region, part_edges, part_regions, wraps_around
 from shoemaker.shoe.space import LastSpace
+from shoemaker.sole.package import SoleLayer, SolePackage, place
 
 __all__ = [
     'ASSUMED_THICKNESS',
@@ -116,6 +120,8 @@ class Preflight:
     """每個零件的材料多厚（公釐），缺的已經補上暫定值。"""
     inner: list[str] = field(default_factory=list)
     """會做進成品包的夾層硬件。"""
+    sole: tuple[SoleLayer, ...] = ()
+    """鞋底的每一層，已經確認配得上；沒有鞋底時是空的。"""
 
     @property
     def ok(self) -> bool:
@@ -141,7 +147,12 @@ class Preflight:
 
 
 def preflight(
-    shoe: Shoe, last: LastCharts, catalog: CatalogFiles, *, colorway: str | None = None
+    shoe: Shoe,
+    last: LastCharts,
+    catalog: CatalogFiles,
+    *,
+    sole: SolePackage | None = None,
+    colorway: str | None = None,
 ) -> Preflight:
     """看這份設計放在這支鞋楦上能不能往下算。``shoe`` 要先檢查過形狀（``shoemaker.shoe.parse_shoe``）。
 
@@ -173,6 +184,7 @@ def preflight(
     if space is not None:
         _geometry(result, space)
         _inner(result, space)
+    _sole(result, shoe, last, sole)
     _not_made(result, shoe)
     return result
 
@@ -278,6 +290,25 @@ def _inner(result: Preflight, space: LastSpace) -> None:
             result.warn('inner-unsupported', f'inner.{code}', '還不會算這一種硬件，成品包裡沒有它')
         elif result.attempt(lambda code=code: inner_sheet(space, code)) is not None:  # type: ignore[misc]
             result.inner.append(code)
+
+
+def _sole(result: Preflight, shoe: Shoe, last: LastCharts, sole: SolePackage | None) -> None:
+    bound = shoe.get('sole')
+    if sole is None:
+        why = '設計沒有引用鞋底套件' if bound is None else f'設計引用的是 {bound["id"]}，但沒有給套件'
+        result.warn('sole-missing', 'sole', f'{why}；成品包裡沒有鞋底')
+        return
+    if bound is None:
+        result.warn('sole-unbound', 'sole', f'設計還沒有決定用哪一個鞋底，這次放的是 {sole.sole_id}')
+    result.sole = result.attempt(lambda: place(sole, last, bound)) or ()
+    if result.colorway is not None:
+        known = {layer.id for layer in sole.layers}
+        for layer_id in sorted(set(shoe['colorways'][result.colorway]['sole']) - known):
+            result.warn(
+                'colorway-sole-layer-unknown',
+                f'colorways.{result.colorway}',
+                f'鞋底套件 {sole.sole_id} 沒有 {layer_id} 這一層',
+            )
 
 
 def _not_made(result: Preflight, shoe: Shoe) -> None:

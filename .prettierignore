@@ -8,6 +8,7 @@ schema/
 fixtures/shoe/valid/
 fixtures/shoe/upgrade/
 fixtures/lasts/
+fixtures/soles/box/
 fixtures/curves/*.json
 package-lock.json
 uv.lock
@@ -24,5 +25,6 @@ spikes/**/*.shoe.json
 spikes/**/*.extras.json
 spikes/**/teardown.json
 data/lasts/
+data/soles/
 # 範例設計檔：標準寫法，由 tools/make-example.ts 寫出來
 data/examples/

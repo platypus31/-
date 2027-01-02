@@ -6,6 +6,7 @@
 
 from typing import Any
 
+import numpy as np
 import pytest
 
 from shoemaker.catalog import CatalogFiles
@@ -20,6 +21,8 @@ from shoemaker.pack.preflight import (
 )
 from shoemaker.paths import repo_root
 from shoemaker.shoe import parse_shoe, read_shoe
+from shoemaker.sole.package import SoleLayer, SolePackage
+from shoemaker.sole.package import load as load_sole
 
 type Box = tuple[float, float, float, float]
 
@@ -48,6 +51,7 @@ def _shoe(last: LastCharts, catalog: CatalogFiles) -> dict[str, Any]:
         'revision': 0,
         'name': '兩個長方形',
         'brief': {},
+        'sole': {'id': 'sole_board', 'hash': 'sha256:' + '2' * 64},
         'last': {'id': last.last_id, 'hash': last.fingerprint},
         'catalog': {'version': catalog.manifest['version']},
         **{key: {} for key in ('points', 'edges', 'parts', 'details', 'groups', 'inner')},
@@ -70,7 +74,18 @@ def _codes(result: Preflight, severity: str | None = None) -> list[tuple[str, st
 
 
 def _check(shoe: dict[str, Any], last: LastCharts, catalog: CatalogFiles, **options: Any) -> Preflight:
-    return preflight(parse_shoe(shoe), last, catalog, **options)
+    return preflight(parse_shoe(shoe), last, catalog, **{'sole': _board(last), **options})
+
+
+def _board(last: LastCharts) -> SolePackage:
+    """一塊剛好貼著楦底線的板子當鞋底：除了要測鞋底的測試，其他的都不想看到「沒有鞋底」的提醒。"""
+    size = np.array([[x, y, z] for z in (-40.0, 40.0) for y in (-9.0, 0.0) for x in (-10.0, 90.0)])
+    faces = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [1, 3, 7, 5], [3, 2, 6, 7], [2, 0, 4, 6]]
+    triangles = np.array([half for a, b, c, d in faces for half in ((a, b, c), (a, c, d))])
+    layer = SoleLayer('midsole', 'MD-001', '中底', 'eva-foam', 0.2, size, triangles)
+    return SolePackage(
+        'sole_board', '板子', 'sha256:' + '2' * 64, last.last_id, last.fingerprint, 1.0, (layer,)
+    )
 
 
 def test_sound_design_has_nothing_to_report(
@@ -233,12 +248,36 @@ def test_what_cannot_be_made_yet_is_announced(
     assert '車線 1 筆' in result.findings[1].message
 
 
+def test_shoe_without_a_sole_is_still_made_but_says_so(
+    small: dict[str, Any], paper_last: LastCharts, builtin_catalog: CatalogFiles
+) -> None:
+    result = _check(small, paper_last, builtin_catalog, sole=None)
+    assert result.ok
+    assert (_codes(result), result.sole) == ([('sole-missing', 'sole')], ())
+    del small['sole']
+    result = _check(small, paper_last, builtin_catalog)
+    assert _codes(result) == [('sole-unbound', 'sole')]
+    assert [layer.id for layer in result.sole] == ['midsole']
+
+
+def test_sole_has_to_be_the_one_the_design_names(
+    small: dict[str, Any], paper_last: LastCharts, builtin_catalog: CatalogFiles
+) -> None:
+    small['sole']['hash'] = 'sha256:' + '3' * 64
+    small['colorways']['cw_a']['sole'] = {'midsole': {'color': '#ffffff'}, 'plate': {'color': '#ffffff'}}
+    assert _codes(_check(small, paper_last, builtin_catalog)) == [
+        ('sole-mismatch', 'sole'),
+        ('colorway-sole-layer-unknown', 'colorways.cw_a'),
+    ]
+
+
 def test_example_shoe_is_ready(builtin_catalog: CatalogFiles) -> None:
     """範例的厚度都寫了、同一層沒有重疊，所以只剩「還不會做」的提醒。"""
     last = load(repo_root() / 'data' / 'lasts' / 'demo-c')
     shoe = read_shoe(repo_root() / 'data' / 'examples' / 'runner.shoe.json')
+    sole = load_sole(repo_root() / 'data' / 'soles' / 'demo-c-road', builtin_catalog)
     for colorway in shoe['colorways']:
-        result = preflight(shoe, last, builtin_catalog, colorway=colorway)
+        result = preflight(shoe, last, builtin_catalog, sole=sole, colorway=colorway)
         assert _codes(result) == [('details-not-made', 'details'), ('lace-not-made', 'lace')]
         assert result.assumptions == []
         assert result.inner == ['IN-002', 'UR-001', 'UR-003']

@@ -3,7 +3,8 @@
   "about": "設計檔與鞋楦套件共用的固定值。長度的單位是公釐。",
   "versions": {
     "shoe": 1,
-    "last": 0
+    "last": 0,
+    "sole": 0
   },
   "charts": [
     "medial",

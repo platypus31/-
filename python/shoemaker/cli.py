@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from shoemaker import __version__
+from shoemaker import sole as sole_package
 from shoemaker.catalog import CatalogFiles, read_files
 from shoemaker.catalog.check import check, summary
 from shoemaker.catalog.review import build
@@ -56,6 +57,21 @@ def _last_check(folders: Sequence[Path]) -> int:
                 print('  -', problem)
         else:
             print(f'{folder.name}：沒有問題，指紋 {fingerprint(folder)}')
+    return 1 if failed else 0
+
+
+def _sole_check(folders: Sequence[Path], files: CatalogFiles) -> int:
+    """檢查鞋底套件：中繼資料、每個檔的指紋、引用的代號，以及每一層的網格是不是封閉。"""
+    failed = False
+    for folder in folders:
+        problems = sole_package.package_problems(folder, files)
+        failed = failed or bool(problems)
+        if problems:
+            print(f'{folder.name}：問題 {len(problems)} 個')
+            for problem in problems:
+                print('  -', problem)
+        else:
+            print(f'{folder.name}：沒有問題，指紋 {sole_package.fingerprint(folder)}')
     return 1 if failed else 0
 
 
@@ -205,6 +221,14 @@ def _parser() -> argparse.ArgumentParser:
     last_check = last_actions.add_parser('check', help='檢查套件的中繼資料與每個資料檔的指紋')
     last_check.add_argument('folders', type=Path, nargs='+', metavar='資料夾', help='鞋楦套件的資料夾')
 
+    sole = commands.add_parser('sole', help='鞋底套件')
+    sole_actions = sole.add_subparsers(dest='action', required=True, metavar='動作')
+    sole_check = sole_actions.add_parser(
+        'check', help='檢查套件的中繼資料、每個資料檔的指紋，以及網格有沒有破洞'
+    )
+    sole_check.add_argument('folders', type=Path, nargs='+', metavar='資料夾', help='鞋底套件的資料夾')
+    sole_check.add_argument('--catalog', type=Path, default=None, dest='dir', help=folder_help)
+
     library = commands.add_parser('library', help='素材包')
     library_actions = library.add_subparsers(dest='action', required=True, metavar='動作')
     pack_help = '素材包的資料夾（讀裡面的 library.json），或素材包的檔案'
@@ -244,6 +268,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         files = read_files(args.dir)
         if args.command == 'shoe':
             return _shoe_check(args.files, files, args.last)
+        if args.command == 'sole':
+            return _sole_check(args.folders, files)
         if args.command == 'library':
             if args.action == 'check':
                 return _library_check(args.packs, files)

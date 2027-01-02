@@ -10,6 +10,8 @@
 | `lasts/fixture/last.json` | 測試用的鞋楦套件，只有中繼資料。範例設計檔綁定它的代號與內容指紋，所以這個檔**一個位元組都不能動** | 同上 |
 | `library/valid/*.library.json` | 合格的範例素材包：`minimal` 只有必填的欄位，`full` 是每個欄位都用到的私有包，`full-public` 是 `full` 公開匯出後應該得到的樣子（兩邊的 `toPublic`／`to_public` 都要算出它） | `packages/library/tests/`、`python/tests/test_library_check.py` |
 | `library/invalid/shape.json` | 形狀不合格的素材包：拿一份範例包照 `edit` 改，兩邊都要拒絕，而且指出的位置都在 `at` 之下 | 同上 |
+| `soles/box/` | 測試用的鞋底套件：一個長方塊，兩種檔（中繼資料與網格）各一個。中繼資料記了網格檔的指紋，改了要一起換 | `packages/model/tests/sole.test.ts`、`python/tests/test_sole.py`、`npm run check` 的「鞋底套件」 |
+| `soles/cases/shape.json` | 形狀不合格的鞋底套件：`base` 說改的是哪一個檔，其他和設計檔的案例相同 | 同上 |
 | `curves/cubic.json` | 20 條三次貝茲曲線的標準答案：位置、長度、曲線上的取樣點 | `packages/geom/tests/`、`python/tests/test_geom_bezier.py` |
 | `curves/make_reference.py` | 產生上面那個檔的腳本 | `npm run check` 的「曲線的標準答案是最新的」 |
 

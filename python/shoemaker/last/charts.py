@@ -643,7 +643,7 @@ def _dot(a: Floats, b: Floats) -> Floats:
     return np.asarray(np.einsum('ij,ij->i', a, b), dtype=np.float64)
 
 
-def _closest_on_triangles(points: Floats, corners: Floats) -> tuple[Floats, Floats]:
+def closest_on_triangles(points: Floats, corners: Floats) -> tuple[Floats, Floats]:
     """每個 3D 點到對應的那個三角形最近的位置：回傳（距離，重心座標）。
 
     先投影到三角形的平面；投影落在三角形外面的，改成三條邊上最近的位置。
@@ -785,7 +785,7 @@ class ChartLookup:
                 reached, near = self._centers.query(asked, k=take)
                 reached = np.asarray(reached, dtype=np.float64).reshape(len(ids), take)
                 near = np.asarray(near, dtype=np.int64).reshape(len(ids), take)
-                gap, pair_weights = _closest_on_triangles(
+                gap, pair_weights = closest_on_triangles(
                     np.repeat(asked, take, axis=0), self._corners[near.reshape(-1)]
                 )
                 gap = gap.reshape(len(ids), take)
