@@ -13,6 +13,8 @@ const row: texts.Row = {
   padding: null,
   area_cm2: null,
   volume_cm3: 1,
+  length_mm: null,
+  count: null,
   grams: null,
   note: '',
 };
@@ -28,6 +30,27 @@ test('暫定的厚度與泡棉看得出來', () => {
   expect(texts.thickness({ ...row, thickness_assumed: true, padding: 3.4 })).toBe(
     '1.2（暫定；另墊泡棉最厚 3.4）',
   );
+});
+
+test('細節寫出長度或數量，沒有量到的不寫 0', () => {
+  expect(texts.measured({ ...row, length_mm: 46.3 })).toBe('長 46.3 公釐');
+  expect(texts.measured({ ...row, count: 6 })).toBe('6 個');
+  expect(texts.measured(row)).toBe('—');
+});
+
+test('3D 的清單有零件與做得出來的鞋帶，沒有細節', () => {
+  const flat = { ...row, volume_cm3: null };
+  expect(texts.inSolid(row)).toBe(true);
+  expect(texts.inSolid({ ...flat, kind: 'lace', length_mm: 480 })).toBe(true);
+  expect(texts.inSolid({ ...flat, kind: 'lace' })).toBe(false);
+  expect(texts.inSolid({ ...flat, kind: 'detail', length_mm: 46.3 })).toBe(false);
+});
+
+test('藏起一個零件時，做在它上面的細節一起藏', () => {
+  expect(texts.owner({ source: 'details.d_a', kind: 'detail', part: 'part_a' })).toBe('parts.part_a');
+  expect(texts.owner({ source: 'parts.part_a' })).toBe('parts.part_a');
+  expect(texts.owner({ source: 'lace', kind: 'lace' })).toBe('lace');
+  expect(texts.owner({})).toBeNull();
 });
 
 test('總重量說出哪幾樣沒有算進去', () => {

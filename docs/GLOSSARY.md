@@ -47,14 +47,16 @@
 | 做法 | `JOINS`；`parts.join` | `packages/model/src/constants.ts`；`packages/model/src/network.ts` | 這一片怎麼固定在底下那一層：車縫、熱貼、膠貼、高週波 |
 | 泡棉 | `paddingSchema`、`parts.padding`；`Assembly.padding` | `packages/model/src/network.ts`；`python/shoemaker/assemble/stack.py` | 這一片底下墊的泡棉，邊緣薄、裡面厚 |
 | 群組 | `groupSchema`；`groups` | `packages/model/src/network.ts`；`packages/model/src/shoe.ts` | 一起替換、一起移動的線與零件 |
-| 細節 | `detailSchema`、`DETAIL_KINDS`；`detail_rows` | `packages/model/src/details.ts`；`python/shoemaker/pack/bom.py` | 做在零件上的東西，九種；成品包現在只列進零件表 |
-| 細節的位置 | `detail_marks`、`design_marks`；`DetailMarks` | `python/shoemaker/shoe/details.py` | 細節在楦面地圖上是哪些線、孔、網點與套結；已經畫進紙版，還沒有做成 3D |
+| 細節 | `detailSchema`、`DETAIL_KINDS`；`detail_rows` | `packages/model/src/details.ts`；`python/shoemaker/pack/bom.py` | 做在零件上的東西，九種；成品包的紙版、3D 與零件表都有 |
+| 細節的位置 | `detail_marks`、`design_marks`；`DetailMarks` | `python/shoemaker/shoe/details.py` | 細節在楦面地圖上是哪些線、孔、網點與套結；紙版與 3D 用同一份 |
+| 細節的 3D | `trim`；`Trim`；`detail-not-in-3d` | `python/shoemaker/assemble/trim.py` | 一筆細節在 3D 裡的網格，加上長度與數量。哪些是真的形狀、哪些是示意，見 `docs/spec/pack.md` 的「3D 裡的細節」 |
+| 真的洞 | `Assembly.openings`、`HOLE_ROOM`；`detail-hole-not-cut` | `python/shoemaker/assemble/stack.py` | 在零件的網格上切出來的孔。離邊或離另一個孔太近的不切，改貼圓片 |
 | 設計線 | `Marks`、`MarkLine`、`MarkCircle`；`Marker`；`MARK_LAYERS` | `python/shoemaker/pack/patterns.py`；`python/shoemaker/pack/marks.py` | 畫在紙版外形裡面的線與圓：車線（`STITCH`）、孔（`HOLE`）、表面的做工（`DECO`）、上片的邊線（`OVERLAY`）。規則在 `docs/spec/pack.md` |
 | 上片的邊線（對位線） | `OVERLAY`；`Marker._overlays` | `python/shoemaker/pack/marks.py` | 壓在上面的那一片的邊，畫在緊貼在它底下的那一片紙版上，貼合時對位用 |
 | 內縮線 | `LineMark`（`role` 是 `inset`） | `python/shoemaker/shoe/details.py` | 零件裡離邊剛好某個距離的那些點連成的線，車線、沖孔都走在上面 |
 | 車線 | `stitch`、`STITCH_STYLES` | `packages/model/src/details.ts` | 細節的一種：離邊多遠、針距、樣式 |
 | 鞋眼 | `eyelets` | `packages/model/src/details.ts` | 細節的一種：沿著開口的邊排一排孔 |
-| 鞋帶 | `laceSchema`、`lace`；`lace_row` | `packages/model/src/shoe.ts`；`python/shoemaker/pack/bom.py` | 寬、厚、要不要打蝴蝶結；整雙鞋一筆 |
+| 鞋帶 | `laceSchema`、`lace`；`Lace`；`lace_row` | `packages/model/src/shoe.ts`；`python/shoemaker/assemble/lace.py`；`python/shoemaker/pack/bom.py` | 寬、厚、要不要打蝴蝶結；整雙鞋一筆。製成核心用固定的穿法做成 3D，算出穿好的長度 |
 | 夾層的硬件 | `innerSchema`、`inner`；`inner_part` | `packages/model/src/shoe.ts`；`python/shoemaker/assemble/inner.py` | 夾在面布與內裡之間的零件，外形由鞋楦與幾個尺寸推出來 |
 | 硬襯 | `Stiffener`、`STIFFENERS` | `python/shoemaker/assemble/inner.py` | 後跟硬襯 `UR-003` 與鞋頭硬襯 `UR-001` |
 | 中底布 | `INSOLE_BOARD`、`last_bottom` | `python/shoemaker/assemble/inner.py` | `IN-002`，就是鞋楦的底面 |

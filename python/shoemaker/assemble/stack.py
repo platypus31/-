@@ -12,22 +12,31 @@
 或匯入的檔還沒有材料、要先用暫定值，都是給不同的數字。``part_thickness`` 從設計檔的配色方案取。
 
 同一層的兩片如果重疊，這裡不知道誰在上面，會互相穿過去；那要在製成前的診斷擋下。
+
+**孔是真的洞**（``holes``，位置由 ``shoe.details`` 算）。孔的邊和零件的邊一起拿去切地圖，所以每一片的三角形
+仍然對得上；挑自己的三角形時扣掉孔裡的，側壁由 ``thicken`` 長出來。三條規則：
+
+- 孔只打穿它所屬的那一片，底下與上面的片不動：那是細節寫的意思，也才看得出孔後面是什麼。
+- 高度照沒有打孔的零件算。上面的片蓋在孔上是跨過去的，不會陷進直徑一兩公釐的洞裡。
+- 切下去會讓網格只剩一個點相連、或切破零件的邊的孔不切（``_openings``），由呼叫端改成示意的圓片並說出來。
 """
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
 import shapely
+from numpy.typing import NDArray
 
 from shoemaker.assemble.sheet import MARGIN, Sheet, Solid, cut_together, pick_sheet, thicken
 from shoemaker.errors import CodedError
 from shoemaker.mesh import Floats
+from shoemaker.shoe.details import HoleMark
 from shoemaker.shoe.regions import Region, part_edges, part_regions
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['GAP', 'RAMP', 'Assembly', 'part_thickness']
+__all__ = ['GAP', 'HOLE_ROOM', 'HOLE_SIDES', 'RAMP', 'Assembly', 'part_thickness']
 
 RAMP = 1.2
 """上面的片跨過底下那片的邊時，用這麼寬的斜坡降下去（公釐）。設計檔沒有這個欄位，是製成核心的設定。"""
@@ -43,6 +52,15 @@ PADDING_STEPS = tuple(1 - math.cos(math.pi / 2 * step / 5) for step in range(1, 
 
 CONTOUR_SLACK = 0.005
 """那幾刀和真的等距線最多差多少（公釐）。高度都是在頂點上照真的距離算的，所以只影響切在哪裡，不影響高度。"""
+
+HOLE_SIDES = 16
+"""孔切成正幾邊形。直徑 4 公釐的鞋眼，邊離真的圓不到 0.03 公釐；再多只是讓檔案變大。"""
+
+HOLE_ROOM = 0.2
+"""孔離零件的邊、離另一個孔至少要有這麼多公釐，才切成真的洞。
+
+剛好碰到的話，網格會只剩一個點相連，整片零件都做不出來；再窄的布邊也不是真的做得出來的東西。
+"""
 
 ON_THE_EDGE = 1e-6
 """離底下那片這麼近就算在它上面（公釐）。
@@ -74,6 +92,36 @@ def part_thickness(shoe: Mapping[str, Any], colorway: str) -> dict[str, float]:
     return found
 
 
+def _opening(hole: HoleMark) -> shapely.Polygon:
+    """孔在地圖上的形狀：面積和那個圓相同的正多邊形，挖掉的材料（重量）才不會少算。"""
+    turn = 2 * math.pi / HOLE_SIDES
+    reach = hole.radius * math.sqrt(turn / math.sin(turn))
+    angles = np.arange(HOLE_SIDES) * turn
+    around = np.column_stack([np.cos(angles), np.sin(angles)]) * reach
+    return shapely.Polygon(np.asarray(hole.center) + around)
+
+
+def _openings(regions: Mapping[str, Region], holes: Sequence[HoleMark]) -> tuple[HoleMark, ...]:
+    """這一片的孔裡，哪些可以切成真的洞：離零件的邊、離中線、離別的孔都至少 ``HOLE_ROOM``。
+
+    兩個孔靠太近時兩個都不切：只切其中一個的話，看起來像設計就是這樣。
+    """
+    found = []
+    for hole in holes:
+        here = shapely.Point(hole.center)
+        region = regions.get(hole.chart)
+        if region is None or not region.contains(here):
+            continue
+        if region.boundary.distance(here) < hole.radius + HOLE_ROOM:
+            continue
+        others = [other for other in holes if other is not hole and other.chart == hole.chart]
+        if all(
+            math.dist(hole.center, other.center) >= hole.radius + other.radius + HOLE_ROOM for other in others
+        ):
+            found.append(hole)
+    return tuple(found)
+
+
 class Assembly:
     """鞋面的每一片各疊在多高的地方。
 
@@ -81,7 +129,13 @@ class Assembly:
     高度與每一片的網格是問的時候才算。
     """
 
-    def __init__(self, space: LastSpace, thickness: Mapping[str, float]) -> None:
+    def __init__(
+        self,
+        space: LastSpace,
+        thickness: Mapping[str, float],
+        holes: Mapping[str, Sequence[HoleMark]] | None = None,
+    ) -> None:
+        """``holes`` 是每個零件上要打的孔；不給就是沒有打孔的零件（對照與測試用）。"""
         self.space = space
         self.thickness = dict(thickness)
         parts: Mapping[str, Mapping[str, Any]] = space.shoe['parts']
@@ -96,6 +150,10 @@ class Assembly:
         for regions in self.regions.values():
             for region in regions.values():
                 shapely.prepare(region)
+        self.openings = {
+            part_id: _openings(self.regions[part_id], found) for part_id, found in (holes or {}).items()
+        }
+        """每個零件上切成真的洞的孔。給了卻不在這裡的，沒有切。"""
         shapes = {
             chart: [regions[chart] for regions in self.regions.values() if chart in regions]
             for chart in space.charts.charts
@@ -109,7 +167,12 @@ class Assembly:
 
         切的是「離邊一樣遠」的線；同一條線上高度幾乎一樣，兩條線之間才是坡。
         """
-        found: list[shapely.Geometry] = []
+        found: list[shapely.Geometry] = [
+            _opening(hole).exterior
+            for holes in self.openings.values()
+            for hole in holes
+            if hole.chart == chart
+        ]
         for part_id, part in self.parts.items():
             if chart not in self.regions[part_id]:
                 continue
@@ -154,6 +217,28 @@ class Assembly:
             and chart in self.regions[other]
             and region.intersects(self.regions[other][chart])
         ]
+
+    def covered(self, part_id: str, chart: str, uv: Floats) -> NDArray[np.bool_]:
+        """這些位置上面有沒有別的片蓋著。"""
+        layer = self._part(part_id)['layer']
+        found = np.zeros(len(uv), dtype=np.bool_)
+        dots = np.asarray(shapely.points(uv))
+        for other, part in self.parts.items():
+            if part['layer'] > layer and chart in self.regions[other]:
+                found |= shapely.dwithin(self.regions[other][chart], dots, ON_THE_EDGE)
+        return found
+
+    def outermost(self, chart: str, uv: Floats) -> Floats:
+        """這些位置上，最外面那一片的外表面離楦面多高；沒有任何零件的地方是 0（楦面）。"""
+        height = np.zeros(len(uv))
+        dots = np.asarray(shapely.points(uv))
+        for part_id, regions in self.regions.items():
+            if chart not in regions:
+                continue
+            inside = np.asarray(shapely.dwithin(regions[chart], dots, ON_THE_EDGE))
+            if inside.any():
+                height[inside] = np.maximum(height[inside], self.top_height(part_id, chart, uv[inside]))
+        return height
 
     def under(self, part_id: str, chart: str, uv: Floats) -> Floats:
         """地圖上的一批位置，這個零件底下已經疊了多高（公釐）。"""
@@ -201,7 +286,14 @@ class Assembly:
     def sheet(self, part_id: str) -> Sheet:
         """這個零件貼在楦面上的那一片。和別的片重疊的地方，兩片用的是同一批三角形。"""
         self._part(part_id)
-        return pick_sheet(self.space, self._tiles, self.regions[part_id], f'parts.{part_id}')
+        regions = dict(self.regions[part_id])
+        for chart in regions:
+            cut = [_opening(hole) for hole in self.openings.get(part_id, ()) if hole.chart == chart]
+            if cut:
+                left = regions[chart].difference(shapely.union_all(cut))
+                assert isinstance(left, shapely.Polygon | shapely.MultiPolygon)
+                regions[chart] = left
+        return pick_sheet(self.space, self._tiles, regions, f'parts.{part_id}')
 
     def part(self, part_id: str) -> Solid:
         """一個零件的實體：貼著底下那些片，長出泡棉與材料的厚度。"""
