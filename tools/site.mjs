@@ -185,8 +185,30 @@ function vendorProblems(dir, present, manifest) {
   return problems;
 }
 
+const UTF8 = new TextDecoder('utf-8', { fatal: true });
+
+/**
+ * 一個檔的文字；二進位檔回傳 null。
+ *
+ * 認欄位名稱與電子郵件的規則只看文字檔。二進位檔（字型的字形資料、網格）裡幾個位元組湊巧排成
+ * a@b.c 的樣子並不少見，那不是誰的聯絡方式；報出來只會讓人學會不理這項檢查。
+ * 看的是內容，不是副檔名：有 NUL、或不是合法的 UTF-8 才算二進位，文字檔改個檔名躲不掉。
+ *
+ * @param {Uint8Array} data
+ * @returns {string | null}
+ */
+function textOf(data) {
+  if (data.includes(0)) return null;
+  try {
+    return UTF8.decode(data);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 製成核心的那一包：檔名的指紋對得上內容，只有該帶的資料夾，沒有舊版的東西。
+ * 「只有該帶的資料夾」每個檔都看；認內容的兩條規則只看文字檔，原因見 textOf。
  *
  * @param {string} name 檔名裡的指紋
  * @param {Buffer} data
@@ -197,7 +219,8 @@ function coreProblems(name, data) {
     if (!CORE_FOLDERS.some((folder) => entry.name.startsWith(`${folder}/`))) {
       problems.push(`裡面有不該帶的 ${entry.name}`);
     }
-    const text = Buffer.from(entry.data).toString('utf8');
+    const text = textOf(entry.data);
+    if (text === null) continue;
     // 格式定義列的是欄位的名稱（素材包也有叫 vendor 的欄位），不是資料，認欄位名稱的規則在那裡不適用
     for (const { what, pattern } of entry.name.startsWith('schema/') ? [] : LEGACY_MARKS) {
       if (pattern.test(text)) problems.push(`裡面的 ${entry.name} 有${what}，舊版不上架`);
@@ -234,7 +257,7 @@ function svgProblems(text) {
  * 3. 引用的每一個檔都在網站裡，而且用相對路徑（直接用檔案開也找得到）。
  * 4. 網站裡沒有用不到的檔。沒被首頁引用的東西一律不上架，這樣不會不小心多放。
  * 5. 沒有舊版程式，也沒有它的材料清單。
- * 6. 沒有電子郵件地址（頁面上不放任何人的聯絡方式）。
+ * 6. 沒有電子郵件地址（頁面上不放任何人的聯絡方式）。製成核心那一包裡的二進位檔不看這一條，原因見 textOf。
  * 7. 第三方檔案（making/vendor/）就是清單上的那幾個，逐檔核對指紋。自己寫的檔照上面全部檢查，不放寬。
  * 8. 製成核心的那一包只有該帶的東西；回應標頭和頁面對得上；檔案大小與數量在託管服務的上限內。
  *

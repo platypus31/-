@@ -56,7 +56,15 @@ def test_summary_has_everything_the_page_shows(made: tuple[Draft, list[tuple[str
     assert '不可直接打樣' in summary['notice']
     assert summary['files']['3d/shoe.glb'] == len(made[0].files['3d/shoe.glb'])
     places = {finding['code']: finding['where'] for finding in summary['findings']}
-    assert places == {'details-not-made': '細節', 'lace-not-made': '鞋帶', 'weight-unknown': '整份設計'}
+    assert places == {'details-not-made': '細節', 'lace-not-made': '鞋帶'}
+
+
+def test_a_finding_about_the_whole_design_says_so(changed: Callable[[Change], Path]) -> None:
+    """估不出重量不是哪一個零件的問題：位置要寫「整份設計」，不能是空的。"""
+    result = draft(changed(lambda shoe: shoe['materials']['m_strobel'].pop('density')))
+    assert result.status == 'made'
+    places = {finding['code']: finding['where'] for finding in json.loads(result.summary())['findings']}
+    assert places['weight-unknown'] == '整份設計'
 
 
 def test_progress_names_every_part_once_and_in_order(

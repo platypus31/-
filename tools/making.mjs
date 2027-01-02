@@ -15,6 +15,7 @@ export const CORE_FOLDERS = [
   'data/lasts',
   'data/soles',
   'data/examples',
+  'data/fonts',
 ];
 
 const TEMPORARY = /(?:^|\/)(?:__pycache__|\.DS_Store)(?:\/|$)|\.py[cod]$/;

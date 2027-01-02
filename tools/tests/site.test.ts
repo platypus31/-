@@ -263,7 +263,7 @@ describe('製成初稿：第三方檔案照清單核對', () => {
 });
 
 describe('製成初稿：核心的那一包', () => {
-  function repack(dir: string, name: string, data: string): void {
+  function repack(dir: string, name: string, data: string | Buffer): void {
     const file = readdirSync(join(dir, 'making')).find((each) => each.startsWith('core-')) ?? '';
     const entries = [...readZip(readFileSync(join(dir, 'making', file))), { name, data: Buffer.from(data) }];
     const packed = writeZip(entries);
@@ -279,6 +279,33 @@ describe('製成初稿：核心的那一包', () => {
     const dir = assembled();
     repack(dir, name, data);
     expect(checkSite(dir).join('\n')).toMatch(expected);
+  });
+
+  test('二進位檔裡湊巧排成電子郵件樣子的位元組不算：那不是誰的聯絡方式', () => {
+    const noise = Buffer.concat([
+      Buffer.from([0x00, 0xff, 0x8e]),
+      Buffer.from('a@b.cd'),
+      Buffer.from([0xfe, 0x00]),
+    ]);
+    // 有 NUL 的；以及沒有 NUL、但不是合法 UTF-8 的
+    for (const data of [noise, noise.subarray(1, -1)]) {
+      const dir = assembled();
+      repack(dir, 'data/fonts/z.otf', data);
+      // 重新打包會換檔名，所以清單對不上的問題一定有；要看的是沒有多一條電子郵件
+      expect(checkSite(dir).join('\n')).not.toMatch(/電子郵件/);
+    }
+  });
+
+  test('文字檔取了二進位檔的副檔名，照樣看內容', () => {
+    const dir = assembled();
+    repack(dir, 'data/fonts/x.otf', '聯絡 someone@example.com');
+    expect(checkSite(dir).join('\n')).toMatch(/data\/fonts\/x\.otf 有電子郵件地址/);
+  });
+
+  test('二進位檔放在不該帶的資料夾，一樣擋', () => {
+    const dir = assembled();
+    repack(dir, 'private/last.stl', Buffer.from([0x00, 0x01, 0x02]));
+    expect(checkSite(dir).join('\n')).toMatch(/裡面有不該帶的 private\/last\.stl/);
   });
 
   test('換了內容但沒有換檔名：瀏覽器會一直用舊的', () => {

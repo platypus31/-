@@ -13,6 +13,7 @@ NEEDS_PROCESS = {
     'test_flatten.py::test_same_input_gives_the_same_bytes_in_another_process': '換一個程序再算一次',
     'test_last_charts.py::test_lookups_give_the_same_bytes_in_another_process': '換一個程序再算一次',
     'test_pack_build.py::test_same_input_gives_the_same_bytes_in_another_process': '換一個程序再算一次',
+    'test_pack_build.py::test_font_is_not_read_until_a_pdf_is_written': '要在還沒載入核心的新程序裡，看它開了哪些檔',
     'test_pack_patterns.py::test_dxf_is_the_same_bytes_in_another_process': '換一個程序再算一次',
     'test_import_contract.py::': '執行 lint-imports 這支工具，檢查的是原始碼，和執行環境無關',
 }
