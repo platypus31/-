@@ -16,6 +16,8 @@ import {
 } from '../src/index';
 import { modelJsonSchemas } from '../src/json-schema';
 import {
+  READING_REJECTED,
+  READING_SAME,
   SHAPE_CASES,
   VALID,
   applyEdits,
@@ -23,6 +25,7 @@ import {
   fixtureBytes,
   fixtureJson,
   fixtureText,
+  rewritten,
   validPath,
 } from './fixtures';
 
@@ -410,6 +413,42 @@ describe('形狀不合格的設計檔（兩種語言共用的案例）', () => {
       const where = issue.slice(0, issue.indexOf('：'));
       expect(at === '' || where === at || where.startsWith(`${at}.`), issue).toBe(true);
     }
+  });
+});
+
+describe('換個寫法再讀（兩種語言共用的案例）', () => {
+  test('案例的名稱不重複', () => {
+    const names = [...READING_SAME, ...READING_REJECTED].map((entry) => entry.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  test.each(READING_SAME)('讀到的內容一樣：$name', (entry) => {
+    const text = rewritten(entry);
+    expect(text).not.toBe(fixtureText(validPath(entry.base)));
+    expect(serializeShoe(parseShoeText(text))).toBe(fixtureText(validPath(entry.base)));
+  });
+
+  test.each(READING_REJECTED)('拒絕：$name', (entry) => {
+    const issues = issuesOf(() => parseShoeText(rewritten(entry)));
+    expect(issues.length).toBeGreaterThan(0);
+    const at = entry.at ?? '';
+    for (const issue of issues) {
+      const where = issue.slice(0, issue.indexOf('：'));
+      expect(at === '' || where === at || where.startsWith(`${at}.`), issue).toBe(true);
+    }
+    if (entry.says !== undefined) expect(issues.join('\n')).toContain(entry.says);
+  });
+
+  test('用 __proto__ 當鍵的那一筆不會被默默丟掉', () => {
+    // 形狀檢查遇到這個鍵會直接跳過；沒有先擋下來的話，這個檔讀得進來，只是少了一個點
+    const text = fixtureText(validPath('toe-cap')).replace(
+      '  "points": {',
+      '  "points": {\n    "__proto__": { "on": "lateral", "at": [1, 1] },',
+    );
+    expect(Object.hasOwn((JSON.parse(text) as { points: object }).points, '__proto__')).toBe(true);
+    expect(issuesOf(() => parseShoeText(text))).toEqual([
+      'points：不能用 "__proto__" 當鍵（這個名稱在程式裡有特殊意義）',
+    ]);
   });
 });
 

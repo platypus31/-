@@ -8,8 +8,10 @@ license = "AGPL-3.0-only"
 requires-python = ">=3.13,<3.14"
 # 製成核心算幾何要用的函式庫，一次列齊（決策紀錄 0028）：numpy 是陣列，scipy 解攤平的方程組與找最近點，
 # shapely 做平面上的多邊形運算，ezdxf 寫紙版的 DXF。畫圖用的 matplotlib 不在這裡，核心不畫圖。
+# fonttools 從中文字型取出紙版 PDF 用到的字（決策紀錄 0034）；ezdxf 本來就會帶它進來，這裡是因為核心直接用到才列。
 dependencies = [
   "ezdxf>=1.4",
+  "fonttools>=4.60",
   "jsonschema>=4.26",
   "numpy>=2.3",
   "scipy>=1.16",
@@ -104,6 +106,11 @@ strict = true
 python_version = "3.13"
 mypy_path = "python"
 files = ["python/shoemaker", "python/tests", "tools", "fixtures"]
+
+# fontTools 沒有附型別標註，也沒有另外的型別套件；只有 pack/lettering.py 用它，拿到的值在那裡標上型別
+[[tool.mypy.overrides]]
+module = ["fontTools.*"]
+ignore_missing_imports = true
 
 [tool.importlinter]
 root_packages = ["shoemaker"]

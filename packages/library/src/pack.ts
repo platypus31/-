@@ -5,7 +5,7 @@
  * 指紋對不對）在 Python 端，見 `docs/spec/library.md`。
  */
 import type { Shelf, Zone } from '@shoemaker/catalog';
-import { FormatError, type DeepReadonly } from '@shoemaker/model';
+import { FormatError, rejectReservedKeys, type DeepReadonly } from '@shoemaker/model';
 import type { z } from 'zod';
 import { zhTW } from 'zod/locales';
 import {
@@ -44,6 +44,7 @@ export function parseLibraryPack(input: unknown): LibraryPack {
       ]);
     }
   }
+  rejectReservedKeys(WHAT, input);
   const result = libraryPackSchema.safeParse(input, { error: messages });
   if (result.success) return deepFreeze(result.data);
   throw new FormatError(

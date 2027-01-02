@@ -148,6 +148,8 @@ Copyright (C) 2026 platypus31 與製鞋匠貢獻者
 
 本專案以 GNU Affero General Public License v3.0（AGPL-3.0-only）授權，全文見 `LICENSE`。你可以自由使用、修改與散布；如果把修改後的版本提供給別人使用（包含架成網站讓人連線使用），必須以同樣的授權公開你的原始碼。
 
+例外是 `data/fonts/` 裡的第三方字型，它有自己的授權（SIL Open Font License 1.1），放在字型旁邊；見 `docs/LICENSING.md`。
+
 ## 注意
 
 - 螢幕上的 Pantone 顏色都是近似值，以實體色票為準。

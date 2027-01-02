@@ -9,7 +9,7 @@
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from shoemaker import __version__
@@ -22,14 +22,16 @@ from shoemaker.last.charts import LastCharts
 from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
 from shoemaker.pack.dxf import VERSIONS, write_dxf
 from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.lettering import MISSING
 from shoemaker.pack.patterns import Piece, inner_piece, part_piece
 from shoemaker.pack.pdf import write_pdf
 from shoemaker.pack.preflight import Preflight, preflight
 from shoemaker.shared import constants
+from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 from shoemaker.sole.package import SoleLayer, SolePackage
 
-__all__ = ['MANIFEST', 'NOTICE', 'Pack', 'Report', 'build_pack']
+__all__ = ['MANIFEST', 'NOTICE', 'SIDES', 'Pack', 'Report', 'build_pack', 'names_by_side']
 
 type Report = Callable[[str, int, int], None]
 """做到哪裡了：現在在做什麼、第幾步、一共幾步。算一份要十幾秒的地方（網頁）用它讓人知道還在動。"""
@@ -41,7 +43,13 @@ STAMPS = (
     'WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
     'FACE UP = SIDE AWAY FROM THE LAST - MIRROR EVERY PIECE FOR THE OTHER FOOT',
 )
-"""印在 DXF 與 PDF 上的說明，只用英數（舊的版房軟體與 PDF 內建的字型都沒有中文）。"""
+"""印在 DXF 上的說明，只用英數：舊的版房軟體不一定有中文字型。"""
+PDF_NOTES = (
+    '淨版：沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度　NET PATTERN - NO ALLOWANCES',
+    '流程示範，不可直接打樣或裁切　WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
+    '朝上的是離開鞋楦的那一面；另一腳把每一片翻面（鏡射）　FACE UP = AWAY FROM THE LAST - MIRROR FOR THE OTHER FOOT',
+)
+"""印在 PDF 每一頁上的說明。英文留一句短的：紙版可能轉給看不懂中文的工廠。"""
 
 FACE_UP = 'away-from-last'
 """紙版朝上的是哪一面：離開鞋楦的那一面。鞋面的零件是鞋子的外面，中底板是貼大底的那一面。
@@ -111,7 +119,15 @@ def build_pack(
             )
             for version in VERSIONS
         }
-        files['patterns/net.pdf'] = write_pdf(pieces, title=title, notes=STAMPS)
+        pdf = write_pdf(pieces, title=title, names=names, notes=PDF_NOTES)
+        files['patterns/net.pdf'] = pdf.data
+        for source, lost in pdf.missing.items():
+            listed = '、'.join(f'「{char}」（U+{ord(char):04X}）' for char in lost)
+            checked.warn(
+                'pdf-glyph-missing',
+                source,
+                f'字型裡沒有這些字：{listed}，紙版 PDF 上印成「{MISSING}」；零件表與其他檔不受影響',
+            )
         files['3d/shoe.glb'] = write_glb([item.body for item in made])
         files['bom.csv'] = write_csv(rows)
         files['bom.json'] = write_json(rows)
@@ -160,6 +176,25 @@ def build_pack(
     return Pack(checked, files)
 
 
+SIDES = {'lateral': '外側', 'medial': '內側'}
+"""只在鞋楦一側的零件，名稱後面加的字。鍵是楦面地圖的名稱。"""
+
+
+def names_by_side(names: Mapping[str, str], sides: Mapping[str, tuple[str, ...]]) -> dict[str, str]:
+    """同名的零件分內外側：名稱相同、而且只在鞋楦一側的，名稱後面加上（外側）或（內側）。
+
+    左右成對的零件（擋泥片、反光片）在設計檔裡常常同名，紙版上只看名稱分不出是哪一側。
+    哪一側看的是零件實際畫在哪一張楦面地圖上（``sides``），不看代號怎麼取。
+    跨過中線的、名稱本來就不重複的不加。回傳只有改過的那幾個。
+    """
+    shared = {name for name in names.values() if list(names.values()).count(name) > 1}
+    return {
+        source: f'{name}（{SIDES[on[0]]}）'
+        for source, name in names.items()
+        if name in shared and len(on := sides.get(source, ())) == 1 and on[0] in SIDES
+    }
+
+
 def _colorway(shoe: Mapping[str, Any], checked: Preflight) -> Mapping[str, Any]:
     empty: Mapping[str, Any] = {'assign': {}, 'details': {}, 'sole': {}}
     return empty if checked.colorway is None else shoe['colorways'][checked.colorway]
@@ -194,7 +229,23 @@ class _Workshop:
             one = self.checked.attempt(step)
             if one is not None:
                 made.append(one)
-        return made
+        return self._named_by_side(made)
+
+    def _named_by_side(self, made: list[_Made]) -> list[_Made]:
+        """同名的零件分內外側，各種輸出拿到的都是改好的名稱。"""
+        parts = {item.row.source: item.row.name for item in made if item.row.kind == 'part'}
+        sides = {
+            source: tuple(part_regions(self.space, source.removeprefix('parts.')))
+            for source, name in parts.items()
+            if list(parts.values()).count(name) > 1
+        }
+        names = names_by_side(parts, sides)
+        return [
+            replace(item, row=replace(item.row, name=names[item.row.source]))
+            if item.row.source in names
+            else item
+            for item in made
+        ]
 
     def _order(self, part_id: str) -> tuple[int, int, str, str]:
         """照標號排：數字的照大小，其他的排在後面，沒有標號的最後。"""
@@ -384,7 +435,7 @@ def _readme(
         f'這一包是{this_foot}（{last.size}）。紙版朝上的是離開鞋楦的那一面：鞋面的零件是鞋子的外面，'
         f'中底板是貼大底的那一面。{other_foot}把每一片翻面（鏡射）再用。',
         '',
-        'patterns/net.pdf          紙版，一片一頁，1:1。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
+        'patterns/net.pdf          紙版，一片一頁，1:1，印有中文名稱與片名。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
         'patterns/net-r2010.dxf    紙版，DXF。先量 CALIBRATION 圖層的方塊是不是 100 公釐',
         'patterns/net-r12.dxf      同一份紙版的舊版 DXF，上面那個打不開時用',
         'bom.csv                   零件表，用試算表打開',

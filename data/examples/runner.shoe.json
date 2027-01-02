@@ -590,9 +590,9 @@
     "g_sidem": { "name": "中足支撐片（內側）" }
   },
   "inner": {
-    "IN-002": { "thickness": 1 },
-    "UR-001": { "thickness": 0.6, "reach": 52 },
-    "UR-003": { "thickness": 1, "reach": 64, "height": 46 }
+    "IN-002": { "thickness": 1, "material": "m_strobel" },
+    "UR-001": { "thickness": 0.6, "reach": 52, "material": "m_toepuff" },
+    "UR-003": { "thickness": 1, "reach": 64, "height": 46, "material": "m_counter" }
   },
   "lace": { "width": 5.2, "thickness": 1.5, "bow": true },
   "colorways": {
@@ -689,6 +689,7 @@
   },
   "materials": {
     "m_clear": { "class": "tpu-film", "name": "半透明 TPU 膜 0.4 mm（熱貼）", "thickness": 0.4, "density": 1.15 },
+    "m_counter": { "class": "thermoplastic-sheet", "name": "熱塑性片材（後跟硬襯），密度為示範值", "thickness": 1, "density": 1.05 },
     "m_film": { "class": "tpu-film", "name": "TPU 膜 0.5 mm（熱貼）", "thickness": 0.5, "density": 1.15 },
     "m_knit": { "class": "knit", "name": "針織布（鞋舌、鞋領面布）", "thickness": 1.4, "density": 0.3 },
     "m_knitbody": { "class": "knit", "name": "工程針織布（鞋身）", "thickness": 1.5, "density": 0.34 },
@@ -698,8 +699,10 @@
     "m_micro": { "class": "microfiber", "name": "超纖絨面 1.0 mm", "thickness": 1, "density": 0.55 },
     "m_nylon": { "class": "nylon", "name": "尼龍平織布", "thickness": 0.5, "density": 0.55 },
     "m_reflect": { "class": "reflective", "name": "反光膜 0.3 mm（熱貼）", "thickness": 0.3, "density": 1.1 },
+    "m_strobel": { "class": "nonwoven", "name": "不織布中底布，密度為示範值", "thickness": 1, "density": 0.3 },
     "m_synth": { "class": "synthetic-leather", "name": "合成皮 1.2 mm", "thickness": 1.2, "density": 0.75 },
     "m_thread": { "class": "thread", "name": "聚酯縫線", "thickness": 0.56 },
+    "m_toepuff": { "class": "thermoplastic-sheet", "name": "熱塑性片材（鞋頭硬襯），密度為示範值", "thickness": 0.6, "density": 1.05 },
     "m_webbing": { "class": "webbing", "name": "織帶 12 mm", "thickness": 1.1, "density": 0.7 }
   }
 }

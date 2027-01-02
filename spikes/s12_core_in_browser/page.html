@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" />
+  <title>技術驗證十二</title>
+  <p>製成核心在背景執行緒裡跑；這一頁只量畫面有沒有被卡住。</p>
+  <script>
+    window.runJob = (job) =>
+      new Promise((resolve, reject) => {
+        const started = performance.now();
+        // 每一格畫面之間隔多久：背景在算的時候，畫面這一邊停頓最久的一次
+        let longest = 0;
+        let previous = started;
+        let going = true;
+        const tick = () => {
+          const now = performance.now();
+          longest = Math.max(longest, now - previous);
+          previous = now;
+          if (going) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        const worker = new Worker('/worker.js', { type: 'module' });
+        worker.onerror = (event) => reject(new Error(event.message));
+        worker.onmessage = ({ data }) => {
+          going = false;
+          worker.terminate();
+          if (data.ok) resolve({ ...data, total_ms: performance.now() - started, longest_frame_ms: longest });
+          else reject(new Error(data.error));
+        };
+        worker.postMessage(job);
+      });
+  </script>
+</html>

@@ -759,6 +759,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "ezdxf" },
+    { name = "fonttools" },
     { name = "jsonschema" },
     { name = "numpy" },
     { name = "scipy" },
@@ -786,6 +787,7 @@ spikes = [
 [package.metadata]
 requires-dist = [
     { name = "ezdxf", specifier = ">=1.4" },
+    { name = "fonttools", specifier = ">=4.60" },
     { name = "jsonschema", specifier = ">=4.26" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "scipy", specifier = ">=1.16" },

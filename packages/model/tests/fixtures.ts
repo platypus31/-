@@ -13,6 +13,7 @@ import legacyAliases from '../../../data/catalog/legacy-aliases.json';
 import library from '../../../data/catalog/library.json';
 import materialClasses from '../../../data/catalog/material-classes.json';
 import diagnosticCases from '../../../fixtures/shoe/cases/diagnostics.json';
+import readingCases from '../../../fixtures/shoe/cases/reading.json';
 import shapeCases from '../../../fixtures/shoe/cases/shape.json';
 import { parseShoe, type Diagnostic, type Shoe } from '../src/index';
 
@@ -95,6 +96,28 @@ export interface ShapeCase {
 
 export const DIAGNOSTIC_CASES = diagnosticCases.cases as readonly DiagnosticCase[];
 export const SHAPE_CASES = shapeCases.cases as readonly ShapeCase[];
+
+/** 換個寫法再讀的案例：`replace` 是一串「找什麼、換成什麼」，找到的每一處都換。 */
+export interface ReadingCase {
+  readonly name: string;
+  readonly base: string;
+  readonly replace: readonly (readonly [string, string])[];
+  readonly at?: string;
+  readonly says?: string;
+}
+
+export const READING_SAME = readingCases.same as unknown as readonly ReadingCase[];
+export const READING_REJECTED = readingCases.rejected as unknown as readonly ReadingCase[];
+
+/** 照案例把範例檔的文字換掉；有一組找不到就是案例寫錯了。 */
+export function rewritten(entry: ReadingCase): string {
+  let text = fixtureText(validPath(entry.base));
+  for (const [find, put] of entry.replace) {
+    if (!text.includes(find)) throw new Error(`案例「${entry.name}」在範例檔裡找不到 ${find}`);
+    text = text.replaceAll(find, () => put);
+  }
+  return text;
+}
 /** 案例假設的目錄版本：目錄改版時，案例不用跟著改。 */
 export const CASE_CATALOG_VERSION = diagnosticCases.catalogVersion;
 

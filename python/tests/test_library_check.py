@@ -756,6 +756,17 @@ def test_the_public_example_is_the_public_copy_of_the_full_one() -> None:
     assert to_public(to_public(full)) == to_public(full)
 
 
+def test_a_newer_pack_only_says_to_update_the_program(
+    good: Pack, folder: Path, builtin_catalog: CatalogFiles
+) -> None:
+    """版本比程式新的包一定有不認得的欄位；只說「請更新程式」，和 TypeScript 端同一句話。"""
+    good['version'] = 1
+    good['items'][0]['future'] = True
+    assert check(good, folder, builtin_catalog) == [
+        'library.json version：這個檔案是第 1 版的格式，這個程式只讀得懂到第 0 版。請更新程式。'
+    ]
+
+
 def test_shape_case_names_are_unique() -> None:
     names = [case['name'] for case in SHAPE_CASES]
     assert len(set(names)) == len(names) > 60
@@ -966,6 +977,62 @@ def test_cli_overview_writes_and_checks_a_file(tmp_path: Path, capsys: pytest.Ca
     assert main(['library', 'overview', '--output', str(output), '--check']) == 0
     output.write_text(output.read_text(encoding='utf-8') + '手改的一行\n', encoding='utf-8')
     assert main(['library', 'overview', '--output', str(output), '--check']) == 1
+
+
+def test_cli_overview_of_a_private_pack_never_lands_in_the_public_document(
+    good: Pack, folder: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """私有素材包的總覽列出每一筆素材的名稱；預設的輸出檔是公開的文件，不指定輸出就會把它蓋掉。
+
+    只檢查的時候也要擋：拿私有的總覽去比公開的文件，會說「不一致、請重新產生」，等於叫人去蓋掉它。
+    """
+    _write(folder, good)
+    public = repo_root() / 'docs' / 'library-overview.md'
+    before = public.read_bytes()
+    try:
+        for more in ([], ['--check']):
+            assert main(['library', 'overview', '--pack', str(folder), *more]) == 1
+            said = capsys.readouterr().out
+            assert '這是私有的素材包' in said
+            assert 'docs/library-overview.md 是公開的文件' in said
+            assert '請用 --output 指定 private/ 底下或專案以外的位置' in said
+            assert '重新產生' not in said
+        assert public.read_bytes() == before
+    finally:
+        if public.read_bytes() != before:  # 沒擋住的時候，也不要把公開的文件留在被蓋掉的狀態
+            public.write_bytes(before)
+
+
+@pytest.mark.parametrize('place', ['docs/_private-overview.md', 'private/../docs/_private-overview.md'])
+def test_cli_overview_of_a_private_pack_stays_out_of_the_repo(
+    good: Pack, folder: Path, capsys: pytest.CaptureFixture[str], place: str
+) -> None:
+    """指定了輸出檔也一樣：在專案裡、又不在 private/ 底下的位置，寫下去就可能被提交。"""
+    _write(folder, good)
+    output = repo_root() / place
+    try:
+        assert main(['library', 'overview', '--pack', str(folder), '--output', str(output)]) == 1
+        assert '_private-overview.md 在專案裡' in capsys.readouterr().out
+        assert not output.exists()
+    finally:
+        output.unlink(missing_ok=True)
+
+
+def test_cli_overview_of_a_private_pack_goes_where_it_is_safe(
+    good: Pack, folder: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(folder, good)
+    output = tmp_path / 'overview.md'
+    assert main(['library', 'overview', '--pack', str(folder), '--output', str(output)]) == 0
+    assert CARD_NAMES['toe-a'] in output.read_text(encoding='utf-8')
+    capsys.readouterr()
+    # private/ 底下可以。用只檢查的方式問，不真的寫進專案的 private/
+    inside = repo_root() / 'private' / 'nowhere' / 'overview.md'
+    assert main(['library', 'overview', '--pack', str(folder), '--output', str(inside), '--check']) == 1
+    said = capsys.readouterr().out
+    assert '這是私有的素材包' not in said
+    assert '請執行 shoemaker library overview 重新產生' in said
+    assert not inside.exists()
 
 
 def test_cli_overview_refuses_a_pack_with_problems(

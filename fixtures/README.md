@@ -8,6 +8,7 @@
 | `shoe/upgrade/<名稱>.v<版本>.shoe.json` | 升級的案例：同一個名稱每個版本各一份。每一個舊版本的檔讀進來、升級、再寫出去，要和最新版本的那一份逐位元組相同。改格式時每一個名稱都要補一份新版本的檔，舊的留著（`CONTRIBUTING.md` 的「改設計檔的格式」） | `packages/model/tests/shoe.test.ts`、`python/tests/test_shoe_upgrade.py` |
 | `shoe/cases/diagnostics.json` | 診斷的案例：拿一份範例檔，照 `edit` 改幾個地方，預期得到 `expect` 這份診斷清單（順序也要一樣） | 同上 |
 | `shoe/cases/shape.json` | 形狀不合格的案例：兩邊都要拒絕，而且指出的位置都在 `at` 之下 | 同上 |
+| `shoe/cases/reading.json` | 換個寫法再讀的案例：在範例檔的文字上照 `replace` 換幾個地方（整數寫成 `5.0`、用 `__proto__` 當鍵、版本比程式新）。`same` 的兩邊都要讀到和原檔一模一樣的內容，`rejected` 的兩邊都要拒絕。改法寫在文字上而不是 JSON 上，因為這些差別一讀進來就看不到了 | 同上 |
 | `lasts/fixture/last.json` | 測試用的鞋楦套件，只有中繼資料。範例設計檔綁定它的代號與內容指紋，所以這個檔**一個位元組都不能動** | 同上 |
 | `library/valid/*.library.json` | 合格的範例素材包：`minimal` 只有必填的欄位，`full` 是每個欄位都用到的私有包，`full-public` 是 `full` 公開匯出後應該得到的樣子（兩邊的 `toPublic`／`to_public` 都要算出它） | `packages/library/tests/`、`python/tests/test_library_check.py` |
 | `library/invalid/shape.json` | 形狀不合格的素材包：拿一份範例包照 `edit` 改，兩邊都要拒絕，而且指出的位置都在 `at` 之下 | 同上 |

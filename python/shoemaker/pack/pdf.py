@@ -3,22 +3,25 @@
 紙張挑放得下的最小一種（A4、A3 橫放），都放不下的用剛好的大小，給繪圖機印。每一頁的左邊與下面各有一條
 100 公釐的尺：印表機的「縮放以符合頁面」常常預設是開的，橫的直的又可能縮得不一樣，所以兩條都要量。
 
-**只印英數。** PDF 要印中文得把字型放進檔案裡，也就是把字型檔收進專案，那是授權的決定。片名、目錄編號、
-數字用每一種 PDF 軟體都內建的字型就夠；中文名稱在零件表裡，用片名對得起來。
+**每一頁印中文名稱與片名**：中文名稱給人看，片名（英數）用來對照零件表、DXF 與 3D。用到的字嵌在檔案裡
+（``lettering``，決策紀錄 0034），所以在沒有裝中文字型的電腦與印表機上也印得出來。字型沒有的字印成「〓」，
+並且在結果裡列出來。
 
 自己寫檔，不用函式庫：要的只有折線、虛線與幾行字，而且內容要逐位元組可以重現（沒有時間、沒有隨機的識別碼）。
 也不壓縮，不同版本的壓縮函式庫壓出來的位元組可能不同。
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
 from shoemaker.errors import CodedError
 from shoemaker.mesh import Floats
+from shoemaker.pack.lettering import Lettering
 from shoemaker.pack.patterns import DECIMALS, Piece
 
-__all__ = ['PAPERS', 'RULER', 'paper_for', 'write_pdf']
+__all__ = ['PAPERS', 'RULER', 'Pdf', 'paper_for', 'write_pdf']
 
 PAPERS = ((297.0, 210.0), (420.0, 297.0))
 """挑得到的紙張（公釐，寬 × 高）：A4 與 A3 橫放。紙版的長邊已經擺成橫的。"""
@@ -32,7 +35,21 @@ RIGHT, TOP = 10.0, 30.0
 """右邊與上面留多少：多數印表機印不到最外面幾公釐；上面要放片名與說明。"""
 
 POINTS_PER_MM = 72 / 25.4
-FONT = 'Helvetica'
+
+SMALLEST = 2.5
+"""名稱太長時字可以縮到多小（公釐）。再小就看不清楚，改成截斷，最後放「…」。"""
+
+FIRST_PAGE = 8
+"""第一頁是幾號物件：前面是 1 目錄、2 頁面清單、3 到 7 字型。"""
+
+
+@dataclass(frozen=True, slots=True)
+class Pdf:
+    """寫好的 PDF。"""
+
+    data: bytes
+    missing: dict[str, str]
+    """字型沒有、印成「〓」的字：哪一片（``Piece.source``，共用的說明是空字串）對哪些字。"""
 
 
 def paper_for(width: float, height: float) -> tuple[float, float]:
@@ -44,26 +61,42 @@ def paper_for(width: float, height: float) -> tuple[float, float]:
     return float(np.ceil(need[0])), float(np.ceil(need[1]))
 
 
-def write_pdf(pieces: Sequence[Piece], *, title: str, notes: Sequence[str] = ()) -> bytes:
-    """把幾片紙版寫成一個 PDF 檔的內容。``title`` 印在每一頁上面，``notes`` 是它下面的幾行說明。"""
+def write_pdf(
+    pieces: Sequence[Piece],
+    *,
+    title: str,
+    names: Mapping[str, str] | None = None,
+    notes: Sequence[str] = (),
+) -> Pdf:
+    """把幾片紙版寫成一個 PDF 檔的內容。
+
+    ``title`` 印在每一頁上面，``notes`` 是它下面的幾行說明；``names`` 是每一片的中文名稱（鍵是 ``Piece.source``）。
+    """
     if not pieces:
         raise CodedError('pack-empty', 'patterns', '沒有任何一片紙版')
-    pages = [_page(piece, title, notes, f'{index + 1} / {len(pieces)}') for index, piece in enumerate(pieces)]
-    # 物件的編號：1 目錄、2 頁面清單、3 字型，之後每一頁兩個（頁面、內容）
-    kids = ' '.join(f'{4 + 2 * index} 0 R' for index in range(len(pages)))
+    letters = Lettering()
+    texts = {'': ''.join((title, *notes))}
+    texts |= {piece.source: names[piece.source] for piece in pieces if names and piece.source in names}
+    missing = {source: lost for source, text in texts.items() if (lost := letters.missing(text))}
+    pages = [
+        _page(letters, piece, texts.get(piece.source, ''), title, notes, f'{index + 1} / {len(pieces)}')
+        for index, piece in enumerate(pieces)
+    ]
+    # 每一頁兩個物件：頁面、內容
+    kids = ' '.join(f'{FIRST_PAGE + 2 * index} 0 R' for index in range(len(pages)))
     objects = [
         b'<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>',
         f'<< /Type /Pages /Count {len(pages)} /Kids [{kids}] >>'.encode('ascii'),
-        f'<< /Type /Font /Subtype /Type1 /BaseFont /{FONT} /Encoding /WinAnsiEncoding >>'.encode('ascii'),
+        *letters.objects(3),
     ]
     for index, ((width, height), content) in enumerate(pages):
         box = f'[0 0 {width * POINTS_PER_MM:.4f} {height * POINTS_PER_MM:.4f}]'
         objects.append(
             f'<< /Type /Page /Parent 2 0 R /MediaBox {box} /Resources << /Font << /F1 3 0 R >> >> '
-            f'/Contents {5 + 2 * index} 0 R >>'.encode('ascii')
+            f'/Contents {FIRST_PAGE + 1 + 2 * index} 0 R >>'.encode('ascii')
         )
         objects.append(f'<< /Length {len(content)} >>\nstream\n'.encode('ascii') + content + b'\nendstream')
-    return _file(objects)
+    return Pdf(_file(objects), missing)
 
 
 def _file(objects: Sequence[bytes]) -> bytes:
@@ -82,14 +115,25 @@ def _file(objects: Sequence[bytes]) -> bytes:
     return bytes(data)
 
 
-def _page(piece: Piece, title: str, notes: Sequence[str], count: str) -> tuple[tuple[float, float], bytes]:
+def _page(
+    letters: Lettering, piece: Piece, name: str, title: str, notes: Sequence[str], count: str
+) -> tuple[tuple[float, float], bytes]:
     width, height = (float(value) for value in piece.outline.max(axis=0))
     paper = paper_for(width, height)
-    top = paper[1]
+    top, room = paper[1], paper[0] - LEFT - RIGHT
     lines = [f'{POINTS_PER_MM:.10f} 0 0 {POINTS_PER_MM:.10f} 0 0 cm', '1 j 1 J']
-    lines += [_text(piece.name, LEFT, top - 12, 5), _text(f'{title}   {count}', LEFT, top - 17, 3)]
-    lines += [_text(note, LEFT, top - 21 - 3.5 * row, 2.6) for row, note in enumerate(notes)]
-    lines += _rulers()
+    # 片名要拿來對照，一定完整印出來；中文名稱是使用者打的，可能很長，用剩下的寬度
+    across = LEFT
+    if name:
+        code_width = letters.width(piece.name) * 5
+        shown, size = _fitted(letters, name, room - code_width - 5, 5)
+        lines.append(_text(letters, shown, LEFT, top - 12, size))
+        across += letters.width(shown) * size + 5
+    lines.append(_text(letters, piece.name, across, top - 12, 5))
+    for row, (text, size) in enumerate([(f'{title}   {count}', 3.0), *((note, 2.6) for note in notes)]):
+        shown, size = _fitted(letters, text, room, size)
+        lines.append(_text(letters, shown, LEFT, top - (17 if row == 0 else 17.5 + 3.5 * row), size))
+    lines += _rulers(letters)
     lines.append(f'q 1 0 0 1 {LEFT:g} {BOTTOM:g} cm')
     lines.append('0.25 w')
     lines += [_path(ring, closed=True) for ring in (piece.outline, *piece.holes)]
@@ -100,7 +144,7 @@ def _page(piece: Piece, title: str, notes: Sequence[str], count: str) -> tuple[t
     return paper, '\n'.join(lines).encode('ascii')
 
 
-def _rulers() -> list[str]:
+def _rulers(letters: Lettering) -> list[str]:
     """兩條 100 公釐的尺，每 10 公釐一格。"""
     found = ['0.2 w']
     for across in (True, False):
@@ -109,7 +153,15 @@ def _rulers() -> list[str]:
             ends = [[at, 0], [at, size]]
             found.append(_path(_on_ruler(ends, across), closed=False))
         found.append(_path(_on_ruler([[0, 0], [RULER, 0]], across), closed=False))
-    found.append(_text('100 mm - MEASURE BOTH RULERS BEFORE USE', LEFT + RULER + 4, 10, 2.6))
+    found.append(
+        _text(
+            letters,
+            '兩條尺都要量，都是 100 公釐才能用　100 mm - MEASURE BOTH RULERS',
+            LEFT + RULER + 4,
+            10,
+            2.6,
+        )
+    )
     return found
 
 
@@ -128,9 +180,17 @@ def _number(value: float) -> str:
     return '0' if text in ('-0', '') else text
 
 
-def _text(text: str, x: float, y: float, size: float) -> str:
-    """一行字。只收英數：內建的字型沒有中文，寫進去會變成一排問號，不如直接擋下。"""
-    if not text.isascii() or not text.isprintable():
-        raise CodedError('pdf-text-not-ascii', 'patterns', f'PDF 上只能印英數，收到「{text}」')
-    escaped = text.replace('\\', r'\\').replace('(', r'\(').replace(')', r'\)')
-    return f'BT /F1 {size:g} Tf {x:g} {y:g} Td ({escaped}) Tj ET'
+def _fitted(letters: Lettering, text: str, room: float, size: float) -> tuple[str, float]:
+    """放得進 ``room`` 公釐的寫法：先縮小字，縮到 ``SMALLEST`` 還放不下就截斷。"""
+    wide = letters.width(text)
+    if wide * size <= room:
+        return text, size
+    if wide * SMALLEST <= room:
+        return text, float(np.floor(room / wide * 100) / 100)
+    while text and letters.width(text + '…') * SMALLEST > room:
+        text = text[:-1]
+    return text + '…', SMALLEST
+
+
+def _text(letters: Lettering, text: str, x: float, y: float, size: float) -> str:
+    return f'BT /F1 {size:g} Tf {x:.3f} {y:g} Td {letters.shown(text)} Tj ET'
