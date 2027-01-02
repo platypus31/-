@@ -190,29 +190,71 @@
 
 ## 程式結構
 
-```
-apps/design/               設計工作區（TypeScript + React + Vite）                     尚未建立
-apps/cli/                  指令列工具：套用操作、產生組合、檢查設計檔                   尚未建立
-packages/geom/             純數學：向量、貝茲曲線、折線；之後加上楦面地圖查表、視圖投影    現況（前三項）
-packages/catalog/          目錄的格式、讀取與查詢                                       現況
-packages/model/            設計檔與鞋楦套件的格式、診斷、操作與復原、升級                現況（設計檔第 1 版；鞋楦套件是草稿）
-packages/library/          零件庫的格式（卡片的表頭與貨架）；之後加上元素的插入、替換與組合、換鞋楦  現況（格式）
-packages/draw/             把文件加鞋楦畫成某個視圖的圖形清單；輸出 SVG                 尚未建立
-python/shoemaker/          製成核心（不載入 Blender）。目前有：格式檢查、目錄檢查、曲線、設計檔的診斷、鞋楦套件的指紋檢查與楦面地圖、鞋底套件、零件的區域、組裝與攤平、成品包、零件庫的檢查與總覽、指令列  現況
-blender/shoemaker_blender/ 薄薄一層：鞋楦準備、建場景、材質、算圖；用到 Blender 的後端    尚未建立
-schema/                    自動產生：各格式的 JSON Schema、共用的固定值與診斷清單（提交進專案，CI 檢查沒有漂移）  現況
-data/catalog/              目錄資料                                                     現況
-data/examples/             範例設計檔（一雙公路慢跑鞋）                                 現況
-data/lasts/                示範鞋楦套件（三支，程式算出來的外形，只供示範）             現況
-data/soles/                示範鞋底套件（一個，程式算出來的外形，只供示範）              現況
-data/library/              起始零件庫（通用的卡片；從舊版搬過來的只有表頭）             現況
-fixtures/                  兩種語言共用的案例：合格檔、不合格檔、數值標準答案、升級前後    現況
-docs/spec/                 格式規格：目錄、設計檔（第 1 版）、鞋楦與鞋底套件（草稿）、成品包、素材包（草稿）  現況
-docs/adr/                  決策紀錄，一個決定一頁                                       現況
-spikes/                    技術驗證的實驗程式，各附一頁結果。不是產品程式，正式版重寫    現況
-tools/                     專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描    現況
-legacy/                    舊版程式，凍結                                               現況
-```
+「現況」是已經在版本庫裡的，「尚未建立」是規劃好、還沒有檔案的。`tools/tests/docs-paths.test.ts` 會照這張表檢查：標「現況」的路徑要存在，標「尚未建立」的要不存在。
+
+| 路徑 | 負責什麼 | 狀態 |
+|---|---|---|
+| `apps/design/` | 設計工作區（TypeScript + React + Vite） | 尚未建立 |
+| `apps/cli/` | 指令列工具：套用操作、產生組合、檢查設計檔 | 尚未建立 |
+| `packages/geom/` | 純數學：向量、貝茲曲線、折線、由種子產生的亂數；之後加上楦面地圖查表、視圖投影 | 現況（查表與投影還沒做） |
+| `packages/catalog/` | 目錄的格式、讀取與查詢 | 現況 |
+| `packages/model/` | 設計檔、鞋楦套件、鞋底套件的格式；設計檔的診斷、操作、復原與重做、升級 | 現況（設計檔凍結為第 1 版；鞋楦與鞋底套件是草稿） |
+| `packages/library/` | 零件庫的格式（卡片的表頭與貨架）與篩選；之後加上元素的插入、替換與組合、換鞋楦 | 現況（只有格式與篩選） |
+| `packages/draw/` | 把文件加鞋楦畫成某個視圖的圖形清單；輸出 SVG | 尚未建立 |
+| `python/shoemaker/` | 製成核心（不載入 Blender）。影響尺寸的計算都在這裡，以下一個模組一列 | 現況 |
+| `python/shoemaker/cli.py` | 指令列 `shoemaker`：讀參數、呼叫下面的模組、把結果印出來；只有它能用 `print` | 現況 |
+| `python/shoemaker/paths.py` | 專案裡的資料放在哪裡（目錄、示範鞋楦、示範鞋底、素材包、`schema/`） | 現況 |
+| `python/shoemaker/shared.py` | 讀 `schema/` 裡兩種語言共用的固定值與診斷清單 | 現況 |
+| `python/shoemaker/formats.py` | 照 `schema/` 的 JSON Schema 檢查檔案的形狀，把錯誤寫成中文 | 現況 |
+| `python/shoemaker/errors.py` | 算不下去時丟的錯誤 `CodedError`：固定的代號加上問題在哪裡 | 現況 |
+| `python/shoemaker/catalog/` | 讀目錄、檢查目錄的規則、產生審核清單 | 現況 |
+| `python/shoemaker/library/` | 素材包的檢查、公開匯出、卡片寫法的規則、產生總覽 | 現況 |
+| `python/shoemaker/geom/` | 三次貝茲曲線，和 `packages/geom/` 同一套算法 | 現況 |
+| `python/shoemaker/mesh.py` | 三角網格的基本工具：合併頂點、找邊界、體積、封閉檢查、面積、法線 | 現況 |
+| `python/shoemaker/flatten.py` | 把一片曲面攤平，並算出變形了多少 | 現況 |
+| `python/shoemaker/last/` | 鞋楦套件：指紋與綁定的檢查；讀楦面地圖，在地圖、3D、通用座標之間換算 | 現況 |
+| `python/shoemaker/shoe/` | 設計檔：讀檔、升級、診斷；把點與線放到鞋楦上；零件在地圖上的區域 | 現況 |
+| `python/shoemaker/sole/` | 鞋底套件：檢查、讀取、確認配得上鞋楦；產生示範鞋底 | 現況 |
+| `python/shoemaker/assemble/` | 組裝：把零件切成貼著鞋楦的網格、照疊合順序長出厚度；推出夾層的硬件 | 現況 |
+| `python/shoemaker/pack/` | 成品包：製成前的診斷、紙版、DXF、PDF、glTF、零件表、清單 | 現況 |
+| `python/tests/` | 製成核心的測試 | 現況 |
+| `blender/shoemaker_blender/` | 薄薄一層：鞋楦準備、建場景、材質、算圖；用到 Blender 的後端 | 尚未建立 |
+| `schema/` | 自動產生：各格式的 JSON Schema、共用的固定值與診斷清單（提交進專案，CI 檢查沒有漂移） | 現況 |
+| `data/catalog/` | 目錄資料 | 現況 |
+| `data/examples/` | 範例設計檔（一雙公路慢跑鞋） | 現況 |
+| `data/lasts/` | 示範鞋楦套件（三支，程式算出來的外形，只供示範） | 現況 |
+| `data/soles/` | 示範鞋底套件（一個，程式算出來的外形，只供示範） | 現況 |
+| `data/library/` | 起始零件庫（通用的卡片；從舊版搬過來的只有表頭） | 現況 |
+| `fixtures/` | 兩種語言共用的案例：合格檔、不合格檔、升級前後、數值標準答案 | 現況 |
+| `docs/spec/` | 格式規格：目錄、設計檔（第 1 版）、鞋楦與鞋底套件（草稿）、成品包、素材包（草稿） | 現況 |
+| `docs/adr/` | 決策紀錄，一個決定一頁 | 現況 |
+| `spikes/` | 技術驗證的實驗程式，各附一頁結果。不是產品程式，正式版重寫 | 現況 |
+| `tools/` | 專案工具：一鍵檢查、產生 Schema 與示範資料、依賴方向的規則、品牌名掃描 | 現況 |
+| `legacy/` | 舊版程式，凍結 | 現況 |
+
+### 製成的資料怎麼流
+
+`shoemaker pack` 從設計檔做到成品包，依序是下面幾步。要改某一步的結果，就從那一步的檔開始讀；每個模組開頭都有一段說明，寫了規則與錯誤代號。
+
+| 步驟 | 收到什麼 → 做出什麼 | 函式或類別 | 在哪個檔 |
+|---|---|---|---|
+| 1 讀設計檔 | `.shoe.json` → 升級、檢查形狀、整理精度之後的字典 | `read_shoe`、`parse_shoe` | `python/shoemaker/shoe/__init__.py` |
+| 2 找到並讀進鞋楦、鞋底 | 設計檔記的代號與指紋 → `LastCharts`、`SolePackage` | `_bound_package`；兩個 `load` | `python/shoemaker/cli.py`；`python/shoemaker/last/charts.py`、`python/shoemaker/sole/package.py` |
+| 3 製成前的診斷 | 設計、鞋楦、目錄 → `Preflight`：問題一次列齊、缺的厚度補暫定值、選好配色方案 | `preflight` | `python/shoemaker/pack/preflight.py` |
+| 4 放到鞋楦上 | 點與線的數字 → 它們在地圖上與 3D 的位置 | `LastSpace` | `python/shoemaker/shoe/space.py` |
+| 5 零件的區域 | 零件的邊界 → 每張地圖上的一塊多邊形 | `part_regions`、`part_edges` | `python/shoemaker/shoe/regions.py` |
+| 6 切成網格 | 區域 → 貼著鞋楦、還沒有厚度的 `Sheet` | `cut_sheet`（一個零件單獨切，紙版用）；`cut_together`、`pick_sheet`（整雙鞋面一起切，3D 用） | `python/shoemaker/assemble/sheet.py` |
+| 7a 疊合、長出厚度 | `Sheet` 與底下各片的高度 → 封閉的 `Solid` | `Assembly.part`、`thicken` | `python/shoemaker/assemble/stack.py`、`python/shoemaker/assemble/sheet.py` |
+| 7b 攤平 | `Sheet` → 紙版 `Piece`（外形、挖空、中線、變形摘要、攤平的網格） | `part_piece`、`lay_out`；`flatten`、`distortion` | `python/shoemaker/pack/patterns.py`；`python/shoemaker/flatten.py` |
+| 8 夾層的硬件 | 鞋楦與幾個尺寸 → 同樣經過 6、7a、7b | `inner_sheet`、`inner_part`、`inner_piece` | `python/shoemaker/assemble/inner.py`、`python/shoemaker/pack/patterns.py` |
+| 9 寫成各種檔 | `Piece` → DXF 與 PDF；`Body` → glTF；`Row` → 零件表 | `write_dxf`、`write_pdf`、`write_glb`、`write_csv`、`write_json` | `python/shoemaker/pack/dxf.py`、`python/shoemaker/pack/pdf.py`、`python/shoemaker/pack/glb.py`、`python/shoemaker/pack/bom.py` |
+| 10 收成一包 | 上面全部 → `Pack`（每個檔的內容與清單），最後才一次寫到磁碟 | `build_pack` 把 3 到 9 串起來；`_pack` 寫檔 | `python/shoemaker/pack/build.py`；`python/shoemaker/cli.py` |
+
+看這張表時要注意兩件事：
+
+- **7a 與 7b 是兩條平行的路，不是先後。** 它們從同一份區域各自切一次網格：3D 那一份是整雙鞋面用同一套三角形一起切的，疊在一起的兩片頂點對得上，上面那片每個頂點都比底下高，就保證三角形中間也不會穿過去；紙版那一份每個零件單獨切。所以疊合順序與材料厚度會改變 3D 與重量，不會改變紙版。
+- **攤平沒算到穩定的片不出紙版。** `flatten` 會回報座標是不是不再移動；沒有的那一片 `lay_out` 直接擋下（`pattern-unsettled`），不會交出一份差一點的紙版。
+- **有「錯誤」就一個檔都不寫。** 第 3 步與之後每一步的 `CodedError` 都收進同一份 `Preflight.findings`（`Preflight.attempt`），有一筆錯誤，`Pack.files` 就是空的。第 1、2 步的錯誤比較早，直接結束。
 
 ### 依賴方向
 

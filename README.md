@@ -128,6 +128,8 @@ npm run check      # 跑完所有檢查
 | `docs/ARCHITECTURE.md` | 兩段式架構、不能違反的原則、資料模型、程式結構 |
 | `docs/ROADMAP.md` | 目標、各階段要做的事與完成標準、技術驗證、舊功能的去留 |
 | `docs/adr/` | 決策紀錄：每個重要決定為什麼這樣選 |
+| `docs/DEBUGGING.md` | 怎麼找問題：重現、只跑一個測試、看產出、診斷代號、已知的坑 |
+| `docs/GLOSSARY.md` | 名詞對照：中文名詞在程式裡叫什麼、定義在哪個檔 |
 | `docs/spec/` | 檔案格式的規格：目錄（`catalog.md`）、設計檔（`shoe-file.md`，第 1 版）、鞋楦套件（`last-package.md`，草稿）、鞋底套件（`sole-package.md`，草稿）、成品包（`pack.md`，草稿）、素材包（`library.md`，草稿） |
 | `docs/shoe-breakdown-dictionary.md` | 鞋類大部分解、細部分解與常用材料字典（零件與材料目錄的來源） |
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
