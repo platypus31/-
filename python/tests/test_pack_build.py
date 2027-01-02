@@ -20,17 +20,31 @@ import numpy as np
 import pytest
 import shapely
 
+from shoemaker.assemble.inner import inner_sheet
 from shoemaker.assemble.sheet import cut_sheet, thicken
+from shoemaker.catalog import CatalogFiles
 from shoemaker.cli import main
 from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
-from shoemaker.mesh import Floats, signed_volume
-from shoemaker.pack.bom import Row, weigh, write_csv
+from shoemaker.last.charts import load as load_last
+from shoemaker.mesh import Floats, signed_volume, triangle_areas
+from shoemaker.pack.bom import (
+    DETAIL_SAID_ANOTHER_WAY,
+    DETAIL_UNSAID,
+    DETAIL_WORDS,
+    Row,
+    detail_rows,
+    weigh,
+    write_csv,
+)
+from shoemaker.pack.build import FACE_UP, STAMPS, build_pack
 from shoemaker.pack.glb import Body, write_glb
-from shoemaker.pack.patterns import Piece, lay_out
+from shoemaker.pack.patterns import Piece, lay_out, pieces
 from shoemaker.pack.pdf import PAPERS, RULER, paper_for, write_pdf
 from shoemaker.paths import repo_root
+from shoemaker.shoe import read_shoe
+from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 
 RUNNER = repo_root() / 'data' / 'examples' / 'runner.shoe.json'
@@ -204,6 +218,69 @@ def test_unknown_weight_stays_empty_instead_of_zero() -> None:
     assert [row[column] for row in written[1:]] == ['2.5', '', '']
 
 
+def test_every_detail_field_is_either_described_or_left_out_on_purpose() -> None:
+    """細節只列在零件表，說明漏掉一個欄位，版師就看不到它。
+
+    拿形狀定義裡九種細節的每一個欄位來對：要嘛有說法，要嘛明列為不寫。以後加欄位忘了這裡，這個測試會擋下來。
+    """
+    schema = json.loads((repo_root() / 'schema' / 'shoemaker.shoe.schema.json').read_text('utf-8'))
+    kinds = schema['properties']['details']['additionalProperties']['oneOf']
+    assert len(kinds) == 9
+    fields = {name for kind in kinds for name in kind['properties']}
+    said = set(DETAIL_WORDS) | DETAIL_SAID_ANOTHER_WAY
+    assert said.isdisjoint(DETAIL_UNSAID)
+    assert fields == said | DETAIL_UNSAID
+
+
+def _detail_note(detail: dict[str, Any], paint: dict[str, Any] | None = None, **colorway: Any) -> Row:
+    shoe = {
+        'parts': {'part_a': {'name': '鞋眼片', 'label': '6'}},
+        'details': {'d_a': {'part': 'part_a', **detail}},
+        'materials': {},
+    }
+    chosen = {'details': {} if paint is None else {'d_a': paint}, **colorway}
+    (row,) = detail_rows(shoe, chosen)
+    return row
+
+
+def test_a_tack_is_measured_from_its_line_not_from_an_edge() -> None:
+    """套結沿著基準線做，``inset`` 是離線多遠；寫成「離邊」版師會從零件的邊量。"""
+    tack = {'kind': 'tack', 'line': 'front-center', 't': 0.4, 'inset': 4, 'length': 7, 'width': 1.7}
+    assert _detail_note(tack).note == '做在 鞋眼片；沿著 前中線；離線 4；寬 1.7；長 7'
+    stitch = {'kind': 'stitch', 'edges': ['e_a'], 'inset': 1.5}
+    assert _detail_note(stitch).note == '做在 鞋眼片；沿著 e_a；離邊 1.5'
+
+
+def test_a_pattern_says_what_it_keeps_clear_of_and_its_frame() -> None:
+    pattern = {
+        'kind': 'pattern',
+        'motif': 'diamond',
+        'pitch': 4.2,
+        'angle': 52,
+        'margin': 3.8,
+        'width': 0.6,
+        'clear': {'edges': ['e_a', 'e_b'], 'distance': 11.2},
+        'frame': True,
+    }
+    note = _detail_note(pattern).note
+    assert note.endswith('花樣 菱格；離 e_a、e_b 11.2 以內不鋪；外緣加一圈框線')
+    assert '框線' not in _detail_note({**pattern, 'frame': False}).note
+
+
+def test_thread_colour_and_swatch_go_together() -> None:
+    """打樣對的是色號。預設的線色連色號一起用；細節自己指定了其中一個，就不拿預設的來補另一個。"""
+    stitch = {'kind': 'stitch', 'inset': 1.5}
+    thread = {'color': '#112233', 'swatch': {'system': '示範色卡', 'code': 'T-1'}}
+    plain = _detail_note(stitch, thread=thread)
+    assert (plain.color, plain.swatch) == ('#112233', '示範色卡 T-1')
+    own_swatch = _detail_note(stitch, {'swatch': {'system': '示範色卡', 'code': 'R-045'}}, thread=thread)
+    assert (own_swatch.color, own_swatch.swatch) == (None, '示範色卡 R-045')
+    own_colour = _detail_note(stitch, {'color': '#aabbcc'}, thread=thread)
+    assert (own_colour.color, own_colour.swatch) == ('#aabbcc', None)
+    # 不是用線的細節不套用線色
+    assert _detail_note({'kind': 'bead', 'inset': 2, 'width': 1}, thread=thread).color is None
+
+
 def test_text_from_the_design_cannot_become_a_formula() -> None:
     data = write_csv([Row('part', None, 'parts.a', None, '=HYPERLINK("x")')])
     assert data.startswith(b'\xef\xbb\xbf')
@@ -282,6 +359,9 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
     assert [f'({name}) Tj' in page[2] for name, page in zip(pieces, pages, strict=True)] == [True] * 22
     report = json.loads((packed / 'flatten-report.json').read_bytes())['pieces']
     assert [piece['name'] for piece in report] == pieces
+    # 攤平沒有算到穩定的片不會出紙版，所以報告裡每一片都是穩定的
+    assert all(piece['settled'] for piece in report)
+    assert max(piece['last_move_mm'] for piece in report) < 0.001
     for name in ('net-r12', 'net-r2010'):
         text = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
         assert all(f'\n{piece}\n' in text for piece in pieces)
@@ -344,6 +424,75 @@ def test_pack_says_what_it_is_not(packed: Path) -> None:
     assert '成本' not in (packed / 'bom.csv').read_text('utf-8-sig')
 
 
+def test_pack_says_which_foot_and_which_face_is_up(packed: Path) -> None:
+    """紙版離開成品包之後，只剩印在上面的字說得出它是哪一腳、哪一面朝上：裁錯腳或裁反面，整片材料就報廢。"""
+    manifest = json.loads((packed / 'manifest.json').read_bytes())
+    assert manifest['patterns'] == {'foot': 'right', 'size': 'EU 42', 'face_up': FACE_UP}
+    assert FACE_UP == 'away-from-last'
+    assert sum('FACE UP' in stamp and 'MIRROR' in stamp for stamp in STAMPS) == 1
+    text = (packed / 'README.txt').read_text('utf-8-sig')
+    assert '這一包是右腳（EU 42）' in text
+    assert '左腳把每一片翻面（鏡射）再用' in text
+    pages = _pdf_pages((packed / 'patterns' / 'net.pdf').read_bytes())
+    assert len(pages) == 22
+    for _, _, page in pages:
+        assert 'RIGHT FOOT, EU 42' in page
+        assert all(f'({stamp}) Tj' in page for stamp in STAMPS)
+    for name in ('net-r12', 'net-r2010'):
+        drawing = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
+        assert 'RIGHT FOOT, EU 42' in drawing
+        assert all(stamp in drawing for stamp in STAMPS)
+
+
+def _built(builtin_catalog: CatalogFiles, **changes: Any) -> dict[str, bytes]:
+    shoe = dict(read_shoe(RUNNER))
+    last = replace(load_last(repo_root() / 'data' / 'lasts' / 'demo-c'), **changes)
+    made = build_pack(shoe, last, builtin_catalog, source=RUNNER.read_bytes(), source_name=RUNNER.name)
+    assert made.files
+    return dict(made.files)
+
+
+def test_a_left_last_makes_a_left_pack(builtin_catalog: CatalogFiles) -> None:
+    files = _built(builtin_catalog, foot='left')
+    assert json.loads(files['manifest.json'])['patterns']['foot'] == 'left'
+    text = files['README.txt'].decode('utf-8-sig')
+    assert '這一包是左腳' in text
+    assert '右腳把每一片翻面' in text
+    pages = _pdf_pages(files['patterns/net.pdf'])
+    assert all('LEFT FOOT, EU 42' in page and 'RIGHT FOOT' not in page for _, _, page in pages)
+
+
+def test_a_size_that_cannot_be_printed_stays_off_the_patterns(builtin_catalog: CatalogFiles) -> None:
+    """尺碼是鞋楦套件裡的自由文字。PDF 與舊版 DXF 印不出中文：不能因為尺碼寫了全形字，整包就做不出來。"""
+    files = _built(builtin_catalog, size='JP 二六')
+    pages = _pdf_pages(files['patterns/net.pdf'])
+    assert all('RIGHT FOOT' in page and 'RIGHT FOOT,' not in page for _, _, page in pages)
+    assert '這一包是右腳（JP 二六）' in files['README.txt'].decode('utf-8-sig')
+    assert json.loads(files['manifest.json'])['patterns']['size'] == 'JP 二六'
+
+
+def test_every_pattern_shows_the_side_away_from_the_last() -> None:
+    """紙版上印的是「朝上的是離開鞋楦的那一面」。鞋面的零件與夾層都要成立，中底板尤其容易想反：
+    它在鞋楦的底下，離開鞋楦的那一面朝地，所以紙版朝上的是貼大底的那一面。"""
+    shoe = read_shoe(RUNNER)
+    space = LastSpace(load_last(repo_root() / 'data' / 'lasts' / 'demo-c'), shoe)
+    sheets = {f'parts.{part}': cut_sheet(space, part_regions(space, part), part) for part in shoe['parts']}
+    sheets |= {f'inner.{code}': inner_sheet(space, code) for code in shoe['inner']}
+    made = {piece.source: piece for piece in pieces(space)}
+    assert set(made) == set(sheets)
+    assert {'inner.IN-002', 'parts.part_vamp'} <= set(made)
+    for source, sheet in sheets.items():
+        corners = sheet.points[sheet.triangles]
+        facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        # 立體的那一片：三角形的正面朝離開鞋楦的方向
+        assert ((facing * sheet.normals[sheet.triangles[:, 0]]).sum(axis=1) > 0).all(), source
+        # 紙版上同樣的三角形還是逆時針：攤平與擺正都沒有把它翻面
+        flat = made[source].flat
+        assert np.array_equal(flat.triangles, sheet.triangles), source
+        assert (triangle_areas(flat.positions, flat.triangles) > 0).all(), source
+    assert sheets['inner.IN-002'].normals.mean(axis=0)[2] < -0.9
+
+
 def test_same_input_gives_the_same_bytes_in_another_process(packed: Path, tmp_path: Path) -> None:
     out = tmp_path / 'again'
     subprocess.run(
@@ -402,6 +551,38 @@ def test_design_with_errors_leaves_nothing_behind(tmp_path: Path, capsys: pytest
     assert 'parts.part_b' in said
     assert '［part-overlap-same-layer］' in said
     assert not out.exists()
+
+
+@pytest.mark.parametrize('already_there', [False, True])
+def test_a_pack_that_fails_while_writing_leaves_nothing_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], already_there: bool
+) -> None:
+    """磁碟滿了或沒有權限時，不能留下少幾個檔的成品包：它看起來像完整的。"""
+    out = tmp_path / 'out'
+    if already_there:
+        out.mkdir()
+    written: list[Path] = []
+    real = Path.write_bytes
+
+    def full_disk(self: Path, data: bytes) -> int:
+        if len(written) == 3:
+            raise OSError(28, 'No space left on device')
+        written.append(self)
+        return real(self, data)
+
+    monkeypatch.setattr(Path, 'write_bytes', full_disk)
+    assert main(['pack', str(RUNNER), '--out', str(out)]) == 2
+    assert 'No space left on device' in capsys.readouterr().err
+    assert len(written) == 3
+    # 原本不存在的資料夾不留下來；原本就有的空資料夾還是空的
+    assert out.exists() == already_there
+    assert not any(tmp_path.rglob('*.dxf'))
+    assert [path.name for path in tmp_path.iterdir()] == (['out'] if already_there else [])
+    # 同一個指令再跑一次不會被「已經有東西了」擋下來
+    monkeypatch.setattr(Path, 'write_bytes', real)
+    assert main(['pack', str(RUNNER), '--out', str(out)]) == 0
+    assert (out / 'manifest.json').is_file()
+    assert not (out / '.partial').exists()
 
 
 def test_pack_does_not_mix_with_an_older_one(packed: Path, capsys: pytest.CaptureFixture[str]) -> None:

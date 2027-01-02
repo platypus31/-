@@ -1,7 +1,8 @@
 """鞋面的零件一片疊在一片上面：每一片在每個位置離楦面多高。
 
 零件的高度不是「一層一個固定的數字」，是「底下已經疊了多高」，所以上面的片順著底下的片起伏，
-配色換了比較厚的材料也不會互相穿過去。規則：
+配色換了比較厚的材料也不會互相穿過去。整雙鞋面用同一套三角形切開（``sheet.cut_together``），
+所以「每個頂點上都比底下高」就保證三角形中間也比底下高，不會互相穿過去。規則：
 
 - **底下有多高**（``under``）：層次比它低的零件在這個位置的外表面，取最高的，再加一點縫（``GAP``）。
   出了底下那片的邊，在 ``RAMP`` 的距離內平滑降回去，上面的片才不會在邊上折出鋸齒。
@@ -13,13 +14,14 @@
 同一層的兩片如果重疊，這裡不知道誰在上面，會互相穿過去；那要在製成前的診斷擋下。
 """
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
 import shapely
 
-from shoemaker.assemble.sheet import Sheet, Solid, cut_sheet, thicken
+from shoemaker.assemble.sheet import MARGIN, Sheet, Solid, cut_together, pick_sheet, thicken
 from shoemaker.errors import CodedError
 from shoemaker.mesh import Floats
 from shoemaker.shoe.regions import Region, part_edges, part_regions
@@ -32,6 +34,15 @@ RAMP = 1.2
 
 GAP = 0.05
 """疊在一起的兩片之間留的縫（公釐）。沒有縫的話兩個面重合，算圖時會閃爍，也分不出誰在上面。"""
+
+RAMP_STEPS = (0.25, 0.5, 0.75, 1.0)
+"""斜坡在離邊 ``RAMP`` 的幾成的地方各切一刀，做出來才是平滑的坡，不是一道稜。"""
+
+PADDING_STEPS = tuple(1 - math.cos(math.pi / 2 * step / 5) for step in range(1, 6))
+"""泡棉在離邊 ``reach`` 的幾成的地方各切一刀：四分之一圓每 18 度一刀，和真的圓最多差厚度的 1.2%。"""
+
+CONTOUR_SLACK = 0.005
+"""那幾刀和真的等距線最多差多少（公釐）。高度都是在頂點上照真的距離算的，所以只影響切在哪裡，不影響高度。"""
 
 ON_THE_EDGE = 1e-6
 """離底下那片這麼近就算在它上面（公釐）。
@@ -66,7 +77,8 @@ def part_thickness(shoe: Mapping[str, Any], colorway: str) -> dict[str, float]:
 class Assembly:
     """鞋面的每一片各疊在多高的地方。
 
-    建立時算好每個零件的區域與邊，零件的邊界有問題在這時候就會丟錯誤；高度與網格是問的時候才算。
+    建立時算好每個零件的區域與邊，並把地圖切成大家共用的小三角形；零件的邊界有問題在這時候就會丟錯誤。
+    高度與每一片的網格是問的時候才算。
     """
 
     def __init__(self, space: LastSpace, thickness: Mapping[str, float]) -> None:
@@ -84,6 +96,44 @@ class Assembly:
         for regions in self.regions.values():
             for region in regions.values():
                 shapely.prepare(region)
+        shapes = {
+            chart: [regions[chart] for regions in self.regions.values() if chart in regions]
+            for chart in space.charts.charts
+        }
+        self._tiles = cut_together(
+            space, shapes, {chart: self._contours(chart) for chart in space.charts.charts}
+        )
+
+    def _contours(self, chart: str) -> list[shapely.Geometry]:
+        """高度沿著彎的曲線變的地方要多切幾刀：每片泡棉邊上的圓角、每片外面的斜坡（只在上面有別的片的地方）。
+
+        切的是「離邊一樣遠」的線；同一條線上高度幾乎一樣，兩條線之間才是坡。
+        """
+        found: list[shapely.Geometry] = []
+        for part_id, part in self.parts.items():
+            if chart not in self.regions[part_id]:
+                continue
+            region, edge = self.regions[part_id][chart], self.edges[part_id][chart]
+
+            def away(
+                distance: float, within: shapely.Geometry, edge: shapely.MultiLineString = edge
+            ) -> shapely.Geometry:
+                line = shapely.boundary(shapely.buffer(edge, distance))
+                return shapely.intersection(shapely.simplify(line, CONTOUR_SLACK), within)
+
+            if 'padding' in part:
+                # 多留一點點，線才會碰到區域的邊；超出去的那一截兩頭沒有接到東西，不會切到別的地方
+                near = region.buffer(2 * MARGIN)
+                found += [away(step * part['padding']['reach'], near) for step in PADDING_STEPS]
+            above = [
+                self.regions[other][chart]
+                for other, upper in self.parts.items()
+                if upper['layer'] > part['layer'] and chart in self.regions[other]
+            ]
+            covered = shapely.union_all(above).buffer(2 * MARGIN).difference(region)
+            if not covered.is_empty:
+                found += [away(step * RAMP, covered) for step in RAMP_STEPS]
+        return found
 
     def _part(self, part_id: str) -> Mapping[str, Any]:
         part = self.parts.get(part_id)
@@ -134,7 +184,10 @@ class Assembly:
         pad = self._part(part_id).get('padding')
         if pad is None:
             return np.zeros(len(uv))
-        depth = shapely.distance(shapely.points(uv), self.edges[part_id][chart])
+        dots = np.asarray(shapely.points(uv))
+        depth = np.asarray(shapely.distance(dots, self.edges[part_id][chart]))
+        # 切出來的頂點會在邊的外面一點點；圓角在邊上最陡，差 0.00001 公釐就高出 0.006，所以外面的一律是零
+        depth[~shapely.dwithin(self.regions[part_id][chart], dots, ON_THE_EDGE)] = 0.0
         still = 1 - np.minimum(depth / pad['reach'], 1)
         return np.asarray(pad['thickness'] * np.sqrt(1 - still**2), dtype=np.float64)
 
@@ -146,28 +199,14 @@ class Assembly:
         )
 
     def sheet(self, part_id: str) -> Sheet:
-        """這個零件貼在楦面上的那一片，沿著底下那些零件的邊切開。
-
-        要起伏的零件（底下有別的片，或有泡棉）三角形再切細一次：斜坡只有 ``RAMP`` 寬，
-        照鞋楦原本的三角形大小會折成一道稜。
-        """
-        regions = self.regions[part_id]
-        beneath = {chart: self.beneath(part_id, chart) for chart in regions}
-        uneven = any(beneath.values()) or 'padding' in self._part(part_id)
-        return cut_sheet(
-            self.space,
-            regions,
-            f'parts.{part_id}',
-            along={
-                chart: [self.regions[other][chart] for other in under] for chart, under in beneath.items()
-            },
-            rounds=1 if uneven else 0,
-        )
+        """這個零件貼在楦面上的那一片。和別的片重疊的地方，兩片用的是同一批三角形。"""
+        self._part(part_id)
+        return pick_sheet(self.space, self._tiles, self.regions[part_id], f'parts.{part_id}')
 
     def part(self, part_id: str) -> Solid:
         """一個零件的實體：貼著底下那些片，長出泡棉與材料的厚度。"""
-        self._part(part_id)
         sheet = self.sheet(part_id)
         low = sheet.evaluate(lambda chart, uv: self.under(part_id, chart, uv))
-        pad = sheet.evaluate(lambda chart, uv: self.padding(part_id, chart, uv))
-        return thicken(sheet, low, low + pad + self.thickness[part_id], f'parts.{part_id}')
+        # 中線上的頂點兩張地圖各算一次外表面、取高的；疊在上面的片也是這樣取，兩邊才對得上
+        high = sheet.evaluate(lambda chart, uv: self.top_height(part_id, chart, uv))
+        return thicken(sheet, low, high, f'parts.{part_id}')

@@ -36,8 +36,15 @@ NOTICE = '流程示範，不可直接打樣：紙版是淨版，沒有縫份、�
 STAMPS = (
     'NET PATTERN - NO SEAM, LAP OR LASTING ALLOWANCE',
     'WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
+    'FACE UP = SIDE AWAY FROM THE LAST - MIRROR EVERY PIECE FOR THE OTHER FOOT',
 )
 """印在 DXF 與 PDF 上的說明，只用英數（舊的版房軟體與 PDF 內建的字型都沒有中文）。"""
+
+FACE_UP = 'away-from-last'
+"""紙版朝上的是哪一面：離開鞋楦的那一面。鞋面的零件是鞋子的外面，中底板是貼大底的那一面。
+攤平只旋轉與平移、不鏡射（``pack/patterns.py``），所以每一片都一樣。"""
+FEET = {'left': ('LEFT', '左腳', '右腳'), 'right': ('RIGHT', '右腳', '左腳')}
+"""哪一腳的說法：印在紙版上的英文、這一腳與另一腳的中文。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +95,7 @@ def build_pack(
     rows += lace_row(shoe, chosen) + detail_rows(shoe, chosen)
     pieces = [item.piece for item in made if item.piece is not None]
     title = f'{shoe["id"]} r{shoe["revision"]} {checked.colorway or ""}'.rstrip()
+    title += f' - {_foot_stamp(last)}'
     names = {item.row.source: item.row.name for item in made}
 
     def write() -> dict[str, bytes]:
@@ -115,7 +123,7 @@ def build_pack(
             'assumptions': [asdict(assumption) for assumption in checked.assumptions],
         }
     )
-    files['README.txt'] = _readme(shoe, checked, len(pieces), known, unknown)
+    files['README.txt'] = _readme(shoe, last, checked, len(pieces), known, unknown)
     files[MANIFEST] = _json(
         {
             'format': 'shoemaker.pack',
@@ -130,6 +138,7 @@ def build_pack(
             },
             'colorway': checked.colorway,
             'last': {'id': last.last_id, 'hash': last.fingerprint},
+            'patterns': {'foot': last.foot, 'size': last.size, 'face_up': FACE_UP},
             'sole': {'id': sole.sole_id, 'hash': sole.fingerprint} if sole is not None else None,
             'catalog': catalog.manifest['version'],
             'program': __version__,
@@ -308,13 +317,16 @@ def _flatten_report(pieces: list[Piece]) -> dict[str, Any]:
         'format': 'shoemaker.flatten-report',
         'version': 0,
         'about': '每一片攤平之後變形多少。比值都是攤平後除以原本，1 是沒有變；edge_strain 的 0.01 是 1%。'
-        '只報告，不擋。',
+        '變形只報告，不擋。settled 是攤平有沒有算到座標不再移動；沒有的那一片不會出紙版，'
+        '所以這裡都是 true。last_move_mm 是最後一輪移動最多的點走了多遠。',
         'pieces': [
             {
                 'name': piece.name,
                 'source': piece.source,
                 'surface_area_cm2': round(piece.surface_area / 100, 3),
                 'flat_area_cm2': round(piece.flat_area / 100, 3),
+                'settled': piece.converged,
+                'last_move_mm': round(piece.moved, 6),
                 **{
                     key: round(value, 5) if isinstance(value, float) else value
                     for key, value in asdict(piece.distortion).items()
@@ -329,16 +341,34 @@ def _json(document: Mapping[str, Any]) -> bytes:
     return (json.dumps(document, ensure_ascii=False, indent=2) + '\n').encode()
 
 
+def _foot_stamp(last: LastCharts) -> str:
+    """印在每一頁紙版與 DXF 上的那一句：哪一腳、什麼尺碼。紙版離開這一包之後，只剩它說得出這是哪一腳的。
+
+    尺碼是鞋楦套件裡的自由文字；印不出來的（不是英數）就只印哪一腳，尺碼仍然寫在 README 與 manifest。
+    """
+    stamp = f'{FEET[last.foot][0]} FOOT'
+    return f'{stamp}, {last.size}' if last.size.isascii() and last.size.isprintable() else stamp
+
+
 def _readme(
-    shoe: Mapping[str, Any], checked: Preflight, pieces: int, known: float, unknown: list[str]
+    shoe: Mapping[str, Any],
+    last: LastCharts,
+    checked: Preflight,
+    pieces: int,
+    known: float,
+    unknown: list[str],
 ) -> bytes:
     """放在成品包最外面的說明，給第一次拿到的人看。"""
+    _, this_foot, other_foot = FEET[last.foot]
     weight = f'估計約 {known:g} 公克（一隻腳'
     weight += f'；不含沒寫密度的 {"、".join(unknown)}）' if unknown else '）'
     lines = [
         f'{shoe["name"]}（修訂 {shoe["revision"]}，配色 {checked.colorway or "未定"}）',
         '',
         f'※ {NOTICE}',
+        '',
+        f'這一包是{this_foot}（{last.size}）。紙版朝上的是離開鞋楦的那一面：鞋面的零件是鞋子的外面，'
+        f'中底板是貼大底的那一面。{other_foot}把每一片翻面（鏡射）再用。',
         '',
         'patterns/net.pdf          紙版，一片一頁，1:1。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
         'patterns/net-r2010.dxf    紙版，DXF。先量 CALIBRATION 圖層的方塊是不是 100 公釐',

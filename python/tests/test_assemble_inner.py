@@ -38,6 +38,26 @@ def test_stiffener_is_a_quarter_ellipse_on_each_side(paper_last: LastCharts, cod
     assert sheet.points[:, 2].max() == pytest.approx(-sheet.points[:, 2].min())
 
 
+@pytest.mark.parametrize('code', ['UR-001', 'UR-003'])
+def test_stiffener_sits_inside_the_last_surface(paper_last: LastCharts, code: str) -> None:
+    """硬襯往楦面裡面長：貼著面布的那一面在裡面 ``TUCK``，另一面再往裡一個厚度；沒有一點在楦面外面。
+
+    長出來的厚度只差在往哪一邊，兩邊的體積都是正的、都封閉，所以要直接看頂點在哪一側。
+    """
+    space = _space(paper_last, **{code: {'thickness': 1.2, 'reach': 30, 'height': 20}})
+    sheet, solid = inner_sheet(space, code), inner_part(space, code)
+    count = len(sheet.points)
+    # 鞋楦的中軸在 x = 40、z = 0；沿著法線走是離它越來越遠，法線才真的朝外
+    assert (
+        np.einsum('ij,ij->i', sheet.normals, sheet.points - [40, 0, 0])[sheet.points[:, 1] == 0] > 0
+    ).all()
+    offset = np.einsum(
+        'ij,ij->i', solid.points - np.tile(sheet.points, (2, 1)), np.tile(sheet.normals, (2, 1))
+    )
+    assert offset[:count] == pytest.approx(-TUCK)
+    assert offset[count:] == pytest.approx(-TUCK - 1.2)
+
+
 def test_insole_board_is_the_bottom_of_the_last(paper_last: LastCharts) -> None:
     """紙盒鞋楦的底是對角線 80 與 60 的菱形；中底布在它下面，往下長厚度。"""
     solid = inner_part(_space(paper_last, IN_002={'thickness': 1.5}), 'IN-002')
