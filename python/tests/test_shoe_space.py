@@ -190,7 +190,7 @@ def test_edge_along_a_line_passes_every_vertex(space: LastSpace) -> None:
     assert space.in_space('e_down').tolist() == [[0, 25, 0], [0, 10, 0], [0, 0, 0]]
     # 楦底線只有一張地圖，可以不說看哪一張
     foot = space.on_map('e_foot')
-    assert foot[:, 0].tolist() == [0, 10, 25, 50, 70, 100]
+    assert foot[:, 0].tolist() == [0, 10, 25, 40, 50, 70, 100]
     assert np.abs(space.in_space('e_foot') - _fold(foot)).max() < EXACT
 
 

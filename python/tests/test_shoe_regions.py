@@ -2,7 +2,7 @@
 
 全部在「紙盒鞋楦」（``conftest.paper_last``）上測：兩張地圖都是 100×40 的長方形，左邊是前中線、
 右邊是後中線、下緣是楦底線，所以每塊區域的面積與外框都手算得出來。中線上比例 t 是 0、0.5、1 的地方
-高度是 0、10、40。
+高度是 0、10、40，中間照比例。
 """
 
 from typing import Any
@@ -137,7 +137,7 @@ def test_part_across_the_front(paper_last: LastCharts, sketch: Sketch) -> None:
     assert set(regions) == {LATERAL, MEDIAL}
     for region in regions.values():
         assert region.area == pytest.approx(30 * 40 / 2)
-        assert set(region.exterior.coords) == {(0, 0), (0, 10), (0, 40), (30, 20)}
+        assert set(region.exterior.coords) == {(0, 0), (0, 10), (0, 30), (0, 40), (30, 20)}
 
 
 def test_toe_cap_runs_along_both_feather_lines(paper_last: LastCharts, sketch: Sketch) -> None:

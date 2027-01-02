@@ -43,6 +43,7 @@ npm run build && open dist/index.html
 ```
 uv run --group spikes python -m spikes.parity.geometry
 uv run --group spikes python -m spikes.parity.shoe
+uv run --group spikes python -m spikes.parity.assemble
 ```
 
 | 比什麼 | 正式的模組 | 實驗程式 |
@@ -52,8 +53,9 @@ uv run --group spikes python -m spikes.parity.shoe
 | 讀鞋楦套件、地圖換成 3D 與通用座標 | `shoemaker.last.charts` | `common/charts.py` |
 | 設計檔的點、線放到地圖與 3D | `shoemaker.shoe.space` | `common/design.py` |
 | 零件在地圖上的區域與真正的邊 | `shoemaker.shoe.regions` | `common/parts.py`、`s10_realism/assemble.py` |
+| 鞋面的零件疊起來、長出厚度 | `shoemaker.assemble` | `s10_realism/assemble.py` |
 
-門檻是 1e-6 公釐（比值是相對 1e-6，個數要完全一樣），超過就以失敗結束。刻意不一樣的地方另外列在表裡、不算失敗：落在地圖外面的點（正式的回報距離、不往外延伸）、剛好落在三角形邊上的點（正式的一律選編號最小的三角形）。
+門檻是 1e-6 公釐（比值是相對 1e-6，個數要完全一樣），超過就以失敗結束。刻意不一樣的地方另外列在表裡、不算失敗：落在地圖外面的點（正式的回報距離、不往外延伸）、剛好落在三角形邊上的點（正式的一律選編號最小的三角形）；零件在中線上的高度、哪些零件切得比較細（原因寫在 `parity/assemble.py` 開頭）。
 
 放在這裡的原因：只有 `spikes/` 可以同時引用兩邊（正式的程式不引用 `spikes/`，由 `lint-imports` 擋著）。`common/` 與各項驗證的程式是已經發表的結果的依據，這些指令只讀它們、不改它們。之後還有模組從實驗改寫過去時，對照加在這個資料夾。
 
