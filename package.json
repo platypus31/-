@@ -23,7 +23,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "node tools/check.mjs"
+    "check": "node tools/check.mjs",
+    "pr:class": "node tools/pr-class.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
