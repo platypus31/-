@@ -13,11 +13,21 @@ import pytest
 import shapely
 
 from shoemaker.assemble import sheet as sheet_module
-from shoemaker.assemble.sheet import EDGE, INSIDE, OUTSIDE, Solid, cut_sheet, thicken
+from shoemaker.assemble.sheet import (
+    EDGE,
+    INSIDE,
+    OUTSIDE,
+    Sheet,
+    Solid,
+    cut_sheet,
+    cut_together,
+    pick_sheet,
+    thicken,
+)
 from shoemaker.assemble.stack import GAP, RAMP, Assembly, part_thickness
 from shoemaker.errors import CodedError
-from shoemaker.last.charts import LastCharts, load
-from shoemaker.mesh import Floats, boundary_loops, closed_problems
+from shoemaker.last.charts import LastCharts, Locator, load
+from shoemaker.mesh import Floats, Ints, boundary_loops, closed_problems, triangle_areas
 from shoemaker.paths import repo_root
 from shoemaker.shoe.regions import Region
 from shoemaker.shoe.space import LastSpace
@@ -70,6 +80,51 @@ def _across_front(
 
 def _heights(assembly: Assembly, part_id: str, *places: tuple[float, float]) -> list[float]:
     return list(assembly.under(part_id, 'lateral', np.array(places, dtype=np.float64)))
+
+
+def _beside_a_lateral_part(space: LastSpace, band: Mapping[str, Region]) -> Sheet:
+    """跨過中線的一片，和只在外側、停在中線上的一片（高 15 到 25、寬 9）一起切，再挑出跨過中線的那片。"""
+    shapes = {side: [region] for side, region in band.items()}
+    shapes['lateral'].append(shapely.box(0, 15, 9, 25))
+    return pick_sheet(space, cut_together(space, shapes, {}), band, 'x')
+
+
+def _shared_nothing(_space: LastSpace, flats: Mapping[str, Floats]) -> dict[str, tuple[Floats, Ints]]:
+    """壞掉的版本：中線上的頂點沒有補齊。"""
+    return {name: (flat, np.arange(len(flat))) for name, flat in flats.items()}
+
+
+def _smallest_gap(assembly: Assembly, upper: str, lower: str, chart: str, step: float) -> float:
+    """上面那片的底面，比下面那片的外表面最少高多少（公釐，沿著法線）。
+
+    量的是做出來的網格，不是高度的公式：在兩片重疊的範圍裡每隔 ``step`` 取一個點，各自在自己的三角形裡內插。
+    兩片的三角形如果對不上，只看頂點是看不出來的。
+    """
+    region = assembly.regions[upper][chart].intersection(assembly.regions[lower][chart])
+    x0, y0, x1, y1 = region.bounds
+    x, y = np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step))
+    dots = np.column_stack([x.ravel(), y.ravel()])
+    dots = dots[shapely.contains_xy(region.buffer(-1e-6), dots)]
+    assert len(dots) > 20
+
+    def height(part_id: str, *, outside: bool) -> Floats:
+        sheet, solid = assembly.sheet(part_id), assembly.part(part_id)
+        count = len(sheet.points)
+        face = solid.points[:count] if outside else solid.points[count:]
+        away = np.einsum('ij,ij->i', face - sheet.points, sheet.normals)
+        place = sheet.places[chart]
+        number = np.full(count, -1)
+        number[place.ids] = np.arange(len(place.ids))
+        triangles = number[sheet.triangles]
+        triangles = triangles[(triangles >= 0).all(axis=1)]
+        flat = triangle_areas(place.uv, triangles)
+        triangles = np.where(flat[:, None] < 0, triangles[:, ::-1], triangles)[np.abs(flat) > 1e-9]
+        found = Locator(place.uv, triangles, on_edge=1e-6).locate(dots)
+        assert found.distance.max() < 1e-3
+        inside = away[place.ids][triangles[found.triangle]]
+        return np.asarray(np.einsum('ij,ij->i', found.weights, inside), dtype=np.float64)
+
+    return float((height(upper, outside=False) - height(lower, outside=True)).min())
 
 
 def _is_sound(solid: Solid) -> bool:
@@ -148,7 +203,8 @@ def test_sheets_on_curved_lasts_are_whole(name: str) -> None:
     # 只有外側底下有一片：中線上多切的那幾刀，內側沒有
     under = regions['lateral'].intersection(shapely.Point(regions['lateral'].exterior.coords[0]).buffer(33))
     assert isinstance(under, shapely.Polygon)
-    sheet = cut_sheet(space, regions, 'x', along={'lateral': [under]}, rounds=1)
+    tiles = cut_together(space, {'lateral': [regions['lateral'], under], 'medial': [regions['medial']]}, {})
+    sheet = pick_sheet(space, tiles, regions, 'x')
     assert len(boundary_loops(sheet.triangles)) == 1
     flat = np.zeros(len(sheet.points))
     assert _is_sound(thicken(sheet, flat, flat + 1.2, 'x'))
@@ -186,6 +242,23 @@ def test_ramp_comes_down_outside_the_edge(paper_last: LastCharts, chart: str) ->
     assert _is_sound(solid)
     # 材料到哪裡都是一樣厚。斜坡上量的是沿著法線的厚度，所以體積還是面積乘厚度
     assert solid.volume() == pytest.approx(26 * 16 * 1.0)
+
+
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+def test_padding_follows_the_quarter_circle(paper_last: LastCharts, chart: str) -> None:
+    """泡棉邊上的圓角要多切幾刀。少切的話圓角變成斜面，泡棉的體積差一大截。
+
+    離邊 d 的一圈圍住 (26 − 2d)(16 − 2d)，那裡的高度是 4·√(1 − (1 − d/5)²)：把每一圈的體積加起來就是答案。
+    """
+    foam = {'padding': {'thickness': 4, 'reach': 5, 'density': 0.05}}
+    assembly = _stack(paper_last, (chart, (12, 12, 38, 28), 1.0), part_1=foam)
+    d = np.linspace(0, 5, 20001)
+    inside = (26 - 2 * d) * (16 - 2 * d)
+    height = 4 * np.sqrt(1 - (1 - d / 5) ** 2)
+    rim = float((-np.diff(inside) * (height[1:] + height[:-1]) / 2).sum())
+    exact = 26 * 16 * 1.0 + rim + inside[-1] * 4
+    # 圓弧用五段弦代替，只會少、不會多
+    assert exact * 0.985 < assembly.part('part_1').volume() < exact
 
 
 @pytest.mark.parametrize('chart', ['lateral', 'medial'])
@@ -229,11 +302,70 @@ def test_padding_rises_from_the_edge(paper_last: LastCharts) -> None:
     assert 26 * 16 * 1.0 < solid.volume() < 26 * 16 * 5.0
 
 
+FOAM = {'padding': {'thickness': 4, 'reach': 5, 'density': 0.05}}
+
+
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+@pytest.mark.parametrize(
+    ('layers', 'padding'),
+    [
+        # 泡棉的邊是很陡的圓角，上面那片斜著蓋過去
+        ([((12, 12, 38, 28), 1.0), ((15, 8, 30, 24), 0.5)], {'part_1': FOAM}),
+        # 第二片從第一片上面降下來，第三片蓋在那個斜坡上
+        ([((12, 12, 24, 28), 2.0), ((12, 12, 38, 28), 1.0), ((18, 14, 36, 26), 1.0)], {}),
+    ],
+)
+def test_upper_part_never_dips_into_the_lower_one(
+    paper_last: LastCharts, chart: str, layers: list[tuple[Box, float]], padding: dict[str, Any]
+) -> None:
+    """兩片各切各的時候，這兩種疊法穿進去 0.7 與 0.5 公釐，而每個頂點上量起來都是分開的。"""
+    assembly = _stack(paper_last, *[(chart, box, thick) for box, thick in layers], **padding)
+    top = f'part_{len(layers)}'
+    for lower in assembly.beneath(top, chart):
+        assert _smallest_gap(assembly, top, lower, chart, 0.15) >= GAP - 1e-6
+
+
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+@pytest.mark.parametrize('upper', ['part_label', 'part_eyestay', 'part_tab'])
+def test_parts_of_a_real_shoe_do_not_dip_into_each_other(runner: LastSpace, chart: str, upper: str) -> None:
+    """慢跑鞋：鞋舌標蓋在有泡棉的鞋舌上、鞋眼片跨過四片的邊、後跟拉片蓋在有泡棉的鞋口片上。"""
+    shoe = {**runner.shoe, 'parts': dict(runner.shoe['parts'])}
+    for part_id, thickness in (('part_tongue', 3.6), ('part_collar', 3.4)):
+        foam = {'thickness': thickness, 'reach': 7, 'density': 0.05}
+        shoe['parts'][part_id] = {**shoe['parts'][part_id], 'padding': foam}
+    assembly = Assembly(LastSpace(runner.charts, shoe), dict.fromkeys(shoe['parts'], 1.2))
+    lowers = assembly.beneath(upper, chart)
+    assert lowers
+    for lower in lowers:
+        if assembly.regions[upper][chart].intersection(assembly.regions[lower][chart]).area > 1:
+            assert _smallest_gap(assembly, upper, lower, chart, 0.4) >= GAP - 1e-6
+    assert _is_sound(assembly.part(upper))
+
+
+def test_every_part_of_a_real_shoe_is_whole(runner: LastSpace) -> None:
+    """慢跑鞋十九片一起切：每一片都封閉，只有一圈外圍，面積和單獨切的一樣。
+
+    線很多、常常幾乎重合（兩片的斜坡沿著同一條邊、線的端點停在地圖外圍上），最容易切出裂縫。
+    """
+    shoe = {**runner.shoe, 'parts': dict(runner.shoe['parts'])}
+    for part_id in ('part_tongue', 'part_collar'):
+        foam = {'thickness': 3.5, 'reach': 7, 'density': 0.05}
+        shoe['parts'][part_id] = {**shoe['parts'][part_id], 'padding': foam}
+    assembly = Assembly(LastSpace(runner.charts, shoe), dict.fromkeys(shoe['parts'], 1.2))
+    for part_id, regions in assembly.regions.items():
+        sheet = assembly.sheet(part_id)
+        alone = cut_sheet(runner, regions, part_id)
+        assert len(boundary_loops(sheet.triangles)) == len(boundary_loops(alone.triangles)), part_id
+        assert sheet.area() == pytest.approx(alone.area(), rel=1e-5), part_id
+        flat = np.zeros(len(sheet.points))
+        assert _is_sound(thicken(sheet, flat, flat + 1, part_id)), part_id
+
+
 def test_center_line_takes_the_higher_side(paper_last: LastCharts) -> None:
     """底下那片只在外側、停在中線上。上面跨過中線的那片，中線上的頂點要照外側的高度墊起來。"""
     space = LastSpace(paper_last, EMPTY)
     band: dict[str, Region] = {side: shapely.box(0, 12, 20, 28) for side in ('lateral', 'medial')}
-    sheet = cut_sheet(space, band, 'x', along={'lateral': [shapely.box(0, 15, 9, 25)]})
+    sheet = _beside_a_lateral_part(space, band)
 
     def height(chart: str, uv: Floats) -> Floats:
         return np.full(len(uv), 3.0 if chart == 'lateral' else 1.0)
@@ -261,12 +393,27 @@ def test_center_points_missing_on_one_side_are_caught(
     """外側在中線上多切了幾刀、內側沒有：不補齊的話網格會裂開，要擋下來，不是靜靜地留著縫。"""
     space = LastSpace(paper_last, EMPTY)
     band: dict[str, Region] = {side: shapely.box(0, low, 20, high) for side in ('lateral', 'medial')}
-    along = {'lateral': [shapely.box(0, 15, 9, 25)]}
-    assert len(boundary_loops(cut_sheet(space, band, 'x', along=along).triangles)) == 1
-    monkeypatch.setattr(sheet_module, '_share_center_points', lambda _space, flats: dict(flats))
+    assert len(boundary_loops(_beside_a_lateral_part(space, band).triangles)) == 1
+    monkeypatch.setattr(sheet_module, '_share_center_points', _shared_nothing)
+    # 這種縫兩側完全重合，會被縫起來；沒縫的話一定要擋下
+    assert len(boundary_loops(_beside_a_lateral_part(space, band).triangles)) == 1
+    monkeypatch.setattr(sheet_module, 'SEAM_ROUNDS', 0)
     with pytest.raises(CodedError, match=message) as error:
-        cut_sheet(space, band, 'x', along=along)
+        _beside_a_lateral_part(space, band)
     assert error.value.code == 'sheet-broken'
+
+
+def test_folded_pair_of_triangles_is_removed() -> None:
+    """合併頂點把一個極小的三角形拉到翻面，和鄰居疊成一正一反的一對：整對拿掉，兩側的三角形接起來。"""
+    points = np.array([[0.0, 0, 0], [1.0, 0, 0], [1.0, 1.0, 0], [0.0, 1.0, 0], [0.5, 0.5, 0]])
+    square = [[0, 1, 2], [0, 2, 3]]
+    folded = np.array([*square, [0, 4, 2], [4, 0, 2]], dtype=np.int64)
+    vertices, triangles, remap = sheet_module._without_folds(points, folded, np.arange(5))
+    assert triangles.tolist() == square
+    assert len(vertices) == 4  # 只有那一對用到的頂點也不留
+    assert remap.tolist() == [0, 1, 2, 3, -1]
+    # 沒有對摺的原樣留下
+    assert len(sheet_module._without_folds(points, folded[:3], np.arange(5)).triangles) == 3
 
 
 def test_region_off_the_chart_is_rejected(paper_last: LastCharts) -> None:
@@ -297,15 +444,16 @@ def test_rounding_off_the_chart_is_allowed(paper_last: LastCharts) -> None:
     assert sheet.area() == pytest.approx(26 * 28)
 
 
-def test_area_lost_while_splitting_is_caught(paper_last: LastCharts, monkeypatch: pytest.MonkeyPatch) -> None:
-    """沿著別的零件的邊切開，只是切開，面積不會變。少了一塊（這裡把「太小就丟掉」的門檻調大）要擋下來。"""
+def test_part_that_was_not_cut_together_is_caught(paper_last: LastCharts) -> None:
+    """挑零件時靠的是「一塊不是全有就是全無」。切的時候漏了它的邊，挑出來的面積就不對，要擋下來。"""
     space = LastSpace(paper_last, EMPTY)
     region: dict[str, Region] = {'lateral': shapely.box(12, 12, 38, 28)}
-    along = {'lateral': [shapely.box(12, 12, 14, 28)]}  # 切出來 2 × 16
-    assert cut_sheet(space, region, 'x', along=along).area() == pytest.approx(26 * 16)
-    monkeypatch.setattr(sheet_module, 'SPLIT_DUST', 33.0)
-    with pytest.raises(CodedError, match='32') as error:
-        cut_sheet(space, region, 'parts.part_x', along=along)
+    other = shapely.box(12, 12, 14, 28)
+    tiles = cut_together(space, {'lateral': [region['lateral'], other]}, {})
+    assert pick_sheet(space, tiles, region, 'x').area() == pytest.approx(26 * 16)
+    without = cut_together(space, {'lateral': [shapely.box(10, 10, 40, 30), other]}, {})
+    with pytest.raises(CodedError, match='平方公釐') as error:
+        pick_sheet(space, without, region, 'parts.part_x')
     assert (error.value.code, error.value.at) == ('sheet-split', 'parts.part_x')
 
 
