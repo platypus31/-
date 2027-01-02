@@ -1,0 +1,677 @@
+/* 設計師試看頁的樣式。只用裝置自己的字型，不載入任何外部資源，離線也能看。 */
+:root {
+  color-scheme: light;
+  --bg: #f5f4f0;
+  --card: #ffffff;
+  --ink: #1b1c1e;
+  --muted: #565a61;
+  --line: #d9d6ce;
+  --field: #9fb0af;
+  --accent: #0e5a60;
+  --accent-soft: #e4efee;
+  --notice: #fff7e0;
+  --notice-line: #dcbf5e;
+  --problem: #a12a1b;
+  --focus: #1769e0;
+  --radius: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  /* 不指定字型的名字：交給裝置照 lang="zh-Hant-TW" 選它自己的繁體中文字型 */
+  font-family: system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 換行時盡量不要讓最後一行只剩兩三個字 */
+p,
+li,
+figcaption,
+legend,
+label {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -80px;
+  z-index: 10;
+  padding: 8px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+/* 開頭 */
+.top {
+  padding-top: 56px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: clamp(27px, 3.6vw, 40px);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.lead {
+  max-width: 44em;
+  margin: 0 0 28px;
+  font-size: 19px;
+}
+
+.notice {
+  padding: 18px 22px;
+  background: var(--notice);
+  border: 1px solid var(--notice-line);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+}
+
+.notice h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.notice ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.notice li {
+  margin: 6px 0;
+}
+
+.how,
+.nojs {
+  max-width: 44em;
+  margin: 20px 0 0;
+}
+
+.nojs {
+  color: var(--problem);
+  font-weight: 600;
+}
+
+/* 目錄 */
+.toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.toc a::before {
+  counter-increment: toc;
+  content: counter(toc);
+  margin-right: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.toc a:hover {
+  border-color: var(--accent);
+}
+
+/* 每一區 */
+main > section {
+  margin-top: 56px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 8px;
+}
+
+main h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+}
+
+main section > p {
+  max-width: 46em;
+  margin: 0 0 16px;
+}
+
+.small,
+.hint {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.hint {
+  margin-top: -8px;
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hint-mouse {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
+}
+
+.facts {
+  max-width: 46em;
+  margin: 0 0 16px;
+  padding-left: 1.2em;
+}
+
+.facts li {
+  margin: 4px 0;
+}
+
+/* 圖 */
+figure {
+  margin: 24px 0;
+}
+
+figcaption {
+  max-width: 46em;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.shot a {
+  display: block;
+  border-radius: var(--radius);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e6e6e7;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+main section > .shot {
+  max-width: 860px;
+}
+
+main section > .shot-tall {
+  max-width: 720px;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.shots .shot {
+  margin: 0;
+}
+
+/* 可以放大與拖曳的圖 */
+.viewer {
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  background: #fbfaf7;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.viewer-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewer-zoom button[data-zoom='in'],
+.viewer-zoom button[data-zoom='out'] {
+  width: 40px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.viewer-scale {
+  min-width: 3.4em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.viewer-stage {
+  max-height: 76vh;
+  overflow: auto;
+  background: #fff;
+  outline-offset: -3px;
+}
+
+.viewer-stage img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.viewer.can-pan .viewer-stage {
+  cursor: grab;
+}
+
+.viewer.is-dragging .viewer-stage {
+  cursor: grabbing;
+}
+
+.viewer figcaption {
+  max-width: none;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* 按鈕 */
+button {
+  min-height: 40px;
+  padding: 6px 14px;
+  background: var(--card);
+  border: 1px solid #b4b1a8;
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not([aria-disabled='true']) {
+  border-color: var(--accent);
+}
+
+/* 放大縮小到頭的按鈕只標成不能用（aria-disabled），不真的關掉，鍵盤的焦點才不會不見 */
+button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 問題 */
+.ask {
+  margin-top: 32px;
+  padding: 20px 24px 4px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.ask h3 {
+  margin: 0 0 14px;
+  color: var(--accent);
+  font-size: 17px;
+}
+
+.question {
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+}
+
+.question legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.question label[for] {
+  display: block;
+  max-width: 640px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.rate {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 48px);
+  gap: 6px 8px;
+}
+
+.rate label,
+.choices label {
+  position: relative;
+  display: block;
+}
+
+.rate input,
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rate label span,
+.choices label span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rate input:checked + span,
+.choices input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rate input:focus-visible + span,
+.choices input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rate-ends {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices label span {
+  padding: 0 20px;
+  border-radius: 999px;
+}
+
+/* 把回饋傳回來 */
+.send {
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.send h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.send p {
+  max-width: 46em;
+  margin: 0 0 8px;
+}
+
+.progress {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.send-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+.send .status {
+  min-height: 1.75em;
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.send .status.is-problem {
+  color: var(--problem);
+}
+
+.output {
+  margin-top: 12px;
+}
+
+.output label {
+  display: block;
+  font-size: 15px;
+}
+
+.output textarea {
+  max-width: none;
+  font-size: 15px;
+}
+
+/* 寫成 footer.wrap：只寫 footer 的話，上下的間距會被 .wrap 蓋掉 */
+footer.wrap {
+  margin-top: 64px;
+  padding-bottom: 56px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+footer p {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* 畫面夠寬就把一區的問題排成兩欄，免得右邊空一大片、頁面又拉得很長 */
+@media (min-width: 1000px) {
+  .ask {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+
+  .ask h3,
+  .ask .role {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 16px;
+  }
+
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .top {
+    padding-top: 32px;
+  }
+
+  .lead {
+    font-size: 17px;
+  }
+
+  .notice {
+    padding: 14px 16px;
+  }
+
+  main > section {
+    margin-top: 40px;
+    padding-top: 32px;
+  }
+
+  main h2 {
+    font-size: 22px;
+  }
+
+  .shots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ask,
+  .send {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .rate {
+    grid-template-columns: repeat(5, minmax(44px, 56px));
+  }
+
+  button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .viewer-bar,
+  .send-buttons,
+  .skip,
+  .toc {
+    display: none;
+  }
+
+  .viewer-stage {
+    max-height: none;
+    overflow: visible;
+  }
+}

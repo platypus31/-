@@ -27,9 +27,9 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 |---|---|
 | `new` | 新架構的 TypeScript：排版、程式碼檢查（含依賴方向）、型別、測試、格式定義沒有漂移 |
 | `python` | 製成核心：程式碼檢查、排版、型別、核心不載入 Blender、測試、目錄資料 |
-| `legacy` | 舊版程式沒被弄壞 |
-| `site` | 打包要部署的網站，並掃過品牌名 |
-| `smoke` | 用瀏覽器實際操作打包好的網站。要指名才跑，而且要先安裝：`pip install playwright && python -m playwright install chromium` |
+| `legacy` | 舊版程式沒被弄壞：程式碼檢查、排版、測試、資料檢查，以及還能打包 |
+| `site` | 打包要部署的網站（只有設計師試看頁），確認它完整、不引用外部網址、沒有混進舊版的東西，並掃過品牌名 |
+| `smoke` | 用瀏覽器實際操作打包好的舊版程式。要指名才跑，要先跑過 `legacy`（它會把舊版打包出來），而且要先安裝：`pip install playwright && python -m playwright install chromium` |
 
 檢查的清單只寫在 `tools/check.mjs`。CI 呼叫的是同一支工具，所以本機通過的，CI 也會通過；要新增檢查就加在那裡。
 
@@ -149,7 +149,7 @@ uv run shoemaker shoe check 某個檔.shoe.json
 
 ## 舊版程式
 
-`legacy/` 已經凍結：只修錯誤、維持它能繼續打包與部署，不加功能、不重構。說明見 `legacy/README.md`。
+`legacy/` 已經凍結：只修錯誤、維持它能繼續打包，不加功能、不重構。它不再上架（`docs/adr/0025-site-is-the-preview-page-only.md`），要用的人在自己的電腦上打包：`npm run build --workspace @shoemaker/legacy`。說明見 `legacy/README.md`。
 
 ## 設計顧問與版師
 

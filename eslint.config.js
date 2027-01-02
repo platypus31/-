@@ -75,5 +75,10 @@ export default tseslint.config(
     files: ['tools/**', 'spikes/**', '*.config.js', '*.config.ts'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // 設計師試看頁的腳本在瀏覽器執行，不是 Node
+    files: ['spikes/preview/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
   { files: ['**/*.js', '**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },
 );

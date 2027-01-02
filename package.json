@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "dev:legacy": "npm run dev --workspace @shoemaker/legacy",
-    "build": "npm run build --workspace @shoemaker/legacy && node tools/build-site.mjs",
+    "build": "node tools/build-site.mjs",
     "schema": "tsx tools/generate-schema.ts",
     "schema:check": "tsx tools/generate-schema.ts --check",
     "lint": "eslint .",

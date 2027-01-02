@@ -47,7 +47,7 @@
 | [0003](0003-immutable-document-and-operations.md) | 文件不可變，修改都是具名的操作 | 採用 |
 | [0004](0004-formats-defined-once.md) | 檔案格式在 TypeScript 定義一次，產生 JSON Schema 給 Python | 採用 |
 | [0005](0005-svg-canvas-without-drawing-library.md) | 畫布用 React 直接畫 SVG，不引入繪圖函式庫 | 採用 |
-| [0006](0006-freeze-legacy.md) | 現有程式凍結在 `legacy/`，不逐步改造 | 採用 |
+| [0006](0006-freeze-legacy.md) | 現有程式凍結在 `legacy/`，不逐步改造 | 採用（部署的那一條被 0025 取代） |
 | [0007](0007-toolchain.md) | 工具鏈：npm workspaces、TypeScript 6.0、uv、Python 3.13 | 採用 |
 | [0008](0008-catalog-classification-and-codes.md) | 零件目錄用三個獨立的分類與永不重用的編號 | 採用 |
 | [0009](0009-dependency-direction-as-a-table.md) | 依賴方向寫成一張表，由檢查工具強制 | 採用 |
@@ -66,4 +66,5 @@
 | [0022](0022-sole-and-inner-parts-as-packages.md) | 鞋底是套件、夾層的硬件是衍生零件，設計檔只引用 | 採用 |
 | [0023](0023-teardown-record.md) | 拆解紀錄：一雙鞋拆成零件的清單，和設計檔用同一套編號 | 採用 |
 | [0024](0024-structure-rules-and-weight-estimates.md) | 結構規則只提醒、重量只估算，不做力學模擬 | 採用 |
+| [0025](0025-site-is-the-preview-page-only.md) | 上架的網站只有設計師試看頁，舊版程式不上架 | 採用 |
 | [0026](0026-shoe-file-v1.md) | 設計檔凍結為第 1 版：製鞋的資訊進設計檔，之後的變更都走升級 | 採用 |

@@ -78,17 +78,20 @@ const GROUPS = {
       ['排版', 'npm', 'run', 'format:check', ...legacy],
       ['測試', 'npm', 'test', ...legacy],
       ['資料檢查', 'python3', 'legacy/tests/check_data.py'],
+      // 舊版不上架之後，打包網站不再順便打包它；能不能打包改在這裡確認，smoke 也用這裡的產出
+      ['打包', 'npm', 'run', 'build', ...legacy],
     ],
   },
   site: {
-    about: '要部署的網站：dist/',
+    about: '要部署的網站：dist/（只有設計師試看頁）',
     steps: [
       ['打包', 'npm', 'run', 'build'],
+      ['只有試看頁、不引用外部網址、沒有舊版的內容', 'node', 'tools/check-site.mjs'],
       ['品牌名掃描', 'python3', 'tools/brand_scan.py', '--require-dist'],
     ],
   },
   smoke: {
-    about: '用瀏覽器實際操作打包好的舊版網站（要先跑 site，並安裝 Python 的 playwright）',
+    about: '用瀏覽器實際操作打包好的舊版程式（要先跑 legacy 把它打包出來，並安裝 Python 的 playwright）',
     optional: true,
     steps: [['端到端測試', 'python3', 'legacy/tests/smoke.py']],
   },

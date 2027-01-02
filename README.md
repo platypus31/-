@@ -22,11 +22,12 @@
 
 ## 現況
 
-專案正在重寫。原本的單頁雛形凍結在 `legacy/`，照常可以使用與部署；新架構從地基開始蓋。
+專案正在重寫。原本的單頁雛形凍結在 `legacy/`，在自己的電腦上照常可以使用，但不再上架；新架構從地基開始蓋。
 
 | 部分 | 狀態 |
 |---|---|
-| 舊版網頁（`legacy/`） | 可以用。已凍結，不再加功能 |
+| 舊版網頁（`legacy/`） | 可以在自己的電腦上用。已凍結，不再加功能，也不上架 |
+| 設計師試看頁（`spikes/preview/`） | 上架的網站現在只有這一頁：把技術驗證十的設計稿、算圖與拆解圖排成一頁，附一份回饋問卷。暫時的，設計工作區做好之後拿掉 |
 | 零件與材料目錄（`data/catalog/`） | 草稿，等設計顧問確認名稱與分類 |
 | 工具鏈、依賴方向的檢查、格式定義的產生 | 完成 |
 | 鞋款分類（`data/catalog/categories.json`） | 草稿，36 種鞋款已整理，等設計顧問確認類型的分法與對不到的零件 |
@@ -36,7 +37,7 @@
 | 技術驗證（`spikes/`） | 十項裡五項通過：無畫面 Blender、楦面地圖與通用座標、攤平的誤差報告、在側面圖上編輯、寫實度（做了四輪，擁有者判定對產出滿意）。剩下五項：厚度疊合排在階段 2；另外四項等真實鞋楦、設計顧問與版師 |
 | 六步流程的工具（設計工作區、素材庫、製成核心） | 還沒開始 |
 
-在新的設計工作區完成之前，部署出去的網站就是舊版。
+在新的設計工作區完成之前，部署出去的網站是設計師試看頁，不是舊版（`docs/adr/0025-site-is-the-preview-page-only.md`）。
 
 ## 使用舊版
 
@@ -44,16 +45,23 @@
 
 ```bash
 npm install
-npm run dev:legacy         # 開發：開啟本機網址，改程式會即時更新
-npm run build              # 打包：產生 dist/
-open "dist/製鞋匠.html"    # 打包後是單一個網頁檔，可以離線直接開
+npm run dev:legacy                             # 開發：開啟本機網址，改程式會即時更新
+npm run build --workspace @shoemaker/legacy    # 打包：產生 legacy/dist/
+open "legacy/dist/製鞋匠.html"                 # 打包後是單一個網頁檔，可以離線直接開
 ```
 
-舊版的說明在 `legacy/README.md`。
+舊版不再上架，所以根目錄的 `npm run build` 不會打包它，要像上面這樣指名。舊版的說明在 `legacy/README.md`；那一頁凍結了，裡面寫「`npm run build` 組出要部署的 `dist/`」與「部署出去的網站仍然是這一版」是舊的說法，以這裡為準。
 
 ## 部署成網站
 
-純靜態網頁，可以放在任何靜態託管：連結這個 repo，build command 填 `npm run build`，output directory 填 `dist`。Node.js 的版本寫在 `.nvmrc`。
+上架的網站只有設計師試看頁。它是純靜態網頁，可以放在任何靜態託管：連結這個 repo，build command 填 `npm run build`，output directory 填 `dist`。Node.js 的版本寫在 `.nvmrc`。
+
+```bash
+npm run build          # 產生 dist/，首頁就是試看頁
+open dist/index.html   # 可以離線直接開
+```
+
+放上 Cloudflare Pages 的步驟、分支要怎麼設、誰看得到、怎麼把設計師的回饋收回來，見 `docs/DEPLOY.md`。
 
 ## 開發
 
@@ -82,11 +90,11 @@ npm run check      # 跑完所有檢查
 | `data/catalog/` | 目錄：110 種零件、53 個材料類別、36 種鞋款、舊版代號對照，以及部位、庫別、結構系統的分類表 |
 | `data/library/` | 素材包。`starter/` 是起始素材包：示範鞋楦，加上從舊版搬過來、還只有文字說明的素材 |
 | `data/lasts/` | 三支示範鞋楦的套件 |
-| `spikes/` | 技術驗證的實驗程式，每一項附一頁結果。不是產品程式 |
-| `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描 |
+| `spikes/` | 技術驗證的實驗程式，每一項附一頁結果。不是產品程式。`spikes/preview/` 是設計師試看頁 |
+| `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描、組出並檢查要上架的網站 |
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
 | `AGENTS.md` | 給接手的開發者與 AI 助手的入口：從哪裡讀起、不能踩的線 |
-| `legacy/` | 舊版程式，整個搬進來凍結 |
+| `legacy/` | 舊版程式，整個搬進來凍結。不上架 |
 
 之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/library/`（素材庫）、`packages/draw/`、`blender/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
 
@@ -109,6 +117,7 @@ npm run check      # 跑完所有檢查
 | `docs/shoe-categories.md` | 市面常見鞋款分類、結構差異與工程注意事項（鞋款分類的來源） |
 | `docs/catalog-review.md` | 請設計顧問確認的清單：零件、材料與鞋款分類 |
 | `docs/library-overview.md` | 素材庫總覽：各結構系統與各庫有哪些零件種類與素材、還缺什麼。由資料自動產生 |
+| `docs/DEPLOY.md` | 把網站放上 Cloudflare Pages：建置設定、分支、誰看得到、怎麼收回饋 |
 | `docs/LICENSING.md` | 授權的現況與還沒決定的事 |
 | `CONTRIBUTING.md` | 開發者、設計顧問與版師的協作方式 |
 
