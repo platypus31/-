@@ -84,6 +84,6 @@
 | 淨版 | `NOTICE`；`patterns/net.pdf` | `python/shoemaker/pack/build.py` | 沒有縫份、搭接與結幫加量的紙版。程式裡沒有獨立的型別，現在所有的 `Piece` 都是淨版 |
 | 成品包 | `Pack`、`build_pack` | `python/shoemaker/pack/build.py` | 交給版師的整個資料夾 |
 | 零件表 | `Row`、`write_csv`、`write_json` | `python/shoemaker/pack/bom.py` | 一列一樣東西：材料、厚度、面積、估計重量 |
-| 出貨前檢查（製成前的診斷） | `preflight`、`Preflight`、`Finding` | `python/shoemaker/pack/preflight.py` | 動手之前把做不下去的地方一次列齊 |
+| 製成前的診斷 | `preflight`、`Preflight`、`Finding` | `python/shoemaker/pack/preflight.py` | 動手之前把做不下去的地方一次列齊 |
 | 暫定值 | `Assumption`、`ASSUMED_THICKNESS` | `python/shoemaker/pack/preflight.py` | 設計沒寫厚度時補的數字，一定跟著一條警告 |
 | 有代號的錯誤 | `CodedError` | `python/shoemaker/errors.py` | 算不下去時丟的例外：代號、位置、說明 |

@@ -89,7 +89,7 @@ diff -rq out/before out/after
 
 **PDF** 轉成圖來看，一片一頁：`pdftoppm -r 60 -png -f 1 -l 2 out/runner/patterns/net.pdf out/page` 把第 1 到 2 頁存成 `out/page-01.png` 這樣的檔。`pdftoppm` 是 Poppler 的工具，不在專案的相依套件裡，要自己安裝。
 
-**DXF** 用專案已經裝好的函式庫讀回來，看圖層與片名對不對：
+**DXF** 用專案已經裝好的函式庫讀回來，看圖層、片名、每一行字的位置對不對：
 
 ```bash
 uv run python - <<'EOF'
@@ -97,8 +97,14 @@ import ezdxf
 doc = ezdxf.readfile('out/runner/patterns/net-r2010.dxf')
 print('單位（4 是公釐）', doc.units, '圖層', {item.dxf.layer for block in doc.blocks for item in block})
 print('片名', [insert.dxf.name for insert in doc.modelspace().query('INSERT')])
+for insert in list(doc.modelspace().query('INSERT'))[:3]:  # 前三片：每一行字在哪個圖層、寫什麼、放在哪裡
+    for text in doc.blocks.get(insert.dxf.name).query('TEXT'):
+        where = tuple(round(value, 2) for value in text.dxf.insert)[:2]
+        print(insert.dxf.name, text.dxf.layer, repr(text.dxf.text), where, '字高', text.dxf.height)
 EOF
 ```
+
+字的位置是那一行的基線左端，單位公釐，相對於那一片自己的原點；字從基線往上長。兩行字的位置一樣，就是疊在一起了。專案預設的套件裡沒有繪圖函式庫，所以這裡沒有把 DXF 畫成圖的指令：要看排起來的樣子請用 CAD 或檢視軟體開，沒有的話至少照上面把數字印出來比。
 
 **3D** 用任何支援 glTF 的檢視軟體打開 `3d/shoe.glb`，每個零件是獨立的物件。只想確認有哪些零件、對到設計檔的哪裡，不用開軟體：
 
@@ -131,7 +137,7 @@ EOF
 | `inner-unsupported` | 同上 | 提醒 | 還不會算這種夾層的硬件，成品包裡沒有它 |
 | `details-not-made`、`lace-not-made` | 同上 | 提醒 | 細節、鞋帶還不會做成 3D，不是設計有錯 |
 | `weight-unknown` | `python/shoemaker/pack/build.py` | 提醒 | 沒有密度，估不出重量 |
-| `pattern-unsettled` | `python/shoemaker/pack/patterns.py` | 擋下 | 攤平走完最多的輪數還沒穩定 |
+| `pattern-unsettled` | `python/shoemaker/pack/patterns.py` | 擋下 | 攤平走完最多的輪數還沒穩定。先用上面「縮小到一個零件」找出是哪一片，再看那一片的網格有沒有極細長的三角形（訊息裡會寫最後一輪還移動多少）。不要調大輪數或放寬停止的門檻讓它過：沒穩定的座標寫成紙版，尺寸是錯的 |
 | `pack-name-repeated` | `python/shoemaker/pack/dxf.py` | 擋下 | 兩片的片名相同 |
 | `pack-empty`、`pdf-text-not-ascii` | `python/shoemaker/pack/pdf.py` | 擋下 | 沒有任何紙版；PDF 上出現英數以外的字 |
 
