@@ -5,20 +5,25 @@
 """
 
 import csv
+import hashlib
 import io
+import itertools
 import json
 import math
 import os
 import re
 import subprocess
 import sys
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 import shapely
+from fontTools.cffLib import CFFFontSet
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.ttLib import TTFont
 
 from shoemaker.assemble.sheet import cut_sheet, thicken
 from shoemaker.cli import main
@@ -27,13 +32,16 @@ from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
 from shoemaker.mesh import Floats, signed_volume
 from shoemaker.pack.bom import Row, weigh, write_csv
+from shoemaker.pack.build import PDF_NOTES
 from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.lettering import MISSING, Lettering
 from shoemaker.pack.patterns import Piece, lay_out
-from shoemaker.pack.pdf import PAPERS, RULER, paper_for, write_pdf
-from shoemaker.paths import repo_root
+from shoemaker.pack.pdf import PAPERS, RULER, SMALLEST, paper_for, write_pdf
+from shoemaker.paths import catalog_dir, fonts_dir, repo_root
 from shoemaker.shoe.space import LastSpace
 
 RUNNER = repo_root() / 'data' / 'examples' / 'runner.shoe.json'
+FONT = fonts_dir() / 'noto-sans-tc' / 'NotoSansTC-Regular.otf'
 EMPTY: dict[str, Any] = {'points': {}, 'edges': {}, 'parts': {}, 'inner': {}}
 MM = 72 / 25.4
 
@@ -50,23 +58,69 @@ def window(paper_last: LastCharts) -> Piece:
 # ── PDF ───────────────────────────────────────────────────────────────────────
 
 
-def _pdf_pages(data: bytes) -> list[tuple[tuple[float, float], list[Floats], str]]:
-    """讀回每一頁：紙的大小（公釐）、每條折線在紙上的位置（公釐）、原始的內容。
+def _pdf_objects(data: bytes) -> dict[int, bytes]:
+    """照檔案最後那張位置表讀回每個物件。位置寫錯、長度寫錯都會在這裡失敗。"""
+    table = int(re.findall(rb'startxref\n(\d+)', data)[-1])
+    assert data[table:].startswith(b'xref')
+    offsets = [int(offset) for offset in re.findall(rb'(\d{10}) 00000 n ', data[table:])]
+    found = {}
+    for number, (start, end) in enumerate(itertools.pairwise([*offsets, table]), start=1):
+        head, tail = f'{number} 0 obj\n'.encode(), b'\nendobj\n'
+        assert data[start:end].startswith(head)
+        assert data[start:end].endswith(tail)
+        found[number] = data[start + len(head) : end - len(tail)]
+    return found
+
+
+def _stream(content: bytes) -> bytes:
+    head, _, rest = content.partition(b' >>\nstream\n')
+    length = int(head.rsplit(b'/Length ', 1)[1])
+    assert rest[length:] == b'\nendstream'
+    return rest[:length]
+
+
+def _unicode_table(objects: dict[int, bytes]) -> dict[str, str]:
+    """PDF 裡「字的編號對文字」的那張表：看檔的軟體複製、搜尋文字時用的就是它。"""
+    (content,) = (each for each in objects.values() if b'begincmap' in each)
+    rows = []
+    for count, block in re.findall(
+        r'(\d+) beginbfchar\n(.*?)endbfchar', _stream(content).decode('ascii'), re.DOTALL
+    ):
+        found = re.findall(r'<([0-9A-F]{4})> <([0-9A-F]+)>\n', block)
+        assert int(count) == len(found) <= 100
+        rows += found
+    return {code: bytes.fromhex(text).decode('utf-16-be') for code, text in rows}
+
+
+@dataclass(frozen=True)
+class _Page:
+    paper: tuple[float, float]
+    paths: list[Floats]
+    """每條折線在紙上的位置（公釐）。"""
+    lines: list[tuple[str, float, float, float]]
+    """每一行字：文字、左下角的 x 與 y、字的大小（公釐）。"""
+
+    @property
+    def texts(self) -> list[str]:
+        return [line[0] for line in self.lines]
+
+
+def _pdf_pages(data: bytes) -> list[_Page]:
+    """讀回每一頁：紙的大小、折線、文字。
 
     照檔案裡的座標變換自己算一次，所以比例寫錯、少換算單位都看得出來。
     """
-    table = int(re.findall(rb'startxref\n(\d+)', data)[0])
-    assert data[table:].startswith(b'xref')
-    for number, offset in enumerate(re.findall(rb'(\d{10}) 00000 n ', data), start=1):
-        assert data[int(offset) :].startswith(f'{number} 0 obj'.encode())
-    boxes = re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]', data)
-    streams = re.findall(rb'/Length (\d+) >>\nstream\n(.*?)\nendstream', data, re.DOTALL)
+    objects = _pdf_objects(data)
+    letters = _unicode_table(objects)
     pages = []
-    for (width, height), (length, content) in zip(boxes, streams, strict=True):
-        assert int(length) == len(content)
+    for page in (each for each in objects.values() if b'/Type /Page /' in each):
+        box = re.search(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]', page)
+        contents = re.search(rb'/Contents (\d+) 0 R', page)
+        assert box
+        assert contents
         scale, shift, saved = 1.0, np.zeros(2), []
-        paths = []
-        for line in content.decode('ascii').splitlines():
+        paths, lines = [], []
+        for line in _stream(objects[int(contents[1])]).decode('ascii').splitlines():
             if line.startswith('q '):
                 saved.append((scale, shift))
                 line = line[2:]
@@ -75,15 +129,20 @@ def _pdf_pages(data: bytes) -> list[tuple[tuple[float, float], list[Floats], str
             elif line.endswith(' cm'):
                 a, _, _, _, x, y = (float(word) for word in line.split()[:6])
                 shift, scale = shift + scale * np.array([x, y]), scale * a
+            elif text := re.fullmatch(r'BT /F1 (\S+) Tf (\S+) (\S+) Td <([0-9A-F]+)> Tj ET', line):
+                size, x, y = (float(word) for word in text.groups()[:3])
+                shown = ''.join(letters[text[4][k : k + 4]] for k in range(0, len(text[4]), 4))
+                lines.append((shown, x * scale / MM, y * scale / MM, size * scale / MM))
             elif ' m ' in line:
                 numbers = [float(word) for word in line.split() if re.fullmatch(r'-?[\d.]+', word)]
                 paths.append((np.array(numbers).reshape(-1, 2) * scale + shift) / MM)
-        pages.append(((float(width) / MM, float(height) / MM), paths, content.decode('ascii')))
+        pages.append(_Page((float(box[1]) / MM, float(box[2]) / MM), paths, lines))
     return pages
 
 
 def test_pdf_is_true_to_size(window: Piece) -> None:
-    ((paper, paths, _),) = _pdf_pages(write_pdf([window], title='x'))
+    (page,) = _pdf_pages(write_pdf([window], title='x', names={'parts.x': '鞋頭片'}).data)
+    paper, paths = page.paper, page.paths
     assert paper == pytest.approx(PAPERS[0], abs=1e-3)
     sizes = [tuple(float(value) for value in np.ptp(path, axis=0)) for path in paths]
     assert (RULER, 0) in [(round(w, 4), round(h, 4)) for w, h in sizes]
@@ -99,11 +158,11 @@ def test_pdf_paper_grows_with_the_piece(window: Piece) -> None:
     found = []
     for factor in (1, 7, 12):
         big = replace(window, outline=window.outline * factor, holes=())
-        ((paper, paths, _),) = _pdf_pages(write_pdf([big], title='x'))
-        found.append(tuple(round(side) for side in paper))
-        for path in paths:
+        (page,) = _pdf_pages(write_pdf([big], title='x').data)
+        found.append(tuple(round(side) for side in page.paper))
+        for path in page.paths:
             assert path.min() > 0
-            assert (path.max(axis=0) < paper).all()
+            assert (path.max(axis=0) < page.paper).all()
     assert found[:2] == [(297, 210), (420, 297)]
     assert found[2][0] > 600
     assert paper_for(10, 10) == PAPERS[0]
@@ -111,20 +170,113 @@ def test_pdf_paper_grows_with_the_piece(window: Piece) -> None:
 
 def test_pdf_has_one_page_per_piece_and_names_it(window: Piece) -> None:
     other = replace(window, name='OTHER(1)')
-    pages = _pdf_pages(write_pdf([window, other], title='shoe_x r3', notes=['NET']))
+    names = {'parts.x': '鞋頭片', 'parts.y': '後跟片（外側）'}
+    pages = _pdf_pages(
+        write_pdf(
+            [window, replace(other, source='parts.y')], title='shoe_x r3', names=names, notes=['淨版']
+        ).data
+    )
     assert len(pages) == 2
-    assert '(WINDOW) Tj' in pages[0][2]
-    assert r'(OTHER\(1\)) Tj' in pages[1][2]
-    for index, (_, _, content) in enumerate(pages):
-        assert f'(shoe_x r3   {index + 1} / 2) Tj' in content
-        assert '(NET) Tj' in content
+    assert pages[0].texts[:2] == ['鞋頭片', 'WINDOW']
+    assert pages[1].texts[:2] == ['後跟片（外側）', 'OTHER(1)']
+    for index, page in enumerate(pages):
+        assert f'shoe_x r3   {index + 1} / 2' in page.texts
+        assert '淨版' in page.texts
 
 
-def test_pdf_refuses_text_it_cannot_print(window: Piece) -> None:
-    """內建的字型沒有中文，寫進去會是一排問號；不如擋下。"""
+def test_pdf_embeds_the_right_shape_for_every_character(window: Piece) -> None:
+    """嵌進去的外形要和原本字型裡的同一個字一樣，而且只有用到的字。
+
+    編號對錯字時，文字複製出來可以是對的、印出來卻是別的字，所以外形要另外比。
+    """
+    name = '鞋頭片、後跟 A-1'
+    objects = _pdf_objects(write_pdf([window], title='x', names={'parts.x': name}).data)
+    letters = _unicode_table(objects)
+    (outlines,) = (_stream(each) for each in objects.values() if b'/CIDFontType0C' in each)
+    embedded = CFFFontSet()
+    embedded.decompile(io.BytesIO(outlines), None)
+    (font_name,) = embedded.fontNames
+    assert sum(f'/BaseFont /{font_name} '.encode() in each for each in objects.values()) == 2
+    shapes = embedded[0].CharStrings
+    assert set(shapes.keys()) == {'.notdef'} | {f'cid{int(code, 16):05d}' for code in letters}
+    assert set(name) <= set(letters.values())
+    original = TTFont(FONT)
+    glyphs, cmap = original.getGlyphSet(), original.getBestCmap()
+    (widths,) = (each for each in objects.values() if b'/DescendantFonts' not in each and b'/W [' in each)
+    for code, char in letters.items():
+        found, expected = RecordingPen(), RecordingPen()
+        shapes[f'cid{int(code, 16):05d}'].draw(found)
+        glyphs[cmap[ord(char)]].draw(expected)
+        assert found.value == expected.value, char
+        assert f'{int(code, 16)} [{glyphs[cmap[ord(char)]].width}]'.encode() in widths
+
+
+def test_pdf_without_pieces_is_refused() -> None:
     with pytest.raises(CodedError) as error:
-        write_pdf([window], title='鞋頭片')
-    assert error.value.code == 'pdf-text-not-ascii'
+        write_pdf([], title='x')
+    assert error.value.code == 'pack-empty'
+
+
+def test_pdf_marks_characters_the_font_does_not_have(window: Piece) -> None:
+    """名稱是使用者打的：不能做不出來，也不能少印一個字卻不說。"""
+    other = replace(window, source='parts.y')
+    names = {'parts.x': '鞋頭👟片\n', 'parts.y': '後跟片'}
+    made = write_pdf([window, other], title='x', names=names)
+    assert made.missing == {'parts.x': '👟\n'}
+    assert _pdf_pages(made.data)[0].texts[0] == f'鞋頭{MISSING}片{MISSING}'
+    assert write_pdf([window], title='鞋👟', notes=['鞋']).missing == {'': '👟'}
+
+
+def test_same_shape_reads_back_as_the_ordinary_character(window: Piece) -> None:
+    """部首的「⼈」和一般的「人」是同一個外形，文字只能對到一個：對到一般的那一個。"""
+    (page,) = _pdf_pages(write_pdf([window], title='⼈人').data)
+    assert '人人   1 / 1' in page.texts
+
+
+@pytest.mark.parametrize('repeat', [1, 7, 60])
+def test_long_names_stay_on_the_page(window: Piece, repeat: int) -> None:
+    """長的名稱先縮小，再長就截斷；片名要拿來對照，一定完整，也不能和名稱疊在一起。"""
+    name = '很長的名稱' * repeat
+    (page,) = _pdf_pages(
+        write_pdf([replace(window, name='1-UP-001-' + 'W' * 22)], title='x', names={'parts.x': name}).data
+    )
+    letters = Lettering()
+    (shown, x, _, size), (code, code_x, _, code_size) = page.lines[:2]
+    assert code == '1-UP-001-' + 'W' * 22
+    assert x + letters.width(shown) * size < code_x
+    assert code_x + letters.width(code) * code_size <= page.paper[0] - 10 + 1e-6
+    assert size >= SMALLEST - 1e-6
+    assert shown == name if repeat < 60 else (shown.endswith('…') and name.startswith(shown[:-1]))
+
+
+def test_font_covers_the_whole_catalog() -> None:
+    """零件與材料目錄裡的每一個字、以及紙版上固定的說明，都印得出來。"""
+    texts = [path.read_text('utf-8') for path in sorted(catalog_dir().glob('*.json'))]
+    letters = Lettering()
+    assert letters.missing(''.join(texts).replace('\n', '')) == ''
+    assert letters.missing(''.join(PDF_NOTES) + MISSING + '…') == ''
+
+
+def test_font_is_the_official_file_with_its_licence() -> None:
+    """字型檔不能改；換版本時來源、版本、指紋與授權要一起更新（決策紀錄 0034）。"""
+    about = (FONT.parent / 'README.md').read_text('utf-8')
+    assert hashlib.sha256(FONT.read_bytes()).hexdigest() in about
+    assert 'SIL OPEN FONT LICENSE Version 1.1' in (FONT.parent / 'LICENSE').read_text('utf-8')
+
+
+def test_font_is_not_read_until_a_pdf_is_written() -> None:
+    """之後核心在瀏覽器裡跑，字型要等寫 PDF 才下載：匯入整個製成的程式不能讀到它。"""
+    script = (
+        'import sys\n'
+        'opened = []\n'
+        "sys.addaudithook(lambda event, args: opened.append(str(args[0])) if event == 'open' else None)\n"
+        'import shoemaker.cli, shoemaker.pack.build\n'
+        "assert not [path for path in opened if path.endswith('.otf')]\n"
+        'from shoemaker.pack.lettering import Lettering\n'
+        'Lettering()\n'
+        "assert [path for path in opened if path.endswith('.otf')]\n"
+    )
+    subprocess.run([sys.executable, '-c', script], check=True)
 
 
 # ── 3D ────────────────────────────────────────────────────────────────────────
@@ -279,7 +431,10 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
 
     pieces = [row['piece'] for row in solid.values() if row['piece']]
     pages = _pdf_pages((packed / 'patterns' / 'net.pdf').read_bytes())
-    assert [f'({name}) Tj' in page[2] for name, page in zip(pieces, pages, strict=True)] == [True] * 22
+    chinese = [row['name'] for row in solid.values() if row['piece']]
+    assert [page.texts[:2] for page in pages] == [list(pair) for pair in zip(chinese, pieces, strict=True)]
+    for page in pages:
+        assert set(PDF_NOTES) <= set(page.texts)
     report = json.loads((packed / 'flatten-report.json').read_bytes())['pieces']
     assert [piece['name'] for piece in report] == pieces
     for name in ('net-r12', 'net-r2010'):
@@ -321,6 +476,9 @@ def test_same_input_gives_the_same_bytes_in_another_process(packed: Path, tmp_pa
         env={**os.environ, 'PYTHONHASHSEED': '12345'},
     )
     assert _files(out) == _files(packed)
+    # 比的是嵌了中文字的 PDF：字型的子集也要每次一樣
+    pages = _pdf_pages(_files(out)['patterns/net.pdf'])
+    assert '針車中底布' in [text for page in pages for text in page.texts]
 
 
 def _imported(tmp_path: Path, **changes: Any) -> Path:
@@ -345,6 +503,22 @@ def _imported(tmp_path: Path, **changes: Any) -> Path:
     path = tmp_path / 'imported.shoe.json'
     path.write_text(json.dumps(shoe), encoding='utf-8')
     return path
+
+
+def test_name_the_font_cannot_print_is_reported(tmp_path: Path) -> None:
+    path, out = _imported(tmp_path), tmp_path / 'out'
+    shoe = json.loads(path.read_bytes())
+    shoe['parts']['part_a']['name'] = '鞋頭👟片'
+    shoe['parts']['part_b']['name'] = '後跟片'
+    path.write_text(json.dumps(shoe), encoding='utf-8')
+    assert main(['pack', str(path), '--out', str(out)]) == 0
+    findings = json.loads((out / 'findings.json').read_bytes())['findings']
+    (found,) = (finding for finding in findings if finding['code'] == 'pdf-glyph-missing')
+    assert (found['severity'], found['at']) == ('warning', 'parts.part_a')
+    assert 'U+1F45F' in found['message']
+    assert 'pdf-glyph-missing' in (out / 'README.txt').read_text('utf-8-sig')
+    first, second = _pdf_pages((out / 'patterns' / 'net.pdf').read_bytes())
+    assert (first.texts[0], second.texts[0]) == (f'鞋頭{MISSING}片', '後跟片')
 
 
 def test_imported_design_makes_a_pack_with_marked_assumptions(

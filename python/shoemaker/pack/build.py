@@ -22,6 +22,7 @@ from shoemaker.last.charts import LastCharts
 from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
 from shoemaker.pack.dxf import VERSIONS, write_dxf
 from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.lettering import MISSING
 from shoemaker.pack.patterns import Piece, inner_piece, part_piece
 from shoemaker.pack.pdf import write_pdf
 from shoemaker.pack.preflight import Preflight, preflight
@@ -37,7 +38,12 @@ STAMPS = (
     'NET PATTERN - NO SEAM, LAP OR LASTING ALLOWANCE',
     'WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
 )
-"""印在 DXF 與 PDF 上的說明，只用英數（舊的版房軟體與 PDF 內建的字型都沒有中文）。"""
+"""印在 DXF 上的說明，只用英數：舊的版房軟體不一定有中文字型。"""
+PDF_NOTES = (
+    '淨版：沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度　NET PATTERN - NO ALLOWANCES',
+    '流程示範，不可直接打樣或裁切　WORKFLOW DEMO - NOT FOR SAMPLING OR PRODUCTION',
+)
+"""印在 PDF 每一頁上的說明。英文留一句短的：紙版可能轉給看不懂中文的工廠。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,7 +103,15 @@ def build_pack(
             )
             for version in VERSIONS
         }
-        files['patterns/net.pdf'] = write_pdf(pieces, title=title, notes=STAMPS)
+        pdf = write_pdf(pieces, title=title, names=names, notes=PDF_NOTES)
+        files['patterns/net.pdf'] = pdf.data
+        for source, lost in pdf.missing.items():
+            listed = '、'.join(f'「{char}」（U+{ord(char):04X}）' for char in lost)
+            checked.warn(
+                'pdf-glyph-missing',
+                source,
+                f'字型裡沒有這些字：{listed}，紙版 PDF 上印成「{MISSING}」；零件表與其他檔不受影響',
+            )
         files['3d/shoe.glb'] = write_glb([item.body for item in made])
         files['bom.csv'] = write_csv(rows)
         files['bom.json'] = write_json(rows)
@@ -340,7 +354,7 @@ def _readme(
         '',
         f'※ {NOTICE}',
         '',
-        'patterns/net.pdf          紙版，一片一頁，1:1。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
+        'patterns/net.pdf          紙版，一片一頁，1:1，印有中文名稱與片名。列印時選「實際大小」，量一下頁面上兩條尺是不是 100 公釐',
         'patterns/net-r2010.dxf    紙版，DXF。先量 CALIBRATION 圖層的方塊是不是 100 公釐',
         'patterns/net-r12.dxf      同一份紙版的舊版 DXF，上面那個打不開時用',
         'bom.csv                   零件表，用試算表打開',

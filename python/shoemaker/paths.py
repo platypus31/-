@@ -31,6 +31,11 @@ def soles_dir() -> Path:
     return repo_root() / 'data' / 'soles'
 
 
+def fonts_dir() -> Path:
+    """寫 PDF 用的字型；每個一個子資料夾，旁邊放它自己的授權。"""
+    return repo_root() / 'data' / 'fonts'
+
+
 def library_dir() -> Path:
     """專案內建的素材包所在的資料夾；每個素材包一個子資料夾。"""
     return repo_root() / 'data' / 'library'

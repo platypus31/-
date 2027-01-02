@@ -25,7 +25,7 @@ uv run shoemaker pack data/examples/runner.shoe.json --out out/runner
 | 檔案 | 內容 |
 |---|---|
 | `README.txt` | 給第一次拿到的人看：每個檔是什麼、列印前要量哪裡、有哪些要注意的事 |
-| `patterns/net.pdf` | 紙版，一片一頁，1:1。A4 或 A3 橫放，再大的用剛好的大小。每頁有橫、直兩條 100 公釐的尺 |
+| `patterns/net.pdf` | 紙版，一片一頁，1:1。A4 或 A3 橫放，再大的用剛好的大小。每頁有中文名稱、片名、說明，以及橫、直兩條 100 公釐的尺 |
 | `patterns/net-r2010.dxf`、`net-r12.dxf` | 同一份紙版的兩種版本。圖層：`CUT` 裁斷線、`CENTER` 中線、`LABEL` 片名、`LABEL_ZH` 中文名稱、`CALIBRATION` 100 公釐的校正方塊、`NOTE` 說明 |
 | `3d/shoe.glb` | 組好的鞋（一隻腳）。每個零件一個節點，照結構系統分組；目錄編號、標號、中文名稱在節點的 `extras` |
 | `bom.csv`、`bom.json` | 零件表，兩個檔內容相同 |
@@ -34,6 +34,13 @@ uv run shoemaker pack data/examples/runner.shoe.json --out out/runner
 | `manifest.json` | 用的是哪一份設計、鞋楦、鞋底、目錄、程式版本，以及其他每個檔的指紋 |
 
 片名是 `標號-目錄編號-零件代號`（例如 `9-UP-011-COUNTER`），在 DXF、PDF、3D、零件表裡都一樣，用它對照。
+
+## PDF 上的字
+
+- 每一頁左上角是零件的中文名稱與片名，下面是設計的代號、修訂、配色與頁數，再下面是「淨版」「不可直接打樣」兩行說明。說明以中文為主，附一句短的英文。DXF 上的說明仍是英文，舊的版房軟體不一定有中文字型。
+- 中文字嵌在檔案裡，看檔、列印的電腦不用另外裝字型；從 PDF 可以複製、搜尋。只嵌這一份用到的字（`docs/adr/0034-chinese-font-in-pattern-pdf.md`）。
+- 名稱太長時先縮小，再長就截斷，最後是「…」；完整的名稱在零件表裡。
+- **字型沒有的字印成「〓」**（例如表情符號、部分簡體字），並在 `findings.json` 與 `README.txt` 記一條警告 `pdf-glyph-missing`，寫出是哪一片的哪幾個字。零件表等其他檔照原樣寫，不受影響。
 
 ## 紙版是淨版
 
