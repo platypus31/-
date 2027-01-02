@@ -31,7 +31,7 @@ from scipy.sparse.csgraph import connected_components
 from shoemaker.assemble.sheet import Sheet, Solid, cut_sheet, thicken
 from shoemaker.errors import CodedError
 from shoemaker.last.charts import LastCharts
-from shoemaker.mesh import Ints, boundary_loops, vertex_normals
+from shoemaker.mesh import boundary_loops, triangle_keys, vertex_normals
 from shoemaker.shared import constants
 from shoemaker.shoe.regions import Region
 from shoemaker.shoe.space import LastSpace
@@ -151,13 +151,10 @@ def last_bottom(last: LastCharts, at: str) -> Sheet:
     鞋底的外形也要沿著它走，所以不放在中底布裡面。
     """
     size = len(last.vertices)
-
-    def keys(triangles: Ints) -> Ints:
-        ordered = np.sort(triangles, axis=1)
-        return np.asarray((ordered[:, 0] * size + ordered[:, 1]) * size + ordered[:, 2], dtype=np.int64)
-
-    on_charts = np.concatenate([keys(chart.vertices[chart.triangles]) for chart in last.charts.values()])
-    rest = last.triangles[~np.isin(keys(last.triangles), on_charts)]
+    on_charts = np.concatenate(
+        [triangle_keys(chart.vertices[chart.triangles], size) for chart in last.charts.values()]
+    )
+    rest = last.triangles[~np.isin(triangle_keys(last.triangles, size), on_charts)]
     links = (np.ones(2 * len(rest)), (np.repeat(rest[:, 0], 2), rest[:, 1:].reshape(-1)))
     group = connected_components(coo_array(links, shape=(size, size)), directed=False)[1]
     feather = [line for line, sides in constants().line_charts.items() if len(sides) == 1]
@@ -169,6 +166,7 @@ def last_bottom(last: LastCharts, at: str) -> Sheet:
     used, packed = np.unique(faces, return_inverse=True)
     triangles = packed.reshape(-1, 3).astype(np.int64)
     points = last.vertices[used]
-    # 法線只用底面自己的三角形算：連側面一起算的話，邊上會往外斜四十五度，厚度就長歪了
+    # 法線只用底面自己的三角形算，理由和楦面地圖的法線一樣（shoemaker.last.charts.with_upper_normals）：
+    # 楦底線是一道折角，連側面一起算的話邊上會往外斜，厚度就長歪了
     # 底面沒有地圖，紋理照從上往下看的 x、y 鋪
     return Sheet(points, vertex_normals(points, triangles), triangles, points[:, :2].copy(), {})

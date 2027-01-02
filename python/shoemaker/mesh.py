@@ -46,6 +46,7 @@ __all__ = [
     'closed_problems',
     'signed_volume',
     'triangle_areas',
+    'triangle_keys',
     'unique_edges',
     'vertex_normals',
     'weld',
@@ -273,6 +274,17 @@ def triangle_areas(vertices: Floats, triangles: Ints) -> Floats:
         ab, ac = b - a, c - a
         return np.asarray((ab[:, 0] * ac[:, 1] - ab[:, 1] * ac[:, 0]) / 2, dtype=np.float64)
     return np.asarray(np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2, dtype=np.float64)
+
+
+def triangle_keys(triangles: Ints, vertex_count: int) -> Ints:
+    """每個三角形一個整數：用到同樣三個頂點的三角形得到同一個，不管從哪個角開始、朝哪一面。
+
+    用來在兩組三角形之間找出同一個（例如楦面地圖的三角形在整支鞋楦的網格裡是哪幾個）。
+    頂點在兩百萬個以內才不會溢位。
+    """
+    check_triangles(triangles, vertex_count)
+    low, middle, high = np.sort(triangles.astype(np.int64), axis=1).T
+    return np.asarray((low * vertex_count + middle) * vertex_count + high, dtype=np.int64)
 
 
 def unique_edges(triangles: Ints) -> Ints:
