@@ -143,10 +143,34 @@ def _library_export(source: Path, out: Path, files: CatalogFiles) -> int:
     return 1 if problems else 0
 
 
-def _library_overview(pack: Path, files: CatalogFiles, output: Path, *, check_only: bool) -> int:
+def _may_be_committed(path: Path) -> bool:
+    """這個位置是不是在專案裡、又不在 ``private/`` 底下：也就是寫在這裡的東西可能被提交出去。"""
+    root = repo_root().resolve()
+    place = path.resolve()
+    return place.is_relative_to(root) and not place.is_relative_to(root / 'private')
+
+
+def _library_overview(pack: Path, files: CatalogFiles, output: Path | None, *, check_only: bool) -> int:
+    """產生素材庫總覽。沒有指定輸出檔時寫到專案的 ``docs/library-overview.md``。
+
+    私有素材包的總覽會列出每一筆素材的名稱，所以不能寫到專案裡會被提交的地方：預設的輸出檔是
+    公開的文件，直接蓋過去的話，下一次提交就把私有的內容帶出去了。只檢查（``check_only``）時也一樣擋，
+    不然會拿私有的總覽去和公開的文件比，說它「不一致、請重新產生」，等於叫人去蓋掉它。
+    """
     document = _library_ready(pack, files, '產生總覽')
     if document is None:
         return 1
+    public = repo_root() / 'docs' / 'library-overview.md'
+    if document['visibility'] != 'public' and _may_be_committed(output or public):
+        where = (
+            '預設的輸出檔 docs/library-overview.md 是公開的文件'
+            if output is None
+            else f'{output.name} 在專案裡'
+        )
+        print(f'這是私有的素材包，它的總覽不能寫進會被提交的地方（{where}）。')
+        print('請用 --output 指定 private/ 底下或專案以外的位置。')
+        return 1
+    output = output or public
     text = library_overview.build(files, document)
     return _written(output, text, '目錄與素材包的資料', 'shoemaker library overview', check_only=check_only)
 
@@ -367,7 +391,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     library_overview_parser.add_argument('--catalog', type=Path, default=None, dest='dir', help=folder_help)
     library_overview_parser.add_argument(
-        '--output', type=Path, default=None, help='輸出檔（預設是 docs/library-overview.md）'
+        '--output',
+        type=Path,
+        default=None,
+        help='輸出檔（預設是 docs/library-overview.md；私有的素材包一定要指定，而且要在 private/ 底下或專案以外）',
     )
     library_overview_parser.add_argument(
         '--check', action='store_true', help='只檢查總覽是不是最新的，不寫檔'
@@ -400,8 +427,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return _library_check(args.packs, files)
             if args.action == 'export':
                 return _library_export(args.pack, args.out, files)
-            output = args.output or repo_root() / 'docs' / 'library-overview.md'
-            return _library_overview(args.pack or starter_pack_dir(), files, output, check_only=args.check)
+            return _library_overview(
+                args.pack or starter_pack_dir(), files, args.output, check_only=args.check
+            )
         if args.action == 'check':
             return _catalog_check(files)
         output = args.output or repo_root() / 'docs' / 'catalog-review.md'

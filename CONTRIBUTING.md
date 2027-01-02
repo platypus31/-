@@ -265,6 +265,7 @@ git clone <私有版本庫的網址> private    # 在這個版本庫的最上層
 - `private/` 是另一個版本庫，所以裡面的變動要**進到 `private/` 裡面**提交與推送，和外面這一個互不相干。
 - 拿不到私有版本庫的人（或助手）不要自己生一份替代的資料放進 `private/` 然後當成真的用；需要真實資料的工作就在 issue 裡說明卡在哪裡。
 - 用真實資料跑出來的輸出也留在 `private/`，不要寫到專案的其他資料夾。
+- 私有素材包的總覽要自己指定輸出檔，而且要在 `private/` 底下或專案以外：`uv run shoemaker library overview --pack private/library/<素材包> --output private/library/<檔名>.md`。不指定的話預設會寫到公開的 `docs/library-overview.md`，所以指令會直接擋下來（寫到專案裡 `private/` 以外的位置也擋）。
 
 ### 私有資料要公開時：先去識別化
 
