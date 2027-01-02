@@ -183,6 +183,22 @@ def test_the_starter_pack_only_uses_the_tags_the_spec_lists() -> None:
     assert used <= {'示範', '經典款', '生活型', '功能型'}, used
 
 
+def test_the_design_sheet_cards_carry_no_year_and_no_old_source() -> None:
+    """整理自設計稿的那一批（代號是 sheet- 或 mat- 開頭）只公開「是什麼、用在哪裡」。
+
+    設計稿是哪一年、哪一季的不公開，所以流行的年份留空；它們不是從舊版搬的，所以沒有舊版的代號；
+    全部是看著資料重寫的文字，還沒有形狀。
+    """
+    pack: Any = read_pack(starter_pack_dir())
+    cards = [item for item in pack['items'] if item['id'].startswith(('sheet-', 'mat-'))]
+    assert cards
+    for item in cards:
+        assert item['origin'] == 'redrawn', item['id']
+        assert item['status'] == 'idea', item['id']
+        assert 'legacy' not in item, item['id']
+        assert item.get('style', {}).get('years', []) == [], item['id']
+
+
 def test_the_starter_pack_cards_all_have_a_summary_in_one_or_two_sentences() -> None:
     """起始素材包幾乎都只有文字，說明就是卡片全部的內容：每一張都要有，而且是一到兩句。"""
     pack: Any = read_pack(starter_pack_dir())

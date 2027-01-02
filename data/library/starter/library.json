@@ -981,7 +981,7 @@
       "name": {
         "zh": "風箱式鞋舌固定片"
       },
-      "summary": "鞋舌的兩側用摺片和鞋身連在一起，像風箱一樣可以拉開。碎石與沙土不會從鞋舌旁邊掉進鞋裡，常用在健行鞋。",
+      "summary": "鞋舌的兩側用摺片和鞋身連在一起，像風箱一樣可以拉開。碎石、沙土與水不容易從鞋舌旁邊進到鞋裡，常用在健行鞋。",
       "types": ["TC-004"],
       "zone": "instep",
       "categories": [],
@@ -1123,9 +1123,9 @@
       "id": "el-059",
       "shelf": "upper",
       "name": {
-        "zh": "包覆式橡膠護緣"
+        "zh": "包覆式橡膠護邊"
       },
-      "summary": "橡膠護緣從鞋頭一路包到後跟，貼在鞋面的下緣。碰到岩石與粗糙的地面時保護腳趾與鞋身側邊，也加強鞋帶區的受力。",
+      "summary": "橡膠護邊從鞋頭一路包到後跟，貼在鞋面的下緣；表面可以壓紋，上緣通常削斜。碰到岩石與粗糙的地面時保護腳趾與鞋身側邊，也加強鞋帶區的受力。",
       "types": ["UP-007"],
       "zone": "whole",
       "categories": [],
@@ -1133,7 +1133,7 @@
         "tier": "classic",
         "years": []
       },
-      "materials": [],
+      "materials": ["rubber-compound"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -1733,7 +1733,7 @@
         "tier": "classic",
         "years": []
       },
-      "materials": [],
+      "materials": ["metal"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -1757,7 +1757,7 @@
         "tier": "classic",
         "years": []
       },
-      "materials": [],
+      "materials": ["metal"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -2071,7 +2071,7 @@
         "tier": "classic",
         "years": []
       },
-      "materials": [],
+      "materials": ["webbing"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -2927,7 +2927,7 @@
       "name": {
         "zh": "拉繩式後跟拉環"
       },
-      "summary": "後跟加一個外露的繩環當拉環。一隻手就能穿脫，繩環本身也是外觀上的細節。",
+      "summary": "後跟加一個外露的繩環當拉環，用圓繩或麻花繩。一隻手就能穿脫，繩環本身也是外觀上的細節。",
       "types": ["TC-009"],
       "zone": "heel",
       "categories": [],
@@ -4159,7 +4159,7 @@
         "tier": "trend",
         "years": ["2026"]
       },
-      "materials": [],
+      "materials": ["polyester"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -5423,11 +5423,11 @@
       "name": {
         "zh": "隱藏式鞋帶孔"
       },
-      "summary": "鞋帶或織帶穿進鞋身的內側，外面看不到鞋帶孔。鞋面乾淨，也不容易勾到東西。",
+      "summary": "鞋帶穿過藏在鞋身內側的織帶環，外面看不到鞋帶孔。鞋面乾淨，也不容易勾到東西。",
       "types": [],
       "zone": "instep",
       "categories": [],
-      "materials": [],
+      "materials": ["webbing"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -5627,7 +5627,7 @@
         "tier": "trend",
         "years": ["2026"]
       },
-      "materials": [],
+      "materials": ["elastane"],
       "version": 1,
       "status": "idea",
       "payload": null,
@@ -5996,6 +5996,1570 @@
         "ids": ["transformative-teal"]
       },
       "tags": ["生活型", "功能型"]
+    },
+    {
+      "id": "sheet-toe-piece-seam",
+      "shelf": "upper",
+      "name": {
+        "zh": "油邊鞋頭片接縫"
+      },
+      "summary": "鞋頭片在鞋頭的上方繞一圈和鞋面接合，裁切邊上油邊。接縫的線條框出鞋頭，油邊讓邊緣平整不起毛。",
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-felt-collar-and-tongue",
+      "shelf": "upper",
+      "name": {
+        "zh": "對比色毯布鞋領與鞋舌"
+      },
+      "summary": "鞋領與鞋舌的面布用毯布，顏色和鞋身對比。毯布有毛料的質感，是鞋口一帶的配色重點。",
+      "types": ["TC-006", "TC-002"],
+      "zone": "collar",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["nonwoven"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-faux-welt-midsole-stitch",
+      "shelf": "midsole",
+      "name": {
+        "zh": "仿沿條中底縫線"
+      },
+      "summary": "中底的邊緣沿鞋身繞一圈粗縫線，做出沿條的樣子。讓鞋底看起來像沿條車縫的靴子。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-two-layer-tpu-side-overlay",
+      "shelf": "upper",
+      "name": {
+        "zh": "雙層 TPU 無車縫側邊外覆片"
+      },
+      "summary": "兩層透明度不同的 TPU 膜疊貼在鞋身側面，外形是流線形，中間留出網布的窗，不車縫。補強側面，層次靠透明度的差別做出來。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": ["boat-shoe"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-bootie-tongue",
+      "shelf": "upper",
+      "name": {
+        "zh": "連內靴鞋舌"
+      },
+      "summary": "鞋舌和鞋內的內靴連成一片，沒有獨立的鞋舌。鞋舌不會歪到一邊，腳背到鞋口的包覆也連續。",
+      "types": ["TC-001"],
+      "zone": "instep",
+      "categories": ["boat-shoe"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-dotted-midsole-sidewall",
+      "shelf": "midsole",
+      "name": {
+        "zh": "圓點紋中底側牆"
+      },
+      "summary": "中底的側牆上排列小圓點，底下貼一層薄的有色大底。圓點讓側牆不單調，薄薄一道顏色勾出鞋底的輪廓。",
+      "types": ["MD-006"],
+      "zone": "whole",
+      "categories": ["boat-shoe"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-pebbled-rubber-toe-wrap",
+      "shelf": "upper",
+      "name": {
+        "zh": "顆粒紋橡膠鞋頭防撞片"
+      },
+      "summary": "橡膠片從大底往上翻，包住鞋頭，表面壓出顆粒紋。保護鞋頭不被磨破，顆粒紋讓這一片橡膠有質感。",
+      "types": ["UP-006"],
+      "zone": "toe",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["rubber-compound"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-leather-toe-overlay",
+      "shelf": "upper",
+      "name": {
+        "zh": "皮革鞋頭外覆片"
+      },
+      "summary": "鞋頭外面車一片皮革或麂皮的外覆片。加強鞋頭的耐磨，也和鞋身的布料形成質感的對比。",
+      "types": ["UP-005"],
+      "zone": "toe",
+      "categories": ["casual", "trail-running"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-curved-leather-side-piece",
+      "shelf": "upper",
+      "name": {
+        "zh": "弧形皮革側邊裝飾片"
+      },
+      "summary": "鞋身側面車一片弧形的皮革裝飾片。弧線把側面分出層次，也補強這一段的鞋面。",
+      "types": ["UP-013"],
+      "zone": "midfoot",
+      "categories": ["casual"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-terry-lining-rolled-collar",
+      "shelf": "upper",
+      "name": {
+        "zh": "外翻毛巾布鞋領"
+      },
+      "summary": "鞋內的毛巾布內裡延伸到鞋口，往外翻出來包住鞋領的上緣。鞋口摸起來柔軟，露出來的毛巾布也是鞋領的質感重點。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": ["casual"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-heel-overlay-print",
+      "shelf": "upper",
+      "name": {
+        "zh": "印刷圖案後跟外覆片"
+      },
+      "summary": "後跟外覆片的表面印一個圖案。後跟是從後面看最顯眼的位置，圖案不佔鞋身側面的面積。",
+      "types": ["UP-011"],
+      "zone": "heel",
+      "categories": ["casual"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-cast-pu-flow-lines",
+      "shelf": "upper",
+      "name": {
+        "zh": "澆注立體流線紋鞋面"
+      },
+      "summary": "把液態的 PU 澆在麂皮的鞋面上，固化成凸起的流線紋，佈滿整個鞋身。紋路有立體的厚度，是整個鞋面的造型重點。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "avant",
+        "years": []
+      },
+      "materials": ["pu", "leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-quilted-insulated-collar",
+      "shelf": "upper",
+      "name": {
+        "zh": "絎縫保溫鞋領"
+      },
+      "summary": "鞋領用薄的防撕裂布包住保溫棉，再車出絎縫線固定。保暖，鼓起的絎縫也是鞋口的外觀重點。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["nylon", "polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-rand-trim-to-heel-loop",
+      "shelf": "upper",
+      "name": {
+        "zh": "連後跟拉環的對比色邊條"
+      },
+      "summary": "護邊的上緣車一條對比色的邊條，沿鞋身繞到後跟，尾端往上翻成後跟拉環。一條線把鞋身的下緣和後跟串起來，拉環不用另外縫一片。",
+      "types": ["TC-009"],
+      "zone": "whole",
+      "categories": ["backpacking-boot"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-leather-nylon-panel-upper",
+      "shelf": "upper",
+      "name": {
+        "zh": "皮革與粗尼龍布拼接鞋身"
+      },
+      "summary": "鞋身用皮革與粗尼龍布分片拼接，接縫用對比色的粗車線。磨得到的地方用皮革，其餘用尼龍布減輕重量，是登山靴的傳統做法。",
+      "types": ["UP-002"],
+      "zone": "midfoot",
+      "categories": ["backpacking-boot"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": ["leather", "nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-outer-side-fabric-label",
+      "shelf": "accessory",
+      "name": {
+        "zh": "外側小布標"
+      },
+      "summary": "鞋身外側縫一片小布標。面積很小，是側面的一個配色點。",
+      "types": [],
+      "zone": "midfoot",
+      "categories": ["backpacking-boot"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-lace-to-toe",
+      "shelf": "upper",
+      "name": {
+        "zh": "延伸到鞋頭的鞋帶區"
+      },
+      "summary": "鞋眼片一路延伸到鞋頭，鞋帶孔從鞋口排到腳趾的上方。前掌的鬆緊也能用鞋帶調整，包覆比較貼腳。",
+      "types": ["UP-009"],
+      "zone": "instep",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-tongue-elastic-lace-pocket",
+      "shelf": "upper",
+      "name": {
+        "zh": "鞋舌鬆緊帶收納口袋"
+      },
+      "summary": "鞋舌的面上橫車一段鬆緊帶，形成一個扁的口袋。綁好的鞋帶塞進去，走路時不會鬆開或勾到東西。",
+      "types": [],
+      "zone": "instep",
+      "categories": ["hiking"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["elastane"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-parallel-stitch-flow-panels",
+      "shelf": "upper",
+      "name": {
+        "zh": "平行車線流線形分片"
+      },
+      "summary": "鞋身側面的分片走流線形，片上順著輪廓車一圈一圈平行的車線。車線固定分片，等距的線條也是側面的裝飾。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-webbing-lace-loops",
+      "shelf": "accessory",
+      "name": {
+        "zh": "織帶鞋帶環"
+      },
+      "summary": "一小段圓織帶或細織帶對折後縫在鞋眼片上當鞋帶環，取代沖孔的鞋帶孔。鞋帶滑得順，亮色的織帶也是鞋面上的配色點。",
+      "types": ["AC-004"],
+      "zone": "instep",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["webbing"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-knit-sock-collar-raised-heel",
+      "shelf": "upper",
+      "name": {
+        "zh": "後跟加高針織襪套鞋領"
+      },
+      "summary": "鞋領用彈性針織布做成襪套，後跟的上緣比前面高出一截。套入時可以捏著後跟往上拉，也多護住一段跟腱。",
+      "types": ["TC-006"],
+      "zone": "collar",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["knit"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-translucent-tpu-toe",
+      "shelf": "upper",
+      "name": {
+        "zh": "半透明 TPU 鞋頭補強片"
+      },
+      "summary": "鞋頭外面熱貼一片半透明的 TPU 膜，不車縫。補強鞋頭、耐磨，底下的布料還看得到。",
+      "types": ["UP-006"],
+      "zone": "toe",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-faceted-wrap-up-outsole",
+      "shelf": "outsole",
+      "name": {
+        "zh": "三角切面上包大底"
+      },
+      "summary": "大底往上翻，包到鞋面的下緣，側面做成一片片三角形的切面。側面耐磨，切面的稜線也是鞋底的造型重點。",
+      "types": ["OS-011"],
+      "zone": "whole",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "avant",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-hook-and-loop-strap",
+      "shelf": "upper",
+      "name": {
+        "zh": "魔鬼氈扣帶"
+      },
+      "summary": "不用鞋帶，改用橫過腳背的帶子，以魔鬼氈黏住固定。穿脫快，鬆緊隨手就能調整。",
+      "types": [],
+      "zone": "instep",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-hot-cut-no-sew-frame",
+      "shelf": "upper",
+      "name": {
+        "zh": "熱切無車縫側邊框架"
+      },
+      "summary": "超纖貼上 TPU 膜的複合片用熱切裁成鏤空的框架，貼在鞋身側面，不車縫。框架負責支撐，鏤空的地方露出底下的布料。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["microfiber", "tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-perforated-embossed-side-overlay",
+      "shelf": "upper",
+      "name": {
+        "zh": "打孔壓紋側邊外覆片"
+      },
+      "summary": "鞋身側面的外覆片壓出紋路，再打上成排的孔。外覆片補強側面，孔洞讓這一塊透氣。",
+      "types": ["UP-008"],
+      "zone": "midfoot",
+      "categories": ["cross-training"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-check-woven-upper",
+      "shelf": "upper",
+      "name": {
+        "zh": "格紋梭織布鞋面"
+      },
+      "summary": "鞋面的主體用織出格紋的梭織布，不用網布。梭織布薄、不容易拉伸變形，格紋也成為整個鞋面的底紋。",
+      "types": [],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-sawtooth-tpu-eyestay",
+      "shelf": "upper",
+      "name": {
+        "zh": "鋸齒形 TPU 鞋眼片"
+      },
+      "summary": "鞋眼片用霧面的 TPU 膜裁成鋸齒形，鞋帶環用亮色的細織帶，固定的地方用對比色的車線打棗。鋸齒的外形與配色讓鞋帶區成為鞋面的重點。",
+      "types": ["UP-009"],
+      "zone": "instep",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["tpu-film", "webbing"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-diamond-embossed-leather-heel-overlay",
+      "shelf": "upper",
+      "name": {
+        "zh": "菱格壓紋皮革後跟外覆片"
+      },
+      "summary": "後跟外面車一片皮革的外覆片，用高週波壓出菱格紋。加強後跟，壓紋讓素面的皮革多一層紋理。",
+      "types": ["UP-011"],
+      "zone": "heel",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-exposed-plate-lug-outsole",
+      "shelf": "outsole",
+      "name": {
+        "zh": "中足露板深齒越野大底"
+      },
+      "summary": "深齒的越野大底在中足挖空一塊，露出夾在鞋底裡的板。挖空的地方省下橡膠的重量，底板也變成看得見的構造。",
+      "types": ["OS-001"],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-rising-wrap-mudguard",
+      "shelf": "upper",
+      "name": {
+        "zh": "前低後高包覆式擋泥片"
+      },
+      "summary": "擋泥片在鞋頭壓得很低，往後逐漸拉高，一路包到後跟。後段多一層包覆，側面也拉出一道往後上揚的線條。",
+      "types": ["UP-007"],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "trend",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-translucent-check-window",
+      "shelf": "upper",
+      "name": {
+        "zh": "半透明格紋布側窗"
+      },
+      "summary": "鞋身側面開一個窗，蓋上半透明的格紋布，看得到底下的織帶。把鞋面裡面的結構露出來當成外觀。",
+      "types": [],
+      "zone": "midfoot",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "avant",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-cord-net-lacing",
+      "shelf": "upper",
+      "name": {
+        "zh": "鞋身繩網"
+      },
+      "summary": "細繩從鞋帶孔往下拉到鞋身的下緣，在鞋身側面排成一張繩網。拉緊鞋帶時整張繩網一起收緊，把中足包住。",
+      "types": [],
+      "zone": "instep",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "avant",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "sheet-perimeter-lug-outsole",
+      "shelf": "outsole",
+      "name": {
+        "zh": "周邊排齒深齒大底"
+      },
+      "summary": "大底的深齒沿著邊緣排成一圈。上下坡與橫切斜坡時，邊緣的齒先咬住地面。",
+      "types": ["OS-005"],
+      "zone": "whole",
+      "categories": ["trail-running"],
+      "style": {
+        "tier": "classic",
+        "years": []
+      },
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-long-nap-suede",
+      "shelf": "material",
+      "name": {
+        "zh": "長毛麂皮"
+      },
+      "summary": "絨毛留得比一般麂皮長的麂皮。毛流明顯、手感更軟，用在鞋面的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-waterproof-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "防水皮革"
+      },
+      "summary": "做過防水處理的皮革，水不容易滲進去。用在鞋身的主體，以及鞋頭與後跟的外覆片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-fine-grain-nappa",
+      "shelf": "material",
+      "name": {
+        "zh": "細紋納帕皮"
+      },
+      "summary": "質地柔軟、表面紋路細的納帕皮。手感細緻，用在側邊與後跟的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-embossed-nappa",
+      "shelf": "material",
+      "name": {
+        "zh": "壓花納帕皮"
+      },
+      "summary": "表面用模板壓出花紋的納帕皮。保留柔軟的手感，紋路由壓花決定，用在鞋面的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-film-coated-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "移膜皮"
+      },
+      "summary": "二層皮的表面貼一層 PU 膜做成的皮革。表面平整、顏色均勻，用在鞋面的主體與裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-lambskin",
+      "shelf": "material",
+      "name": {
+        "zh": "小羊皮"
+      },
+      "summary": "小羊的皮做成的皮革，薄而柔軟。貼腳、手感細，用在鞋面與內裡。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-washed-effect-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "水洗效果皮革"
+      },
+      "summary": "表面做出水洗效果的皮革，有自然的皺褶，顏色深淺不均。帶一點用過的樣子，用在鞋面的主體。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-milled-nubuck",
+      "shelf": "material",
+      "name": {
+        "zh": "摔紋牛巴戈"
+      },
+      "summary": "粒面磨出細絨的皮革叫牛巴戈，再放進轉鼓摔出自然的皺紋。絨面加上皺紋，用在鞋面的主體與外覆片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-two-tone-crackle-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "雙色裂紋皮革"
+      },
+      "summary": "表面的塗層裂開，露出底下另一個顏色的皮革。裂紋不規則，兩個顏色交錯，用在鞋面的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-snake-embossed-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "蛇紋壓花皮革"
+      },
+      "summary": "表面壓出蛇皮鱗片紋的皮革。用在鞋面的裝飾片，當成小面積的點綴。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-veg-tanned-leather",
+      "shelf": "material",
+      "name": {
+        "zh": "植鞣皮革"
+      },
+      "summary": "用植物單寧鞣製的皮革。質地比較硬挺，顏色會隨著使用慢慢變深，用在鞋面與裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["leather"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-washed-nylon",
+      "shelf": "material",
+      "name": {
+        "zh": "水洗尼龍布"
+      },
+      "summary": "織好後再水洗過的尼龍布，表面有細微的皺褶，光澤偏霧。用在鞋身，看起來不像一般的尼龍布那麼新。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-coarse-nylon",
+      "shelf": "material",
+      "name": {
+        "zh": "粗尼龍布"
+      },
+      "summary": "用粗的尼龍紗織成的厚實布料，耐磨、不容易撕破。用在鞋舌與鞋身的拼接，常和皮革搭配。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-fine-nylon",
+      "shelf": "material",
+      "name": {
+        "zh": "細尼龍布"
+      },
+      "summary": "用細的尼龍紗織成的薄布，表面平滑。輕而薄，用在鞋身與鞋舌。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-pebbled-nylon",
+      "shelf": "material",
+      "name": {
+        "zh": "顆粒尼龍布"
+      },
+      "summary": "表面織出細小顆粒紋的尼龍布。比平織的尼龍布多一點質感，用在鞋身。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-fine-ripstop",
+      "shelf": "material",
+      "name": {
+        "zh": "細格防撕裂布"
+      },
+      "summary": "薄的尼龍布每隔一小段織進一條較粗的紗，形成細格。布被勾破時裂口不容易擴大，用在絎縫的鞋領與鞋舌。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nylon"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-insulation-wadding",
+      "shelf": "material",
+      "name": {
+        "zh": "保溫棉"
+      },
+      "summary": "聚酯纖維做成的蓬鬆棉片，纖維之間留住空氣。當成絎縫鞋領與鞋舌的填充，用來保暖。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-felt",
+      "shelf": "material",
+      "name": {
+        "zh": "毯布"
+      },
+      "summary": "纖維壓製成的厚實布料，表面有毛料的質感。用在鞋領與鞋舌，當成和鞋身對比的材質。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["nonwoven"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-terry-cloth",
+      "shelf": "material",
+      "name": {
+        "zh": "毛巾布"
+      },
+      "summary": "表面有一圈圈毛圈的布料。吸汗、觸感柔軟，用在內裡，也可以外翻到鞋口露出來。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-moisture-wicking-lining",
+      "shelf": "material",
+      "name": {
+        "zh": "吸濕排汗內裡布"
+      },
+      "summary": "把汗水從貼腳的一面帶到另一面散掉的聚酯內裡布。鞋內比較不悶，用在鞋身的內裡。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-quick-dry-lining",
+      "shelf": "material",
+      "name": {
+        "zh": "快乾內裡布"
+      },
+      "summary": "不太吸水、濕了很快就乾的聚酯內裡布。流汗或進水後，鞋內比較快恢復乾爽。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-brushed-lining",
+      "shelf": "material",
+      "name": {
+        "zh": "刷毛內裡布"
+      },
+      "summary": "表面刷出一層短絨毛的聚酯布。絨毛留住空氣，用在保暖鞋款的內裡。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["polyester"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-spacer-mesh",
+      "shelf": "material",
+      "name": {
+        "zh": "三明治網布"
+      },
+      "summary": "上下兩層網布中間用紗線撐開的三層網布，兩面可以用不同的顏色。有厚度、透氣，用在鞋舌與鞋領，也用在鞋面的主體。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["mesh"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-double-layer-jacquard-mesh",
+      "shelf": "material",
+      "name": {
+        "zh": "雙層提花網布"
+      },
+      "summary": "兩層網布一起織成，表層用提花織出花紋或大小不同的網眼。一片布就有分區的透氣與圖案，用在鞋面的主體。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["mesh"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-monofilament-woven",
+      "shelf": "material",
+      "name": {
+        "zh": "單絲梭織布"
+      },
+      "summary": "用單根的尼龍絲梭織成的薄布，質地硬挺。輕、不容易拉伸變形，用在鞋面的主體。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pa"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-fine-jersey",
+      "shelf": "material",
+      "name": {
+        "zh": "細佳積布"
+      },
+      "summary": "細針的針織布，表面平整、略有彈性。用在後跟外側與鞋口。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["knit"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-engineered-knit",
+      "shelf": "material",
+      "name": {
+        "zh": "工程針織鞋面布"
+      },
+      "summary": "用針織機一片織成鞋面形狀的布，可以分區織出不同的密度。一片就是鞋面的主體，不用再拼接。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["knit"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-stretch-sock-knit",
+      "shelf": "material",
+      "name": {
+        "zh": "彈性襪套布"
+      },
+      "summary": "加了彈性纖維的針織布，拉開後會彈回來。用在襪套式的鞋口，貼著腳踝。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["knit", "elastane"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-microfiber",
+      "shelf": "material",
+      "name": {
+        "zh": "超纖"
+      },
+      "summary": "極細纖維的不織布含浸 PU 做成的人造皮。厚薄均勻、裁切邊不脫紗，用在鞋口的滾邊與補強片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["microfiber"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-microfiber-suede",
+      "shelf": "material",
+      "name": {
+        "zh": "超纖麂皮"
+      },
+      "summary": "表面磨出短絨的超纖，外觀與手感接近麂皮。厚薄與顏色比天然的麂皮均勻，用在鞋頭與鞋身的分片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["microfiber"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-microfiber-tpu-laminate",
+      "shelf": "material",
+      "name": {
+        "zh": "超纖貼 TPU 複合片"
+      },
+      "summary": "超纖的表面貼合一層 TPU 膜的複合片。可以用熱切裁出形狀，用來做無車縫的框架。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["microfiber", "tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-tpu-film",
+      "shelf": "material",
+      "name": {
+        "zh": "TPU 膜"
+      },
+      "summary": "熱塑性聚氨酯做成的薄膜，加熱後可以直接貼合在鞋面上。用來做無車縫的外覆片，補強而不增加車線。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-translucent-tpu-film",
+      "shelf": "material",
+      "name": {
+        "zh": "半透明 TPU 膜"
+      },
+      "summary": "半透明的 TPU 膜，貼上去之後還看得到底下的布料。用在鞋頭、側邊與後跟的補強。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-matte-tpu-film",
+      "shelf": "material",
+      "name": {
+        "zh": "霧面 TPU 膜"
+      },
+      "summary": "表面做成磨砂霧面的 TPU 膜，不反光。用來做鞋眼片與側邊的框架。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["tpu-film"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-translucent-injected-tpu",
+      "shelf": "material",
+      "name": {
+        "zh": "半透明 TPU 射出件"
+      },
+      "summary": "半透明的 TPU 用射出成型做成的硬質零件。用來做足弓的穩定片與立體的裝飾件。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["tpu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-cast-pu",
+      "shelf": "material",
+      "name": {
+        "zh": "澆注 PU"
+      },
+      "summary": "液態的 PU 直接澆在鞋面的布或皮上，固化後成為凸起的紋路。用來做立體的線條與圖案，不用另外裁片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-crackle-pu",
+      "shelf": "material",
+      "name": {
+        "zh": "裂紋 PU"
+      },
+      "summary": "表面做出裂紋效果的 PU 合成皮。裂紋不規則，用在鞋面的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-iridescent-pu",
+      "shelf": "material",
+      "name": {
+        "zh": "幻彩 PU"
+      },
+      "summary": "表面會隨角度變換顏色的 PU 合成皮。用在鞋面的裝飾片，當成小面積的亮點。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-metallic-embossed-pu",
+      "shelf": "material",
+      "name": {
+        "zh": "金屬色壓紋 PU"
+      },
+      "summary": "表面是金屬色澤、再壓出紋路的 PU 合成皮。用在鞋面的裝飾片。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-mirror-pu",
+      "shelf": "material",
+      "name": {
+        "zh": "鏡面 PU"
+      },
+      "summary": "表面光滑、像鏡子一樣反光的 PU 合成皮。用在鞋面的裝飾片，和霧面的材料對比。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-recycled-pvb-sheet",
+      "shelf": "material",
+      "name": {
+        "zh": "回收 PVB 片材"
+      },
+      "summary": "回收的 PVB（聚乙烯醇縮丁醛）再製成的片材。用在後跟與鞋面的下緣，取代一部分新的塑膠原料。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": [],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-webbing",
+      "shelf": "material",
+      "name": {
+        "zh": "織帶"
+      },
+      "summary": "紗線織成的窄帶，拉力強、不容易變形。用來做鞋帶環與後跟拉環，也車在鞋舌的中線上。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["webbing"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-high-strength-fiber-webbing",
+      "shelf": "material",
+      "name": {
+        "zh": "高強度纖維織帶"
+      },
+      "summary": "用超高分子量聚乙烯纖維織成的織帶，有圓的，也有扁的細帶。很細就有足夠的拉力，用來做鞋帶環。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["uhmwpe"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-translucent-monofilament-webbing",
+      "shelf": "material",
+      "name": {
+        "zh": "半透明單絲織帶"
+      },
+      "summary": "用單絲織成的半透明織帶。當補強帶用，底下的結構還看得到。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["webbing"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-elastic-band",
+      "shelf": "material",
+      "name": {
+        "zh": "鬆緊帶"
+      },
+      "summary": "織進彈性纖維的窄帶，拉開後會彈回來。用在鞋舌的收納口袋，也用來固定鞋舌。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["elastane"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-rubber-sheet",
+      "shelf": "material",
+      "name": {
+        "zh": "橡膠片"
+      },
+      "summary": "壓成薄片的橡膠，裁切後貼在鞋面或鞋底上。用來做鞋頭的包覆、護邊與大底。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["rubber-compound"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-recycled-rubber",
+      "shelf": "material",
+      "name": {
+        "zh": "回收橡膠"
+      },
+      "summary": "把回收的橡膠磨碎，混進新的橡膠裡一起硫化成型。用來做大底，減少新原料的用量。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["rubber-compound"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-memory-foam",
+      "shelf": "material",
+      "name": {
+        "zh": "記憶泡棉"
+      },
+      "summary": "受壓後慢慢回彈的 PU 泡棉，會順著腳的形狀凹下去。用在鞋領與鞋墊的襯墊。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["pu-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-lightweight-foam-sheet",
+      "shelf": "material",
+      "name": {
+        "zh": "輕量泡棉片"
+      },
+      "summary": "EVA 泡棉做成的薄片，比橡膠片輕。用來做護邊，取代一部分橡膠以減輕重量。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["eva-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
+    },
+    {
+      "id": "mat-compression-molded-eva",
+      "shelf": "material",
+      "name": {
+        "zh": "模壓 EVA"
+      },
+      "summary": "EVA 泡棉放進模具裡加熱加壓成型，外形與紋路由模具決定。是中底常用的材料。",
+      "types": [],
+      "zone": "any",
+      "categories": [],
+      "materials": ["eva-foam"],
+      "version": 1,
+      "status": "idea",
+      "payload": null,
+      "origin": "redrawn",
+      "tags": []
     }
   ],
   "excluded": [
