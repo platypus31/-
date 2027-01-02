@@ -106,16 +106,21 @@ def test_outside_of_the_shoe_faces_up(paper_last: LastCharts, chart: str, mirror
 
 
 @pytest.mark.parametrize('turn', [-85, -60, -30, 0, 30, 60, 85])
-def test_piece_is_not_turned_upside_down(turn: float) -> None:
+@pytest.mark.parametrize(
+    'wedge',
+    [[(0, 0), (40, 2), (50, 8), (40, 14), (0, 16)], [(50, 0), (50, 16), (10, 14), (0, 8), (10, 2)]],
+    ids=['尖頭朝右', '尖頭朝左'],
+)
+def test_piece_is_not_turned_upside_down(wedge: list[tuple[int, int]], turn: float) -> None:
     """擺正只轉到最近的水平方向，不會多轉半圈：同一片從哪個角度攤出來，擺出來都一樣。
 
-    窄的一頭朝右的梯形，攤平時歪了 85 度以內，擺正後窄的一頭都要還是朝右。
+    攤平時歪了 85 度以內，擺正後尖的一頭還是朝原來那一邊。只有平的那一頭貼著外接長方形，所以不是碰巧對的。
     """
-    wedge = np.array([[0.0, 0.0], [50.0, 4.0], [50.0, 12.0], [0.0, 16.0]])
+    shape = np.array(wedge, dtype=np.float64)
     angle = math.radians(turn)
     spin = np.array([[math.cos(angle), math.sin(angle)], [-math.sin(angle), math.cos(angle)]])
-    turned = wedge @ spin + [7.0, -3.0]
-    assert patterns_module._upright(turned, turned) == pytest.approx(wedge, abs=1e-9)
+    turned = shape @ spin + [7.0, -3.0]
+    assert patterns_module._upright(turned, turned) == pytest.approx(shape, abs=1e-9)
 
 
 def _regular(count: int) -> Floats:

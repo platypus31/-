@@ -342,6 +342,8 @@ def test_padding_rises_from_the_edge(paper_last: LastCharts) -> None:
     places = np.array([[12.0, 20.0], [14.0, 20.0], [17.0, 20.0], [25.0, 20.0]])
     assert assembly.padding('part_1', 'lateral', places) == pytest.approx([0, 4 * 0.8, 4, 4])
     assert assembly.top_height('part_1', 'lateral', places) == pytest.approx([1, 4.2, 5, 5])
+    # 切出來的頂點會在邊外面一點點。圓角在邊上最陡，那一點點不能算成泡棉的厚度
+    assert assembly.padding('part_1', 'lateral', np.array([[12 - 1e-5, 20.0]])).tolist() == [0]
     solid = assembly.part('part_1')
     assert _is_sound(solid)
     assert 26 * 16 * 1.0 < solid.volume() < 26 * 16 * 5.0
@@ -455,6 +457,16 @@ def test_folded_pair_of_triangles_is_removed() -> None:
     folded = np.array([*square, [0, 4, 2], [4, 0, 2]], dtype=np.int64)
     assert sheet_module._folded(folded, len(points)).tolist() == [False, False, True, True]
     assert not sheet_module._folded(folded[:3], len(points)).any()  # 只有一個，不是一對
+
+
+def test_sheet_with_a_folded_pair_still_joins_up(paper_last: LastCharts) -> None:
+    """對摺的一對真的有從網格拿掉：長方形中間多一對，做出來還是完整的一片。"""
+    a, b, c, d, middle = (12.0, 12.0), (38.0, 12.0), (38.0, 28.0), (12.0, 28.0), (20.0, 20.0)
+    flat = np.array([[a, b, c], [a, c, d], [a, c, middle], [c, a, middle]])
+    sheet = sheet_module._joined(LastSpace(paper_last, EMPTY), {'lateral': flat}, 'x')
+    assert len(sheet.triangles) == 2
+    assert len(boundary_loops(sheet.triangles)) == 1
+    assert sheet.area() == pytest.approx(26 * 16)
 
 
 def test_region_off_the_chart_is_rejected(paper_last: LastCharts) -> None:
