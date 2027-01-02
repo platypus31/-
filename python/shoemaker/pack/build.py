@@ -9,7 +9,7 @@
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from shoemaker import __version__
@@ -27,10 +27,11 @@ from shoemaker.pack.patterns import Piece, inner_piece, part_piece
 from shoemaker.pack.pdf import write_pdf
 from shoemaker.pack.preflight import Preflight, preflight
 from shoemaker.shared import constants
+from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 from shoemaker.sole.package import SoleLayer, SolePackage
 
-__all__ = ['MANIFEST', 'NOTICE', 'Pack', 'build_pack']
+__all__ = ['MANIFEST', 'NOTICE', 'SIDES', 'Pack', 'build_pack', 'names_by_side']
 
 MANIFEST = 'manifest.json'
 NOTICE = '流程示範，不可直接打樣：紙版是淨版，沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度。'
@@ -158,6 +159,25 @@ def build_pack(
     return Pack(checked, files)
 
 
+SIDES = {'lateral': '外側', 'medial': '內側'}
+"""只在鞋楦一側的零件，名稱後面加的字。鍵是楦面地圖的名稱。"""
+
+
+def names_by_side(names: Mapping[str, str], sides: Mapping[str, tuple[str, ...]]) -> dict[str, str]:
+    """同名的零件分內外側：名稱相同、而且只在鞋楦一側的，名稱後面加上（外側）或（內側）。
+
+    左右成對的零件（擋泥片、反光片）在設計檔裡常常同名，紙版上只看名稱分不出是哪一側。
+    哪一側看的是零件實際畫在哪一張楦面地圖上（``sides``），不看代號怎麼取。
+    跨過中線的、名稱本來就不重複的不加。回傳只有改過的那幾個。
+    """
+    shared = {name for name in names.values() if list(names.values()).count(name) > 1}
+    return {
+        source: f'{name}（{SIDES[on[0]]}）'
+        for source, name in names.items()
+        if name in shared and len(on := sides.get(source, ())) == 1 and on[0] in SIDES
+    }
+
+
 def _colorway(shoe: Mapping[str, Any], checked: Preflight) -> Mapping[str, Any]:
     empty: Mapping[str, Any] = {'assign': {}, 'details': {}, 'sole': {}}
     return empty if checked.colorway is None else shoe['colorways'][checked.colorway]
@@ -185,7 +205,25 @@ class _Workshop:
             steps.append(lambda code=code: self._inner(code))  # type: ignore[misc]
         for layer in self.checked.sole:
             steps.append(lambda layer=layer: self._sole(layer))  # type: ignore[misc]
-        return [made for step in steps if (made := self.checked.attempt(step)) is not None]
+        return self._named_by_side(
+            [made for step in steps if (made := self.checked.attempt(step)) is not None]
+        )
+
+    def _named_by_side(self, made: list[_Made]) -> list[_Made]:
+        """同名的零件分內外側，各種輸出拿到的都是改好的名稱。"""
+        parts = {item.row.source: item.row.name for item in made if item.row.kind == 'part'}
+        sides = {
+            source: tuple(part_regions(self.space, source.removeprefix('parts.')))
+            for source, name in parts.items()
+            if list(parts.values()).count(name) > 1
+        }
+        names = names_by_side(parts, sides)
+        return [
+            replace(item, row=replace(item.row, name=names[item.row.source]))
+            if item.row.source in names
+            else item
+            for item in made
+        ]
 
     def _order(self, part_id: str) -> tuple[int, int, str, str]:
         """照標號排：數字的照大小，其他的排在後面，沒有標號的最後。"""

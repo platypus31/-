@@ -30,14 +30,16 @@ from shoemaker.cli import main
 from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
+from shoemaker.last.charts import load as load_last
 from shoemaker.mesh import Floats, signed_volume
 from shoemaker.pack.bom import Row, weigh, write_csv
-from shoemaker.pack.build import PDF_NOTES
+from shoemaker.pack.build import PDF_NOTES, SIDES, names_by_side
 from shoemaker.pack.glb import Body, write_glb
 from shoemaker.pack.lettering import MISSING, Lettering
 from shoemaker.pack.patterns import Piece, lay_out
 from shoemaker.pack.pdf import PAPERS, RULER, SMALLEST, paper_for, write_pdf
-from shoemaker.paths import catalog_dir, fonts_dir, repo_root
+from shoemaker.paths import catalog_dir, fonts_dir, lasts_dir, repo_root
+from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 
 RUNNER = repo_root() / 'data' / 'examples' / 'runner.shoe.json'
@@ -440,6 +442,59 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
     for name in ('net-r12', 'net-r2010'):
         text = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
         assert all(f'\n{piece}\n' in text for piece in pieces)
+
+
+def _last_folder(last_id: str) -> Path:
+    (found,) = [
+        file.parent
+        for file in sorted(lasts_dir().glob('*/last.json'))
+        if json.loads(file.read_bytes())['id'] == last_id
+    ]
+    return found
+
+
+def test_same_named_parts_are_told_apart_by_side() -> None:
+    """同名而且只在一側的才加；跨過中線的、名稱不重複的不動。看的是畫在哪一張地圖，不是代號。"""
+    names = {
+        'parts.a': '擋泥片',
+        'parts.b': '擋泥片',
+        'parts.c': '鞋頭片',
+        'parts.d': '飾片',
+        'parts.e': '飾片',
+    }
+    sides = {
+        'parts.a': ('medial',),
+        'parts.b': ('lateral',),
+        'parts.c': ('lateral',),
+        'parts.d': ('medial', 'lateral'),
+        'parts.e': ('lateral',),
+    }
+    assert names_by_side(names, sides) == {
+        'parts.a': '擋泥片（內側）',
+        'parts.b': '擋泥片（外側）',
+        'parts.e': '飾片（外側）',
+    }
+    assert names_by_side({'parts.a': '擋泥片', 'parts.b': '擋泥片'}, {}) == {}
+
+
+def test_paired_parts_carry_their_side_in_every_output(packed: Path) -> None:
+    """範例鞋有四對同名的零件。名稱上的內外側要和零件實際畫在哪一側一致，而且每種輸出都一樣。"""
+    shoe = json.loads(RUNNER.read_bytes())
+    space = LastSpace(load_last(_last_folder(shoe['last']['id'])), shoe)
+    rows = [row for row in json.loads((packed / 'bom.json').read_bytes())['rows'] if row['kind'] == 'part']
+    written = {row['source'].removeprefix('parts.'): row['name'] for row in rows}
+    paired = {part: name for part, name in written.items() if name != shoe['parts'][part]['name']}
+    assert len(paired) == 8
+    for part, name in paired.items():
+        (chart,) = part_regions(space, part)
+        assert name == f'{shoe["parts"][part]["name"]}（{SIDES[chart]}）'
+    assert len(set(written.values())) == len(written)
+    # 名稱本來就寫了內外側的、跨過中線的，照設計檔原樣
+    assert written['part_quarterl'] == '鞋身外側片'
+    assert written['part_vamp'] == '鞋面前片'
+    pages = _pdf_pages((packed / 'patterns' / 'net.pdf').read_bytes())
+    assert set(paired.values()) <= {page.texts[0] for page in pages}
+    assert all(name in (packed / 'bom.csv').read_text('utf-8-sig') for name in paired.values())
 
 
 def test_foam_is_weighed_as_foam(packed: Path) -> None:
