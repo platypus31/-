@@ -1,7 +1,7 @@
 """製成前的診斷。
 
 從一份做得出來的小設計開始（「紙盒鞋楦」外側的兩個長方形），每個測試弄壞一個地方，
-確認得到那一個代號、說得出是哪一片，而且不丟例外。
+確認得到那一個代號、說得出是哪一片，而且不丟例外。最後用專案的範例設計檔確認真的鞋也過得了。
 """
 
 from typing import Any
@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from shoemaker.catalog import CatalogFiles
-from shoemaker.last.charts import LastCharts
+from shoemaker.last.charts import LastCharts, load
 from shoemaker.pack.preflight import (
     ASSUMED_THICKNESS,
     DEFAULT_THICKNESS,
@@ -18,7 +18,8 @@ from shoemaker.pack.preflight import (
     Preflight,
     preflight,
 )
-from shoemaker.shoe import parse_shoe
+from shoemaker.paths import repo_root
+from shoemaker.shoe import parse_shoe, read_shoe
 
 type Box = tuple[float, float, float, float]
 
@@ -230,3 +231,14 @@ def test_what_cannot_be_made_yet_is_announced(
         ('lace-not-made', 'lace'),
     ]
     assert '車線 1 筆' in result.findings[1].message
+
+
+def test_example_shoe_is_ready(builtin_catalog: CatalogFiles) -> None:
+    """範例的厚度都寫了、同一層沒有重疊，所以只剩「還不會做」的提醒。"""
+    last = load(repo_root() / 'data' / 'lasts' / 'demo-c')
+    shoe = read_shoe(repo_root() / 'data' / 'examples' / 'runner.shoe.json')
+    for colorway in shoe['colorways']:
+        result = preflight(shoe, last, builtin_catalog, colorway=colorway)
+        assert _codes(result) == [('details-not-made', 'details'), ('lace-not-made', 'lace')]
+        assert result.assumptions == []
+        assert result.inner == ['IN-002', 'UR-001', 'UR-003']

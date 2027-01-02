@@ -19,8 +19,12 @@ const demoLast = 'data/lasts/demo-a';
 const runnerLast = 'data/lasts/demo-c';
 const lastPackages = ['fixtures/lasts/fixture', demoLast, 'data/lasts/demo-b', runnerLast];
 const demoShoe = 'spikes/s2_last_charts/example.shoe.json';
-// 技術驗證十的兩份設計檔畫在慢跑鞋型的示範鞋楦上。算圖不在 CI 裡，但設計檔本身要一直通過檢查
-const runnerShoes = ['runner', 'runner-b'].map((name) => `spikes/s10_realism/${name}.shoe.json`);
+// 範例設計檔與它的來源（技術驗證十的兩份設計檔）畫在慢跑鞋型的示範鞋楦上。
+// 算圖不在 CI 裡，但設計檔本身要一直通過檢查
+const runnerShoes = [
+  'data/examples/runner.shoe.json',
+  ...['runner', 'runner-b'].map((name) => `spikes/s10_realism/${name}.shoe.json`),
+];
 
 /**
  * @typedef {object} Group
@@ -39,6 +43,7 @@ const GROUPS = {
       ['型別檢查', 'npm', 'run', 'typecheck'],
       ['測試', 'npm', 'test'],
       ['格式定義沒有漂移', 'npm', 'run', 'schema:check'],
+      ['範例設計檔和它的來源一致', 'npm', 'run', 'example:check'],
     ],
   },
   python: {

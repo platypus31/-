@@ -200,6 +200,7 @@ python/shoemaker/          製成核心（不載入 Blender）。目前有：格
 blender/shoemaker_blender/ 薄薄一層：鞋楦準備、建場景、材質、算圖；用到 Blender 的後端    尚未建立
 schema/                    自動產生：各格式的 JSON Schema、共用的固定值與診斷清單（提交進專案，CI 檢查沒有漂移）  現況
 data/catalog/              目錄資料                                                     現況
+data/examples/             範例設計檔（一雙公路慢跑鞋）                                 現況
 data/lasts/                示範鞋楦套件（三支，程式算出來的外形，只供示範）             現況
 data/library/              起始零件庫（通用的卡片；從舊版搬過來的只有表頭）             現況
 fixtures/                  兩種語言共用的案例：合格檔、不合格檔、數值標準答案；之後加上升級前後  現況

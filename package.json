@@ -18,6 +18,8 @@
     "build": "node tools/build-site.mjs",
     "schema": "tsx tools/generate-schema.ts",
     "schema:check": "tsx tools/generate-schema.ts --check",
+    "example": "tsx tools/make-example.ts",
+    "example:check": "tsx tools/make-example.ts --check",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
