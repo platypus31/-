@@ -108,6 +108,16 @@ const GROUPS = {
       ['品牌名掃描', 'python3', 'tools/brand_scan.py', '--require-dist'],
     ],
   },
+  blender: {
+    about:
+      'Blender 那一層：blender/（會安裝 Blender 的 Python 模組，約 400 MB；每一項都帶 --group blender，因為別組的檢查會把它移除）',
+    optional: true,
+    steps: [
+      // 先確認模組載入得了：要 Blender 的測試在載入不了時是跳過，不是失敗
+      ['Blender 的模組裝得起來、載入得了', 'uv', 'run', '--group', 'blender', 'python', '-c', 'import bpy'],
+      ['測試（含算圖與存檔）', 'uv', 'run', '--group', 'blender', 'pytest', '-q', 'blender/tests'],
+    ],
+  },
   smoke: {
     about: '用瀏覽器實際操作打包好的舊版程式（要先跑 legacy 把它打包出來，並安裝 Python 的 playwright）',
     optional: true,

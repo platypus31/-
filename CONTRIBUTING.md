@@ -44,6 +44,7 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 | `browser` | 製成核心在瀏覽器的 Python（Pyodide）裡：用網站要帶的那一包做出範例的成品包，和本機的結果比（門檻 1e-6 公釐），再把核心的測試跑一遍。不需要瀏覽器，約三分鐘；第一次要下載，見下面 |
 | `legacy` | 舊版程式沒被弄壞：程式碼檢查、排版、測試、資料檢查，以及還能打包 |
 | `site` | 打包要部署的網站（設計師試看頁與製成初稿），確認它完整、自己寫的檔不引用外部網址、第三方檔案的指紋和清單一致、沒有混進舊版的東西，並掃過品牌名 |
+| `blender` | Blender 那一層：確認 Blender 的 Python 模組裝得起來，再跑 `blender/tests`（含算圖與存檔）。要指名才跑，會下載約 400 MB（裝好約 900 MB）；CI 有一個工作跑它 |
 | `smoke` | 用瀏覽器實際操作打包好的舊版程式。要指名才跑，要先跑過 `legacy`（它會把舊版打包出來），而且要先安裝：`pip install playwright && python -m playwright install chromium` |
 
 ### 第一次要下載的第三方檔案
@@ -137,7 +138,7 @@ npm run pr:class -- origin/<合併目標的分支>    # 疊在別的 PR 上時�
 | 網頁上的「製成初稿」：在瀏覽器裡跑製成核心 | `apps/making/`（計算的入口是 `python/shoemaker/pack/draft.py`） |
 | 指令列：套用操作、產生組合 | `apps/cli/`（還沒建立） |
 | 影響尺寸的計算（偏移、攤平、面積、用量）、輸出紙版與報告 | `python/shoemaker/` |
-| 要用到 Blender 才能做的事 | `blender/shoemaker_blender/`（還沒建立） |
+| 要用到 Blender 才能做的事（現在是算圖與存 Blender 檔） | `blender/shoemaker_blender/`。不用 Blender 就能算的（讀檔、對照表、向量的算術）放在不載入它的模組，平常的檢查才測得到；見 `blender/README.md` |
 | 還不知道行不行、要先試的做法 | `spikes/`（實驗，附一頁結果；正式的程式不引用它） |
 
 標「還沒建立」的資料夾現在不存在：表上寫的是它建立之後放什麼。要建立其中一個之前，先看 `docs/ROADMAP.md` 排在哪一個階段，並照下面的「依賴方向」把它登記進 `tools/layers.js`。

@@ -219,7 +219,8 @@
 | `python/shoemaker/assemble/` | 組裝：把零件切成貼著鞋楦的網格、照疊合順序長出厚度；推出夾層的硬件 | 現況 |
 | `python/shoemaker/pack/` | 成品包：製成前的診斷、紙版、DXF、PDF、glTF、零件表、清單 | 現況 |
 | `python/tests/` | 製成核心的測試 | 現況 |
-| `blender/shoemaker_blender/` | 薄薄一層：鞋楦準備、建場景、材質、算圖；用到 Blender 的後端 | 尚未建立 |
+| `blender/shoemaker_blender/` | 薄薄一層：讀成品包，把 3D 檔放進 Blender、照材料類別套質感、擺相機、算圖、存成 Blender 檔（`docs/spec/render.md`）。不重算尺寸 | 現況 |
+| `blender/tests/` | 這一層的測試；要 Blender 的那一個檔在平常的環境會跳過，`npm run check -- blender` 才跑 | 現況 |
 | `schema/` | 自動產生：各格式的 JSON Schema、共用的固定值與診斷清單（提交進專案，CI 檢查沒有漂移） | 現況 |
 | `data/catalog/` | 目錄資料 | 現況 |
 | `data/examples/` | 範例設計檔（一雙公路慢跑鞋） | 現況 |
@@ -251,6 +252,7 @@
 | 8 夾層的硬件 | 鞋楦與幾個尺寸 → 同樣經過 6、7a、7b | `inner_sheet`、`inner_part`、`inner_piece` | `python/shoemaker/assemble/inner.py`、`python/shoemaker/pack/patterns.py` |
 | 9 寫成各種檔 | `Piece` → DXF 與 PDF；`Body` → glTF；`Row` → 零件表 | `write_dxf`、`write_pdf`、`write_glb`、`write_csv`、`write_json` | `python/shoemaker/pack/dxf.py`、`python/shoemaker/pack/pdf.py`、`python/shoemaker/pack/glb.py`、`python/shoemaker/pack/bom.py` |
 | 10 收成一包 | 上面全部 → `Pack`（每個檔的內容與清單），最後才一次寫到磁碟 | `build_pack` 把 3 到 9 串起來；`_pack` 寫檔 | `python/shoemaker/pack/build.py`；`python/shoemaker/cli.py` |
+| 11 算圖（另一層，要 Blender） | 成品包的 3D 檔與零件表 → 幾張固定角度的圖、Blender 檔 | `read_pack`、`look_for`、`place`；`scene.load`、`dress`、`render` | `blender/shoemaker_blender/` |
 
 看這張表時要注意兩件事：
 
@@ -272,7 +274,7 @@ apps/cli ────┴─▶ library ─┘     └─────▶ catalog
 - `model` 用 `geom`、`catalog`。
 - `geom` 與 `catalog` 不依賴任何內部套件。
 - `packages/` 底下不引用 React、畫布函式庫、網頁元素與 Node 內建模組。
-- `python/shoemaker` 不載入 `bpy`；`blender/shoemaker_blender` 可以用 `shoemaker`，反過來不行。
+- `python/shoemaker` 不載入 `bpy`；`blender/shoemaker_blender` 可以用 `shoemaker`，反過來不行。（現在它沒有用：只讀成品包裡的檔，所以裝了 Blender 的機器不需要整套開發環境。）
 - 任何程式都不引用 `legacy/`。
 
 這些規則寫成一張表 `tools/layers.js`。程式碼檢查的自訂規則（`tools/eslint-plugin-layers.js`）照表檢查每一個引用，違規就過不了 CI；`tools/tests/layers.test.ts` 確認這條規則真的擋得住。Python 這一邊由 `lint-imports` 檢查，`python/tests/test_import_contract.py` 確認它擋得住。

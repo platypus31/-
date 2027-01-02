@@ -88,3 +88,6 @@
 | 製成前的診斷 | `preflight`、`Preflight`、`Finding` | `python/shoemaker/pack/preflight.py` | 動手之前把做不下去的地方一次列齊 |
 | 暫定值 | `Assumption`、`ASSUMED_THICKNESS` | `python/shoemaker/pack/preflight.py` | 設計沒寫厚度時補的數字，一定跟著一條警告 |
 | 有代號的錯誤 | `CodedError` | `python/shoemaker/errors.py` | 算不下去時丟的例外：代號、位置、說明 |
+| 算圖 | `shoemaker_blender`；`scene.render` | `blender/shoemaker_blender/` | 用 Blender 把成品包的 3D 檔算成擬真的圖。另一層，製成核心不載入它 |
+| 鏡位 | `View`、`VIEWS`、`direction`、`place` | `blender/shoemaker_blender/views.py` | 固定的幾個看的方向（外側前方、外側、內側、俯視、後方），與相機要退多遠 |
+| 質感 | `Look`、`FAMILIES`、`CLASSES`、`look_for` | `blender/shoemaker_blender/looks.py` | 一種材料看起來的樣子：粗糙、絨光、亮膜、金屬、透光、細小的起伏。照材料類別對照 |
