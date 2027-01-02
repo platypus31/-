@@ -2,12 +2,16 @@ name: 技術驗證
 
 # 技術驗證（spikes/）的實驗不是每次提交都跑：只有實驗的程式、示範鞋楦或相依套件有變時才跑，
 # 也可以在 Actions 頁面手動啟動。每一項的問題與通過標準見 docs/ROADMAP.md。
+# 從實驗改寫成正式程式的那幾個模組有變時也跑，因為最後一步要拿它們和實驗程式對照。
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - 'spikes/**'
       - 'data/lasts/**'
+      - 'python/shoemaker/mesh.py'
+      - 'python/shoemaker/flatten.py'
+      - 'python/shoemaker/last/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/spikes.yml'
@@ -44,6 +48,13 @@ jobs:
         run: uv run --no-sync python -m spikes.s3_flatten_check.run
       - name: 驗證二
         run: uv run --no-sync python -m spikes.s2_last_charts.run
+      # 正式的製成核心是照這些實驗改寫的。兩邊在三支示範鞋楦上各跑一次，該一樣的結果要在 1e-6 公釐以內；
+      # 刻意不一樣的地方（界外的點、落在邊上的點）列在表裡，不算沒過。
+      # 結果的表格同時貼到執行摘要；pipefail 是為了讓對照沒過時這一步真的失敗，不被 tee 蓋掉。
+      - name: 正式模組和實驗程式的對照（網格、攤平、楦面地圖）
+        run: |
+          set -o pipefail
+          uv run --no-sync python -m spikes.parity.geometry | tee -a "$GITHUB_STEP_SUMMARY"
       # 浮點數運算在不同機器上可能差在最後一位，所以這一步只記錄結果，不算沒過。
       - name: 示範鞋楦在這台機器上重新產生，是不是逐位元組相同
         continue-on-error: true
