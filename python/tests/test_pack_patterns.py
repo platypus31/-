@@ -18,14 +18,14 @@ import shapely
 from ezdxf.filemanagement import read
 from ezdxf.lldxf.encoding import decode_dxf_unicode
 
-from shoemaker.assemble.sheet import cut_sheet
+from shoemaker.assemble.sheet import Place, Sheet, cut_sheet
 from shoemaker.errors import CodedError
 from shoemaker.flatten import SETTLED, flatten
 from shoemaker.last.charts import LastCharts, OutsideChartError, load, refine
-from shoemaker.mesh import Floats
+from shoemaker.mesh import Floats, triangle_areas
 from shoemaker.pack import patterns as patterns_module
 from shoemaker.pack.dxf import CALIBRATION, LAYERS, VERSIONS, Version, write_dxf
-from shoemaker.pack.patterns import Piece, lay_out, part_piece, pieces
+from shoemaker.pack.patterns import SHORTEST, Piece, lay_out, part_piece, pieces
 from shoemaker.paths import repo_root
 from shoemaker.shared import constants
 from shoemaker.shoe.regions import Region
@@ -116,6 +116,66 @@ def test_piece_is_not_turned_upside_down(turn: float) -> None:
     spin = np.array([[math.cos(angle), math.sin(angle)], [-math.sin(angle), math.cos(angle)]])
     turned = wedge @ spin + [7.0, -3.0]
     assert patterns_module._upright(turned, turned) == pytest.approx(wedge, abs=1e-9)
+
+
+def _regular(count: int) -> Floats:
+    around = np.arange(count) * 2 * math.pi / count
+    return 20 * np.column_stack([np.cos(around), np.sin(around)])
+
+
+@pytest.mark.parametrize('turn', [0.0, 0.3, math.pi / 2, 2.5])
+@pytest.mark.parametrize(
+    'shape',
+    [
+        np.array([[0.0, 0], [30, 0], [30, 30], [0, 30]]),  # 正方形：兩個方向一樣長
+        np.array([[0.0, 0], [16, 0], [16, 50], [0, 50]]),  # 直立的長方形：往左轉、往右轉一樣多
+        np.array([[0.0, 0], [40, 0], [20, 30]]),  # 等腰三角形：貼著任何一邊，面積都一樣
+        np.array([[0.0, 0], [40, 0], [20, 20 * math.sqrt(3)]]),
+        _regular(64),
+    ],
+    ids=['正方形', '直立的長方形', '等腰三角形', '正三角形', '圓'],
+)
+def test_symmetric_shapes_always_end_up_the_same_way(shape: Floats, turn: float) -> None:
+    """好幾個方向一樣好的外形：座標差在最後幾位（換一台機器就會），擺出來的方向不能變。"""
+    spin = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
+    outline = shape @ spin
+    expected = patterns_module._upright(outline, outline)
+    size = np.ptp(expected, axis=0)
+    assert size[0] >= size[1] - 1e-9
+    rng = np.random.default_rng(11)
+    for _ in range(50):
+        shaken = outline + rng.normal(0, 1e-11, outline.shape)
+        assert np.abs(patterns_module._upright(shaken, shaken) - expected).max() < 1e-8
+
+
+def test_tiny_steps_are_merged_and_corners_stay() -> None:
+    """捨入後重複的點、短於 0.01 公釐的線段併掉；轉角的點留下，不封閉的線兩頭不動。"""
+    ring = np.array(
+        [[0, 0], [10, 0], [10.00001, 0.00001], [10, 0.006], [10, 5], [4.004, 5], [4, 5], [3.996, 5], [0, 5]]
+    )
+    cleaned = patterns_module._clean(ring, closed=True)
+    step = np.linalg.norm(np.roll(cleaned, -1, axis=0) - cleaned, axis=1)
+    assert step.min() >= SHORTEST
+    for corner in ([0, 0], [10, 0], [10, 5], [0, 5]):
+        assert corner in cleaned.tolist()
+    assert shapely.Polygon(cleaned).area == pytest.approx(50, abs=1e-9)
+    line = np.array([[0, 0], [0, 0.004], [0, 3], [0, 8.995], [0, 9]])
+    assert patterns_module._clean(line, closed=False).tolist() == [[0, 0], [0, 3], [0, 9]]
+
+
+def test_center_mark_does_not_take_a_short_cut() -> None:
+    """中線彎的地方，鞋楦有三個角都在中線上的三角形。它有一條邊跳過中間的頂點，記號不能走那條捷徑。"""
+    points = np.array([[0.0, 0, 0], [2, 10, 0], [0, 20, 0], [0, 30, 0], [-20, 15, 0], [20, 15, 0]])
+    triangles = np.array([[0, 1, 2], [0, 2, 4], [2, 3, 4], [0, 5, 1], [1, 5, 2], [2, 5, 3]], dtype=np.int64)
+    turned = triangle_areas(points[:, :2], triangles) < 0
+    triangles[turned] = triangles[turned][:, ::-1]
+    side = np.array([0, 0, 0, 1, 1, 1])
+    places = {
+        name: Place(ids, points[ids, :2])
+        for name, ids in (('lateral', np.array([0, 1, 2, 3, 4])), ('medial', np.array([0, 1, 2, 3, 5])))
+    }
+    sheet = Sheet(points, np.tile([0.0, 0, 1], (6, 1)), triangles, places, side, points[triangles][:, :, :2])
+    assert list(patterns_module._center_runs(sheet)) == [[0, 1, 2, 3]]
 
 
 def test_pieces_are_named_and_ordered(paper_last: LastCharts) -> None:
@@ -379,3 +439,5 @@ def test_curved_pieces_report_their_distortion() -> None:
         assert 0 < piece.distortion.edge_strain_max < 0.35
         assert shapely.Polygon(piece.outline).area == pytest.approx(piece.flat_area, rel=1e-4)
         assert len(piece.center_lines) == (0 if piece.code == 'IN-002' else 1)
+        for ring in (piece.outline, *piece.holes):
+            assert np.linalg.norm(np.roll(ring, -1, axis=0) - ring, axis=1).min() >= SHORTEST

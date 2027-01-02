@@ -33,18 +33,24 @@ from shoemaker.errors import CodedError
 from shoemaker.flatten import DistortionSummary, distortion, flatten
 from shoemaker.last.charts import ON_CHART, ON_EDGE, Locator, OutsideChartError
 from shoemaker.mesh import Floats, Ints, boundary_loops, triangle_areas
-from shoemaker.shared import constants
 from shoemaker.shoe.regions import part_regions, wraps_around
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['DECIMALS', 'FlatMesh', 'Piece', 'inner_piece', 'lay_out', 'part_piece', 'pieces']
+__all__ = ['DECIMALS', 'SHORTEST', 'FlatMesh', 'Piece', 'inner_piece', 'lay_out', 'part_piece', 'pieces']
 
 DECIMALS = 3
 """紙版的座標存到小數第幾位（公釐）。
 
-攤平用到的數學函式庫會依處理器走不同的路徑，算出來的座標差在 1e-10 公釐上下；不捨入的話，
-換一台機器檔案就有上千行不同，沒辦法比對。千分之一公釐遠小於裁切的精度。
+攤平用到的數學函式庫會依處理器走不同的路徑，算出來的座標最後幾位會不同；不捨入的話，
+換一台機器檔案就有上千行不同，沒辦法比對。捨入之後絕大多數的座標相同，但剛好落在兩格中間的還是可能差一格，
+所以跨機器比對要容許最後一位差 1，不能只比指紋。千分之一公釐遠小於裁切的精度。
 """
+
+SHORTEST = 0.01
+"""外形上比這還短的線段併掉（公釐）。遠小於裁切的精度，遠大於座標的捨入。"""
+
+TIE = 1e-6
+"""擺正的時候，兩個方向差在這個比例以內就算一樣好。"""
 
 SPECK = 1e-9
 """地圖上比這還小的三角形，找點的時候跳過（平方公釐）。"""
@@ -197,7 +203,7 @@ def _laid_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piec
     # 攤平之後圍出最大面積的那一圈是外形，其餘是挖空
     outer = max(loops, key=lambda loop: shapely.Polygon(flat[loop]).area)
     placed = _upright(flat, flat[outer])
-    rings = [np.round(placed[loop], DECIMALS) for loop in loops]
+    rings = [_clean(placed[loop], closed=True) for loop in loops]
     outline = next(ring for ring, loop in zip(rings, loops, strict=True) if loop is outer)
     return Piece(
         name=name,
@@ -205,7 +211,7 @@ def _laid_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piec
         code=code,
         outline=outline,
         holes=tuple(ring for ring in rings if ring is not outline),
-        center_lines=tuple(np.round(placed[run], DECIMALS) for run in _center_runs(sheet)),
+        center_lines=tuple(_clean(placed[run], closed=False) for run in _center_runs(sheet)),
         surface_area=sheet.area(),
         flat_area=float(np.abs(triangle_areas(flat, sheet.triangles)).sum()),
         distortion=report.summary(),
@@ -215,47 +221,93 @@ def _laid_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piec
     )
 
 
+def _clean(path: Floats, *, closed: bool) -> Floats:
+    """捨入到 ``DECIMALS``，並去掉太短的線段（``SHORTEST``），包括捨入之後重複的點。
+
+    裁床與開檔的軟體遇到長度是零或幾乎是零的線段，會當成另一個起點或直接報錯。一段太短時，兩個端點裡拿掉
+    對外形影響比較小的那一個，所以轉角會留下。不封閉的線（中線記號）兩頭不動。
+    """
+    kept = np.round(path, DECIMALS) + 0.0  # 加零讓 −0 變成 0
+    fewest = 3 if closed else 2
+    while len(kept) > fewest:
+        following = np.roll(kept, -1, axis=0)
+        length = np.linalg.norm(following - kept, axis=1)
+        if not closed:
+            length[-1] = np.inf
+        shortest = int(np.argmin(length))
+        if length[shortest] >= SHORTEST:
+            break
+        choices = [shortest, (shortest + 1) % len(kept)]
+        if not closed:
+            choices = [index for index in choices if 0 < index < len(kept) - 1]
+        kept = np.delete(kept, min(choices, key=lambda index: _sticks_out(kept, index)), axis=0)
+    return kept
+
+
+def _sticks_out(path: Floats, index: int) -> float:
+    """拿掉這一點，外形最多移動多少：它離「前一點到後一點」那條直線段多遠。"""
+    before, here, after = path[index - 1], path[index], path[(index + 1) % len(path)]
+    return float(shapely.distance(shapely.Point(here), shapely.LineString([before, after])))
+
+
 def _upright(flat: Floats, outline: Floats) -> Floats:
     """轉到外接長方形面積最小的方向，長邊朝 x，左下角在原點。
 
     用外接長方形而不是頂點的主軸：主軸會被頂點的疏密帶歪，頂點擠在哪一邊，紙版就往哪一邊斜。
+
+    對稱的外形有好幾個方向一樣好（正方形轉四分之一圈、三角形貼著任何一邊）。一樣好的裡面選轉得最少的，
+    轉得一樣多的選逆時針的；「一樣」都留容差，座標差在最後幾位（換一台機器就會）時才不會換到另一個方向。
     """
-    box = shapely.get_coordinates(shapely.minimum_rotated_rectangle(shapely.Polygon(outline)))
-    sides = np.diff(box[:3], axis=0)
-    along = sides[int(np.argmax(np.linalg.norm(sides, axis=1)))]
-    along = along / np.linalg.norm(along)
-    if along[0] < 0 or (along[0] == 0 and along[1] < 0):
-        along = -along
-    turned = flat @ np.array([[along[0], -along[1]], [along[1], along[0]]])
-    low = (outline @ np.array([[along[0], -along[1]], [along[1], along[0]]])).min(axis=0)
-    return np.asarray(turned - low, dtype=np.float64)
+    hull = shapely.get_coordinates(shapely.convex_hull(shapely.MultiPoint(outline)))[:-1]
+    sides = np.diff(np.vstack([hull, hull[:1]]), axis=0)
+    length = np.linalg.norm(sides, axis=1)
+    sides = sides[length > TIE * length.max()] / length[length > TIE * length.max()][:, None]
+    # 面積最小的外接長方形一定有一邊貼著凸包的一邊
+    across = np.stack([-sides[:, 1], sides[:, 0]], axis=1)
+    wide, high = np.ptp(hull @ sides.T, axis=0), np.ptp(hull @ across.T, axis=0)
+    size = float(length.max())
+    best = wide * high <= (wide * high).min() + TIE * size * size
+    along = np.concatenate(
+        [sides[best & (wide >= high - TIE * size)], across[best & (high >= wide - TIE * size)]]
+    )
+    # 長邊沒有頭尾，所以每個方向都取轉得比較少的那一頭：角度在 −90 到 90 度之間，剛好垂直的算 90
+    angle = np.arctan2(along[:, 1], along[:, 0])
+    angle = np.pi / 2 - np.mod(np.pi / 2 - angle + TIE, np.pi) + TIE
+    least = np.abs(angle) <= np.abs(angle).min() + TIE
+    turn = float(angle[least].max())
+    spin = np.array([[np.cos(turn), -np.sin(turn)], [np.sin(turn), np.cos(turn)]])
+    return np.asarray(flat @ spin - (outline @ spin).min(axis=0), dtype=np.float64)
 
 
 def _center_runs(sheet: Sheet) -> Iterable[list[int]]:
-    """跨過中線的零件，中線上的頂點依序連成幾段。中線被挖空切斷時分成兩段。"""
-    sides = [place.ids for place in sheet.places.values()]
-    if len(sides) < len(constants().charts):
-        return
-    shared = np.intersect1d(sides[0], sides[1])
-    on_center = np.zeros(len(sheet.points), dtype=bool)
-    on_center[shared] = True
-    edges = np.sort(
-        np.concatenate([sheet.triangles[:, [0, 1]], sheet.triangles[:, [1, 2]], sheet.triangles[:, [2, 0]]]),
-        axis=1,
-    )
-    # 中線裡面的邊兩側各有一個三角形，所以出現兩次；中線剛好是零件的邊時只有一次，不用畫
-    edges, counts = np.unique(edges[on_center[edges].all(axis=1)], axis=0, return_counts=True)
+    """跨過中線的零件，中線上的頂點依序連成幾段。中線被挖空切斷時分成兩段。
+
+    中線就是兩張地圖相接的地方：一條邊兩側的三角形在不同的地圖上，它就在中線上。只看「兩端都在中線上」不夠：
+    中線彎的地方，鞋楦有三個角都在中線上的三角形，它有一條邊是跳過中間那個頂點的捷徑。
+    中線剛好是零件的邊時只有一側有三角形，不用畫。
+    """
+    start = sheet.triangles.reshape(-1)
+    end = np.roll(sheet.triangles, -1, axis=1).reshape(-1)
+    side = np.repeat(sheet.side, 3)
+    size = len(sheet.points)
+    forward, backward = start * size + end, end * size + start
+    order = np.argsort(forward, kind='stable')
+    place = np.minimum(np.searchsorted(forward[order], backward), len(order) - 1)
+    opposite = order[place]
+    crossing = (forward[opposite] == backward) & (side != side[opposite]) & (start < end)
     after: dict[int, list[int]] = {}
-    for a, b in edges[counts == 2].tolist():
+    center = np.stack([start, end], axis=1)[crossing]
+    pairs: list[list[int]] = center[np.lexsort((center[:, 1], center[:, 0]))].tolist()
+    for a, b in pairs:
         after.setdefault(a, []).append(b)
         after.setdefault(b, []).append(a)
     ends = sorted(vertex for vertex, near in after.items() if len(near) == 1)
     seen: set[int] = set()
-    for start in ends:
-        if start in seen:
+    for first in ends:
+        if first in seen:
             continue
-        run = [start]
-        seen.add(start)
+        run = [first]
+        seen.add(first)
         while following := [vertex for vertex in after[run[-1]] if vertex not in seen]:
             run.append(following[0])
             seen.add(following[0])

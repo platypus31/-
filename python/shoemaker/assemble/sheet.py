@@ -446,7 +446,8 @@ def _share_center_points(space: LastSpace, flats: Mapping[str, Floats]) -> dict[
             path = shapely.LineString(border)
             dots = np.asarray(shapely.points(result[side].reshape(-1, 2)))
             near = dots[shapely.dwithin(path, dots, ON_LINE)]
-            # 內插的自變數要一直變大，所以中線要沒有長度是零的小段；鞋楦套件的網格保證這一點
+            # 內插的自變數要一直變大，所以中線要沒有長度是零的小段：中線的每一小段都是地圖上某個三角形的邊，
+            # 而讀鞋楦套件時檢查過地圖的三角形都有面積
             stops[side] = np.unique(np.interp(shapely.line_locate_point(path, near), walked, t))
         everywhere = np.unique(np.concatenate(list(stops.values())))
         for side in sides:

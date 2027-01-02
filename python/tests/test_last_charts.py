@@ -909,6 +909,16 @@ BROKEN: dict[str, tuple[Callable[[Package], object], str, str]] = {
         'last-data-shape',
         'lines.feather-medial t',
     ),
+    '基準線的比例重複': (
+        lambda f: f['charts.json']['lines']['feather-medial'].__setitem__('t', [0.0, 1.0, 1.0]),
+        'last-data-shape',
+        'lines.feather-medial t',
+    ),
+    '基準線的頂點重複': (
+        lambda f: f['charts.json']['lines']['back-center'].update(vertices=[0, 0, 4], t=[0.0, 0.5, 1.0]),
+        'last-data-shape',
+        'lines.back-center vertices[1]',
+    ),
     '基準線只有一個點': (
         lambda f: f['charts.json']['lines']['back-center'].update(vertices=[0], t=[0.0]),
         'last-data-shape',
