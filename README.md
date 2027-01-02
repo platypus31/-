@@ -136,6 +136,7 @@ npm run check      # 跑完所有檢查
 | `docs/library-overview.md` | 素材庫總覽：各結構系統與各庫有哪些零件種類與素材、還缺什麼。由資料自動產生 |
 | `docs/DEPLOY.md` | 把網站放上 Cloudflare Pages：建置設定、分支、誰看得到、怎麼收回饋 |
 | `docs/LICENSING.md` | 授權的現況與還沒決定的事 |
+| `docs/onboarding-check.md` | 接手測試：怎麼確認一個沒有背景的人或助手只靠版本庫接得了手，以及測過的紀錄 |
 | `CONTRIBUTING.md` | 開發者、設計顧問與版師的協作方式 |
 
 ## 授權
