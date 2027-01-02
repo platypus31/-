@@ -7,7 +7,18 @@
 （``lettering``，決策紀錄 0034），所以在沒有裝中文字型的電腦與印表機上也印得出來。字型沒有的字印成「〓」，
 並且在結果裡列出來。
 
-自己寫檔，不用函式庫：要的只有折線、虛線與幾行字，而且內容要逐位元組可以重現（沒有時間、沒有隨機的識別碼）。
+**設計線和 DXF 的四個圖層是同一批**（``shoemaker.pack.marks``），PDF 沒有圖層，用畫法分：
+
+| 畫法 | 是什麼 |
+|---|---|
+| 黑色短虛線 | 要車的：車線、套結 |
+| 黑色圓圈 | 要打穿的孔，圓的大小就是孔的大小 |
+| 灰色細線與灰點 | 做在表面的：壓紋線、熱熔膠條、花樣的格線，印刷的網點 |
+| 灰色長虛線 | 壓在上面的那一片的邊線，對位用 |
+
+有設計線的那一頁，尺的旁邊印一行圖例。
+
+自己寫檔，不用函式庫：要的只有折線、圓、虛線與幾行字，而且內容要逐位元組可以重現（沒有時間、沒有隨機的識別碼）。
 也不壓縮，不同版本的壓縮函式庫壓出來的位元組可能不同。
 """
 
@@ -19,9 +30,10 @@ import numpy as np
 from shoemaker.errors import CodedError
 from shoemaker.mesh import Floats
 from shoemaker.pack.lettering import Lettering
-from shoemaker.pack.patterns import DECIMALS, Piece
+from shoemaker.pack.marks import DECO, HOLE, OVERLAY, STITCH
+from shoemaker.pack.patterns import DECIMALS, Marks, Piece
 
-__all__ = ['PAPERS', 'RULER', 'Pdf', 'paper_for', 'write_pdf']
+__all__ = ['LEGEND', 'PAPERS', 'RULER', 'STYLES', 'Pdf', 'paper_for', 'write_pdf']
 
 PAPERS = ((297.0, 210.0), (420.0, 297.0))
 """挑得到的紙張（公釐，寬 × 高）：A4 與 A3 橫放。紙版的長邊已經擺成橫的。"""
@@ -41,6 +53,20 @@ SMALLEST = 2.5
 
 FIRST_PAGE = 8
 """第一頁是幾號物件：前面是 1 目錄、2 頁面清單、3 到 7 字型。"""
+
+STYLES = {
+    OVERLAY: '0.5 G 0.5 g 0.18 w [3 1.2] 0 d',
+    DECO: '0.6 G 0.6 g 0.1 w [] 0 d',
+    STITCH: '0 G 0 g 0.18 w [1.2 0.8] 0 d',
+    HOLE: '0 G 0 g 0.18 w [] 0 d',
+}
+"""每一種設計線的畫法（顏色、線寬、虛線），照畫的先後：孔最後畫，才不會被別的線蓋住。"""
+
+LEGEND = '短虛線：車線　圓圈：要打的孔　灰線與灰點：壓紋、膠條、印刷　灰色長虛線：上面那一片的邊（對位）'
+"""有設計線的那一頁印在尺旁邊的圖例。"""
+
+ROUND = 0.5522847498
+"""用四段曲線畫一個圓時，控制點離端點多遠（半徑的倍數）。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,14 +160,45 @@ def _page(
         shown, size = _fitted(letters, text, room, size)
         lines.append(_text(letters, shown, LEFT, top - (17 if row == 0 else 17.5 + 3.5 * row), size))
     lines += _rulers(letters)
+    if piece.marks:
+        lines.append(_text(letters, LEGEND, LEFT + RULER + 4, 6, 2.6))
     lines.append(f'q 1 0 0 1 {LEFT:g} {BOTTOM:g} cm')
     lines.append('0.25 w')
     lines += [_path(ring, closed=True) for ring in (piece.outline, *piece.holes)]
     if piece.center_lines:
         lines.append('0.18 w [4 1.5 0.5 1.5] 0 d')  # 長短相間是中線的慣例畫法
         lines += [_path(line, closed=False) for line in piece.center_lines]
+    lines += _marks(piece.marks)
     lines.append('Q')
     return paper, '\n'.join(lines).encode('ascii')
+
+
+def _marks(marks: Marks) -> list[str]:
+    """設計線，一種一種畫。網點是實心的，其他的圓只畫線。"""
+    found = []
+    for layer, style in STYLES.items():
+        drawn = [_path(line.path, closed=line.closed) for line in marks.lines if line.layer == layer]
+        drawn += [
+            _circle(circle.center, circle.radius, filled=layer == DECO)
+            for circle in marks.circles
+            if circle.layer == layer
+        ]
+        if drawn:
+            found += [style, *drawn]
+    return found
+
+
+def _circle(center: tuple[float, float], radius: float, *, filled: bool) -> str:
+    x, y = center
+    r, k = radius, radius * ROUND
+    curves = (
+        (x + r, y + k, x + k, y + r, x, y + r),
+        (x - k, y + r, x - r, y + k, x - r, y),
+        (x - r, y - k, x - k, y - r, x, y - r),
+        (x + k, y - r, x + r, y - k, x + r, y),
+    )
+    drawn = ' '.join(' '.join(_number(value) for value in curve) + ' c' for curve in curves)
+    return f'{_number(x + r)} {_number(y)} m {drawn} {"f" if filled else "s"}'
 
 
 def _rulers(letters: Lettering) -> list[str]:

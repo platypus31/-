@@ -36,7 +36,19 @@ from shoemaker.mesh import Floats, Ints, boundary_loops, triangle_areas
 from shoemaker.shoe.regions import part_regions, wraps_around
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['DECIMALS', 'SHORTEST', 'FlatMesh', 'Piece', 'inner_piece', 'lay_out', 'part_piece', 'pieces']
+__all__ = [
+    'DECIMALS',
+    'SHORTEST',
+    'FlatMesh',
+    'MarkCircle',
+    'MarkLine',
+    'Marks',
+    'Piece',
+    'inner_piece',
+    'lay_out',
+    'part_piece',
+    'pieces',
+]
 
 DECIMALS = 3
 """紙版的座標存到小數第幾位（公釐）。
@@ -105,6 +117,40 @@ class FlatMesh:
         )
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class MarkLine:
+    """紙版上的一條設計線。"""
+
+    layer: str
+    """哪一種（``shoemaker.pack.marks`` 的 ``MARK_LAYERS``），也是 DXF 的圖層名稱。"""
+    source: str
+    """設計檔裡的哪一個對象：細節是 ``details.<代號>``，上片的邊線是 ``parts.<上片的代號>``。"""
+    path: Floats
+    """紙版座標的折線（n×2，公釐，已捨入）。頭尾相接的不重複第一點。"""
+    closed: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class MarkCircle:
+    """紙版上的一個圓：要打的孔，或印刷的網點。"""
+
+    layer: str
+    source: str
+    center: tuple[float, float]
+    radius: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class Marks:
+    """一片紙版上的設計線：做這一片的時候要照著車、照著打、照著對位的東西。"""
+
+    lines: tuple[MarkLine, ...] = ()
+    circles: tuple[MarkCircle, ...] = ()
+
+    def __bool__(self) -> bool:
+        return bool(self.lines or self.circles)
+
+
 @dataclass(frozen=True, slots=True)
 class Piece:
     """攤平好的一片。座標的單位是公釐，都在第一象限。"""
@@ -132,6 +178,8 @@ class Piece:
     """攤平的最後一輪，移動最多的頂點走了多遠（公釐）：座標離答案還差多少的估計。"""
     flat: FlatMesh
     """攤平的網格：把地圖上的點與線換到這一片紙版上。"""
+    marks: Marks = Marks()
+    """設計線（``shoemaker.pack.marks.piece_marks`` 算的）。只攤平、還沒畫上去的片是空的。"""
 
 
 def pieces(space: LastSpace) -> list[Piece]:

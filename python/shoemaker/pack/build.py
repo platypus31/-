@@ -17,16 +17,19 @@ from shoemaker.assemble.inner import inner_part
 from shoemaker.assemble.sheet import Solid, thicken
 from shoemaker.assemble.stack import Assembly
 from shoemaker.catalog import CatalogFiles
+from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
 from shoemaker.pack.bom import Row, detail_rows, lace_row, swatch, weigh, write_csv, write_json
 from shoemaker.pack.dxf import VERSIONS, write_dxf
 from shoemaker.pack.glb import Body, write_glb
 from shoemaker.pack.lettering import MISSING
+from shoemaker.pack.marks import Marker
 from shoemaker.pack.patterns import Piece, inner_piece, part_piece
 from shoemaker.pack.pdf import write_pdf
 from shoemaker.pack.preflight import Preflight, preflight
 from shoemaker.shared import constants
+from shoemaker.shoe.details import DetailMarks, design_marks, detail_marks
 from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 from shoemaker.sole.package import SoleLayer, SolePackage
@@ -213,8 +216,13 @@ class _Workshop:
         self.colorway = _colorway(shoe, checked)
         self.assumed = {assumption.at for assumption in checked.assumptions}
         self.components = {entry['code']: entry for entry in catalog.components['components']}
+        self.details: dict[str, DetailMarks] = {}
 
     def everything(self, report: Report) -> list[_Made]:
+        if self.shoe['details']:
+            report('算車線與孔的位置', 0, 0)
+            self.details = self._details()
+        self.marker = Marker(self.space, self.details, self.assembly.regions)
         steps: list[tuple[str, Callable[[], _Made]]] = []
         for part_id in sorted(self.shoe['parts'], key=self._order):
             name = self.shoe['parts'][part_id].get('name') or part_id
@@ -230,6 +238,48 @@ class _Workshop:
             if one is not None:
                 made.append(one)
         return self._named_by_side(made)
+
+    def _details(self) -> dict[str, DetailMarks]:
+        """每一筆細節在楦面地圖上的位置。算不出來的、放不下的、切到邊的都記一則警告，其餘的照做。
+
+        一筆細節算不出來不擋整個成品包：外形、3D 與零件表都不受它影響，少的是紙版上的那幾條線，
+        而且警告會說是哪一筆。
+        """
+        try:
+            found = design_marks(self.space)
+        except CodedError:
+            # 整批一起算比較快（同一個零件的區域只算一次）；有算不出來的，才一筆一筆找是哪一筆
+            found = {}
+            for detail_id in self.shoe['details']:
+                try:
+                    found[detail_id] = detail_marks(self.space, detail_id)
+                except CodedError as error:
+                    self.checked.warn(
+                        'detail-not-drawn',
+                        f'details.{detail_id}',
+                        f'這一筆細節算不出位置，紙版上沒有它：{error.message}［{error.code}］',
+                    )
+        for detail_id, made in found.items():
+            at = f'details.{detail_id}'
+            outside = sum(each.reason == 'outside-part' for each in made.dropped)
+            if outside:
+                what = '套結' if made.kind == 'tack' else '孔'
+                self.checked.warn(
+                    'detail-dropped', at, f'有 {outside} 個{what}的中心在零件外面，沒有做，紙版上也沒有'
+                )
+            if any(each.reason == 'no-room' for each in made.dropped):
+                self.checked.warn(
+                    'detail-dropped',
+                    at,
+                    '零件裡放不下（離邊的距離比零件還寬，或範圍是空的），沒有做，紙版上也沒有',
+                )
+            over = sum(hole.over_edge for hole in made.holes) + sum(tack.over_edge for tack in made.tacks)
+            if over:
+                what = '套結有一截超出零件' if made.kind == 'tack' else '孔的邊緣切到零件的邊'
+                self.checked.warn(
+                    'detail-over-edge', at, f'有 {over} 個{what}，照設計畫了，請確認是不是刻意的'
+                )
+        return found
 
     def _named_by_side(self, made: list[_Made]) -> list[_Made]:
         """同名的零件分內外側，各種輸出拿到的都是改好的名稱。"""
@@ -269,6 +319,8 @@ class _Workshop:
         chosen = self.colorway['assign'].get(part_id, {})
         material = self._material(chosen.get('material'))
         solid, piece = self.assembly.part(part_id), part_piece(self.space, part_id)
+        marks = self.marker.marks(piece, part_id)
+        piece = replace(piece, marks=marks)
         pad = part.get('padding')
         foam = solid.volume() - self._cover(part_id) if pad else 0.0
         entry = self.components.get(code or '')
@@ -444,8 +496,9 @@ def _readme(
         'findings.json             做的時候看到的問題與補上的暫定值',
         'bom.json、manifest.json   給程式讀的',
         '',
-        f'紙版 {pieces} 片。重量{weight}；車線、鞋眼與鞋帶還沒有算。',
-        'DXF 的圖層：CUT 裁斷線、CENTER 中線、LABEL 片名、LABEL_ZH 中文名稱、CALIBRATION 校正方塊、NOTE 說明。',
+        f'紙版 {pieces} 片。重量{weight}；車線、孔位與上片的邊線畫在紙版上，還沒有做成 3D；鞋帶還沒有算。',
+        'DXF 的圖層：CUT 裁斷線、CENTER 中線、LABEL 片名、LABEL_ZH 中文名稱、CALIBRATION 校正方塊、NOTE 說明；',
+        '            STITCH 車線與套結、HOLE 要打的孔、DECO 壓紋、膠條、花樣與印刷、OVERLAY 上面那一片的邊線（對位用）。',
     ]
     if checked.findings:
         lines += ['', '要注意的事：']

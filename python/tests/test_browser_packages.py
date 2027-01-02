@@ -86,6 +86,19 @@ def measured() -> dict[str, Any]:
         'findings': [],
         'rows': [{'source': 'parts.a', 'name': 'a', 'area_cm2': 1.25, 'grams': 2.0}],
         'pieces': {'A': [[[0.0, 0.0], [10.0, 0.0], [10.0, 5.0]]]},
+        'marks': {
+            'A': {
+                'STITCH': {
+                    # 一圈 6×3 的線（頭尾是同一點），和一條單獨的線
+                    'lines': [
+                        [[1.0, 1.0], [7.0, 1.0], [7.0, 4.0], [1.0, 4.0], [1.0, 1.0]],
+                        [[2.0, 2.0], [5.0, 2.0]],
+                    ],
+                    'circles': [],
+                },
+                'HOLE': {'lines': [], 'circles': [[2.0, 3.0, 0.5], [4.0, 3.0, 1.0]]},
+            }
+        },
         'solids': {'part_a': [[[0.0, 0.0, 1.0], [4.0, 0.0, 1.0], [0.0, 3.0, 1.0], [0.0, 0.0, 2.0]]]},
         'faces': {'part_a': [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]]},
     }
@@ -94,8 +107,23 @@ def measured() -> dict[str, Any]:
 def test_differences_below_the_limit_pass(measured: dict[str, Any]) -> None:
     other = copy.deepcopy(measured)
     other['pieces']['A'][0][1][0] += 1e-7
+    other['marks']['A']['STITCH']['lines'][1][0][0] += 1e-7
+    other['marks']['A']['HOLE']['circles'][0][1] -= 1e-7
     other['rows'][0]['area_cm2'] += 0.01  # 剛好在中間的數字，兩邊各進一邊
     assert parity.compare(measured, other) == []
+
+
+def test_the_same_marks_drawn_in_another_order_are_the_same(
+    measured: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """一圈線從另一點開始、倒著走，幾條線與幾個圓換了先後：畫出來是同一批東西。"""
+    other = copy.deepcopy(measured)
+    stitch, holes = other['marks']['A']['STITCH'], other['marks']['A']['HOLE']
+    ring, single = stitch['lines']
+    stitch['lines'] = [single[::-1], [ring[2], ring[1], ring[0], ring[3], ring[2]]]
+    holes['circles'].reverse()
+    assert parity.compare(measured, other) == []
+    assert '設計線：1 片，2 條線、2 個圓，最多差 0 公釐' in capsys.readouterr().out
 
 
 def _shift(key: str, name: str) -> Any:
@@ -110,6 +138,26 @@ def _shift(key: str, name: str) -> Any:
     [
         (_shift('pieces', 'A'), '紙版的座標差 1e-05 公釐'),
         (_shift('solids', 'part_a'), '3D的座標差 1e-05 公釐'),
+        (
+            lambda each: each['marks']['A']['STITCH']['lines'][1][1].__setitem__(1, 2.00001),
+            '設計線的位置差 1e-05 公釐（A 的 STITCH）',
+        ),
+        (
+            lambda each: each['marks']['A']['HOLE']['circles'][0].__setitem__(0, 2.00001),
+            '設計線的位置差 1e-05 公釐（A 的 HOLE）',
+        ),
+        (lambda each: each['marks']['A']['STITCH']['lines'].pop(), '設計線的位置差'),
+        (lambda each: each['marks']['A']['HOLE']['circles'].pop(), 'A 的 HOLE 兩邊的設計線不是同一批'),
+        (
+            lambda each: each['marks']['A']['HOLE']['circles'][0].__setitem__(2, 0.6),
+            'A 的 HOLE 兩邊的圓對不起來',
+        ),
+        (
+            lambda each: each['marks']['A']['HOLE']['circles'].__setitem__(0, [4.0, 3.0, 1.0]),
+            'A 的 HOLE 兩邊的圓對不起來',
+        ),
+        (lambda each: each['marks']['A'].pop('HOLE'), '有設計線的片或種類不一樣'),
+        (lambda each: each['marks'].pop('A'), '有設計線的片或種類不一樣'),
         (lambda each: each['rows'][0].update(area_cm2=1.28), '零件表 parts.a 的 area_cm2'),
         (lambda each: each['rows'][0].update(grams=None), '零件表 parts.a 的 grams'),
         (lambda each: each['files'].append('x'), '檔案清單不一樣'),

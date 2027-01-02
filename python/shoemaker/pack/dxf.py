@@ -10,6 +10,13 @@
 | ``LABEL_ZH`` | 零件的中文名稱。單獨一層，軟體顯示不出中文時可以關掉 |
 | ``CALIBRATION`` | 100 公釐的校正方塊：開檔後先量它，確認比例沒有跑掉 |
 | ``NOTE`` | 說明 |
+| ``STITCH`` | 要車的：車線與套結的中心線 |
+| ``HOLE`` | 要打穿的孔：沖孔、鞋眼、透氣孔，圓的大小就是孔的大小 |
+| ``DECO`` | 做在表面的：壓紋線、熱熔膠條、花樣的格線，印刷的網點 |
+| ``OVERLAY`` | 壓在上面的那一片的邊線，對位用 |
+
+後面四個是設計線（``shoemaker.pack.marks``）。各自一層，是因為版房的軟體看圖層開關：
+出刀模只開 ``CUT`` 與 ``HOLE``，畫車線記號時再開 ``STITCH``。
 
 每一片是一個圖塊，圖塊的名稱就是片名；沿著 x 排成一列，不互相重疊。
 
@@ -46,7 +53,18 @@ CALIBRATION = 100.0
 SPACING = 20.0
 """排成一列時片與片之間的距離（公釐）。"""
 
-LAYERS = {'CUT': 7, 'CENTER': 5, 'LABEL': 3, 'LABEL_ZH': 4, 'CALIBRATION': 1, 'NOTE': 2}
+LAYERS = {
+    'CUT': 7,
+    'CENTER': 5,
+    'LABEL': 3,
+    'LABEL_ZH': 4,
+    'CALIBRATION': 1,
+    'NOTE': 2,
+    'STITCH': 6,
+    'HOLE': 30,
+    'DECO': 8,
+    'OVERLAY': 94,
+}
 """圖層的名稱與顏色（AutoCAD 的色號）。名稱只用大寫英數，舊軟體才讀得到。"""
 
 
@@ -85,6 +103,10 @@ def write_dxf(
                 _polyline(block, ring, 'CUT', version)
             for line in piece.center_lines:
                 _polyline(block, line, 'CENTER', version, closed=False)
+            for mark in piece.marks.lines:
+                _polyline(block, mark.path, mark.layer, version, closed=mark.closed)
+            for circle in piece.marks.circles:
+                block.add_circle(circle.center, circle.radius, dxfattribs={'layer': circle.layer})
             low, high = piece.outline.min(axis=0), piece.outline.max(axis=0)
             # 片名放在外形的下面：放在中間的話，窄的、彎的片會壓到裁斷線
             _text(block, piece.name, (float(low[0]), float(low[1]) - 6), 4, 'LABEL')

@@ -48,7 +48,9 @@
 | 泡棉 | `paddingSchema`、`parts.padding`；`Assembly.padding` | `packages/model/src/network.ts`；`python/shoemaker/assemble/stack.py` | 這一片底下墊的泡棉，邊緣薄、裡面厚 |
 | 群組 | `groupSchema`；`groups` | `packages/model/src/network.ts`；`packages/model/src/shoe.ts` | 一起替換、一起移動的線與零件 |
 | 細節 | `detailSchema`、`DETAIL_KINDS`；`detail_rows` | `packages/model/src/details.ts`；`python/shoemaker/pack/bom.py` | 做在零件上的東西，九種；成品包現在只列進零件表 |
-| 細節的位置 | `detail_marks`、`design_marks`；`DetailMarks` | `python/shoemaker/shoe/details.py` | 細節在楦面地圖上是哪些線、孔、網點與套結；還沒有畫進紙版與 3D |
+| 細節的位置 | `detail_marks`、`design_marks`；`DetailMarks` | `python/shoemaker/shoe/details.py` | 細節在楦面地圖上是哪些線、孔、網點與套結；已經畫進紙版，還沒有做成 3D |
+| 設計線 | `Marks`、`MarkLine`、`MarkCircle`；`Marker`；`MARK_LAYERS` | `python/shoemaker/pack/patterns.py`；`python/shoemaker/pack/marks.py` | 畫在紙版外形裡面的線與圓：車線（`STITCH`）、孔（`HOLE`）、表面的做工（`DECO`）、上片的邊線（`OVERLAY`）。規則在 `docs/spec/pack.md` |
+| 上片的邊線（對位線） | `OVERLAY`；`Marker._overlays` | `python/shoemaker/pack/marks.py` | 壓在上面的那一片的邊，畫在緊貼在它底下的那一片紙版上，貼合時對位用 |
 | 內縮線 | `LineMark`（`role` 是 `inset`） | `python/shoemaker/shoe/details.py` | 零件裡離邊剛好某個距離的那些點連成的線，車線、沖孔都走在上面 |
 | 車線 | `stitch`、`STITCH_STYLES` | `packages/model/src/details.ts` | 細節的一種：離邊多遠、針距、樣式 |
 | 鞋眼 | `eyelets` | `packages/model/src/details.ts` | 細節的一種：沿著開口的邊排一排孔 |
