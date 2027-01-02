@@ -57,6 +57,45 @@ const STEPS: readonly Operation[] = [
     },
   },
   { op: 'assign', colorway: 'cw_a', part: 'part_s', material: 'm_tpu', color: '#ffcc00' },
+  { op: 'set-handles', id: 'e_s2', h1: [-6, -6] },
+  {
+    op: 'batch',
+    name: '再加一片',
+    ops: [
+      {
+        op: 'add-edge',
+        id: 'e_s4',
+        edge: { on: 'lateral', from: 'p_n4', to: 'p_n5', h1: [4, 4], h2: [-4, 4] },
+        points: { p_n4: { on: 'lateral', at: [180, 40] }, p_n5: { on: 'lateral', at: [196, 40] } },
+      },
+      {
+        op: 'add-edge',
+        id: 'e_s5',
+        edge: { on: 'lateral', from: 'p_n5', to: 'p_n4', h1: [-4, -4], h2: [4, -4] },
+      },
+      {
+        op: 'create-part',
+        id: 'part_t',
+        part: {
+          code: 'UP-013',
+          layer: 6,
+          boundary: [
+            { edge: 'e_s4', dir: 1 },
+            { edge: 'e_s5', dir: 1 },
+          ],
+        },
+      },
+      {
+        op: 'assign',
+        colorway: 'cw_a',
+        part: 'part_t',
+        color: '#00aa88',
+        swatch: { system: '示範色卡', code: 'G-410' },
+      },
+      { op: 'move-point', id: 'p_n4', to: { on: 'lateral', at: [181, 41] } },
+    ],
+  },
+  { op: 'remove', points: ['p_n4', 'p_n5'], edges: ['e_s4', 'e_s5'], parts: ['part_t'] },
 ];
 
 describe('復原與重做', () => {

@@ -11,7 +11,8 @@
  */
 import type { Catalog } from '@shoemaker/catalog';
 import { POINT_COINCIDENCE } from '@shoemaker/geom';
-import { RATIO_COINCIDENCE } from './constants';
+import { LINE_CHARTS, RATIO_COINCIDENCE } from './constants';
+import { detailEdges } from './details';
 import {
   isChartPoint,
   isCurveEdge,
@@ -38,6 +39,10 @@ export const DIAGNOSTICS = {
     severity: 'error',
     zh: '楦底線的兩端是鞋頭點與後跟點，請寫成前中線或後中線上的 t = 0',
   },
+  'point-inset-off-chart': {
+    severity: 'error',
+    zh: '往裡偏的點要偏向基準線旁邊的地圖，這張地圖不在這條基準線旁邊',
+  },
   'point-duplicate': { severity: 'warning', zh: '和另一個點在同一個位置' },
   'edge-endpoint-missing': { severity: 'error', zh: '線的端點不存在' },
   'edge-self-loop': { severity: 'error', zh: '線的起點和終點是同一個點' },
@@ -51,9 +56,22 @@ export const DIAGNOSTICS = {
   'part-edge-missing': { severity: 'error', zh: '零件的邊界用到不存在的線' },
   'part-boundary-open': { severity: 'error', zh: '零件的邊界沒有封口：這條線的終點接不上下一條線的起點' },
   'part-group-missing': { severity: 'error', zh: '零件所屬的群組不存在' },
-  'group-empty': { severity: 'warning', zh: '這個群組裡沒有任何線或零件' },
+  'detail-part-missing': { severity: 'error', zh: '細節所屬的零件不存在' },
+  'detail-edge-missing': { severity: 'error', zh: '細節提到不存在的線' },
+  'detail-edge-not-on-part': { severity: 'error', zh: '細節提到的線不在它所屬零件的邊界或挖空上' },
+  'detail-group-missing': { severity: 'error', zh: '細節所屬的群組不存在' },
+  'detail-thread-missing': { severity: 'error', zh: '車線用到設計檔裡沒有的線材' },
+  'group-empty': { severity: 'warning', zh: '這個群組裡沒有任何線、零件或細節' },
+  'inner-code-unknown': { severity: 'error', zh: '目錄裡沒有這個零件種類' },
+  'inner-code-not-a-part': {
+    severity: 'error',
+    zh: '這個目錄條目不是零件（是特徵、表面處理、加量或耗材）',
+  },
+  'inner-material-missing': { severity: 'error', zh: '夾層的硬件用到設計檔裡沒有的材料' },
+  'lace-material-missing': { severity: 'error', zh: '鞋帶用到設計檔裡沒有的材料' },
   'colorway-part-missing': { severity: 'error', zh: '配色方案提到不存在的零件' },
   'colorway-material-missing': { severity: 'error', zh: '配色方案用到設計檔裡沒有的材料' },
+  'colorway-detail-missing': { severity: 'error', zh: '配色方案提到不存在的細節' },
   'material-class-unknown': { severity: 'error', zh: '目錄裡沒有這個材料類別' },
   'brief-category-unknown': { severity: 'error', zh: '目錄裡沒有這種鞋款' },
   'catalog-version-differs': { severity: 'warning', zh: '存檔時用的目錄版本和現在的不同' },
@@ -83,11 +101,18 @@ function coincide(a: Point, b: Point): boolean {
     const dy = a.at[1] - b.at[1];
     return dx * dx + dy * dy <= POINT_COINCIDENCE * POINT_COINCIDENCE;
   }
-  if (!isChartPoint(a) && !isChartPoint(b)) return Math.abs(a.t - b.t) <= RATIO_COINCIDENCE;
+  if (!isChartPoint(a) && !isChartPoint(b)) {
+    // 往裡偏的點在線的旁邊：偏的距離與方向都一樣才是同一個位置，和沒偏的點永遠不是同一個
+    if (a.inset?.by !== b.inset?.by || a.inset?.toward !== b.inset?.toward) return false;
+    return Math.abs(a.t - b.t) <= RATIO_COINCIDENCE;
+  }
   return false;
 }
 
-/** 檢查一份設計檔，回傳診斷清單；沒有問題回傳空清單。順序固定：依區塊、代號、規則的先後。 */
+/**
+ * 檢查一份設計檔，回傳診斷清單；沒有問題回傳空清單。
+ * 順序固定：依區塊（點、線、零件、細節、群組、夾層、鞋帶、配色方案、材料、企劃資訊、目錄）、代號、規則的先後。
+ */
 export function diagnose(shoe: Shoe, context: DiagnoseContext): Diagnostic[] {
   const { catalog } = context;
   const found: Diagnostic[] = [];
@@ -107,8 +132,13 @@ export function diagnose(shoe: Shoe, context: DiagnoseContext): Diagnostic[] {
     if (!point) return;
     const at = `points.${id}`;
     if (!usedPoints.has(id)) report('point-unused', at);
-    const onFeather = point.on === 'feather-medial' || point.on === 'feather-lateral';
-    if (onFeather && (point.t === 0 || point.t === 1)) report('point-at-line-end', at);
+    if (!isChartPoint(point)) {
+      const onFeather = point.on === 'feather-medial' || point.on === 'feather-lateral';
+      if (!point.inset && onFeather && (point.t === 0 || point.t === 1)) report('point-at-line-end', at);
+      if (point.inset && !LINE_CHARTS[point.on].includes(point.inset.toward)) {
+        report('point-inset-off-chart', at, point.inset.toward);
+      }
+    }
     const twin = pointIds.slice(0, index).find((other) => {
       const earlier = shoe.points[other];
       return earlier !== undefined && coincide(earlier, point);
@@ -183,13 +213,64 @@ export function diagnose(shoe: Shoe, context: DiagnoseContext): Diagnostic[] {
     }
   }
 
+  // ── 細節
+  for (const id of sortedKeys(shoe.details)) {
+    const detail = shoe.details[id];
+    if (!detail) continue;
+    const at = `details.${id}`;
+    const part = shoe.parts[detail.part];
+    if (!part) report('detail-part-missing', at, detail.part);
+    // 同一條線列了兩次只說一次
+    const mentioned = [...new Set(detailEdges(detail))];
+    for (const edge of mentioned) {
+      if (!Object.hasOwn(shoe.edges, edge)) report('detail-edge-missing', at, edge);
+    }
+    if (part) {
+      const onPart = new Set(partLoops(part).flatMap((loop) => loop.map((segment) => segment.edge)));
+      for (const edge of mentioned) {
+        if (Object.hasOwn(shoe.edges, edge) && !onPart.has(edge)) {
+          report('detail-edge-not-on-part', at, edge);
+        }
+      }
+    }
+    if (detail.group !== undefined && !Object.hasOwn(shoe.groups, detail.group)) {
+      report('detail-group-missing', at, detail.group);
+    }
+    if (detail.kind === 'stitch' && detail.thread !== undefined) {
+      if (!Object.hasOwn(shoe.materials, detail.thread)) report('detail-thread-missing', at, detail.thread);
+    }
+  }
+
   // ── 群組
   const usedGroups = new Set<string>();
-  for (const member of [...Object.values(shoe.edges), ...Object.values(shoe.parts)]) {
+  const members = [
+    ...Object.values(shoe.edges),
+    ...Object.values(shoe.parts),
+    ...Object.values(shoe.details),
+  ];
+  for (const member of members) {
     if (member.group !== undefined) usedGroups.add(member.group);
   }
   for (const id of sortedKeys(shoe.groups)) {
     if (!usedGroups.has(id)) report('group-empty', `groups.${id}`);
+  }
+
+  // ── 夾層的硬件
+  for (const code of sortedKeys(shoe.inner)) {
+    const inner = shoe.inner[code];
+    if (!inner) continue;
+    const at = `inner.${code}`;
+    const component = catalog.component(code);
+    if (!component) report('inner-code-unknown', at);
+    else if (component.role !== 'part') report('inner-code-not-a-part', at);
+    if (inner.material !== undefined && !Object.hasOwn(shoe.materials, inner.material)) {
+      report('inner-material-missing', at, inner.material);
+    }
+  }
+
+  // ── 鞋帶
+  if (shoe.lace?.material !== undefined && !Object.hasOwn(shoe.materials, shoe.lace.material)) {
+    report('lace-material-missing', 'lace', shoe.lace.material);
   }
 
   // ── 配色方案
@@ -203,6 +284,16 @@ export function diagnose(shoe: Shoe, context: DiagnoseContext): Diagnostic[] {
       if (material !== undefined && !Object.hasOwn(shoe.materials, material)) {
         report('colorway-material-missing', at, material);
       }
+    }
+    // 鞋底的每一層也可以指定材料；那一層存不存在要有鞋底套件才知道，這裡只看材料
+    for (const layer of sortedKeys(colorway.sole)) {
+      const material = colorway.sole[layer]?.material;
+      if (material !== undefined && !Object.hasOwn(shoe.materials, material)) {
+        report('colorway-material-missing', at, material);
+      }
+    }
+    for (const detail of sortedKeys(colorway.details)) {
+      if (!Object.hasOwn(shoe.details, detail)) report('colorway-detail-missing', at, detail);
     }
   }
 

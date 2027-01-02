@@ -38,6 +38,19 @@ class Constants:
     max_depth: int
     coordinate_decimals: int
     ratio_decimals: int
+    measure_decimals: int
+    """尺寸、距離與角度存到小數第幾位。"""
+    density_decimals: int
+    shoe_version: int
+    """設計檔現在的格式版本；比它舊的檔讀進來時會升級。"""
+    length_limit: float
+    density_limit: float
+    batch_limit: int
+    """一個 ``batch`` 操作最多包幾個操作。"""
+    joins: dict[str, str]
+    """做法（零件怎麼固定在底下那一層）：代號 → 給人看的名稱。"""
+    detail_kinds: dict[str, str]
+    """細節的種類：代號 → 給人看的名稱。順序就是設計稿上「做法」清單的順序。"""
 
 
 @cache
@@ -60,6 +73,14 @@ def constants() -> Constants:
         max_depth=tolerance['maxSubdivisionDepth'],
         coordinate_decimals=document['decimals']['coordinate'],
         ratio_decimals=document['decimals']['ratio'],
+        measure_decimals=document['decimals']['measure'],
+        density_decimals=document['decimals']['density'],
+        shoe_version=document['versions']['shoe'],
+        length_limit=document['limits']['length'],
+        density_limit=document['limits']['density'],
+        batch_limit=document['limits']['batch'],
+        joins={entry['id']: entry['zh'] for entry in document['joins']},
+        detail_kinds={entry['id']: entry['zh'] for entry in document['detailKinds']},
     )
 
 

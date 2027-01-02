@@ -13,6 +13,11 @@
       "zh": "楦底線的兩端是鞋頭點與後跟點，請寫成前中線或後中線上的 t = 0"
     },
     {
+      "code": "point-inset-off-chart",
+      "severity": "error",
+      "zh": "往裡偏的點要偏向基準線旁邊的地圖，這張地圖不在這條基準線旁邊"
+    },
+    {
       "code": "point-duplicate",
       "severity": "warning",
       "zh": "和另一個點在同一個位置"
@@ -78,9 +83,54 @@
       "zh": "零件所屬的群組不存在"
     },
     {
+      "code": "detail-part-missing",
+      "severity": "error",
+      "zh": "細節所屬的零件不存在"
+    },
+    {
+      "code": "detail-edge-missing",
+      "severity": "error",
+      "zh": "細節提到不存在的線"
+    },
+    {
+      "code": "detail-edge-not-on-part",
+      "severity": "error",
+      "zh": "細節提到的線不在它所屬零件的邊界或挖空上"
+    },
+    {
+      "code": "detail-group-missing",
+      "severity": "error",
+      "zh": "細節所屬的群組不存在"
+    },
+    {
+      "code": "detail-thread-missing",
+      "severity": "error",
+      "zh": "車線用到設計檔裡沒有的線材"
+    },
+    {
       "code": "group-empty",
       "severity": "warning",
-      "zh": "這個群組裡沒有任何線或零件"
+      "zh": "這個群組裡沒有任何線、零件或細節"
+    },
+    {
+      "code": "inner-code-unknown",
+      "severity": "error",
+      "zh": "目錄裡沒有這個零件種類"
+    },
+    {
+      "code": "inner-code-not-a-part",
+      "severity": "error",
+      "zh": "這個目錄條目不是零件（是特徵、表面處理、加量或耗材）"
+    },
+    {
+      "code": "inner-material-missing",
+      "severity": "error",
+      "zh": "夾層的硬件用到設計檔裡沒有的材料"
+    },
+    {
+      "code": "lace-material-missing",
+      "severity": "error",
+      "zh": "鞋帶用到設計檔裡沒有的材料"
     },
     {
       "code": "colorway-part-missing",
@@ -91,6 +141,11 @@
       "code": "colorway-material-missing",
       "severity": "error",
       "zh": "配色方案用到設計檔裡沒有的材料"
+    },
+    {
+      "code": "colorway-detail-missing",
+      "severity": "error",
+      "zh": "配色方案提到不存在的細節"
     },
     {
       "code": "material-class-unknown",

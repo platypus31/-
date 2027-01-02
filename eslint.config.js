@@ -21,6 +21,8 @@ export default tseslint.config(
       'blender/**',
       '**/node_modules/**',
       '.venv/**',
+      // 代理工具的工作目錄：裡面是同一個專案的其他工作複本，各自檢查
+      '.claude/worktrees/**',
     ],
   },
 

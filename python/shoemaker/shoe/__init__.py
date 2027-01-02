@@ -1,20 +1,42 @@
-"""設計檔（``.shoe.json``）：讀檔、檢查形狀、整理數字的精度。
+"""設計檔（``.shoe.json``）：讀檔、升級舊版本、檢查形狀、整理數字的精度。
 
 製成核心只讀設計檔，不寫（``docs/ARCHITECTURE.md`` 的原則 8）。
-欄位的意義見 ``docs/spec/shoe-file.md``；診斷在 ``shoemaker.shoe.check``。
+欄位的意義見 ``docs/spec/shoe-file.md``；診斷在 ``shoemaker.shoe.check``，升級在 ``shoemaker.shoe.upgrade``。
+
+要讀一個設計檔請用 ``read_shoe``（或手上已經是 JSON 時用 ``parse_shoe``）：它依序做升級、形狀檢查、
+整理精度這三件事，和 TypeScript 端的 ``parseShoe`` 一樣。
 """
 
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from shoemaker.formats import shape_problems
 from shoemaker.shared import constants
+from shoemaker.shoe.upgrade import SHOE_FORMAT, upgrade_shoe
 
-__all__ = ['SHOE_FORMAT', 'normalize', 'read_json', 'round_half_up', 'shoe_shape_problems']
+__all__ = [
+    'SHOE_FORMAT',
+    'ShoeFormatError',
+    'normalize',
+    'parse_shoe',
+    'read_json',
+    'read_shoe',
+    'round_half_up',
+    'shoe_shape_problems',
+    'upgrade_shoe',
+]
 
-SHOE_FORMAT = 'shoemaker.shoe'
+
+class ShoeFormatError(ValueError):
+    """設計檔的形狀不對，讀不進來。``problems`` 是每個問題一句話（「檔名 位置：說明」）。"""
+
+    def __init__(self, label: str, problems: list[str]) -> None:
+        super().__init__(f'{label} 的格式不對：' + '；'.join(problems))
+        self.label = label
+        self.problems = problems
 
 
 def read_json(path: Path) -> object:
@@ -40,8 +62,28 @@ def read_json(path: Path) -> object:
 
 
 def shoe_shape_problems(label: str, document: object) -> list[str]:
-    """檢查設計檔的形狀，回傳問題清單；沒有問題回傳空清單。``label`` 是給人看的檔名。"""
+    """檢查設計檔的形狀，回傳問題清單；沒有問題回傳空清單。``label`` 是給人看的檔名。
+
+    檢查的是現在這一版的形狀。舊版本的檔要先升級（``upgrade_shoe``）；``parse_shoe`` 會一起做。
+    """
     return shape_problems(label, SHOE_FORMAT, document)
+
+
+def parse_shoe(document: object, label: str = '設計檔') -> dict[str, Any]:
+    """把讀進來的 JSON 變成設計檔：舊版本先升級，再檢查形狀，最後把數字整理成檔案的精度。
+
+    形狀不對時丟出 ``ShoeFormatError``。回傳新的一份，不改原來的。
+    """
+    upgraded = upgrade_shoe(document)
+    problems = shoe_shape_problems(label, upgraded)
+    if problems:
+        raise ShoeFormatError(label, problems)
+    return normalize(upgraded)
+
+
+def read_shoe(path: Path) -> dict[str, Any]:
+    """讀一個設計檔（``read_json`` 加 ``parse_shoe``）。問題裡的檔名是 ``path`` 的檔名。"""
+    return parse_shoe(read_json(path), path.name)
 
 
 def round_half_up(value: float, decimals: int) -> float:
@@ -56,9 +98,19 @@ def round_half_up(value: float, decimals: int) -> float:
     return 0.0 if rounded == 0 else rounded
 
 
-def normalize(document: object) -> dict[str, Any]:
-    """把形狀檢查過的設計檔整理成檔案的精度：座標到 0.001 公釐，基準線上的比例到百萬分之一。
+type _Rounding = Callable[[Any], Any]
 
+
+def _rounded(value: dict[str, Any], how: dict[str, _Rounding]) -> dict[str, Any]:
+    """把 ``how`` 列出的欄位整理過；沒有的欄位略過，其他欄位原樣留著。"""
+    return {**value, **{key: each(value[key]) for key, each in how.items() if key in value}}
+
+
+def normalize(document: object) -> dict[str, Any]:
+    """把形狀檢查過的設計檔整理成檔案的精度。
+
+    座標、尺寸、距離、角度到小數第 3 位，比例到第 6 位，密度到第 3 位，和 TypeScript 端的
+    ``canonical.ts`` 一樣（``python/tests/test_shoe_check.py`` 把範例檔裡每個數字都加一點零頭來確認沒有漏）。
     網頁存出來的檔本來就是這個精度；手改過的檔經過這一步，兩種語言看到的才是同樣的數字。
     回傳新的一份，不改原來的。文件沒檢查過形狀就拿來用是程式寫錯了，所以直接丟例外。
     """
@@ -66,19 +118,66 @@ def normalize(document: object) -> dict[str, Any]:
         raise TypeError('設計檔的最外層要是物件；請先用 shoe_shape_problems 檢查形狀')
     shared = constants()
 
+    def coordinate(value: float) -> float:
+        return round_half_up(value, shared.coordinate_decimals)
+
+    def ratio(value: float) -> float:
+        return round_half_up(value, shared.ratio_decimals)
+
+    def measure(value: float) -> float:
+        return round_half_up(value, shared.measure_decimals)
+
+    def density(value: float) -> float:
+        return round_half_up(value, shared.density_decimals)
+
+    def angle(value: float) -> float:
+        # -180 與 180 是同一個方向，範圍不含 -180，所以剛好進位到 -180 的寫成 180
+        rounded = measure(value)
+        return 180.0 if rounded <= -180 else rounded
+
     def vector(value: list[float]) -> list[float]:
-        return [round_half_up(number, shared.coordinate_decimals) for number in value]
+        return [coordinate(number) for number in value]
 
-    def point(value: dict[str, Any]) -> dict[str, Any]:
-        if 'at' in value:
-            return {**value, 'at': vector(value['at'])}
-        return {**value, 't': round_half_up(value['t'], shared.ratio_decimals)}
+    def each(rounding: _Rounding) -> _Rounding:
+        return lambda values: [rounding(value) for value in values]
 
-    def edge(value: dict[str, Any]) -> dict[str, Any]:
-        return {**value, **{handle: vector(value[handle]) for handle in ('h1', 'h2') if handle in value}}
+    def fields(how: dict[str, _Rounding]) -> _Rounding:
+        return lambda value: _rounded(value, how)
 
-    return {
-        **document,
-        'points': {key: point(value) for key, value in document['points'].items()},
-        'edges': {key: edge(value) for key, value in document['edges'].items()},
+    def block(name: str, how: dict[str, _Rounding]) -> dict[str, Any]:
+        return {key: _rounded(value, how) for key, value in document[name].items()}
+
+    # 細節的欄位名稱在九種細節之間意思都一樣（inset 都是離邊的距離、at 都是比例），所以共用一張表
+    detail: dict[str, _Rounding] = {
+        'inset': measure,
+        'pitch': measure,
+        'width': measure,
+        'step': measure,
+        'radius': measure,
+        'length': measure,
+        'margin': measure,
+        'radii': each(measure),
+        'insets': each(measure),
+        'dots': each(measure),
+        'at': each(ratio),
+        'from': ratio,
+        'to': ratio,
+        't': ratio,
+        'angle': angle,
+        'box': each(vector),
+        'clear': fields({'distance': measure}),
     }
+    normalized = {
+        **document,
+        'points': block('points', {'at': vector, 't': ratio, 'inset': fields({'by': measure})}),
+        'edges': block('edges', {'h1': vector, 'h2': vector}),
+        'parts': block(
+            'parts', {'padding': fields({'thickness': measure, 'reach': measure, 'density': density})}
+        ),
+        'details': block('details', detail),
+        'inner': block('inner', {'thickness': measure, 'reach': measure, 'height': measure}),
+        'materials': block('materials', {'thickness': measure, 'density': density}),
+    }
+    if 'lace' in document:
+        normalized['lace'] = _rounded(document['lace'], {'width': measure, 'thickness': measure})
+    return normalized

@@ -1,6 +1,6 @@
 {
   "format": "shoemaker.shoe",
-  "version": 0,
+  "version": 1,
   "id": "shoe_minimal",
   "revision": 0,
   "name": "空白設計",
@@ -10,7 +10,9 @@
   "points": {},
   "edges": {},
   "parts": {},
+  "details": {},
   "groups": {},
+  "inner": {},
   "colorways": {},
   "materials": {}
 }

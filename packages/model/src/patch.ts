@@ -4,6 +4,7 @@
  * 操作（`operations.ts`）算出差異，這裡套用它。差異記錄的是整個對象（一個點、一條線、
  * 一個零件）的前後內容，所以反過來就是復原，不用替每個操作另外寫一份反向的程式。
  */
+import type { Detail } from './details';
 import type { Edge, Group, Part, Point } from './network';
 import type { Colorway, Material, Shoe } from './shoe';
 import { deepFreeze, sameValue } from './types';
@@ -13,12 +14,21 @@ export interface Collections {
   points: Point;
   edges: Edge;
   parts: Part;
+  details: Detail;
   groups: Group;
   colorways: Colorway;
   materials: Material;
 }
 export type CollectionName = keyof Collections;
-export const COLLECTIONS = ['points', 'edges', 'parts', 'groups', 'colorways', 'materials'] as const;
+export const COLLECTIONS = [
+  'points',
+  'edges',
+  'parts',
+  'details',
+  'groups',
+  'colorways',
+  'materials',
+] as const satisfies readonly CollectionName[];
 
 /** 一個對象的變化。`before` 是 `null` 代表新增，`after` 是 `null` 代表刪除。 */
 export type Change = {
@@ -44,6 +54,9 @@ export function invertPatch(patch: Patch): Patch {
  *
  * 差異只能套在它算出來的那份文件上：某個對象現在的內容和 `before` 不一樣時丟出錯誤，
  * 因為那代表程式把差異用錯了地方，硬套下去會默默弄壞設計。
+ *
+ * 變化照順序一個一個套：同一個對象可以在一份差異裡出現好幾次（`batch` 把好幾步接成一份差異），
+ * 每一次的 `before` 對的是前面幾次套完之後的內容。反過來的差異順序也反過來，所以同樣套得回去。
  */
 export function applyPatch(shoe: Shoe, patch: Patch): Shoe {
   const copies = new Map<CollectionName, Record<string, unknown>>();

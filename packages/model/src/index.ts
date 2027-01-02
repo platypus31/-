@@ -1,14 +1,28 @@
-export { canonicalShoe, roundCoordinate, roundRatio, roundTo } from './canonical';
+export {
+  canonicalShoe,
+  roundAngle,
+  roundCoordinate,
+  roundDensity,
+  roundMeasure,
+  roundRatio,
+  roundTo,
+} from './canonical';
 export {
   CHARTS,
   COORDINATE_DECIMALS,
   COORDINATE_LIMIT,
   DATUM_LINES,
+  DENSITY_DECIMALS,
+  DENSITY_LIMIT,
+  JOINS,
+  JOIN_NAMES,
   JUNCTIONS,
   LAST_FORMAT,
   LAST_VERSION,
   LAYER_LIMIT,
+  LENGTH_LIMIT,
   LINE_CHARTS,
+  MEASURE_DECIMALS,
   OPERATION_FORMAT,
   RATIO_COINCIDENCE,
   RATIO_DECIMALS,
@@ -16,7 +30,19 @@ export {
   SHOE_VERSION,
   type ChartId,
   type DatumLineId,
+  type Join,
 } from './constants';
+export {
+  DETAIL_KINDS,
+  PATTERN_MOTIFS,
+  PRINT_MOTIFS,
+  STITCH_STYLES,
+  TACK_DIRECTIONS,
+  detailEdges,
+  detailSchema,
+  type Detail,
+  type DetailKind,
+} from './details';
 export {
   DIAGNOSTICS,
   SEVERITIES,
@@ -36,11 +62,13 @@ export {
   EDGE_ROLES,
   edgeSchema,
   groupSchema,
+  insetSchema,
   isChart,
   isChartPoint,
   isCurveEdge,
   isOnChart,
   lineParameter,
+  paddingSchema,
   partLoops,
   partSchema,
   pointSchema,
@@ -52,13 +80,16 @@ export {
   type Edge,
   type EdgeRole,
   type Group,
+  type Inset,
   type Loop,
+  type Padding,
   type Part,
   type Point,
   type Segment,
   type Vector,
 } from './network';
 export {
+  BATCH_LIMIT,
   REJECTIONS,
   apply,
   describeRejection,
@@ -71,6 +102,7 @@ export {
   type Outcome,
   type Rejection,
   type RejectionCode,
+  type SingleOperation,
 } from './operations';
 export {
   COLLECTIONS,
@@ -89,7 +121,12 @@ export {
   type Assignment,
   type Brief,
   type Colorway,
+  type Inner,
+  type Lace,
   type Material,
+  type Paint,
   type Shoe,
+  type Swatch,
 } from './shoe';
 export type { DeepReadonly } from './types';
+export { SHOE_UPGRADES, upgradeShoe } from './upgrade';

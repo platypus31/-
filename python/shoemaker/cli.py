@@ -20,7 +20,7 @@ from shoemaker.library import export_public, pack_file, read_pack
 from shoemaker.library import overview as library_overview
 from shoemaker.paths import repo_root, starter_pack_dir
 from shoemaker.shared import diagnostic_kinds
-from shoemaker.shoe import normalize, read_json, shoe_shape_problems
+from shoemaker.shoe import normalize, read_json, shoe_shape_problems, upgrade_shoe
 from shoemaker.shoe.check import describe, diagnose
 
 SEVERITY_NAMES = {'error': '錯誤', 'warning': '警告'}
@@ -131,10 +131,13 @@ def _library_overview(pack: Path, files: CatalogFiles, output: Path, *, check_on
 
 
 def _shoe_check(paths: Sequence[Path], files: CatalogFiles, last: Path | None) -> int:
-    """檢查設計檔。形狀不對、綁定的鞋楦不對、或有「錯誤」等級的診斷就算沒過；只有「警告」不算。"""
+    """檢查設計檔。形狀不對、綁定的鞋楦不對、或有「錯誤」等級的診斷就算沒過；只有「警告」不算。
+
+    舊版本的檔先升級成現在的版本再檢查（和讀檔時一樣），所以升級前的檔可以直接拿來檢查。
+    """
     failed = False
     for path in paths:
-        document = read_json(path)
+        document = upgrade_shoe(read_json(path))
         problems = shoe_shape_problems(path.name, document)
         if problems:
             failed = True

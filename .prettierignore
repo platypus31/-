@@ -6,6 +6,7 @@ dist/
 schema/
 # 逐位元組比對的範例檔與產生出來的標準答案：格式由產生它的程式決定
 fixtures/shoe/valid/
+fixtures/shoe/upgrade/
 fixtures/lasts/
 fixtures/curves/*.json
 package-lock.json

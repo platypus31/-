@@ -10,9 +10,11 @@ import { pattern } from '@shoemaker/catalog';
 export const ID_PREFIXES = {
   shoe: 'shoe',
   last: 'last',
+  sole: 'sole',
   point: 'p',
   edge: 'e',
   part: 'part',
+  detail: 'd',
   group: 'g',
   colorway: 'cw',
   material: 'm',
@@ -22,9 +24,11 @@ export type IdKind = keyof typeof ID_PREFIXES;
 const KIND_NAMES: Readonly<Record<IdKind, string>> = {
   shoe: '設計檔',
   last: '鞋楦',
+  sole: '鞋底',
   point: '點',
   edge: '線',
   part: '零件',
+  detail: '細節',
   group: '群組',
   colorway: '配色方案',
   material: '材料',
@@ -40,9 +44,11 @@ function idShape(kind: IdKind) {
 
 export const shoeId = idShape('shoe');
 export const lastId = idShape('last');
+export const soleId = idShape('sole');
 export const pointId = idShape('point');
 export const edgeId = idShape('edge');
 export const partId = idShape('part');
+export const detailId = idShape('detail');
 export const groupId = idShape('group');
 export const colorwayId = idShape('colorway');
 export const materialId = idShape('material');

@@ -34,6 +34,9 @@ __pycache__/
 .mypy_cache/
 .import_linter_cache/
 
+# 代理工具（AI 助手）的工作目錄：裡面是同一個專案的其他工作複本，不是專案的內容
+.claude/worktrees/
+
 # 舊版的畫面比對截圖
 .snapshot/
 

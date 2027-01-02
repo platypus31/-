@@ -14,7 +14,15 @@ from typing import Any
 from shoemaker.catalog import CatalogFiles
 from shoemaker.shared import constants, diagnostic_kinds
 
-__all__ = ['Diagnostic', 'describe', 'diagnose', 'has_errors']
+__all__ = [
+    'Diagnostic',
+    'describe',
+    'detail_edges',
+    'diagnose',
+    'has_errors',
+    'is_on_chart',
+    'line_parameter',
+]
 
 type Shoe = dict[str, Any]
 type Point = dict[str, Any]
@@ -44,6 +52,9 @@ def _coincide(a: Point, b: Point) -> bool:
         dy = a['at'][1] - b['at'][1]
         return bool(dx * dx + dy * dy <= shared.point_coincidence * shared.point_coincidence)
     if not _is_chart_point(a) and not _is_chart_point(b):
+        # 往裡偏的點在線的旁邊：偏的距離與方向都一樣才是同一個位置，和沒偏的點永遠不是同一個
+        if a.get('inset') != b.get('inset'):
+            return False
         return bool(abs(a['t'] - b['t']) <= shared.ratio_coincidence)
     return False
 
@@ -51,9 +62,9 @@ def _coincide(a: Point, b: Point) -> bool:
 def line_parameter(point: Point, line: str) -> float | None:
     """這個點在某條基準線上的比例；不在那條線上回傳 ``None``。
 
-    鞋頭點與後跟點同時在中線與兩條楦底線上。
+    鞋頭點與後跟點同時在中線與兩條楦底線上。往裡偏的點在線的旁邊，不在線上。
     """
-    if _is_chart_point(point):
+    if _is_chart_point(point) or 'inset' in point:
         return None
     if point['on'] == line:
         return float(point['t'])
@@ -61,10 +72,26 @@ def line_parameter(point: Point, line: str) -> float | None:
 
 
 def is_on_chart(point: Point, chart: str) -> bool:
-    """這個點能不能當某張地圖上的線的端點：在那張地圖上，或掛在那張地圖邊界的基準線上。"""
+    """這個點能不能當某張地圖上的線的端點：在那張地圖上，或掛在那張地圖邊界的基準線上。
+
+    往裡偏的點只在它偏過去的那張地圖上。
+    """
     if _is_chart_point(point):
         return bool(point['on'] == chart)
+    if 'inset' in point and point['inset']['toward'] != chart:
+        return False
     return chart in constants().line_charts[point['on']]
+
+
+def detail_edges(detail: dict[str, Any]) -> list[str]:
+    """這個細節提到的線：沿著走的邊，以及花樣要讓開的邊。"""
+    if detail['kind'] == 'pattern':
+        edges: list[str] = detail.get('clear', {}).get('edges', [])
+        return edges
+    if detail['kind'] in ('perforation', 'print', 'tack'):
+        return []
+    along: list[str] = detail.get('edges', [])
+    return along
 
 
 def _segment_ends(segment: dict[str, Any], edge: dict[str, Any]) -> tuple[str, str]:
@@ -74,7 +101,7 @@ def _segment_ends(segment: dict[str, Any], edge: dict[str, Any]) -> tuple[str, s
 def diagnose(shoe: Shoe, catalog: CatalogFiles) -> list[Diagnostic]:
     """檢查一份設計檔，回傳診斷清單；沒有問題回傳空清單。
 
-    順序固定：依區塊（點、線、零件、群組、配色方案、材料、企劃資訊、目錄）、代號、規則的先後。
+    順序固定：依區塊（點、線、零件、細節、群組、夾層、鞋帶、配色方案、材料、企劃資訊、目錄）、代號、規則的先後。
     ``catalog`` 用來查零件種類、材料類別與鞋款。
     """
     found: list[Diagnostic] = []
@@ -85,9 +112,11 @@ def diagnose(shoe: Shoe, catalog: CatalogFiles) -> list[Diagnostic]:
     points: dict[str, Point] = shoe['points']
     edges: dict[str, dict[str, Any]] = shoe['edges']
     parts: dict[str, dict[str, Any]] = shoe['parts']
+    details: dict[str, dict[str, Any]] = shoe['details']
     groups: dict[str, Any] = shoe['groups']
     materials: dict[str, dict[str, Any]] = shoe['materials']
     charts = constants().charts
+    line_charts = constants().line_charts
 
     # ── 點
     used_points = {edge[end] for edge in edges.values() for end in ('from', 'to')}
@@ -97,8 +126,11 @@ def diagnose(shoe: Shoe, catalog: CatalogFiles) -> list[Diagnostic]:
         at = f'points.{point_id}'
         if point_id not in used_points:
             report('point-unused', at)
-        if point['on'] in ('feather-medial', 'feather-lateral') and point['t'] in (0, 1):
+        inset = point.get('inset')
+        if inset is None and point['on'] in ('feather-medial', 'feather-lateral') and point['t'] in (0, 1):
             report('point-at-line-end', at)
+        if inset is not None and inset['toward'] not in line_charts[point['on']]:
+            report('point-inset-off-chart', at, inset['toward'])
         twin = next((other for other in point_ids[:index] if _coincide(points[other], point)), None)
         if twin is not None:
             report('point-duplicate', at, twin)
@@ -159,22 +191,73 @@ def diagnose(shoe: Shoe, catalog: CatalogFiles) -> list[Diagnostic]:
         if 'group' in part and part['group'] not in groups:
             report('part-group-missing', at, part['group'])
 
+    # ── 細節
+    for detail_id in sorted(details):
+        detail = details[detail_id]
+        at = f'details.{detail_id}'
+        owner = parts.get(detail['part'])
+        if owner is None:
+            report('detail-part-missing', at, detail['part'])
+        # 同一條線列了兩次只說一次
+        mentioned = list(dict.fromkeys(detail_edges(detail)))
+        for edge_id in mentioned:
+            if edge_id not in edges:
+                report('detail-edge-missing', at, edge_id)
+        if owner is not None:
+            on_part = {
+                segment['edge'] for loop in [owner['boundary'], *owner.get('holes', [])] for segment in loop
+            }
+            for edge_id in mentioned:
+                if edge_id in edges and edge_id not in on_part:
+                    report('detail-edge-not-on-part', at, edge_id)
+        if 'group' in detail and detail['group'] not in groups:
+            report('detail-group-missing', at, detail['group'])
+        if detail['kind'] == 'stitch' and 'thread' in detail and detail['thread'] not in materials:
+            report('detail-thread-missing', at, detail['thread'])
+
     # ── 群組
-    used_groups = {member['group'] for member in [*edges.values(), *parts.values()] if 'group' in member}
+    members = [*edges.values(), *parts.values(), *details.values()]
+    used_groups = {member['group'] for member in members if 'group' in member}
     for group_id in sorted(groups):
         if group_id not in used_groups:
             report('group-empty', f'groups.{group_id}')
 
+    # ── 夾層的硬件
+    inner: dict[str, dict[str, Any]] = shoe['inner']
+    for code in sorted(inner):
+        at = f'inner.{code}'
+        if code not in components:
+            report('inner-code-unknown', at)
+        elif components[code]['role'] != 'part':
+            report('inner-code-not-a-part', at)
+        material = inner[code].get('material')
+        if material is not None and material not in materials:
+            report('inner-material-missing', at, material)
+
+    # ── 鞋帶
+    lace_material = shoe.get('lace', {}).get('material')
+    if lace_material is not None and lace_material not in materials:
+        report('lace-material-missing', 'lace', lace_material)
+
     # ── 配色方案
     for colorway_id in sorted(shoe['colorways']):
         at = f'colorways.{colorway_id}'
-        assign: dict[str, dict[str, Any]] = shoe['colorways'][colorway_id]['assign']
+        colorway: dict[str, dict[str, Any]] = shoe['colorways'][colorway_id]
+        assign = colorway['assign']
         for part_id in sorted(assign):
             if part_id not in parts:
                 report('colorway-part-missing', at, part_id)
             material = assign[part_id].get('material')
             if material is not None and material not in materials:
                 report('colorway-material-missing', at, material)
+        # 鞋底的每一層也可以指定材料；那一層存不存在要有鞋底套件才知道，這裡只看材料
+        for layer in sorted(colorway['sole']):
+            material = colorway['sole'][layer].get('material')
+            if material is not None and material not in materials:
+                report('colorway-material-missing', at, material)
+        for detail_id in sorted(colorway['details']):
+            if detail_id not in details:
+                report('colorway-detail-missing', at, detail_id)
 
     # ── 材料
     classes = {entry['id'] for entry in catalog.material_classes['classes']}

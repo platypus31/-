@@ -5,9 +5,13 @@
  * Python 端讀的是由這裡產生的 `schema/shoemaker.constants.json`，不另外寫一份。
  */
 
-/** 格式版本。0 是草稿：技術驗證二通過之前，欄位還可能改，改了不附升級程式。 */
+/**
+ * 格式版本。設計檔已經凍結為第 1 版（`docs/adr/0026-shoe-file-v1.md`）：之後每次變更都加版本號，
+ * 並在 `upgrade.ts` 附升級函式與升級前後的案例。第 0 版是凍結之前的草稿，讀檔時會自動升級。
+ * 鞋楦套件還是草稿（第 0 版），要等真實鞋楦匯入的驗證才凍結。
+ */
 export const SHOE_FORMAT = 'shoemaker.shoe';
-export const SHOE_VERSION = 0;
+export const SHOE_VERSION = 1;
 export const LAST_FORMAT = 'shoemaker.last';
 export const LAST_VERSION = 0;
 export const OPERATION_FORMAT = 'shoemaker.operation';
@@ -68,3 +72,23 @@ export const RATIO_COINCIDENCE = 1e-6;
 export const COORDINATE_LIMIT = 10000;
 /** 疊合順序的上限。 */
 export const LAYER_LIMIT = 999;
+/** 厚度、離邊距離、間距、孔徑這類尺寸（公釐）的上限。超過多半是單位弄錯。 */
+export const LENGTH_LIMIT = 1000;
+/** 尺寸與角度存到小數第幾位（和座標相同）。 */
+export const MEASURE_DECIMALS = 3;
+/** 密度（g/cm³）的上限與存到小數第幾位。 */
+export const DENSITY_LIMIT = 25;
+export const DENSITY_DECIMALS = 3;
+
+/**
+ * 做法：這一片怎麼固定在底下那一層上。沒有寫的是還沒決定。
+ * 車線、壓紋這些看得到的工藝是細節（`details.ts`），不在這裡。
+ */
+export const JOINS = ['stitched', 'bonded', 'cemented', 'welded'] as const;
+export type Join = (typeof JOINS)[number];
+export const JOIN_NAMES: Readonly<Record<Join, string>> = {
+  stitched: '車縫',
+  bonded: '熱貼（熱熔膠膜貼合，不車線）',
+  cemented: '膠貼',
+  welded: '高週波熔接',
+};

@@ -18,8 +18,24 @@ from shoemaker.cli import main
 from shoemaker.formats import shape_problems
 from shoemaker.paths import repo_root
 from shoemaker.shared import constants, diagnostic_kinds
-from shoemaker.shoe import normalize, read_json, round_half_up, shoe_shape_problems
-from shoemaker.shoe.check import Diagnostic, describe, diagnose, has_errors, is_on_chart, line_parameter
+from shoemaker.shoe import (
+    ShoeFormatError,
+    normalize,
+    parse_shoe,
+    read_json,
+    read_shoe,
+    round_half_up,
+    shoe_shape_problems,
+)
+from shoemaker.shoe.check import (
+    Diagnostic,
+    describe,
+    detail_edges,
+    diagnose,
+    has_errors,
+    is_on_chart,
+    line_parameter,
+)
 
 FIXTURES = repo_root() / 'fixtures'
 VALID = ['minimal', 'toe-cap']
@@ -68,6 +84,13 @@ def catalog_for(builtin: CatalogFiles, deprecated: list[str]) -> CatalogFiles:
     return replace(builtin, manifest=manifest, components=components)
 
 
+def _write(tmp_path: Path, name: str, edits: list[dict[str, Any]]) -> Path:
+    path = tmp_path / name
+    document = apply_edits(_json(valid_path('toe-cap')), edits)
+    path.write_text(json.dumps(document, ensure_ascii=False), encoding='utf-8')
+    return path
+
+
 # ── 範例檔
 
 
@@ -95,7 +118,7 @@ def test_normalizing_a_canonical_file_changes_nothing(name: str) -> None:
 
 def test_shape_case_names_are_unique() -> None:
     names = [case['name'] for case in SHAPE_CASES]
-    assert len(set(names)) == len(names) > 40
+    assert len(set(names)) == len(names) == 130
 
 
 @pytest.mark.parametrize('case', SHAPE_CASES, ids=[case['name'] for case in SHAPE_CASES])
@@ -158,13 +181,42 @@ def test_operation_shape_picks_the_branch_by_op() -> None:
     assert shape_problems('x', 'shoemaker.operation', {**move, 'id': 'p_q1'}) == []
     assert shape_problems('x', 'shoemaker.operation', {'op': 'delete-everything'}) == [
         'x （檔案開頭）：op 的值 "delete-everything" 不在允許的值裡'
-        '（add-edge、move-point、split-edge、create-part、assign）'
+        '（add-edge、move-point、set-handles、split-edge、create-part、assign、remove、batch）'
     ]
     assert shape_problems('x', 'shoemaker.operation', []) == ['x （檔案開頭）：型別應為物件']
     split = {'op': 'split-edge', 'id': 'e_q1', 't': 1, 'point': 'p_mid', 'edge': 'e_new'}
     assert shape_problems('x', 'shoemaker.operation', split) == ['x t：要小於 1，現在是 1']
     clear = {'op': 'assign', 'colorway': 'cw_a', 'part': 'part_toecap', 'material': None, 'color': 7}
     assert shape_problems('x', 'shoemaker.operation', clear) == ['x color：型別應為字串或空值（null）']
+    swatch = {'op': 'assign', 'colorway': 'cw_a', 'part': 'part_toecap', 'swatch': {'system': '示範色卡'}}
+    assert shape_problems('x', 'shoemaker.operation', swatch) == ['x swatch：缺欄位 code']
+    assert shape_problems('x', 'shoemaker.operation', {**swatch, 'swatch': None}) == []
+
+
+def test_operation_shape_covers_the_operations_added_with_the_first_frozen_version() -> None:
+    handles = {'op': 'set-handles', 'id': 'e_q1', 'h1': [1, 2]}
+    assert shape_problems('x', 'shoemaker.operation', handles) == []
+    assert shape_problems('x', 'shoemaker.operation', {**handles, 'h1': [1]}) == [
+        'x h1：至少要有 2 項，現在 1 項'
+    ]
+    remove = {'op': 'remove', 'details': ['d_st1'], 'parts': ['part_toecap']}
+    assert shape_problems('x', 'shoemaker.operation', remove) == []
+    assert shape_problems('x', 'shoemaker.operation', {'op': 'remove', 'points': []}) == [
+        'x points：至少要有 1 項，現在 0 項'
+    ]
+    batch = {'op': 'batch', 'name': '匯入', 'ops': [handles, remove]}
+    assert shape_problems('x', 'shoemaker.operation', batch) == []
+    # 裡面不能再包一層，也不能是空的；上限和 TypeScript 端是同一個數字
+    assert shape_problems('x', 'shoemaker.operation', {'op': 'batch', 'ops': [batch]}) != []
+    assert shape_problems('x', 'shoemaker.operation', {'op': 'batch', 'ops': []}) == [
+        'x ops：至少要有 1 項，現在 0 項'
+    ]
+    limit = constants().batch_limit
+    assert limit == 1000
+    assert shape_problems('x', 'shoemaker.operation', {'op': 'batch', 'ops': [handles] * limit}) == []
+    assert shape_problems('x', 'shoemaker.operation', {'op': 'batch', 'ops': [handles] * (limit + 1)}) == [
+        f'x ops：最多 {limit} 項，現在 {limit + 1} 項'
+    ]
 
 
 # ── 診斷
@@ -172,7 +224,7 @@ def test_operation_shape_picks_the_branch_by_op() -> None:
 
 def test_diagnostic_case_names_are_unique() -> None:
     names = [case['name'] for case in DIAGNOSTIC_CASES]
-    assert len(set(names)) == len(names) == 53
+    assert len(set(names)) == len(names) == 85
 
 
 @pytest.mark.parametrize('case', DIAGNOSTIC_CASES, ids=[case['name'] for case in DIAGNOSTIC_CASES])
@@ -213,7 +265,7 @@ def test_severity_and_wording() -> None:
     assert has_errors([warning, error])
     assert not has_errors([])
     assert describe(error) == 'edges.e_a9：線的端點不存在（p_zz）'
-    assert describe(warning) == 'groups.g_x：這個群組裡沒有任何線或零件'
+    assert describe(warning) == 'groups.g_x：這個群組裡沒有任何線、零件或細節'
     assert {kind.severity for kind in diagnostic_kinds().values()} == {'error', 'warning'}
 
 
@@ -233,6 +285,40 @@ def test_junction_points_are_on_three_lines() -> None:
     assert is_on_chart({'on': 'feather-medial', 't': 0.5}, 'medial')
     assert not is_on_chart({'on': 'feather-medial', 't': 0.5}, 'lateral')
     assert not is_on_chart({'on': 'medial', 'at': [0, 0]}, 'lateral')
+
+
+def test_inset_points_are_beside_the_line_not_on_it() -> None:
+    plain = {'on': 'front-center', 't': 0.4}
+    inset = {**plain, 'inset': {'by': 9, 'toward': 'lateral'}}
+    assert line_parameter(plain, 'front-center') == 0.4
+    assert line_parameter(inset, 'front-center') is None
+    # 鞋頭點偏進去之後也不再是三條線的交點
+    assert (
+        line_parameter(
+            {'on': 'front-center', 't': 0, 'inset': {'by': 2, 'toward': 'medial'}}, 'feather-medial'
+        )
+        is None
+    )
+    assert is_on_chart(plain, 'medial')
+    assert is_on_chart(plain, 'lateral')
+    assert is_on_chart(inset, 'lateral')
+    assert not is_on_chart(inset, 'medial')
+    # 偏向那條線旁邊沒有的地圖：哪一張都不算
+    wrong = {'on': 'feather-medial', 't': 0.5, 'inset': {'by': 3, 'toward': 'lateral'}}
+    assert not is_on_chart(wrong, 'lateral')
+    assert not is_on_chart(wrong, 'medial')
+
+
+def test_detail_edges_lists_the_lines_a_detail_mentions() -> None:
+    details = _json(valid_path('toe-cap'))['details']
+    mentioned = {detail_id: detail_edges(detail) for detail_id, detail in details.items()}
+    assert {details[detail_id]['kind'] for detail_id in mentioned} == set(constants().detail_kinds)
+    assert mentioned['d_st1'] == details['d_st1']['edges'] != []
+    assert mentioned['d_grid'] == details['d_grid']['clear']['edges'] != []
+    assert mentioned['d_perf'] == mentioned['d_print'] == mentioned['d_tack'] == []
+    # 沒有指定要讓開哪些邊的花樣
+    assert detail_edges({'kind': 'pattern', 'part': 'part_x', 'motif': 'quilt', 'pitch': 5}) == []
+    assert detail_edges({'kind': 'bead', 'part': 'part_x', 'inset': 1, 'width': 1}) == []
 
 
 # ── 精度
@@ -277,6 +363,98 @@ def test_normalize_rounds_and_leaves_the_original_alone() -> None:
     assert normalized['edges']['e_fc'] == document['edges']['e_fc']
 
 
+def _shoe_schema() -> Any:
+    return _json(repo_root() / 'schema' / 'shoemaker.shoe.schema.json')
+
+
+def _branch(schema: dict[str, Any], value: Any) -> dict[str, Any]:
+    """多選一的形狀裡，這個值對得上的那一個選項（靠值固定的欄位分辨）。"""
+    if 'oneOf' not in schema:
+        return schema
+    options: list[dict[str, Any]] = schema['oneOf']
+    for option in options:
+        properties: dict[str, Any] = option['properties']
+        allowed = {
+            key: sub.get('enum', [sub.get('const')])
+            for key, sub in properties.items()
+            if 'const' in sub or 'enum' in sub
+        }
+        fits = all(key not in value or value[key] in values for key, values in allowed.items())
+        if fits and set(option['required']) <= set(value) <= set(properties):
+            return option
+    raise AssertionError(f'沒有對得上的選項：{value}')
+
+
+def _nudged(value: Any, schema: dict[str, Any], count: list[int]) -> Any:
+    """照形狀走過整份文件，把每個「數字」（不是整數）都加上一點存檔精度以下的零頭。"""
+    schema = _branch(schema, value)
+    if isinstance(value, dict):
+        properties = schema.get('properties')
+        return {
+            key: _nudged(child, properties[key] if properties else schema['additionalProperties'], count)
+            for key, child in value.items()
+        }
+    if isinstance(value, list):
+        prefix = schema.get('prefixItems', [])
+        return [
+            _nudged(child, prefix[index] if index < len(prefix) else schema['items'], count)
+            for index, child in enumerate(value)
+        ]
+    # 值固定的數字（版本、線的方向）不是量出來的，不算
+    if schema.get('type') == 'number' and 'const' not in schema and 'enum' not in schema:
+        count[0] += 1
+        return value + 4e-8
+    return value
+
+
+def test_normalize_rounds_every_number_in_the_file() -> None:
+    """範例檔用到每一個欄位。每個數字都加一點零頭，整理之後要全部回到原來的值：漏掉一個欄位就會被擋下。"""
+    document = _json(valid_path('toe-cap'))
+    count = [0]
+    nudged = _nudged(document, _shoe_schema(), count)
+    assert count[0] > 120
+    assert nudged != document
+    assert normalize(nudged) == document
+    # 整數的欄位（層次、孔數、車線的股數）不是量出來的，不動
+    assert nudged['parts']['part_toecap']['layer'] == document['parts']['part_toecap']['layer']
+    assert nudged['revision'] == document['revision']
+
+
+def test_normalize_rounds_the_new_measures_like_the_typescript_side() -> None:
+    document = apply_edits(
+        _json(valid_path('toe-cap')),
+        [
+            {'set': '/points/p_s1/inset/by', 'value': 9.00049},
+            {'set': '/points/p_s1/t', 'value': 0.3400004},
+            {'set': '/parts/part_collar/padding/density', 'value': 0.04549},
+            {'set': '/parts/part_collar/padding/thickness', 'value': 6.0005},
+            {'set': '/materials/m_eva/density', 'value': 0.2204},
+            {'set': '/materials/m_eva/thickness', 'value': 1.2345678},
+            {'set': '/lace/width', 'value': 5.9996},
+            {'set': '/inner/UR-001/height', 'value': 52.00051},
+            {'set': '/details/d_grid/angle', 'value': -179.9996},
+            {'set': '/details/d_perf/from', 'value': 0.1234564},
+        ],
+    )
+    normalized = normalize(document)
+    assert normalized['points']['p_s1'] == {
+        'on': 'front-center',
+        't': 0.34,
+        'inset': {'by': 9.0, 'toward': 'lateral'},
+    }
+    assert normalized['parts']['part_collar']['padding'] == {'thickness': 6.001, 'reach': 8, 'density': 0.045}
+    assert (normalized['materials']['m_eva']['density'], normalized['materials']['m_eva']['thickness']) == (
+        0.22,
+        1.235,
+    )
+    assert normalized['lace']['width'] == 6.0
+    assert normalized['inner']['UR-001']['height'] == 52.001
+    # -180 與 180 是同一個方向，範圍不含 -180：剛好進位過去的寫成 180，存出來的檔才讀得回來
+    assert normalized['details']['d_grid']['angle'] == 180.0
+    assert normalized['details']['d_perf']['from'] == 0.123456
+    assert shoe_shape_problems('x', normalized) == []
+
+
 def test_normalize_refuses_a_document_that_was_not_checked() -> None:
     with pytest.raises(TypeError, match='請先用 shoe_shape_problems 檢查形狀'):
         normalize([])
@@ -290,6 +468,77 @@ def test_shared_constants_come_from_the_generated_file() -> None:
     assert shared.point_coincidence == 0.01
     assert shared.flatten_chord == 0.05
     assert (shared.coordinate_decimals, shared.ratio_decimals) == (3, 6)
+    assert (shared.measure_decimals, shared.density_decimals) == (3, 3)
+    assert shared.shoe_version == 1
+    assert (shared.length_limit, shared.density_limit) == (1000, 25)
+    assert list(shared.joins) == ['stitched', 'bonded', 'cemented', 'welded']
+    assert shared.joins['stitched'] == '車縫'
+    assert list(shared.detail_kinds) == [
+        'stitch',
+        'emboss-line',
+        'bead',
+        'punch-row',
+        'eyelets',
+        'perforation',
+        'pattern',
+        'print',
+        'tack',
+    ]
+    assert shared.detail_kinds['tack'] == '套結'
+
+
+def test_shared_lists_match_what_the_shape_allows() -> None:
+    """做法與細節種類的清單和形狀定義是同一個來源產生的，兩邊要對得上。"""
+    schema = _shoe_schema()
+    part = schema['properties']['parts']['additionalProperties']
+    assert part['properties']['join']['enum'] == list(constants().joins)
+    kinds = [
+        option['properties']['kind']['const']
+        for option in schema['properties']['details']['additionalProperties']['oneOf']
+    ]
+    assert kinds == list(constants().detail_kinds)
+    assert schema['properties']['version']['const'] == constants().shoe_version
+    thickness = schema['properties']['materials']['additionalProperties']['properties']['thickness']
+    assert thickness['maximum'] == constants().length_limit
+    # 下限就是存檔的精度：再小的值存檔時會變成 0，存出來的檔就讀不回來
+    assert thickness['minimum'] == 10 ** -constants().measure_decimals
+    density = schema['properties']['materials']['additionalProperties']['properties']['density']
+    assert (density['minimum'], density['maximum']) == (
+        10 ** -constants().density_decimals,
+        constants().density_limit,
+    )
+
+
+# ── 讀檔
+
+
+def test_read_shoe_checks_and_normalizes(tmp_path: Path) -> None:
+    path = _write(tmp_path, 'fine.shoe.json', [{'set': '/points/p_q1/at', 'value': [120.00049, 22.4996]}])
+    shoe = read_shoe(path)
+    assert shoe['points']['p_q1'] == {'on': 'lateral', 'at': [120.0, 22.5]}
+    assert shoe == _json(valid_path('toe-cap'))
+    assert parse_shoe(_json(valid_path('minimal'))) == _json(valid_path('minimal'))
+
+
+def test_read_shoe_raises_with_every_problem(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'bad.shoe.json',
+        [{'remove': '/details'}, {'set': '/materials/m_eva/thickness', 'value': 0}],
+    )
+    with pytest.raises(ShoeFormatError) as caught:
+        read_shoe(path)
+    assert caught.value.problems == [
+        'bad.shoe.json （檔案開頭）：缺欄位 details',
+        'bad.shoe.json materials.m_eva.thickness：不能小於 0.001，現在是 0',
+    ]
+    assert str(caught.value).startswith(
+        'bad.shoe.json 的格式不對：bad.shoe.json （檔案開頭）：缺欄位 details；'
+    )
+    # 它也是 ValueError：指令列把這一類當成「沒辦法執行」回報，不會冒出一長串程式訊息
+    assert isinstance(caught.value, ValueError)
+    with pytest.raises(ShoeFormatError, match='設計檔 （檔案開頭）：型別應為物件'):
+        parse_shoe([])
 
 
 # ── 指令列
@@ -302,18 +551,11 @@ def test_cli_passes_on_the_examples(capsys: pytest.CaptureFixture[str]) -> None:
     )
 
 
-def _write(tmp_path: Path, name: str, edits: list[dict[str, Any]]) -> Path:
-    path = tmp_path / name
-    document = apply_edits(_json(valid_path('toe-cap')), edits)
-    path.write_text(json.dumps(document, ensure_ascii=False), encoding='utf-8')
-    return path
-
-
 def test_cli_warnings_do_not_fail(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = _write(tmp_path, 'warn.shoe.json', [{'set': '/groups/g_x', 'value': {'name': '空的'}}])
     assert main(['shoe', 'check', str(path)]) == 0
     assert capsys.readouterr().out == (
-        'warn.shoe.json：錯誤 0 個、警告 1 個\n  - 警告 groups.g_x：這個群組裡沒有任何線或零件\n'
+        'warn.shoe.json：錯誤 0 個、警告 1 個\n  - 警告 groups.g_x：這個群組裡沒有任何線、零件或細節\n'
     )
 
 
@@ -331,11 +573,25 @@ def test_cli_errors_fail_and_other_files_are_still_checked(
 
 
 def test_cli_shape_problems_fail(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    path = _write(tmp_path, 'shape.shoe.json', [{'set': '/version', 'value': 1}])
+    path = _write(tmp_path, 'shape.shoe.json', [{'set': '/version', 'value': 2}])
     assert main(['shoe', 'check', str(path)]) == 1
     assert capsys.readouterr().out == (
-        'shape.shoe.json：格式不對，問題 1 個\n  - shape.shoe.json version：應為 0，現在是 1\n'
+        'shape.shoe.json：格式不對，問題 1 個\n  - shape.shoe.json version：應為 1，現在是 2\n'
     )
+
+
+def test_cli_upgrades_older_files_before_checking(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """升級前的檔可以直接拿來檢查：先升級成現在的版本，再看形狀與診斷。"""
+    old = FIXTURES / 'shoe' / 'upgrade' / 'toe-cap.v0.shoe.json'
+    assert _json(old)['version'] == 0
+    assert main(['shoe', 'check', str(old)]) == 0
+    assert capsys.readouterr().out == 'toe-cap.v0.shoe.json：錯誤 0 個、警告 0 個\n'
+    # 升級只補新的區塊，原來就有的問題照樣查得出來
+    broken = tmp_path / 'old.shoe.json'
+    document = apply_edits(_json(old), [{'set': '/edges/e_bite/to', 'value': 'p_zz'}])
+    broken.write_text(json.dumps(document, ensure_ascii=False), encoding='utf-8')
+    assert main(['shoe', 'check', str(broken)]) == 1
+    assert '錯誤 edges.e_bite：線的端點不存在（p_zz）' in capsys.readouterr().out
 
 
 def test_cli_reports_unreadable_files_without_a_traceback(

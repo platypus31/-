@@ -107,13 +107,15 @@ npm run schema       # 重新產生 schema/
 
 ### 改設計檔的格式
 
-設計檔現在是草稿（第 0 版），還可以直接改；凍結為第 1 版之後，每次變更要加版本號並附升級函式。加一個欄位要動這幾個地方：
+設計檔已經凍結為第 1 版（`docs/adr/0026-shoe-file-v1.md`）。凍結的意思是外面已經可能有人存了檔，所以**每次變更都要加版本號並附升級**，舊檔才永遠讀得進來。加一個欄位要動這幾個地方：
 
-1. 形狀：`packages/model/src/shoe.ts` 或 `network.ts`。
+1. 形狀：`packages/model/src/shoe.ts`、`network.ts` 或 `details.ts`。
 2. 標準寫法：`packages/model/src/canonical.ts`（欄位的順序定義在這裡，漏了的話存檔會丟掉這個欄位）。
-3. 範例檔：讓 `fixtures/shoe/valid/toe-cap.shoe.json` 用到新欄位，「讀進來再寫回去一個字都不變」的測試才檢查得到它。
-4. `npm run schema`，把 `schema/` 的變動一起提交。
-5. 規格：`docs/spec/shoe-file.md`。
+3. 版本與升級：`packages/model/src/constants.ts` 的 `SHOE_VERSION` 加一，在 `packages/model/src/upgrade.ts` 與 `python/shoemaker/shoe/upgrade.py` 各加同一個步驟。升級只補上新東西，不修理壞掉的檔。
+4. 升級的案例：在 `fixtures/shoe/upgrade/` 放成對的檔（`<名稱>.v<舊版本>.shoe.json` 與現在這一版），兩種語言都會測「舊檔讀進來再寫出去，和新檔逐位元組相同」。
+5. 範例檔：讓 `fixtures/shoe/valid/toe-cap.shoe.json` 用到新欄位，「讀進來再寫回去一個字都不變」的測試才檢查得到它。
+6. `npm run schema`，把 `schema/` 的變動一起提交。
+7. 規格：`docs/spec/shoe-file.md`，包括「版本與升級」的版本表。
 
 加一種診斷：
 

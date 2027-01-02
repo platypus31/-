@@ -1,7 +1,7 @@
 /**
  * 測試共用：讀 `fixtures/` 裡的範例檔與案例。
  *
- * 案例是兩種語言共用的（Python 端的對應在 `python/tests/shoe_cases.py`）：
+ * 案例是兩種語言共用的（Python 端的對應在 `python/tests/test_shoe_check.py`）：
  * 每個案例是「拿一份範例檔，照 `edit` 改幾個地方」，改法用 JSON Pointer 指位置。
  */
 import { readFileSync } from 'node:fs';

@@ -660,6 +660,11 @@
           "code": "part-edge-missing",
           "at": "parts.part_overlay",
           "about": "e_zz"
+        },
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_bead",
+          "about": "e_q2"
         }
       ]
     },
@@ -697,6 +702,21 @@
         {
           "code": "part-edge-missing",
           "at": "parts.part_toecap",
+          "about": "e_capl"
+        },
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_punch",
+          "about": "e_capl"
+        },
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_st1",
+          "about": "e_capl"
+        },
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_st2",
           "about": "e_capl"
         }
       ]
@@ -737,6 +757,11 @@
           "code": "part-boundary-open",
           "at": "parts.part_overlay",
           "about": "e_q1"
+        },
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_bead",
+          "about": "e_q2"
         }
       ]
     },
@@ -893,6 +918,11 @@
           "code": "part-group-missing",
           "at": "parts.part_overlay",
           "about": "g_side"
+        },
+        {
+          "code": "detail-group-missing",
+          "at": "details.d_bead",
+          "about": "g_side"
         }
       ]
     },
@@ -958,6 +988,26 @@
       ],
       "expect": [
         {
+          "code": "detail-part-missing",
+          "at": "details.d_perf",
+          "about": "part_toecap"
+        },
+        {
+          "code": "detail-part-missing",
+          "at": "details.d_punch",
+          "about": "part_toecap"
+        },
+        {
+          "code": "detail-part-missing",
+          "at": "details.d_st1",
+          "about": "part_toecap"
+        },
+        {
+          "code": "detail-part-missing",
+          "at": "details.d_st2",
+          "about": "part_toecap"
+        },
+        {
           "code": "colorway-part-missing",
           "at": "colorways.cw_a",
           "about": "part_toecap"
@@ -1021,6 +1071,685 @@
       ]
     },
     {
+      "name": "往裡偏的點偏向不在那條基準線旁邊的地圖",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "feather-lateral",
+            "t": 0.5,
+            "inset": {
+              "by": 5,
+              "toward": "medial"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-inset-off-chart",
+          "at": "points.p_x",
+          "about": "medial"
+        }
+      ]
+    },
+    {
+      "name": "中線旁邊兩張地圖都可以偏過去",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "back-center",
+            "t": 0.5,
+            "inset": {
+              "by": 5,
+              "toward": "medial"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "往裡偏的點放在楦底線的 t = 0 旁邊是可以的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "feather-lateral",
+            "t": 0,
+            "inset": {
+              "by": 5,
+              "toward": "lateral"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "兩個往裡偏的點：線、比例、距離、方向都相同，算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "front-center",
+            "t": 0.34,
+            "inset": {
+              "by": 9,
+              "toward": "lateral"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_s1"
+        }
+      ]
+    },
+    {
+      "name": "兩個往裡偏的點偏的距離整理成檔案的精度之後相同，算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "front-center",
+            "t": 0.34,
+            "inset": {
+              "by": 9.0004,
+              "toward": "lateral"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        },
+        {
+          "code": "point-duplicate",
+          "at": "points.p_x",
+          "about": "p_s1"
+        }
+      ]
+    },
+    {
+      "name": "兩個往裡偏的點偏的距離不同，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "front-center",
+            "t": 0.34,
+            "inset": {
+              "by": 9.001,
+              "toward": "lateral"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "兩個往裡偏的點偏向不同的地圖，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "front-center",
+            "t": 0.34,
+            "inset": {
+              "by": 9,
+              "toward": "medial"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "往裡偏的點和同一個比例上沒偏的點，不算同一個位置",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_x",
+          "value": {
+            "on": "front-center",
+            "t": 0.32,
+            "inset": {
+              "by": 9,
+              "toward": "lateral"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "point-unused",
+          "at": "points.p_x"
+        }
+      ]
+    },
+    {
+      "name": "往裡偏的點改偏向內側，接不上外側地圖上的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/points/p_s1/inset/toward",
+          "value": "medial"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-chart",
+          "at": "edges.e_st1",
+          "about": "p_s1"
+        },
+        {
+          "code": "edge-endpoint-off-chart",
+          "at": "edges.e_st2",
+          "about": "p_s1"
+        }
+      ]
+    },
+    {
+      "name": "沿基準線的線接到往裡偏的點：它在線的旁邊，不在線上",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/edges/e_fc/to",
+          "value": "p_s2"
+        }
+      ],
+      "expect": [
+        {
+          "code": "edge-endpoint-off-line",
+          "at": "edges.e_fc",
+          "about": "p_s2"
+        },
+        {
+          "code": "part-boundary-open",
+          "at": "parts.part_quarter",
+          "about": "e_fc"
+        }
+      ]
+    },
+    {
+      "name": "細節所屬的零件不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_tack/part",
+          "value": "part_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-part-missing",
+          "at": "details.d_tack",
+          "about": "part_zz"
+        }
+      ]
+    },
+    {
+      "name": "細節所屬的零件不存在時，不再說它的線不在零件上",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_emboss/part",
+          "value": "part_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-part-missing",
+          "at": "details.d_emboss",
+          "about": "part_zz"
+        }
+      ]
+    },
+    {
+      "name": "細節提到不存在的線",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_emboss/edges",
+          "value": ["e_zz"]
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_emboss",
+          "about": "e_zz"
+        }
+      ]
+    },
+    {
+      "name": "細節提到的線不在它所屬的零件上",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_emboss/edges",
+          "value": ["e_q1"]
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_emboss",
+          "about": "e_q1"
+        }
+      ]
+    },
+    {
+      "name": "細節可以沿著挖空的邊",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_bead/edges",
+          "value": ["e_h1", "e_h2"]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "鞋眼沿著的線不在零件上",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_eyes/edges",
+          "value": ["e_st1", "e_top"]
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_eyes",
+          "about": "e_top"
+        }
+      ]
+    },
+    {
+      "name": "花樣要讓開的邊：不存在的先說，不在零件上的後說，同一條線只說一次",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_grid/clear/edges",
+          "value": ["e_q1", "e_zz", "e_q1", "e_top"]
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_grid",
+          "about": "e_zz"
+        },
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_grid",
+          "about": "e_q1"
+        }
+      ]
+    },
+    {
+      "name": "細節所屬的群組不存在",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_bead/group",
+          "value": "g_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-group-missing",
+          "at": "details.d_bead",
+          "about": "g_zz"
+        }
+      ]
+    },
+    {
+      "name": "車線用到設計檔裡沒有的線材",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1/thread",
+          "value": "m_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-thread-missing",
+          "at": "details.d_st1",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有車線在用的線材",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/materials/m_thread"
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-thread-missing",
+          "at": "details.d_st1",
+          "about": "m_thread"
+        }
+      ]
+    },
+    {
+      "name": "只有細節的群組不算空的",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/groups/g_x",
+          "value": {
+            "name": "套結"
+          }
+        },
+        {
+          "set": "/details/d_tack/group",
+          "value": "g_x"
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "夾層的硬件用了目錄裡沒有的編號",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-999",
+          "value": {
+            "thickness": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "inner-code-unknown",
+          "at": "inner.UR-999"
+        }
+      ]
+    },
+    {
+      "name": "夾層的硬件用了不是零件的條目（耗材）",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/AS-001",
+          "value": {
+            "thickness": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "inner-code-not-a-part",
+          "at": "inner.AS-001"
+        }
+      ]
+    },
+    {
+      "name": "夾層的硬件用到設計檔裡沒有的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-003/material",
+          "value": "m_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "inner-material-missing",
+          "at": "inner.UR-003",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "夾層的硬件：編號不在目錄裡、材料也不在設計檔裡",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/inner/UR-999",
+          "value": {
+            "thickness": 1,
+            "material": "m_zz"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "inner-code-unknown",
+          "at": "inner.UR-999"
+        },
+        {
+          "code": "inner-material-missing",
+          "at": "inner.UR-999",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "鞋帶用到設計檔裡沒有的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/lace/material",
+          "value": "m_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "lace-material-missing",
+          "at": "lace",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉鞋帶與夾層在用的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/materials/m_lace"
+        },
+        {
+          "remove": "/materials/m_counter"
+        }
+      ],
+      "expect": [
+        {
+          "code": "inner-material-missing",
+          "at": "inner.UR-003",
+          "about": "m_counter"
+        },
+        {
+          "code": "lace-material-missing",
+          "at": "lace",
+          "about": "m_lace"
+        }
+      ]
+    },
+    {
+      "name": "配色方案提到不存在的細節",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_b/details/d_zz",
+          "value": {
+            "color": "#000000"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-detail-missing",
+          "at": "colorways.cw_b",
+          "about": "d_zz"
+        }
+      ]
+    },
+    {
+      "name": "拿掉一個有配色的細節",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "remove": "/details/d_bead"
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-detail-missing",
+          "at": "colorways.cw_a",
+          "about": "d_bead"
+        }
+      ]
+    },
+    {
+      "name": "配色方案替鞋底指定了設計檔裡沒有的材料",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/sole/midsole/material",
+          "value": "m_zz"
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-material-missing",
+          "at": "colorways.cw_a",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
+      "name": "配色方案裡零件、鞋底、細節都有問題時的順序",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/colorways/cw_a/details/d_zz",
+          "value": {}
+        },
+        {
+          "set": "/colorways/cw_a/sole/outsole/material",
+          "value": "m_zy"
+        },
+        {
+          "set": "/colorways/cw_a/assign/part_zz",
+          "value": {
+            "material": "m_zx"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "colorway-part-missing",
+          "at": "colorways.cw_a",
+          "about": "part_zz"
+        },
+        {
+          "code": "colorway-material-missing",
+          "at": "colorways.cw_a",
+          "about": "m_zx"
+        },
+        {
+          "code": "colorway-material-missing",
+          "at": "colorways.cw_a",
+          "about": "m_zy"
+        },
+        {
+          "code": "colorway-detail-missing",
+          "at": "colorways.cw_a",
+          "about": "d_zz"
+        }
+      ]
+    },
+    {
+      "name": "一個細節同時有好幾個問題時的順序",
+      "base": "toe-cap",
+      "edit": [
+        {
+          "set": "/details/d_st1",
+          "value": {
+            "kind": "stitch",
+            "part": "part_toecap",
+            "group": "g_zz",
+            "edges": ["e_top", "e_zz"],
+            "inset": 1.5,
+            "thread": "m_zz"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "code": "detail-edge-missing",
+          "at": "details.d_st1",
+          "about": "e_zz"
+        },
+        {
+          "code": "detail-edge-not-on-part",
+          "at": "details.d_st1",
+          "about": "e_top"
+        },
+        {
+          "code": "detail-group-missing",
+          "at": "details.d_st1",
+          "about": "g_zz"
+        },
+        {
+          "code": "detail-thread-missing",
+          "at": "details.d_st1",
+          "about": "m_zz"
+        }
+      ]
+    },
+    {
       "name": "好幾個區塊同時有問題時的順序",
       "base": "toe-cap",
       "edit": [
@@ -1055,6 +1784,24 @@
         {
           "set": "/catalog/version",
           "value": "0.1.0"
+        },
+        {
+          "set": "/details/d_tack/group",
+          "value": "g_zz"
+        },
+        {
+          "set": "/inner/UR-999",
+          "value": {
+            "thickness": 1
+          }
+        },
+        {
+          "set": "/lace/material",
+          "value": "m_zz"
+        },
+        {
+          "set": "/colorways/cw_b/details/d_zz",
+          "value": {}
         }
       ],
       "expect": [
@@ -1072,8 +1819,27 @@
           "at": "parts.part_toecap"
         },
         {
+          "code": "detail-group-missing",
+          "at": "details.d_tack",
+          "about": "g_zz"
+        },
+        {
           "code": "group-empty",
           "at": "groups.g_x"
+        },
+        {
+          "code": "inner-code-unknown",
+          "at": "inner.UR-999"
+        },
+        {
+          "code": "lace-material-missing",
+          "at": "lace",
+          "about": "m_zz"
+        },
+        {
+          "code": "colorway-detail-missing",
+          "at": "colorways.cw_b",
+          "about": "d_zz"
         },
         {
           "code": "material-class-unknown",
