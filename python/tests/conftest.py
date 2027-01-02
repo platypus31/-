@@ -127,6 +127,8 @@ def paper_last() -> LastCharts:
         last_id='last_paper',
         fingerprint='sha256:' + '0' * 64,
         template='upper',
+        foot='right',
+        size='EU 42',
         vertices=vertices,
         triangles=whole,
         normals=normals,

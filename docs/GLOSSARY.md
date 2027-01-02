@@ -80,7 +80,8 @@
 | 一片網格、實體 | `Sheet`、`Solid` | `python/shoemaker/assemble/sheet.py` | 貼著鞋楦、還沒有厚度的一片；長出厚度之後的封閉實體 |
 | 攤平 | `flatten`、`Flattened` | `python/shoemaker/flatten.py` | 把彎的一片變成平面；和曲線換成折線的 `flatten` 同名，不是同一件事 |
 | 變形 | `distortion`、`DistortionSummary` | `python/shoemaker/flatten.py` | 攤平之後每條邊、每個三角形變了多少 |
-| 片（紙版） | `Piece`、`part_piece`、`inner_piece` | `python/shoemaker/pack/patterns.py` | 攤平、擺正好的一片：外形、挖空、中線、變形 |
+| 片（紙版） | `Piece`、`part_piece`、`inner_piece` | `python/shoemaker/pack/patterns.py` | 攤平、擺正好的一片：外形、挖空、中線、變形，以及攤平的網格（`FlatMesh`，把地圖上的點與線換到紙版上用） |
+| 哪一腳、哪一面朝上 | `LastCharts.foot`、`LastCharts.size`；`FACE_UP`、`STAMPS` | `python/shoemaker/last/charts.py`；`python/shoemaker/pack/build.py` | 紙版是鞋楦那一腳的，朝上的是離開鞋楦的那一面；另一腳要鏡射（`docs/spec/pack.md`） |
 | 淨版 | `NOTICE`；`patterns/net.pdf` | `python/shoemaker/pack/build.py` | 沒有縫份、搭接與結幫加量的紙版。程式裡沒有獨立的型別，現在所有的 `Piece` 都是淨版 |
 | 成品包 | `Pack`、`build_pack` | `python/shoemaker/pack/build.py` | 交給版師的整個資料夾 |
 | 零件表 | `Row`、`write_csv`、`write_json` | `python/shoemaker/pack/bom.py` | 一列一樣東西：材料、厚度、面積、估計重量 |
