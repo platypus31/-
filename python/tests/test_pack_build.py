@@ -379,6 +379,39 @@ def test_foam_is_weighed_as_foam(packed: Path) -> None:
     assert row['grams'] == pytest.approx(cover * cloth + (row['volume_cm3'] - cover) * foam, rel=0.25)
 
 
+def test_example_weighs_the_inner_parts(packed: Path) -> None:
+    """範例的三種夾層都有密度，合計包含它們；密度是示範值，名稱裡看得出來。"""
+    shoe = json.loads(RUNNER.read_bytes())
+    rows = json.loads((packed / 'bom.json').read_bytes())['rows']
+    inner = [row for row in rows if row['kind'] == 'inner']
+    assert {row['code'] for row in inner} == {'IN-002', 'UR-001', 'UR-003'}
+    for row in inner:
+        spec = shoe['inner'][row['code']]
+        material = shoe['materials'][spec['material']]
+        assert '示範值' in row['material']
+        # 兩邊都寫了厚度，製成用的是夾層的；範例裡不能互相打架
+        assert row['thickness'] == spec['thickness'] == material['thickness']
+        assert row['grams'] == pytest.approx(row['volume_cm3'] * material['density'], abs=0.01)
+        assert row['grams'] > 0
+    total = sum(row['grams'] for row in rows if row['grams'] is not None)
+    text = (packed / 'README.txt').read_text('utf-8-sig')
+    assert f'重量估計約 {round(total, 1):g} 公克（一隻腳）' in text
+    assert '沒寫密度' not in text
+
+
+def test_inner_part_without_density_is_left_out_of_the_total_and_said_so(tmp_path: Path) -> None:
+    shoe = json.loads(RUNNER.read_bytes())
+    del shoe['inner']['IN-002']['material']
+    path, out = tmp_path / 'x.shoe.json', tmp_path / 'out'
+    path.write_text(json.dumps(shoe), encoding='utf-8')
+    assert main(['pack', str(path), '--out', str(out)]) == 0
+    findings = json.loads((out / 'findings.json').read_bytes())['findings']
+    (unknown,) = (finding for finding in findings if finding['code'] == 'weight-unknown')
+    assert 'inner.IN-002' in unknown['message']
+    assert 'inner.UR' not in unknown['message']
+    assert '不含沒寫密度的 inner.IN-002）' in (out / 'README.txt').read_text('utf-8-sig')
+
+
 def test_pack_says_what_it_is_not(packed: Path) -> None:
     text = (packed / 'README.txt').read_text('utf-8-sig')
     assert '不可直接打樣' in text
@@ -386,7 +419,6 @@ def test_pack_says_what_it_is_not(packed: Path) -> None:
     assert {finding['code'] for finding in findings['findings']} == {
         'details-not-made',
         'lace-not-made',
-        'weight-unknown',
     }
     assert all(finding['code'] in text for finding in findings['findings'])
     assert '成本' not in (packed / 'bom.csv').read_text('utf-8-sig')

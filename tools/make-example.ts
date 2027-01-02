@@ -87,12 +87,35 @@ interface Extras {
     keep_off: number;
   }[];
   sole: { colors: Record<string, string> };
-  inner: Record<'heel_stiffener' | 'toe_puff' | 'strobel', Record<string, unknown>>;
+  inner: Record<'heel_stiffener' | 'toe_puff' | 'strobel', { thickness: number } & Record<string, unknown>>;
 }
 
 /** 車縫線的顏色：實驗程式是寫死的，不在設定檔裡。 */
 const THREAD_COLOR = '#f2f0e8';
 const THREAD = 'm_thread';
+/**
+ * 夾層的示範材料。設定檔只寫了厚度，沒有密度，成品包就估不出它們的重量。
+ *
+ * 密度是這幾類材料常見的大約數值，**只供示範**，不是任何一種實際材料的規格，所以名稱裡寫明「示範值」。
+ * 厚度不在這裡寫：夾層自己的厚度才是製成用的那一個，材料的厚度照抄它，兩邊不會不一樣。
+ */
+const INNER_MATERIALS = {
+  'IN-002': { spec: 'strobel', id: 'm_strobel', class: 'nonwoven', name: '不織布中底布', density: 0.3 },
+  'UR-001': {
+    spec: 'toe_puff',
+    id: 'm_toepuff',
+    class: 'thermoplastic-sheet',
+    name: '熱塑性片材（鞋頭硬襯）',
+    density: 1.05,
+  },
+  'UR-003': {
+    spec: 'heel_stiffener',
+    id: 'm_counter',
+    class: 'thermoplastic-sheet',
+    name: '熱塑性片材（後跟硬襯）',
+    density: 1.05,
+  },
+} as const;
 /** 設定檔寫的是中文的做法；格式用代號。沒有列在設定檔裡的是車縫。 */
 const isBonded = (part: string): boolean => /^part_(bumper|mud[lm]|side[lm]|reflect[lm])$/.test(part);
 
@@ -238,6 +261,17 @@ function build(): Shoe {
       Object.entries(base.materials).map(([id, material]) => [id, { ...material, ...extras.materials[id] }]),
     ),
     [THREAD]: { class: 'thread', name: thread.name, thickness: 2 * thread.radius },
+    ...Object.fromEntries(
+      Object.values(INNER_MATERIALS).map((material) => [
+        material.id,
+        {
+          class: material.class,
+          name: `${material.name}，密度為示範值`,
+          thickness: extras.inner[material.spec].thickness,
+          density: material.density,
+        },
+      ]),
+    ),
   };
   const colorway = (id: 'cw_a' | 'cw_b', lace: { color: string; tip: string }): Record<string, unknown> => ({
     ...base.colorways[id],
@@ -265,11 +299,12 @@ function build(): Shoe {
     catalog: { version: catalogFile('catalog').version },
     parts,
     details,
-    inner: {
-      'IN-002': hardware(extras.inner.strobel),
-      'UR-001': hardware(extras.inner.toe_puff),
-      'UR-003': hardware(extras.inner.heel_stiffener),
-    },
+    inner: Object.fromEntries(
+      Object.entries(INNER_MATERIALS).map(([code, material]) => [
+        code,
+        { ...hardware(extras.inner[material.spec]), material: material.id },
+      ]),
+    ),
     lace: { width: extras.lace.width, thickness: extras.lace.thick, bow: extras.lace.bow },
     colorways: { cw_a: colorway('cw_a', extras.lace), cw_b: colorway('cw_b', other.lace) },
     materials,
