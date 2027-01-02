@@ -104,6 +104,19 @@ def test_outside_of_the_shoe_faces_up(paper_last: LastCharts, chart: str, mirror
     assert _sides(piece.outline) == pytest.approx(expected, abs=0.02)
 
 
+@pytest.mark.parametrize('turn', [-85, -60, -30, 0, 30, 60, 85])
+def test_piece_is_not_turned_upside_down(turn: float) -> None:
+    """擺正只轉到最近的水平方向，不會多轉半圈：同一片從哪個角度攤出來，擺出來都一樣。
+
+    窄的一頭朝右的梯形，攤平時歪了 85 度以內，擺正後窄的一頭都要還是朝右。
+    """
+    wedge = np.array([[0.0, 0.0], [50.0, 4.0], [50.0, 12.0], [0.0, 16.0]])
+    angle = math.radians(turn)
+    spin = np.array([[math.cos(angle), math.sin(angle)], [-math.sin(angle), math.cos(angle)]])
+    turned = wedge @ spin + [7.0, -3.0]
+    assert patterns_module._upright(turned, turned) == pytest.approx(wedge, abs=1e-9)
+
+
 def test_pieces_are_named_and_ordered(paper_last: LastCharts) -> None:
     shoe: dict[str, Any] = {
         'points': {
@@ -190,6 +203,14 @@ def test_piece_that_does_not_settle_is_rejected(runner: LastSpace, monkeypatch: 
     with pytest.raises(CodedError, match='6 輪') as error:
         part_piece(runner, 'part_collar')
     assert (error.value.code, error.value.at) == ('pattern-unsettled', 'parts.part_collar')
+
+
+def test_flattening_errors_name_the_piece(paper_last: LastCharts) -> None:
+    """一個零件畫成不相連的兩塊：攤平的模組說「網格分成兩片」，要補上是哪一個零件。"""
+    apart = shapely.MultiPolygon([shapely.box(12, 12, 18, 18), shapely.box(25, 12, 30, 18)])
+    with pytest.raises(CodedError, match='不相連的 2 片') as error:
+        _piece(paper_last, 'twins', lateral=apart)
+    assert (error.value.code, error.value.at) == ('flatten-not-one-piece', 'parts.twins')
 
 
 # ── DXF ───────────────────────────────────────────────────────────────────────

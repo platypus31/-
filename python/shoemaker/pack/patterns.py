@@ -16,6 +16,7 @@
 |---|---|
 | ``pattern-wraps-around`` | 零件繞了鞋子一整圈，要先切開 |
 | ``pattern-unsettled`` | 攤平的輪數用完了，座標還在移動 |
+| ``flatten-…``、``mesh-…`` | 這一片的網格攤不平（意思見 ``shoemaker.flatten``、``shoemaker.mesh``） |
 """
 
 import re
@@ -114,7 +115,19 @@ def _name(*words: str | None) -> str:
 
 
 def lay_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piece:
-    """把一片網格攤平、擺正，取出外形、挖空與中線。"""
+    """把一片網格攤平、擺正，取出外形、挖空與中線。
+
+    攤平的模組只知道自己收到一片網格，錯誤說的是第幾個三角形。這裡補上是哪一片（``source``），代號不變。
+    """
+    try:
+        return _laid_out(sheet, name=name, source=source, code=code)
+    except CodedError as error:
+        if error.at == source:
+            raise
+        raise CodedError(error.code, source, f'攤不平，{error.at}：{error.message}') from error
+
+
+def _laid_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piece:
     loops = boundary_loops(sheet.triangles)
     # 起點的擺法：第一圈邊界的第一點，和離它最遠的那一點
     rim = sheet.points[loops[0]]
