@@ -1,7 +1,7 @@
 """正式模組和實驗程式的對照：網格、攤平、楦面地圖。
 
 階段 1a 把 ``spikes/common/`` 的做法改寫成正式的製成核心（``python/shoemaker/``）。改寫不是搬檔案：
-合併頂點的方法換了、攤平裡找旋轉的式子換了、查表不再借用畫圖函式庫。這支指令在三支示範鞋楦上
+合併頂點的方法換了、攤平走到最低點的方法換了、查表不再借用畫圖函式庫。這支指令在三支示範鞋楦上
 把兩邊各跑一次，確認該一樣的地方差在 1e-6 公釐以內，並把刻意不一樣的地方另外列出來。
 
     uv run --group spikes python -m spikes.parity.geometry
@@ -41,6 +41,9 @@ WELD = 1e-6
 
 POINTS = 10_000
 
+REST_ROUNDS = 1200
+"""實驗程式的攤平要走這麼多輪，示範鞋楦的半面才真的不動（它平常一兩百輪就停）。"""
+
 Floats = np.ndarray
 Ints = np.ndarray
 
@@ -71,6 +74,14 @@ def gap(a: Floats, b: Floats) -> float:
     if a.shape != b.shape:
         return float('inf')
     return float(np.abs(np.asarray(a, dtype=float) - np.asarray(b, dtype=float)).max()) if a.size else 0.0
+
+
+def misfit(a: Floats, b: Floats) -> float:
+    """平面上的兩組點，整片旋轉、平移到最接近之後，最遠的一點還差多少（不准鏡射）。"""
+    a, b = a - a.mean(axis=0), b - b.mean(axis=0)
+    angle = np.arctan2((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]).sum(), (a * b).sum())
+    turn = np.array([[np.cos(angle), np.sin(angle)], [-np.sin(angle), np.cos(angle)]])
+    return float(np.linalg.norm(a @ turn - b, axis=1).max())
 
 
 def mismatches(a: Ints, b: Ints) -> float:
@@ -193,13 +204,23 @@ def compare_flatten(report: Report, label: str, vertices: Floats, triangles: Int
     report.check(
         f'攤平：{label}，保角的起點', gap(new_flatten.conformal(vertices, triangles, pins), old_start)
     )
-    old_result, old_seconds = clock(lambda: old_flatten.arap(vertices, triangles, old_start))
+    usual, old_seconds = clock(lambda: old_flatten.arap(vertices, triangles, old_start))
+    # 兩邊最小化同一個能量，停下來的條件不同：實驗程式看能量，還差一截就停了。所以讓它多走很多輪，
+    # 真的不動了再比；整片可以轉動而能量不變，先轉到同一個方向
+    old_result = old_flatten.arap(vertices, triangles, old_start, max_iterations=REST_ROUNDS, tolerance=-1.0)
     new_result, new_seconds = clock(lambda: new_flatten.flatten(vertices, triangles, pins))
     report.time(
         f'攤平：{label}（{len(vertices)} 個頂點，{new_result.iterations} 輪）', new_seconds, old_seconds
     )
-    report.check(f'攤平：{label}，座標', gap(new_result.positions, old_result.uv))
-    report.check(f'攤平：{label}，輪數的差', abs(new_result.iterations - old_result.iterations), '輪')
+    report.check(
+        f'攤平：{label}，座標（實驗程式多走到 {REST_ROUNDS} 輪，轉到同一個方向再比）',
+        misfit(new_result.positions, old_result.uv),
+    )
+    report.note(
+        f'攤平：{label}，停下來的地方',
+        f'正式的 {new_result.iterations} 輪，最後一輪移動 {new_result.moved:.1g} 公釐；實驗程式照原本的條件 '
+        f'{usual.iterations} 輪就停，離不動的位置還有 {misfit(usual.uv, old_result.uv):.2g} 公釐',
+    )
 
     old_report = old_flatten.report(vertices, triangles, old_result.uv)
     new_report = new_flatten.distortion(vertices, triangles, new_result.positions)

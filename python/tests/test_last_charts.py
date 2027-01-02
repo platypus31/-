@@ -23,10 +23,12 @@ import numpy as np
 import pytest
 
 from shoemaker.errors import CodedError
+from shoemaker.last import charts as charts_module
 from shoemaker.last import content_hash, fingerprint
 from shoemaker.last.charts import (
     LIFT_SPACING,
     ON_CHART,
+    Chart,
     ChartLookup,
     LastCharts,
     Locator,
@@ -111,7 +113,9 @@ def test_chart_arrays_line_up_with_the_surface(demo: tuple[LastCharts, dict[str,
     last, _ = demo
     for chart in last.charts.values():
         assert np.array_equal(chart.points, last.vertices[chart.vertices])
-        assert np.array_equal(chart.normals, last.normals[chart.vertices])
+        # 鞋面裡面的頂點，鞋面的法線就是整支鞋楦的法線；邊界上不同（test_normals_at_the_edge…）
+        inside = np.setdiff1d(np.arange(len(chart.vertices)), boundary_loops(chart.triangles)[0])
+        assert np.abs(chart.normals - last.normals[chart.vertices])[inside].max() < 1e-12
         assert chart.uv.shape == chart.shared.shape == (len(chart.vertices), 2)
         assert (triangle_areas(chart.uv, chart.triangles) > 0).all()
         assert len(boundary_loops(chart.triangles)) == 1
@@ -120,10 +124,53 @@ def test_chart_arrays_line_up_with_the_surface(demo: tuple[LastCharts, dict[str,
         assert (line.t[0], line.t[-1]) == (0.0, 1.0)
 
 
+def test_normals_at_the_edge_of_the_upper_are_the_normals_of_the_upper(
+    demo: tuple[LastCharts, dict[str, ChartLookup]],
+) -> None:
+    """楦底線與統口是折角：那裡的法線要是鞋面自己的，不能被楦底、楦頂面帶歪。
+
+    和鞋面上碰到那個頂點的每個三角形比方向。鞋面本身是彎的，所以不會是零，中間值是一度；
+    連楦底一起平均的話（``last.normals``），中間值是五十度。
+    """
+    last, _ = demo
+    for chart in last.charts.values():
+        a, b, c = (chart.points[chart.triangles[:, corner]] for corner in range(3))
+        face = np.cross(b - a, c - a) * (1 if chart.name == 'lateral' else -1)  # 內側的地圖是鏡射的
+        face /= np.linalg.norm(face, axis=1)[:, None]
+
+        def lean(normals: Floats, chart: Chart = chart, face: Floats = face) -> Floats:
+            """每個頂點的法線，和它周圍的三角形最多差幾度。"""
+            found = np.zeros(len(chart.vertices))
+            for corner in range(3):
+                ids = chart.triangles[:, corner]
+                cosine = np.einsum('ij,ij->i', normals[ids], face)
+                np.maximum.at(found, ids, np.degrees(np.arccos(np.clip(cosine, -1, 1))))
+            return found
+
+        center = np.concatenate([last.lines[name].vertices for name in ('front-center', 'back-center')])
+        rim = np.array(boundary_loops(chart.triangles)[0])
+        rim = rim[~np.isin(chart.vertices[rim], center)]
+        assert np.median(lean(chart.normals)[rim]) < 2
+        assert lean(chart.normals)[rim].max() < 25  # 最大的在統口兩端，那裡的鞋面自己就有一道稜
+        assert np.median(lean(last.normals[chart.vertices])[rim]) > 45
+
+
+def test_both_charts_have_the_same_normals_on_the_center_lines(
+    demo: tuple[LastCharts, dict[str, ChartLookup]],
+) -> None:
+    """中線上兩張地圖共用頂點：兩側的三角形要一起平均，法線才是同一個，零件跨過中線才不會裂開。"""
+    last, _ = demo
+    for name in ('front-center', 'back-center'):
+        line = last.lines[name]
+        a, b = (line_in_chart(chart, line, chart.normals) for chart in last.charts.values())
+        assert np.array_equal(a, b)
+
+
 def test_loaded_arrays_cannot_be_written_to(demo_c: tuple[LastCharts, dict[str, ChartLookup]]) -> None:
     last, _ = demo_c
     chart = last.charts['lateral']
-    for array in (last.vertices, last.triangles, last.normals, chart.uv, chart.points, chart.shared):
+    shared = (last.vertices, last.triangles, last.normals, chart.uv, chart.points, chart.shared)
+    for array in (*shared, chart.normals):
         with pytest.raises(ValueError, match='read-only'):
             array[0] = 0
 
@@ -506,6 +553,44 @@ def test_locator_matches_a_plain_search_on_an_uneven_mesh() -> None:
     assert found.distance.max() == 0
 
 
+class _Narrow:
+    """假裝是 32 位元的 numpy：索引用的整數（``intp``）只有 32 位元，個數與切點給 int64 就丟錯誤。
+
+    瀏覽器裡的 Python 就是這樣。64 位元的機器上兩種整數是同一種，寫錯了不會有任何徵兆。
+    """
+
+    intp = np.int32
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(np, name)
+
+    @staticmethod
+    def _index(values: Any) -> Any:
+        kind = np.asarray(values).dtype
+        if np.ndim(values) and not np.can_cast(kind, np.int32, 'safe'):
+            raise TypeError(f'Cannot cast array data from {kind} to int32')
+        return values
+
+    def repeat(self, a: Any, repeats: Any, axis: int | None = None) -> Any:
+        return np.repeat(a, self._index(repeats), axis=axis)
+
+    def cumsum(self, a: Any) -> Any:  # 32 位元的平台上，int32 加起來還是 int32
+        return np.cumsum(a, dtype=np.asarray(a).dtype)
+
+
+def test_counts_use_the_integers_of_the_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    positions, triangles = _square()
+    line = np.array([[0.0, 0.0], [3.0, 4.0]])
+    points = np.array([[0.25, 0.1], [0.9, 0.95], [4.0, 4.0]])
+    expected = Locator(positions, triangles, on_edge=1e-9).locate(points)
+    refined = refine(line)
+    monkeypatch.setattr(charts_module, 'np', _Narrow())
+    found = Locator(positions, triangles, on_edge=1e-9).locate(points)
+    assert np.array_equal(found.triangle, expected.triangle)
+    assert np.array_equal(found.weights, expected.weights)
+    assert np.array_equal(refine(line), refined)
+
+
 def test_locator_with_no_points_returns_nothing() -> None:
     found = Locator(*_square(), on_edge=1e-9).locate(np.zeros((0, 2)))
     assert found.triangle.shape == (0,)
@@ -566,10 +651,10 @@ def _tiny_files() -> Package:
         [0, 5, 4],
         [1, 2, 6],
         [1, 6, 5],  # 外側的兩面
-        [2, 3, 7],
-        [2, 7, 6],
-        [3, 0, 4],
-        [3, 4, 7],  # 內側的兩面
+        [2, 3, 6],
+        [3, 7, 6],
+        [3, 0, 7],
+        [0, 4, 7],  # 內側的兩面：斜線和地圖切在同一個方向
         [0, 2, 1],
         [0, 3, 2],  # 底
         [4, 5, 6],
@@ -788,6 +873,16 @@ BROKEN: dict[str, tuple[Callable[[Package], object], str, str]] = {
         lambda f: _chart(f)['triangles'].__setitem__(0, 6),
         'last-data-shape',
         'charts.lateral triangles',
+    ),
+    '地圖的三角形不是鞋楦的三角形': (  # 同一面牆，斜線切在另一個方向
+        lambda f: _chart(f)['triangles'].__setitem__(slice(0, 6), [0, 1, 3, 1, 4, 3]),
+        'last-data-shape',
+        'charts.lateral triangles[0]',
+    ),
+    '地圖的頂點沒有用到': (
+        lambda f: _chart(f)['triangles'].__delitem__(slice(0, 6)),
+        'last-data-shape',
+        'charts.lateral vertices[0]',
     ),
     '地圖沒有三角形': (
         lambda f: _chart(f)['triangles'].clear(),

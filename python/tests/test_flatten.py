@@ -21,7 +21,7 @@ import pytest
 from scipy.spatial import Delaunay
 
 from shoemaker.errors import CodedError
-from shoemaker.flatten import conformal, distortion, flatten, length_change
+from shoemaker.flatten import SETTLED, conformal, distortion, flatten, length_change
 from shoemaker.mesh import Floats, Ints, boundary_loops, triangle_areas, unique_edges, weld
 
 ZERO_STRAIN = 1e-9
@@ -226,9 +226,55 @@ def test_flatten_reports_when_it_ran_out_of_rounds() -> None:
     cut_short = flatten(vertices, triangles, pins, max_iterations=3)
     finished = flatten(vertices, triangles, pins)
     assert (cut_short.iterations, cut_short.converged) == (3, False)
+    assert cut_short.moved > SETTLED >= finished.moved
     assert finished.converged
     assert 3 < finished.iterations < 100
     assert finished.energy < cut_short.energy
+
+
+def _bent_strip() -> tuple[Floats, Ints]:
+    """繞在球面上的一條細長的帶子：半徑 50，寬 4，沿著緯度 40 度的圈走 300 度。像鞋口片、鞋眼片。"""
+    uv, triangles = _grid(120, 2)
+    around, polar = math.radians(300) * uv[:, 0], math.radians(50) + 4 / 50 * uv[:, 1]
+    ring = np.stack([np.sin(polar) * np.cos(around), np.sin(polar) * np.sin(around), np.cos(polar)], axis=1)
+    return 50 * ring, triangles
+
+
+def test_long_thin_piece_runs_until_it_stops_moving() -> None:
+    """細長的一片慢慢彎過去時能量幾乎不變。回報穩定，就要是真的不再移動。"""
+    vertices, triangles = _bent_strip()
+    pins = _far_pins(vertices, triangles)
+    result = flatten(vertices, triangles, pins)
+    assert result.converged
+    assert result.moved <= SETTLED
+    assert result.iterations < 20
+    # 再多走五輪，一動也不動
+    further = flatten(vertices, triangles, pins, tolerance=0.0, max_iterations=result.iterations + 5)
+    assert np.abs(further.positions - result.positions).max() < 1e-7
+    # 從別的起點（釘住別的點）也走到同一個地方
+    elsewhere = flatten(vertices, triangles, (0, 50))
+    assert elsewhere.converged
+    assert _misfit(elsewhere.positions, result.positions) < 1e-6
+
+
+def test_result_is_a_lowest_point_of_the_energy() -> None:
+    """不靠程式自己回報的數字：把穩定後的每個頂點各往四個方向推一點，能量都只會變高。
+
+    能量在這裡用定義重算：每個三角形的變形矩陣離最接近的旋轉多遠，照面積加權。
+    """
+    vertices, triangles, _ = _cap(4)
+    positions = flatten(vertices, triangles, _far_pins(vertices, triangles)).positions
+
+    def energy(flat: Floats) -> float:
+        report = distortion(vertices, triangles, flat)
+        return float((report.area * ((report.stretch_max - 1) ** 2 + (report.stretch_min - 1) ** 2)).sum())
+
+    lowest = energy(positions)
+    for vertex in range(len(positions)):
+        for push in ((1e-3, 0), (-1e-3, 0), (0, 1e-3), (0, -1e-3)):
+            moved = positions.copy()
+            moved[vertex] += push
+            assert energy(moved) > lowest
 
 
 # ── 誤差報告的數字 ────────────────────────────────────────────────────────────
@@ -318,6 +364,14 @@ def test_flatten_rejects_a_triangle_without_area() -> None:
         flatten(vertices, np.array([[0, 1, 2], [1, 0, 3]], dtype=np.int64), (0, 3))
     assert _code(error) == 'flatten-degenerate-triangle'
     assert error.value.at == 'triangles[0]'
+
+
+def test_flatten_says_when_the_equations_cannot_be_solved() -> None:
+    """三角形薄到面積算得出來、算式卻已經溢位：要說解不出來，不能交出 NaN 的座標。"""
+    vertices = np.array([[0.0, 0, 0], [1.0, 0, 0], [0.5, 1e-160, 0], [0.0, 1.0, 0]])
+    with pytest.raises(CodedError) as error:
+        flatten(vertices, np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int64), (0, 1))
+    assert _code(error) == 'flatten-singular'
 
 
 def test_flatten_rejects_inconsistent_direction() -> None:

@@ -3,7 +3,8 @@
 形狀（有哪些欄位、型別、允許的值）依 ``schema/shoemaker.library.schema.json`` 檢查。
 這裡另外檢查形狀管不到的事，規則的說明見 ``docs/spec/library.md``。
 
-素材包的規則只實作在這裡一個地方。
+素材包的規則只實作在這裡一個地方。公開的包另外要照「卡片的寫法」寫名稱與說明，
+字面的判斷放在 ``shoemaker.library.wording``，由這裡呼叫。
 """
 
 from collections.abc import Hashable, Iterable, Mapping
@@ -14,6 +15,7 @@ from shoemaker.catalog import CatalogFiles
 from shoemaker.formats import shape_problems
 from shoemaker.last import METADATA, content_hash, fingerprint, package_problems
 from shoemaker.library import LAST_PAYLOAD, LIBRARY_FORMAT, PACK_FILE, PAYLOAD_FORMATS
+from shoemaker.library.wording import name_problems, summary_problems
 from shoemaker.paths import repo_root
 
 VISIBILITY_NAMES = {'public': '公開', 'private': '私有'}
@@ -107,6 +109,25 @@ def _check_payload(problems: list[str], where: str, item: Entry, folder: Path, r
         )
 
 
+def _check_wording(problems: list[str], pack: Entry) -> None:
+    """公開的包：名稱與說明要照「卡片的寫法」。私有的包可以照自己的慣例寫，所以不在這裡檢查。"""
+    items: list[Entry] = pack['items']
+    for item in items:
+        name: str = item['name']['zh']
+        where = f'素材 {item["id"]} {name}'
+        problems.extend(f'{where}：{problem}' for problem in name_problems(name))
+        if 'summary' in item:
+            problems.extend(f'{where}：{problem}' for problem in summary_problems(item['summary']))
+    for name in _duplicates(item['name']['zh'] for item in items):
+        same = '、'.join(item['id'] for item in items if item['name']['zh'] == name)
+        problems.append(
+            f'名稱重複：「{name}」（素材 {same}）。公開的包裡每張卡片的名稱要分得出來，請改到只看名稱就知道是哪一張'
+        )
+    for entry in pack.get('excluded', []):
+        where = f'excluded 的 {entry["legacy"]} {entry["name"]}'
+        problems.extend(f'{where}：{problem}' for problem in name_problems(entry['name'], about_a_mark=True))
+
+
 def check(document: object, folder: Path, files: CatalogFiles, *, root: Path | None = None) -> list[str]:
     """檢查一個素材包，回傳問題清單；沒有問題回傳空清單。
 
@@ -153,6 +174,8 @@ def check(document: object, folder: Path, files: CatalogFiles, *, root: Path | N
         for entry in excluded
         if entry['legacy'] in owner
     )
+    if pack['visibility'] == 'public':
+        _check_wording(problems, pack)
     return problems
 
 
