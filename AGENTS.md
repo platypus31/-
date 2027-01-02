@@ -11,7 +11,7 @@
 | 3 | `docs/ROADMAP.md` | 階段、現在在哪一步、每一步的完成標準、已知的風險 |
 | 4 | `CONTRIBUTING.md` | 環境、檢查、流程、程式放哪裡、改格式要動哪些地方 |
 
-要動某一塊之前再讀對應的：格式規格在 `docs/spec/`，決定的來由在 `docs/adr/`（一個決定一頁，先看 `docs/adr/README.md` 的清單）。
+要動某一塊之前再讀對應的：格式規格在 `docs/spec/`，決定的來由在 `docs/adr/`（一個決定一頁，先看 `docs/adr/README.md` 的清單）；要重現或追查問題看 `docs/DEBUGGING.md`，看到中文名詞想知道程式裡叫什麼、定義在哪，查 `docs/GLOSSARY.md`。
 
 ## 改完一定要做
 
