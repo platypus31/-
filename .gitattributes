@@ -12,3 +12,8 @@
 *.stl binary
 *.npz binary
 *.zip binary
+*.pdf binary
+
+# 要交給版房的 DXF 用 CRLF 換行（Windows 上的 CAD 寫出來的就是這樣，有些舊程式只認這個）。
+# 這幾個檔照原樣存、照原樣取出，不要轉成 LF；自我檢查會用 git 存取一次確認位元組沒有變。
+spikes/s5_dxf_roundtrip/*.dxf -text
