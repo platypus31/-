@@ -4,6 +4,7 @@
 尺寸與中線的位置都有標準答案。DXF 則是寫出去再用函式庫讀回來比對。
 """
 
+import functools
 import io
 import math
 import os
@@ -19,8 +20,10 @@ from ezdxf.lldxf.encoding import decode_dxf_unicode
 
 from shoemaker.assemble.sheet import cut_sheet
 from shoemaker.errors import CodedError
+from shoemaker.flatten import SETTLED, flatten
 from shoemaker.last.charts import LastCharts, load
 from shoemaker.mesh import Floats
+from shoemaker.pack import patterns as patterns_module
 from shoemaker.pack.dxf import CALIBRATION, LAYERS, VERSIONS, Version, write_dxf
 from shoemaker.pack.patterns import Piece, lay_out, part_piece, pieces
 from shoemaker.paths import repo_root
@@ -152,6 +155,41 @@ def test_band_around_the_shoe_cannot_be_laid_flat(paper_last: LastCharts) -> Non
     with pytest.raises(CodedError) as error:
         part_piece(LastSpace(paper_last, shoe), 'part_band')
     assert (error.value.code, error.value.at) == ('pattern-wraps-around', 'parts.part_band')
+
+
+@pytest.mark.parametrize(
+    ('part_id', 'across', 'around'),
+    [
+        ('part_collar', 189.400, 531.808),
+        ('part_bumper', 155.010, 329.898),
+        ('part_eyestay', 118.985, 467.912),
+        ('part_mudl', 169.303, 350.076),
+        ('part_vamp', 161.648, 516.310),
+    ],
+)
+def test_real_parts_keep_their_flattened_size(
+    runner: LastSpace, part_id: str, across: float, around: float
+) -> None:
+    """慢跑鞋的零件攤平後的尺寸：外形上最遠的兩點、外形一圈的長度（公釐）。
+
+    預期的數字不是這支程式算的：用技術驗證三的做法走幾千輪、走到完全不動量出來的。前三片細長，
+    舊的停止條件在它們身上差到 0.14 公釐。
+    """
+    piece = part_piece(runner, part_id)
+    assert piece.converged
+    assert piece.moved <= SETTLED
+    apart = np.linalg.norm(piece.outline[:, None] - piece.outline[None], axis=2)
+    assert apart.max() == pytest.approx(across, abs=0.003)
+    step = np.linalg.norm(np.roll(piece.outline, -1, axis=0) - piece.outline, axis=1)
+    assert step.sum() == pytest.approx(around, abs=0.03)  # 每個點各自捨入，一圈幾百段累積起來
+
+
+def test_piece_that_does_not_settle_is_rejected(runner: LastSpace, monkeypatch: pytest.MonkeyPatch) -> None:
+    """沒走完的攤平看起來和走完的一樣，差多少沒有人知道，所以不出這一片，並說是哪一片。"""
+    monkeypatch.setattr(patterns_module, 'flatten', functools.partial(flatten, max_iterations=6))
+    with pytest.raises(CodedError, match='6 輪') as error:
+        part_piece(runner, 'part_collar')
+    assert (error.value.code, error.value.at) == ('pattern-unsettled', 'parts.part_collar')
 
 
 # ── DXF ───────────────────────────────────────────────────────────────────────

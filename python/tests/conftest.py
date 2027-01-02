@@ -10,9 +10,11 @@ import numpy as np
 import pytest
 
 from shoemaker.catalog import CatalogFiles, read_files
-from shoemaker.last.charts import Chart, DatumLine, LastCharts, with_upper_normals
+from shoemaker.last.charts import Chart, DatumLine, LastCharts, load, with_upper_normals
 from shoemaker.mesh import closed_problems, signed_volume, vertex_normals
-from shoemaker.paths import catalog_dir
+from shoemaker.paths import catalog_dir, repo_root
+from shoemaker.shoe import read_shoe
+from shoemaker.shoe.space import LastSpace
 
 type Mutation = Callable[[dict[str, Any]], object]
 
@@ -50,6 +52,13 @@ def catalog_copy(tmp_path: Path) -> Path:
     folder = tmp_path / 'catalog'
     shutil.copytree(catalog_dir(), folder)
     return folder
+
+
+@pytest.fixture(scope='session')
+def runner() -> LastSpace:
+    """示範慢跑鞋放在它的鞋楦上：真的、彎的零件。只讀設計檔這份資料，不引用 ``spikes/`` 的程式。"""
+    shoe = read_shoe(repo_root() / 'spikes' / 's10_realism' / 'runner.shoe.json')
+    return LastSpace(load(repo_root() / 'data' / 'lasts' / 'demo-c'), shoe)
 
 
 PAPER_X = (0.0, 10.0, 25.0, 40.0, 50.0, 70.0, 100.0)
