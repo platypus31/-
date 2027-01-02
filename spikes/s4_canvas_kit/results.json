@@ -1,0 +1,255 @@
+{
+  "inputs": {
+    "last": "data/lasts/demo-c",
+    "shoe": "spikes/s10_realism/runner.shoe.json",
+    "shoe_checks": "形狀檢查通過，綁定的是這支鞋楦",
+    "chart_size_mm": {
+      "lateral": [
+        320.7244,
+        122.8699
+      ],
+      "medial": [
+        318.3739,
+        123.2725
+      ]
+    }
+  },
+  "canvas": [
+    {
+      "file": "canvas-a3.pdf",
+      "paper": "A3",
+      "pages": 5,
+      "bytes": 483189,
+      "sha256": "291a2b36c131e9854605043cc0a7b73c0d5d2fe2027e459e36a979e6119128fa",
+      "page_size_mm": [
+        420.0,
+        297.0
+      ],
+      "page_size_pass": true,
+      "rulers": {
+        "count": 10,
+        "shortest_mm": 100.0,
+        "longest_mm": 100.0,
+        "pass": true
+      },
+      "drawings": [
+        {
+          "drawing": "外側楦面地圖",
+          "width_mm": 352.0,
+          "height_mm": 158.0,
+          "sheets": 1,
+          "overlap_mm": [],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "內側楦面地圖",
+          "width_mm": 352.0,
+          "height_mm": 158.0,
+          "sheets": 1,
+          "overlap_mm": [],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "外側側面圖",
+          "width_mm": 333.9926,
+          "height_mm": 144.8401,
+          "sheets": 1,
+          "overlap_mm": [],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "內側側面圖",
+          "width_mm": 333.9926,
+          "height_mm": 144.8401,
+          "sheets": 1,
+          "overlap_mm": [],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        }
+      ],
+      "demo_page": {
+        "scale": 0.5,
+        "parts_highlighted": [
+          "鞋頭片",
+          "鞋眼片",
+          "後跟片"
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "file": "canvas-a4.pdf",
+      "paper": "A4",
+      "pages": 9,
+      "bytes": 564223,
+      "sha256": "bb082a1e8d4b48fc4bc29fc10d83257ce7ff78c2df324257b44cc8d19597e004",
+      "page_size_mm": [
+        297.0,
+        210.0
+      ],
+      "page_size_pass": true,
+      "rulers": {
+        "count": 18,
+        "shortest_mm": 100.0,
+        "longest_mm": 100.0,
+        "pass": true
+      },
+      "drawings": [
+        {
+          "drawing": "外側楦面地圖",
+          "width_mm": 352.0,
+          "height_mm": 158.0,
+          "sheets": 2,
+          "overlap_mm": [
+            15.0
+          ],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "內側楦面地圖",
+          "width_mm": 352.0,
+          "height_mm": 158.0,
+          "sheets": 2,
+          "overlap_mm": [
+            15.0
+          ],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "外側側面圖",
+          "width_mm": 333.9926,
+          "height_mm": 144.8401,
+          "sheets": 2,
+          "overlap_mm": [
+            15.0
+          ],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        },
+        {
+          "drawing": "內側側面圖",
+          "width_mm": 333.9926,
+          "height_mm": 144.8401,
+          "sheets": 2,
+          "overlap_mm": [
+            15.0
+          ],
+          "inside_printable_area": true,
+          "covers_whole_drawing": true,
+          "marks_on_both_sheets": true,
+          "pass": true
+        }
+      ],
+      "demo_page": {
+        "scale": 0.3,
+        "parts_highlighted": [
+          "鞋頭片",
+          "鞋眼片",
+          "後跟片"
+        ],
+        "pass": true
+      },
+      "pass": true
+    }
+  ],
+  "reply_sheet": {
+    "file": "reply-sheet.pdf",
+    "pages": 1,
+    "bytes": 64149,
+    "sha256": "af97bedf06710bbd4d02a2ffd41ee1bd3344c3e1880d2ee9c86e491a4a06e77c",
+    "page_size_mm": [
+      210.0,
+      297.0
+    ],
+    "room_left_mm": 26.6493,
+    "pass": true
+  },
+  "fonts": {
+    "file": "wqy-zenhei.ttc",
+    "missing_glyphs": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "matplotlib": "3.11.2",
+    "numpy": "2.6.0",
+    "shapely": "2.2.0"
+  },
+  "rerun": {
+    "runs": 3,
+    "hash_seeds": [
+      1,
+      2,
+      3
+    ],
+    "same_bytes": {
+      "canvas-a3.pdf": true,
+      "canvas-a4.pdf": true,
+      "reply-sheet.pdf": true
+    },
+    "pass": true
+  },
+  "git_round_trip": {
+    "canvas-a3.pdf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "27e7e938cc469f0b32bef954fb029a3d4bc19970",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    },
+    "canvas-a4.pdf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "614a3da242bfcf59a666102bad9be866b80a7d56",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    },
+    "reply-sheet.pdf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "ea9f29e7010402304ffcee114322dfbb63e80432",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    }
+  },
+  "checks": {
+    "紙張大小與頁數": true,
+    "每一頁兩把校正尺都是 100.000 mm": true,
+    "分頁沒有漏、對位記號兩頁都有": true,
+    "示範頁三片都畫出來、說明沒有超出頁面": true,
+    "換程序重跑，三個 PDF 逐位元組相同": true,
+    "存進 git 再取出來，位元組不變": true
+  },
+  "pass": true
+}

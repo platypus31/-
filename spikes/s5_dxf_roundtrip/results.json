@@ -1,0 +1,472 @@
+{
+  "inputs": {
+    "last": "data/lasts/demo-c",
+    "shoe": "spikes/s10_realism/runner.shoe.json",
+    "shoe_checks": "形狀檢查通過，綁定的是這支鞋楦"
+  },
+  "pieces": [
+    {
+      "number": "P01",
+      "part": "part_bumper",
+      "code": "UP-006",
+      "name": "鞋頭防撞片",
+      "block": "P01_UP-006_TOE-BUMPER",
+      "width_mm": 155.065,
+      "height_mm": 34.157,
+      "mesh_vertices": 1486,
+      "perimeter_on_last_mm": 317.95,
+      "perimeter_flattened_mm": 329.896,
+      "perimeter_change": 0.0376,
+      "edge_strain_max": 0.1043,
+      "edge_strain_rms": 0.024,
+      "flipped_triangles": 0,
+      "stitch_lines": 0,
+      "notches": 2
+    },
+    {
+      "number": "P02",
+      "part": "part_eyestay",
+      "code": "UP-009",
+      "name": "鞋眼片",
+      "block": "P02_UP-009_EYESTAY",
+      "width_mm": 117.551,
+      "height_mm": 51.879,
+      "mesh_vertices": 929,
+      "perimeter_on_last_mm": 468.127,
+      "perimeter_flattened_mm": 467.909,
+      "perimeter_change": -0.0005,
+      "edge_strain_max": 0.0096,
+      "edge_strain_rms": 0.0016,
+      "flipped_triangles": 0,
+      "stitch_lines": 1,
+      "notches": 2
+    },
+    {
+      "number": "P03",
+      "part": "part_counter",
+      "code": "UP-011",
+      "name": "後跟外覆片",
+      "block": "P03_UP-011_HEEL-OVERLAY",
+      "width_mm": 154.431,
+      "height_mm": 44.111,
+      "mesh_vertices": 963,
+      "perimeter_on_last_mm": 339.279,
+      "perimeter_flattened_mm": 346.616,
+      "perimeter_change": 0.0216,
+      "edge_strain_max": 0.0715,
+      "edge_strain_rms": 0.0136,
+      "flipped_triangles": 0,
+      "stitch_lines": 1,
+      "notches": 2
+    },
+    {
+      "number": "P04",
+      "part": "part_quarterl",
+      "code": "UP-004",
+      "name": "鞋身外側片",
+      "block": "P04_UP-004_LATERAL-QUARTER",
+      "width_mm": 198.785,
+      "height_mm": 104.102,
+      "mesh_vertices": 2052,
+      "perimeter_on_last_mm": 533.096,
+      "perimeter_flattened_mm": 538.453,
+      "perimeter_change": 0.01,
+      "edge_strain_max": 0.0651,
+      "edge_strain_rms": 0.0098,
+      "flipped_triangles": 0,
+      "stitch_lines": 1,
+      "notches": 0
+    }
+  ],
+  "dxf": [
+    {
+      "file": "patterns-r12.dxf",
+      "version": "R12",
+      "bytes": 219226,
+      "sha256": "aabac26f6c4458a47f705fbdbb7906ce01ecf3834a58c3049db461c2ecd748ac",
+      "units": "這個版本的檔頭沒有單位欄位",
+      "encoding": "ASCII（中文寫成 \\U+XXXX）",
+      "calibration_sides_mm": [
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "layers": [
+        "CALIB",
+        "CUT",
+        "NOTCH",
+        "STITCH",
+        "TEXT",
+        "TEXT_ZH",
+        "TITLE"
+      ],
+      "line_ends": {
+        "crlf": 39026,
+        "lf": 39026,
+        "cr": 39026
+      },
+      "pieces": [
+        {
+          "number": "P01",
+          "block": "P01_UP-006_TOE-BUMPER",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 304,
+          "points_same_as_written": true,
+          "stitch_lines": 0,
+          "notches": 2,
+          "perimeter_read_mm": 329.8956,
+          "perimeter_flattened_mm": 329.8965,
+          "perimeter_difference_mm": 0.0009,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P02",
+          "block": "P02_UP-009_EYESTAY",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 508,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 2,
+          "perimeter_read_mm": 467.9091,
+          "perimeter_flattened_mm": 467.9087,
+          "perimeter_difference_mm": 0.0004,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P03",
+          "block": "P03_UP-011_HEEL-OVERLAY",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 278,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 2,
+          "perimeter_read_mm": 346.616,
+          "perimeter_flattened_mm": 346.6161,
+          "perimeter_difference_mm": 0.0001,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P04",
+          "block": "P04_UP-004_LATERAL-QUARTER",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 402,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 0,
+          "perimeter_read_mm": 538.4523,
+          "perimeter_flattened_mm": 538.4526,
+          "perimeter_difference_mm": 0.0003,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        }
+      ],
+      "largest_perimeter_difference_mm": 0.0009,
+      "checks": {
+        "units": true,
+        "calibration_square": true,
+        "separate_blocks": true,
+        "nothing_overlaps": true,
+        "layers": true,
+        "header_texts": true,
+        "crlf_line_ends": true,
+        "ascii_only": true,
+        "audit": true,
+        "same_bytes_written_twice": true
+      },
+      "pass": true
+    },
+    {
+      "file": "patterns-r2010.dxf",
+      "version": "R2010",
+      "bytes": 97008,
+      "sha256": "6055eb2b89d1e3382cde16783455dd7b12f3f0295294da2d00b91007b0c9c562",
+      "units": "mm（$INSUNITS = 4，公制）",
+      "encoding": "UTF-8",
+      "calibration_sides_mm": [
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "layers": [
+        "CALIB",
+        "CUT",
+        "NOTCH",
+        "STITCH",
+        "TEXT",
+        "TEXT_ZH",
+        "TITLE"
+      ],
+      "line_ends": {
+        "crlf": 15182,
+        "lf": 15182,
+        "cr": 15182
+      },
+      "pieces": [
+        {
+          "number": "P01",
+          "block": "P01_UP-006_TOE-BUMPER",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 304,
+          "points_same_as_written": true,
+          "stitch_lines": 0,
+          "notches": 2,
+          "perimeter_read_mm": 329.8956,
+          "perimeter_flattened_mm": 329.8965,
+          "perimeter_difference_mm": 0.0009,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P02",
+          "block": "P02_UP-009_EYESTAY",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 508,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 2,
+          "perimeter_read_mm": 467.9091,
+          "perimeter_flattened_mm": 467.9087,
+          "perimeter_difference_mm": 0.0004,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P03",
+          "block": "P03_UP-011_HEEL-OVERLAY",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 278,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 2,
+          "perimeter_read_mm": 346.616,
+          "perimeter_flattened_mm": 346.6161,
+          "perimeter_difference_mm": 0.0001,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "NOTCH",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        },
+        {
+          "number": "P04",
+          "block": "P04_UP-004_LATERAL-QUARTER",
+          "own_block": true,
+          "cut_lines": 1,
+          "cut_closed": true,
+          "cut_points": 402,
+          "points_same_as_written": true,
+          "stitch_lines": 1,
+          "notches": 0,
+          "perimeter_read_mm": 538.4523,
+          "perimeter_flattened_mm": 538.4526,
+          "perimeter_difference_mm": 0.0003,
+          "texts_pass": true,
+          "layers": [
+            "CUT",
+            "STITCH",
+            "TEXT",
+            "TEXT_ZH"
+          ],
+          "pass": true
+        }
+      ],
+      "largest_perimeter_difference_mm": 0.0009,
+      "checks": {
+        "units": true,
+        "calibration_square": true,
+        "separate_blocks": true,
+        "nothing_overlaps": true,
+        "layers": true,
+        "header_texts": true,
+        "crlf_line_ends": true,
+        "ascii_only": true,
+        "audit": true,
+        "same_bytes_written_twice": true
+      },
+      "pass": true
+    }
+  ],
+  "pdf": {
+    "file": "patterns-a4.pdf",
+    "pages": 5,
+    "bytes": 76265,
+    "sha256": "f700f22284f7fee0d07af0f03f32cedfa006f026fb2d928e58ae89fbeabe2194",
+    "page_size_mm": [
+      297.0,
+      210.0
+    ],
+    "rulers_mm": {
+      "count": 10,
+      "shortest": 100.0,
+      "longest": 100.0
+    },
+    "calibration_sides_mm": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "checks": {
+      "page_size": true,
+      "rulers": true,
+      "calibration_square": true
+    },
+    "pass": true
+  },
+  "checklist": {
+    "file": "checklist.pdf",
+    "pages": 1,
+    "bytes": 69675,
+    "sha256": "12dc118b65a0afb4ac4c11d2098242c930157245cf406e03d20e4ee91723e876",
+    "room_left_mm": 39.568,
+    "pass": true
+  },
+  "fonts": {
+    "file": "wqy-zenhei.ttc",
+    "missing_glyphs": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "ezdxf": "1.4.5",
+    "matplotlib": "3.11.2",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0"
+  },
+  "rerun": {
+    "runs": 3,
+    "hash_seeds": [
+      1,
+      2,
+      3
+    ],
+    "same_bytes": {
+      "patterns-r12.dxf": true,
+      "patterns-r2010.dxf": true,
+      "patterns-a4.pdf": true,
+      "checklist.pdf": true
+    },
+    "pass": true
+  },
+  "git_round_trip": {
+    "patterns-r12.dxf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "5d44fcfb298a4b37f3f3ddcab65ccc68ae0e2cf1",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    },
+    "patterns-r2010.dxf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "06f5e7f3d7739847ad4ed56fe87e2512fc4eb334",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    },
+    "patterns-a4.pdf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "ec8db25818bd097f92fd9c6a4fa8c1031a738d55",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    },
+    "checklist.pdf": {
+      "checked": true,
+      "attributes": [
+        "text: unset",
+        "eol: lf"
+      ],
+      "blob": "63aafedc0c2fbabe356b5922e8a4dca19ac3f571",
+      "stored_same_bytes": true,
+      "checked_out_same_bytes": true,
+      "pass": true
+    }
+  },
+  "checks": {
+    "單位（R2010 是公釐；R12 的檔頭沒有這個欄位）": true,
+    "校正方塊四邊都是 100.000 mm（兩個 DXF 與 PDF）": true,
+    "每片是獨立圖塊，互不重疊": true,
+    "圖層齊全，名稱符合 R12 的規則": true,
+    "每片讀回來的周長和攤平結果相差不超過 0.01 mm": true,
+    "表頭、圖層說明、零件的文字都讀得回來": true,
+    "換行都是 CRLF；R12 的檔全部是 ASCII；結構檢查沒有錯誤": true,
+    "PDF 的紙張大小與校正尺；檢查單是一頁": true,
+    "同一個程序寫兩次、換程序重跑，四個檔都逐位元組相同": true,
+    "存進 git 再取出來，位元組不變（DXF 的 CRLF 沒有被換掉）": true
+  },
+  "pass": true
+}
