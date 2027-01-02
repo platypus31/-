@@ -104,6 +104,19 @@ def test_outside_of_the_shoe_faces_up(paper_last: LastCharts, chart: str, mirror
     assert _sides(piece.outline) == pytest.approx(expected, abs=0.02)
 
 
+@pytest.mark.parametrize('turn', [-85, -60, -30, 0, 30, 60, 85])
+def test_piece_is_not_turned_upside_down(turn: float) -> None:
+    """擺正只轉到最近的水平方向，不會多轉半圈：同一片從哪個角度攤出來，擺出來都一樣。
+
+    窄的一頭朝右的梯形，攤平時歪了 85 度以內，擺正後窄的一頭都要還是朝右。
+    """
+    wedge = np.array([[0.0, 0.0], [50.0, 4.0], [50.0, 12.0], [0.0, 16.0]])
+    angle = math.radians(turn)
+    spin = np.array([[math.cos(angle), math.sin(angle)], [-math.sin(angle), math.cos(angle)]])
+    turned = wedge @ spin + [7.0, -3.0]
+    assert patterns_module._upright(turned, turned) == pytest.approx(wedge, abs=1e-9)
+
+
 def test_pieces_are_named_and_ordered(paper_last: LastCharts) -> None:
     shoe: dict[str, Any] = {
         'points': {
