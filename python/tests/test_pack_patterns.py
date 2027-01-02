@@ -21,12 +21,13 @@ from ezdxf.lldxf.encoding import decode_dxf_unicode
 from shoemaker.assemble.sheet import cut_sheet
 from shoemaker.errors import CodedError
 from shoemaker.flatten import SETTLED, flatten
-from shoemaker.last.charts import LastCharts, load
+from shoemaker.last.charts import LastCharts, OutsideChartError, load, refine
 from shoemaker.mesh import Floats
 from shoemaker.pack import patterns as patterns_module
 from shoemaker.pack.dxf import CALIBRATION, LAYERS, VERSIONS, Version, write_dxf
 from shoemaker.pack.patterns import Piece, lay_out, part_piece, pieces
 from shoemaker.paths import repo_root
+from shoemaker.shared import constants
 from shoemaker.shoe.regions import Region
 from shoemaker.shoe.space import LastSpace
 
@@ -211,6 +212,60 @@ def test_flattening_errors_name_the_piece(paper_last: LastCharts) -> None:
     with pytest.raises(CodedError, match='不相連的 2 片') as error:
         _piece(paper_last, 'twins', lateral=apart)
     assert (error.value.code, error.value.at) == ('flatten-not-one-piece', 'parts.twins')
+
+
+# ── 地圖上的點與線換到紙版上 ──────────────────────────────────────────────────
+
+
+def test_chart_points_land_where_the_paper_unfolds(paper_last: LastCharts) -> None:
+    """外側伸出 30、內側伸出 10 的一片：地圖上離中線多遠，紙版上就離中線多遠，兩側各在一邊。"""
+    piece = _piece(paper_last, lateral=shapely.box(0, 12, 30, 28), medial=shapely.box(0, 12, 10, 28))
+    (line,) = piece.center_lines
+    center = line[0, 0]
+    places = np.array([[0.0, 15.0], [4.0, 15.0], [9.0, 25.0]])
+    lateral, medial = (piece.flat.from_chart(side, places) for side in ('lateral', 'medial'))
+    assert lateral[0] == pytest.approx(medial[0], abs=1e-6)  # 中線上的點從哪一張地圖換過來都一樣
+    assert np.abs(lateral[:, 0] - center) == pytest.approx([0, 4, 9], abs=2e-3)
+    assert np.abs(medial[:, 0] - center) == pytest.approx([0, 4, 9], abs=2e-3)
+    assert ((lateral[1:, 0] - center) * (medial[1:, 0] - center) < 0).all()
+    assert lateral[:, 1] == pytest.approx(medial[:, 1], abs=1e-6)
+
+
+@pytest.mark.parametrize('part_id', ['part_vamp', 'part_quarterl', 'part_eyestay', 'part_mudm'])
+def test_edges_of_the_design_make_up_the_outline(runner: LastSpace, part_id: str) -> None:
+    """每一條邊界線換到紙版上都壓在外形（或挖空）上，合起來剛好蓋滿：外形的每一段都說得出是哪一條線。
+
+    容許 0.02 公釐：外形在相鄰兩個頂點之間是直的，加密過的線貼著彎的走。
+    """
+    piece = part_piece(runner, part_id)
+    rings = [shapely.LinearRing(ring) for ring in (piece.outline, *piece.holes)]
+    part = runner.shoe['parts'][part_id]
+    placed = []
+    for loop in (part['boundary'], *part.get('holes', [])):
+        for segment in loop:
+            on = runner.shoe['edges'][segment['edge']]['on']
+            sides = constants().line_charts.get(on, (on,))  # 中線兩側各有一張地圖，用這一片在的那一張
+            chart = next(side for side in sides if side in piece.flat.charts)
+            path = refine(runner.on_map(segment['edge'], chart))
+            line = shapely.LineString(piece.flat.from_chart(chart, path))
+            assert (
+                line.hausdorff_distance(shapely.intersection(line, shapely.union_all(rings).buffer(0.02)))
+                < 1e-9
+            )
+            placed.append(line.buffer(0.02))
+    covered = shapely.union_all(placed)
+    for ring in rings:
+        assert covered.covers(ring)
+
+
+def test_chart_points_off_the_piece_are_rejected(paper_last: LastCharts) -> None:
+    piece = _piece(paper_last, lateral=shapely.box(12, 12, 38, 28))
+    with pytest.raises(OutsideChartError, match='2 公釐') as error:
+        piece.flat.from_chart('lateral', np.array([[20.0, 20.0], [40.0, 20.0]]))
+    assert error.value.indices.tolist() == [1]
+    with pytest.raises(CodedError) as unknown:
+        piece.flat.from_chart('medial', np.array([[20.0, 20.0]]))
+    assert unknown.value.code == 'chart-unknown'
 
 
 # ── DXF ───────────────────────────────────────────────────────────────────────

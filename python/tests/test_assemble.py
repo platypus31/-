@@ -408,12 +408,8 @@ def test_folded_pair_of_triangles_is_removed() -> None:
     points = np.array([[0.0, 0, 0], [1.0, 0, 0], [1.0, 1.0, 0], [0.0, 1.0, 0], [0.5, 0.5, 0]])
     square = [[0, 1, 2], [0, 2, 3]]
     folded = np.array([*square, [0, 4, 2], [4, 0, 2]], dtype=np.int64)
-    vertices, triangles, remap = sheet_module._without_folds(points, folded, np.arange(5))
-    assert triangles.tolist() == square
-    assert len(vertices) == 4  # 只有那一對用到的頂點也不留
-    assert remap.tolist() == [0, 1, 2, 3, -1]
-    # 沒有對摺的原樣留下
-    assert len(sheet_module._without_folds(points, folded[:3], np.arange(5)).triangles) == 3
+    assert sheet_module._folded(folded, len(points)).tolist() == [False, False, True, True]
+    assert not sheet_module._folded(folded[:3], len(points)).any()  # 只有一個，不是一對
 
 
 def test_region_off_the_chart_is_rejected(paper_last: LastCharts) -> None:

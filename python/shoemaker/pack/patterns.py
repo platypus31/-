@@ -31,12 +31,13 @@ from shoemaker.assemble.inner import inner_sheet
 from shoemaker.assemble.sheet import Sheet, cut_sheet
 from shoemaker.errors import CodedError
 from shoemaker.flatten import DistortionSummary, distortion, flatten
-from shoemaker.mesh import Floats, boundary_loops, triangle_areas
+from shoemaker.last.charts import ON_CHART, ON_EDGE, Locator, OutsideChartError
+from shoemaker.mesh import Floats, Ints, boundary_loops, triangle_areas
 from shoemaker.shared import constants
 from shoemaker.shoe.regions import part_regions, wraps_around
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['DECIMALS', 'Piece', 'inner_piece', 'lay_out', 'part_piece', 'pieces']
+__all__ = ['DECIMALS', 'FlatMesh', 'Piece', 'inner_piece', 'lay_out', 'part_piece', 'pieces']
 
 DECIMALS = 3
 """紙版的座標存到小數第幾位（公釐）。
@@ -45,8 +46,57 @@ DECIMALS = 3
 換一台機器檔案就有上千行不同，沒辦法比對。千分之一公釐遠小於裁切的精度。
 """
 
+SPECK = 1e-9
+"""地圖上比這還小的三角形，找點的時候跳過（平方公釐）。"""
+
 LABEL_LIMIT = 4
 """標號超過幾個字就不放進片名：DXF 的 R12 版圖塊名稱最多 31 個字。"""
+
+
+@dataclass(frozen=True, slots=True)
+class FlatMesh:
+    """攤平的網格：楦面地圖上的任何位置，在這一片紙版上是哪裡。
+
+    紙版的外形只是一串點，看不出哪一段是設計檔的哪一條線。之後要做的縫份、剪口、車線、鞋眼都是地圖上的點或線，
+    用這個換到紙版上；外形的某一段是哪一條線，也是把那條線換過來就知道。
+    """
+
+    positions: Floats
+    """每個頂點在紙版上的位置（n×2，公釐）。和 ``Piece.outline`` 同一個座標系，但沒有捨入。"""
+    triangles: Ints
+    """在紙版上逆時針（朝上的是鞋子的外面）。"""
+    charts: tuple[str, ...]
+    side: Ints
+    """每個三角形在哪一張地圖上（``charts`` 的第幾個）。中底布沒有地圖，是 −1。"""
+    corner_uv: Floats
+    """每個三角形的三個角在它那張地圖上的位置（m×3×2）。"""
+
+    def from_chart(self, chart: str, uv: Floats, *, tolerance: float = ON_CHART) -> Floats:
+        """地圖上的一批點（n×2）在紙版上的位置（n×2，沒有捨入）。
+
+        點要在這一片的範圍裡：離它超過 ``tolerance`` 就丟 ``OutsideChartError``，不往外延伸。
+
+        地圖上的一條線換過來之前要先加密（``shoemaker.last.charts.refine``），理由和換到 3D 一樣：
+        地圖上的直線在紙版上是彎的。
+        """
+        if chart not in self.charts:
+            raise CodedError('chart-unknown', 'chart', f'這一片不在 {chart} 的地圖上')
+        mine = self.side == self.charts.index(chart)
+        corners, triangles = self.corner_uv[mine], self.triangles[mine]
+        area = np.linalg.det(np.stack([corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]], axis=1))
+        solid = np.abs(area) > SPECK  # 面積幾乎是零的找不出裡外；點落在上面時，旁邊的三角形就在容差裡
+        corners, triangles, area = corners[solid], triangles[solid], area[solid]
+        turned = area < 0  # 內側的地圖是鏡射的
+        corners[turned], triangles[turned] = corners[turned][:, ::-1], triangles[turned][:, ::-1]
+        soup = np.arange(3 * len(triangles), dtype=np.int64).reshape(-1, 3)
+        found = Locator(corners.reshape(-1, 2), soup, on_edge=ON_EDGE).locate(uv)
+        off = np.flatnonzero(found.distance > tolerance)
+        if len(off):
+            raise OutsideChartError(f'{chart} 的地圖上，這一片的範圍', uv, off, found.distance[off], '公釐')
+        return np.asarray(
+            np.einsum('ij,ijk->ik', found.weights, self.positions[triangles[found.triangle]]),
+            dtype=np.float64,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +124,8 @@ class Piece:
     """攤平是不是走到座標不再移動為止。``lay_out`` 遇到沒有的會擋下，所以它做出來的一定是 ``True``。"""
     moved: float
     """攤平的最後一輪，移動最多的頂點走了多遠（公釐）：座標離答案還差多少的估計。"""
+    flat: FlatMesh
+    """攤平的網格：把地圖上的點與線換到這一片紙版上。"""
 
 
 def pieces(space: LastSpace) -> list[Piece]:
@@ -159,6 +211,7 @@ def _laid_out(sheet: Sheet, *, name: str, source: str, code: str | None) -> Piec
         distortion=report.summary(),
         converged=settled.converged,
         moved=settled.moved,
+        flat=FlatMesh(placed, sheet.triangles, tuple(sheet.places), sheet.side, sheet.corner_uv),
     )
 
 

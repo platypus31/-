@@ -26,13 +26,13 @@ from dataclasses import dataclass
 
 import numpy as np
 import shapely
+from numpy.typing import NDArray
 
 from shoemaker.errors import CodedError
 from shoemaker.last.charts import ON_CHART, Chart
 from shoemaker.mesh import (
     Floats,
     Ints,
-    Welded,
     boundary_loops,
     signed_volume,
     triangle_areas,
@@ -108,6 +108,11 @@ class Sheet:
     """每個頂點在地圖上的位置（中線上的頂點取先列出的那張地圖）。"""
     places: Mapping[str, Place]
     """每張地圖上有哪些頂點。"""
+    side: Ints
+    """每個三角形在第幾張地圖上（``places`` 的順序）。沒有地圖的（中底布）是 −1。"""
+    corner_uv: Floats
+    """每個三角形的三個角在**它自己那張地圖**上的位置（m×3×2）。中線上的頂點在兩張地圖上的座標差好幾公釐，
+    所以座標跟著三角形的角走，不跟著頂點走。"""
 
     def evaluate(self, height: Callable[[str, Floats], Floats]) -> Floats:
         """每個頂點的高度。``height(地圖, uv)`` 回傳一批位置離楦面多高。
@@ -468,49 +473,67 @@ def _joined(space: LastSpace, flats: Mapping[str, Floats], at: str) -> Sheet:
     normals = np.vstack([space.lookup[name].normals_many(uv) for name, uv in corners.items()])
     every_uv = np.vstack(list(corners.values()))
     soup = np.arange(len(points), dtype=np.int64).reshape(-1, 3)
-    vertices, triangles, remap = weld(points, soup, WELD)
-    vertices, triangles, remap = _without_folds(vertices, triangles, remap)
-    triangles = _zipped(vertices, triangles)
-    kept, first_copy = np.unique(remap, return_index=True)
-    first_copy = first_copy[kept >= 0]
+    vertices, _, remap = weld(points, soup, WELD)
+    _, first_copy = np.unique(remap, return_index=True)
+    triangles = remap[soup]
+    side = np.repeat(np.arange(len(corners), dtype=np.int64), [len(uv) // 3 for uv in corners.values()])
+    whole = (triangles != np.roll(triangles, -1, axis=1)).all(axis=1)  # 合併之後兩個角相同的，沒有面積
+    triangles, side = triangles[whole], side[whole]
+    folded = _folded(triangles, len(vertices))
+    triangles, side = triangles[~folded], side[~folded]
 
-    places: dict[str, Place] = {}
+    # 每個頂點在每張地圖上的位置。中線上的頂點兩張都有，其他的只有一張，另一張留 NaN
+    on_chart = np.full((len(corners), len(vertices), 2), np.nan)
     begin = 0
-    for name, uv in corners.items():
+    for number, uv in enumerate(corners.values()):
         ids, copy = np.unique(remap[begin : begin + len(uv)], return_index=True)
-        places[name] = Place(ids[ids >= 0], uv[copy[ids >= 0]])
+        on_chart[number, ids] = uv[copy]
         begin += len(uv)
+    triangles, side = _zipped(vertices, triangles, side, on_chart)
     _check_whole(vertices, triangles, at)
-    return Sheet(vertices, normals[first_copy], triangles, every_uv[first_copy], places)
+
+    used, packed = np.unique(triangles, return_inverse=True)  # 去掉沒有三角形用到的頂點
+    triangles = packed.reshape(-1, 3).astype(np.int64)
+    on_chart, first_copy = on_chart[:, used], first_copy[used]
+    places: dict[str, Place] = {}
+    for number, name in enumerate(corners):
+        ids = np.unique(triangles[side == number])
+        places[name] = Place(ids, on_chart[number, ids])
+    return Sheet(
+        points=vertices[used],
+        normals=normals[first_copy],
+        triangles=triangles,
+        uv=every_uv[first_copy],
+        places=places,
+        side=side,
+        corner_uv=on_chart[side[:, None], triangles],
+    )
 
 
-def _without_folds(vertices: Floats, triangles: Ints, remap: Ints) -> Welded:
-    """去掉對摺的一對三角形：同樣三個頂點、一正一反，疊在一起等於沒有。
+def _folded(triangles: Ints, vertex_count: int) -> NDArray[np.bool_]:
+    """哪些三角形是對摺的一對：同樣三個頂點、一正一反，疊在一起等於沒有。
 
     兩條線交在離頂點不到 ``WELD`` 的地方時，合併頂點會把旁邊極小的三角形拉到翻面，和它的鄰居疊成一對。
-    整對拿掉，兩側的三角形剛好接起來。拿掉之後沒人用的頂點也去掉（``remap`` 是 −1）。
+    整對拿掉，兩側的三角形剛好接起來。
     """
-    keys = triangle_keys(triangles, len(vertices))
+    keys = triangle_keys(triangles, vertex_count)
     # 三個編號由小到大繞是正的還是反的
     a, b, c = triangles.T
     positive = ((a < b).astype(np.int64) + (b < c) + (c < a)) == 2
-    fronts, backs = np.unique(keys[positive]), np.unique(keys[~positive])
-    folded = np.isin(keys, np.intersect1d(fronts, backs))
-    if not folded.any():
-        return Welded(vertices, triangles, remap)
-    used, packed = np.unique(triangles[~folded], return_inverse=True)
-    number = np.full(len(vertices), -1, dtype=np.int64)
-    number[used] = np.arange(len(used))
-    return Welded(vertices[used], packed.reshape(-1, 3).astype(np.int64), number[remap])
+    both = np.intersect1d(keys[positive], keys[~positive])
+    return np.asarray(np.isin(keys, both), dtype=np.bool_)
 
 
-def _zipped(points: Floats, triangles: Ints) -> Ints:
+def _zipped(points: Floats, triangles: Ints, side: Ints, on_chart: Floats) -> tuple[Ints, Ints]:
     """把細到看不見的裂縫縫起來。
 
     一條線幾乎壓在鞋楦的三角形的邊上時，一側的三角形在線的端點多了一個頂點，另一側算出來的那一小塊
     面積是零、不見了，網格就裂開一條兩側重合的縫。找出停在別人邊上的頂點，從那裡把對面的三角形切成兩個。
 
     只縫寬度在 ``SEAM`` 以內的；真的缺了一塊的不會動，留給 ``_check_whole`` 擋下。
+
+    ``side`` 是每個三角形在第幾張地圖，切出來的跟著原本的那一個。縫在中線上時，補進去的頂點可能在這張地圖上
+    還沒有位置：照它在那條邊上的比例填進 ``on_chart``。
     """
     for _ in range(SEAM_ROUNDS):
         if _problem(points, triangles) is None:
@@ -527,23 +550,31 @@ def _zipped(points: Floats, triangles: Ints) -> Ints:
         aside = np.linalg.norm(offset - (walked / length[:, None])[:, :, None] * along[:, None], axis=2)
         hit = (aside < SEAM) & (walked > WELD) & (walked < length[:, None] - WELD)
         pieces: list[Ints] = []
+        owners: list[Ints] = []
         split = np.zeros(len(triangles), dtype=bool)
         for edge in np.flatnonzero(hit.any(axis=1)):
             row, corner = divmod(int(lonely[edge]), 3)
             if split[row]:  # 同一個三角形有兩條邊要切的，下一輪再切另一條
                 continue
             split[row] = True
-            stops = loose[hit[edge]][np.argsort(walked[edge][hit[edge]], kind='stable')]
+            order = np.argsort(walked[edge][hit[edge]], kind='stable')
+            stops = loose[hit[edge]][order]
             first, second, third = (int(triangles[row, (corner + step) % 3]) for step in range(3))
             chain = np.array([first, *stops.tolist(), second], dtype=np.int64)
             pieces.append(np.stack([chain[:-1], chain[1:], np.full(len(chain) - 1, third)], axis=1))
+            owners.append(np.full(len(chain) - 1, side[row]))
+            mine = on_chart[side[row]]
+            ratio = (walked[edge][hit[edge]][order] / length[edge])[:, None]
+            between = mine[first] + ratio * (mine[second] - mine[first])
+            mine[stops] = np.where(np.isnan(mine[stops]), between, mine[stops])
         if not pieces:
             break
         triangles = np.concatenate([triangles[~split], *pieces])
+        side = np.concatenate([side[~split], *owners])
         # 停下來的頂點剛好是第三個角的，切出來的三角形有兩個角相同：整片壓扁了，丟掉
         flat = (triangles == np.roll(triangles, -1, axis=1)).any(axis=1)
-        triangles = triangles[~flat]
-    return triangles
+        triangles, side = triangles[~flat], side[~flat]
+    return triangles, side
 
 
 def _problem(points: Floats, triangles: Ints) -> str | None:
