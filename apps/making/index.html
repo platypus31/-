@@ -79,12 +79,16 @@
                 <button type="button" data-view="heel">後跟</button>
                 <button type="button" data-zoom="in" aria-label="放大">＋</button>
                 <button type="button" data-zoom="out" aria-label="縮小">－</button>
+                <label class="apart" id="apart-box" hidden>
+                  拆開
+                  <input type="range" id="apart" min="0" max="100" step="1" value="0" />
+                </label>
               </div>
               <div class="canvas" id="canvas">
                 <p class="stamp">初稿・流程示範，不可直接打樣</p>
               </div>
               <figcaption>
-                按住拖曳可以旋轉，滾輪或兩指可以縮放，按住右鍵拖曳可以平移。顏色是近似色；車線、沖孔、鞋帶還沒有做成
+                按住拖曳可以旋轉，滾輪或兩指可以縮放，按住右鍵拖曳可以平移。拉「拆開」可以看每一層怎麼疊：壓在越上面的零件拉得越遠，夾層留在原位。顏色是近似色；車線、沖孔、鞋帶還沒有做成
                 3D。
               </figcaption>
             </figure>

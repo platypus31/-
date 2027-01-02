@@ -353,6 +353,7 @@ async function showSolid(glb, bom) {
   viewer = null;
   const box = element('canvas');
   box.querySelector('.no-3d')?.remove();
+  element('apart-box').hidden = true;
   const list = element('parts');
   list.replaceChildren();
   const solid = bom.rows.filter((row) => row.volume_cm3 !== null);
@@ -370,6 +371,9 @@ async function showSolid(glb, bom) {
   }
   try {
     viewer = await openViewer(box, glb);
+    // 換了一份設計，從組好的樣子開始看
+    byId('apart', HTMLInputElement).value = '0';
+    element('apart-box').hidden = !viewer.explodes;
   } catch (error) {
     // 3D 畫不出來不影響其他結果：紙版、零件表照樣可以看，3D 檔也在整包裡
     const why = error instanceof Error ? error.message : String(error);
@@ -424,6 +428,10 @@ element('hide-all').addEventListener('click', () => {
 for (const button of document.querySelectorAll('button[data-view]')) {
   button.addEventListener('click', () => viewer?.look(button.getAttribute('data-view') ?? ''));
 }
+byId('apart', HTMLInputElement).addEventListener('input', (event) => {
+  const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+  viewer?.explode(Number(input.value) / 100);
+});
 for (const button of document.querySelectorAll('button[data-zoom]')) {
   button.addEventListener('click', () => viewer?.zoom(button.getAttribute('data-zoom') === 'in'));
 }

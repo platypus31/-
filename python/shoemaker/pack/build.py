@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from shoemaker import __version__
+from shoemaker.assemble.explode import depths, part_pull, sole_pulls
 from shoemaker.assemble.inner import inner_part
 from shoemaker.assemble.sheet import Solid, thicken
 from shoemaker.assemble.stack import Assembly
@@ -213,6 +214,8 @@ class _Workshop:
         self.colorway = _colorway(shoe, checked)
         self.assumed = {assumption.at for assumption in checked.assumptions}
         self.components = {entry['code']: entry for entry in catalog.components['components']}
+        self.depths = depths(self.assembly)
+        self.sole_pulls = sole_pulls({layer.id: layer.points for layer in checked.sole})
 
     def everything(self, report: Report) -> list[_Made]:
         steps: list[tuple[str, Callable[[], _Made]]] = []
@@ -294,7 +297,8 @@ class _Workshop:
                 (solid.volume() - foam, material.get('density')), (foam, pad.get('density') if pad else 0)
             ),
         )
-        return _Made(row, self._body(row, piece.name, solid), piece)
+        pull = part_pull(solid, self.depths[part_id])
+        return _Made(row, replace(self._body(row, piece.name, solid), pull=pull), piece)
 
     def _cover(self, part_id: str) -> float:
         """有泡棉的零件，光是外面那層布的體積。剩下的就是泡棉。"""
@@ -348,7 +352,16 @@ class _Workshop:
         )
         name = f'{layer.code}-{layer.id}'.upper()
         return _Made(
-            row, Body(name, self._system(layer.code), row.color, _extras(row), layer.points, layer.triangles)
+            row,
+            Body(
+                name,
+                self._system(layer.code),
+                row.color,
+                _extras(row),
+                layer.points,
+                layer.triangles,
+                pull=self.sole_pulls[layer.id],
+            ),
         )
 
     def _body(self, row: Row, name: str, solid: Solid) -> Body:

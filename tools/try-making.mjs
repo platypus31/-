@@ -23,7 +23,8 @@ import { serveSite } from './serve-site.mjs';
  * @typedef {object} Locator
  * @property {() => Promise<void>} click
  * @property {() => Promise<string>} innerText
- * @property {(options: { path: string }) => Promise<unknown>} screenshot
+ * @property {(options?: { path?: string }) => Promise<Buffer>} screenshot
+ * @property {() => Promise<boolean>} isVisible
  * @property {(options?: { state?: string, timeout?: number }) => Promise<void>} waitFor
  * @property {(file: { name: string, mimeType: string, buffer: Buffer }) => Promise<void>} setInputFiles
  * @property {() => Promise<void>} uncheck
@@ -194,6 +195,24 @@ try {
     listed === cli.solid && listed > 0,
     `3D 的零件清單和指令列的零件表一樣多（${String(cli.solid)} 項；頁面 ${String(listed)} 項）`,
   );
+  // 拆解圖：拉「拆開」畫面要變，拉回來要和原本一樣（搬多少是檔案裡的，頁面只是停在拉到的地方）
+  const drawing = page.locator('#canvas canvas');
+  /** @param {number} amount */
+  const pull = async (amount) => {
+    await page.evaluate(`(() => {
+      const input = document.querySelector('#apart');
+      input.value = '${String(amount)}';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await page.waitForTimeout(500);
+    return drawing.screenshot();
+  };
+  expect(await page.locator('#apart').isVisible(), '3D 上有「拆開」可以拉');
+  const together = await drawing.screenshot();
+  const apart = await pull(100);
+  await shot(page, '04a-拆開');
+  expect(!apart.equals(together), '拉「拆開」之後，零件真的分開了');
+  expect((await pull(0)).equals(together), '拉回來和原本一模一樣');
   await page.locator('[data-view="medial"]').click();
   await page.locator('#parts input[value="parts.part_vamp"]').uncheck();
   await page.waitForTimeout(500);
