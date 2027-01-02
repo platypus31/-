@@ -43,7 +43,7 @@ from shoemaker.shared import constants
 from shoemaker.shoe.check import line_parameter
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['AREA_SLACK', 'Region', 'part_edges', 'part_regions', 'polygons_of']
+__all__ = ['AREA_SLACK', 'Region', 'part_edges', 'part_regions', 'polygons_of', 'wraps_around']
 
 type Region = shapely.Polygon | shapely.MultiPolygon
 """一個零件在一張地圖上的範圍。外圈逆時針、挖空順時針。分成不相連的幾塊時是 ``MultiPolygon``。"""
@@ -135,6 +135,12 @@ def part_edges(space: LastSpace, part_id: str) -> dict[str, shapely.MultiLineStr
             ]
             found[chart] = shapely.MultiLineString(paths)
     return found
+
+
+def wraps_around(space: LastSpace, part_id: str) -> bool:
+    """這個零件是不是繞鞋子一整圈的帶子。這種零件是一個筒，不切開就攤不平。"""
+    part, at = _part(space, part_id)
+    return _trace(space, part['boundary'], at).wraps()
 
 
 # ── 把一圈邊界拆到兩張地圖上 ──────────────────────────────────────────────────

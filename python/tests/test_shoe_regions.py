@@ -13,7 +13,7 @@ import shapely
 
 from shoemaker.errors import CodedError
 from shoemaker.last.charts import LastCharts
-from shoemaker.shoe.regions import part_edges, part_regions, polygons_of
+from shoemaker.shoe.regions import part_edges, part_regions, polygons_of, wraps_around
 from shoemaker.shoe.space import LastSpace
 
 type Loop = list[dict[str, Any]]
@@ -236,6 +236,9 @@ def test_band_all_the_way_around(paper_last: LastCharts, sketch: Sketch) -> None
         regions = _regions(paper_last, sketch)
         for chart in (LATERAL, MEDIAL):
             assert regions[chart].equals(shapely.box(0, 5, 100, 25))
+        assert wraps_around(LastSpace(paper_last, sketch.shoe), 'part_x')
+    sketch.part(sketch.across_front(0.25, 0.75, 30))
+    assert not wraps_around(LastSpace(paper_last, sketch.shoe), 'part_x')
 
 
 def test_window_in_a_band_is_still_a_hole(paper_last: LastCharts, sketch: Sketch) -> None:
