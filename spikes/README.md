@@ -38,10 +38,11 @@ npm run build && open dist/index.html
 
 ## 和正式模組的對照（`parity/`）
 
-`parity/` 也不是一項技術驗證。階段 1a 把 `common/` 的做法改寫成正式的製成核心（`python/shoemaker/`）；改寫時換了幾個做法，所以要有一支指令在三支示範鞋楦上把兩邊各跑一次，確認該一樣的結果真的一樣：
+`parity/` 也不是一項技術驗證。階段 1a 把 `common/` 的做法改寫成正式的製成核心（`python/shoemaker/`）；改寫時換了幾個做法，所以要有指令在三支示範鞋楦與三份示範設計檔上把兩邊各跑一次，確認該一樣的結果真的一樣：
 
 ```
 uv run --group spikes python -m spikes.parity.geometry
+uv run --group spikes python -m spikes.parity.shoe
 ```
 
 | 比什麼 | 正式的模組 | 實驗程式 |
@@ -49,10 +50,12 @@ uv run --group spikes python -m spikes.parity.geometry
 | 合併頂點、邊界、帶號體積、封閉檢查 | `shoemaker.mesh` | `common/mesh.py` |
 | 攤平的座標與誤差報告 | `shoemaker.flatten` | `common/flatten.py` |
 | 讀鞋楦套件、地圖換成 3D 與通用座標 | `shoemaker.last.charts` | `common/charts.py` |
+| 設計檔的點、線放到地圖與 3D | `shoemaker.shoe.space` | `common/design.py` |
+| 零件在地圖上的區域與真正的邊 | `shoemaker.shoe.regions` | `common/parts.py`、`s10_realism/assemble.py` |
 
 門檻是 1e-6 公釐（比值是相對 1e-6，個數要完全一樣），超過就以失敗結束。刻意不一樣的地方另外列在表裡、不算失敗：落在地圖外面的點（正式的回報距離、不往外延伸）、剛好落在三角形邊上的點（正式的一律選編號最小的三角形）。
 
-放在這裡的原因：只有 `spikes/` 可以同時引用兩邊（正式的程式不引用 `spikes/`，由 `lint-imports` 擋著）。`common/` 與各項驗證的程式是已經發表的結果的依據，這支指令只讀它們、不改它們。之後還有模組從實驗改寫過去時，對照加在這個資料夾。
+放在這裡的原因：只有 `spikes/` 可以同時引用兩邊（正式的程式不引用 `spikes/`，由 `lint-imports` 擋著）。`common/` 與各項驗證的程式是已經發表的結果的依據，這些指令只讀它們、不改它們。之後還有模組從實驗改寫過去時，對照加在這個資料夾。
 
 ## 設計稿的樣本（`sheet_sample/`）
 
