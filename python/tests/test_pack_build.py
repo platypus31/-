@@ -443,6 +443,38 @@ def test_design_with_errors_leaves_nothing_behind(tmp_path: Path, capsys: pytest
     assert not out.exists()
 
 
+@pytest.mark.parametrize('already_there', [False, True])
+def test_a_pack_that_fails_while_writing_leaves_nothing_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], already_there: bool
+) -> None:
+    """磁碟滿了或沒有權限時，不能留下少幾個檔的成品包：它看起來像完整的。"""
+    out = tmp_path / 'out'
+    if already_there:
+        out.mkdir()
+    written: list[Path] = []
+    real = Path.write_bytes
+
+    def full_disk(self: Path, data: bytes) -> int:
+        if len(written) == 3:
+            raise OSError(28, 'No space left on device')
+        written.append(self)
+        return real(self, data)
+
+    monkeypatch.setattr(Path, 'write_bytes', full_disk)
+    assert main(['pack', str(RUNNER), '--out', str(out)]) == 2
+    assert 'No space left on device' in capsys.readouterr().err
+    assert len(written) == 3
+    # 原本不存在的資料夾不留下來；原本就有的空資料夾還是空的
+    assert out.exists() == already_there
+    assert not any(tmp_path.rglob('*.dxf'))
+    assert [path.name for path in tmp_path.iterdir()] == (['out'] if already_there else [])
+    # 同一個指令再跑一次不會被「已經有東西了」擋下來
+    monkeypatch.setattr(Path, 'write_bytes', real)
+    assert main(['pack', str(RUNNER), '--out', str(out)]) == 0
+    assert (out / 'manifest.json').is_file()
+    assert not (out / '.partial').exists()
+
+
 def test_pack_does_not_mix_with_an_older_one(packed: Path, capsys: pytest.CaptureFixture[str]) -> None:
     before = _files(packed)
     assert main(['pack', str(RUNNER), '--out', str(packed)]) == 2
