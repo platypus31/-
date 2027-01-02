@@ -250,6 +250,7 @@
 | 7b 攤平 | `Sheet` → 紙版 `Piece`（外形、挖空、中線、變形摘要、攤平的網格） | `part_piece`、`lay_out`；`flatten`、`distortion` | `python/shoemaker/pack/patterns.py`；`python/shoemaker/flatten.py` |
 | 8 夾層的硬件 | 鞋楦與幾個尺寸 → 同樣經過 6、7a、7b | `inner_sheet`、`inner_part`、`inner_piece` | `python/shoemaker/assemble/inner.py`、`python/shoemaker/pack/patterns.py` |
 | 8a 拆解圖 | 疊了幾層、朝哪裡 → 每個 `Solid` 拆開時搬多少（`Body.pull`） | `depths`、`part_pull`、`sole_pulls` | `python/shoemaker/assemble/explode.py` |
+| 8b 拆解圖畫成一張圖 | 拆開的實體 → 投影、外輪廓、誰先畫、編號放哪 → 兩頁 PDF | `callouts`、`silhouette`、`lay_out`、`write_exploded` | `python/shoemaker/pack/exploded.py` |
 | 9 寫成各種檔 | `Piece` → DXF 與 PDF；`Body` → glTF；`Row` → 零件表 | `write_dxf`、`write_pdf`、`write_glb`、`write_csv`、`write_json` | `python/shoemaker/pack/dxf.py`、`python/shoemaker/pack/pdf.py`、`python/shoemaker/pack/glb.py`、`python/shoemaker/pack/bom.py` |
 | 10 收成一包 | 上面全部 → `Pack`（每個檔的內容與清單），最後才一次寫到磁碟 | `build_pack` 把 3 到 9 串起來；`_pack` 寫檔 | `python/shoemaker/pack/build.py`；`python/shoemaker/cli.py` |
 

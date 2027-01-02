@@ -94,6 +94,7 @@ const ABOUT = new Map([
   ['patterns/net-r2010.dxf', '紙版，DXF'],
   ['patterns/net-r12.dxf', '同一份紙版的舊版 DXF'],
   ['3d/shoe.glb', '組好的鞋，3D 檢視軟體打得開'],
+  ['exploded.pdf', '拆解圖：零件拉開、標了編號，外側與內側各一頁'],
   ['bom.csv', '零件表，用試算表打開'],
   ['bom.json', '零件表，給程式讀的'],
   ['flatten-report.json', '每一片攤平時變形了多少'],

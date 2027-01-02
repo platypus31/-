@@ -45,6 +45,8 @@
 | 零件的區域 | `part_regions`、`part_edges`、`Region` | `python/shoemaker/shoe/regions.py` | 零件在每張地圖上蓋住的多邊形；真正的邊另外算，不含沿中線補上的那一段 |
 | 疊合順序（層次） | `parts.layer`；`Assembly` | `packages/model/src/network.ts`；`python/shoemaker/assemble/stack.py` | 數字大的在上面；同一層不能重疊 |
 | 拆解圖 | `depths`、`part_pull`、`sole_pulls`；`Body.pull`；`EXPLODE` | `python/shoemaker/assemble/explode.py`；`python/shoemaker/pack/glb.py` | 把組好的鞋拉開來看誰壓誰。存成 3D 檔裡叫 `explode` 的一段動畫，規則在 `docs/spec/pack.md` 的「拆解圖」 |
+| 拆解圖（印得出來的那一份） | `write_exploded`、`lay_out`、`silhouette`；`Shown`、`Mark` | `python/shoemaker/pack/exploded.py` | `exploded.pdf`：拆開的鞋從外側、內側各畫一頁，標上編號 |
+| 編號（拆解圖上的） | `callouts` | `python/shoemaker/pack/exploded.py` | 圖上每一樣東西的號碼：標號，沒有或重複時用目錄編號、片名。在零件表裡只對到一列有實體的東西 |
 | 做法 | `JOINS`；`parts.join` | `packages/model/src/constants.ts`；`packages/model/src/network.ts` | 這一片怎麼固定在底下那一層：車縫、熱貼、膠貼、高週波 |
 | 泡棉 | `paddingSchema`、`parts.padding`；`Assembly.padding` | `packages/model/src/network.ts`；`python/shoemaker/assemble/stack.py` | 這一片底下墊的泡棉，邊緣薄、裡面厚 |
 | 群組 | `groupSchema`；`groups` | `packages/model/src/network.ts`；`packages/model/src/shoe.ts` | 一起替換、一起移動的線與零件 |

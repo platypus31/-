@@ -21,7 +21,7 @@ from shoemaker.mesh import Floats
 from shoemaker.pack.lettering import Lettering
 from shoemaker.pack.patterns import DECIMALS, Piece
 
-__all__ = ['PAPERS', 'RULER', 'Pdf', 'paper_for', 'write_pdf']
+__all__ = ['PAPERS', 'RULER', 'Pdf', 'bind_pages', 'paper_for', 'write_pdf']
 
 PAPERS = ((297.0, 210.0), (420.0, 297.0))
 """挑得到的紙張（公釐，寬 × 高）：A4 與 A3 橫放。紙版的長邊已經擺成橫的。"""
@@ -82,6 +82,11 @@ def write_pdf(
         _page(letters, piece, texts.get(piece.source, ''), title, notes, f'{index + 1} / {len(pieces)}')
         for index, piece in enumerate(pieces)
     ]
+    return Pdf(bind_pages(letters, pages), missing)
+
+
+def bind_pages(letters: Lettering, pages: Sequence[tuple[tuple[float, float], bytes]]) -> bytes:
+    """把幾頁（紙張的寬高公釐、畫的內容）裝成一個 PDF 檔。每一頁的字都用 ``letters`` 嵌的那一套。"""
     # 每一頁兩個物件：頁面、內容
     kids = ' '.join(f'{FIRST_PAGE + 2 * index} 0 R' for index in range(len(pages)))
     objects = [
@@ -96,7 +101,7 @@ def write_pdf(
             f'/Contents {FIRST_PAGE + 1 + 2 * index} 0 R >>'.encode('ascii')
         )
         objects.append(f'<< /Length {len(content)} >>\nstream\n'.encode('ascii') + content + b'\nendstream')
-    return Pdf(_file(objects), missing)
+    return _file(objects)
 
 
 def _file(objects: Sequence[bytes]) -> bytes:

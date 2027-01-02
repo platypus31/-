@@ -18,7 +18,17 @@ from typing import Any
 
 from shoemaker.shared import constants
 
-__all__ = ['Row', 'detail_rows', 'lace_row', 'swatch', 'weigh', 'write_csv', 'write_json']
+__all__ = [
+    'HEADINGS',
+    'KINDS',
+    'Row',
+    'detail_rows',
+    'lace_row',
+    'swatch',
+    'weigh',
+    'write_csv',
+    'write_json',
+]
 
 KINDS = {'part': '鞋面零件', 'inner': '夾層', 'sole': '鞋底', 'lace': '鞋帶', 'detail': '細節'}
 
