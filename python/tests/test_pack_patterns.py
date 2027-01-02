@@ -1,0 +1,267 @@
+"""攤平成紙版、寫成 DXF。
+
+「紙盒鞋楦」是一張紙折出來的，所以跨過折痕、跨過中線的零件攤平後要剛好回到原來的平面形狀，
+尺寸與中線的位置都有標準答案。DXF 則是寫出去再用函式庫讀回來比對。
+"""
+
+import io
+import math
+import os
+import subprocess
+import sys
+from typing import Any
+
+import numpy as np
+import pytest
+import shapely
+from ezdxf.filemanagement import read
+from ezdxf.lldxf.encoding import decode_dxf_unicode
+
+from shoemaker.assemble.sheet import cut_sheet
+from shoemaker.errors import CodedError
+from shoemaker.last.charts import LastCharts, load
+from shoemaker.mesh import Floats
+from shoemaker.pack.dxf import CALIBRATION, LAYERS, VERSIONS, Version, write_dxf
+from shoemaker.pack.patterns import Piece, lay_out, part_piece, pieces
+from shoemaker.paths import repo_root
+from shoemaker.shoe.regions import Region
+from shoemaker.shoe.space import LastSpace
+
+EMPTY: dict[str, Any] = {'points': {}, 'edges': {}, 'parts': {}, 'inner': {}}
+
+
+def _piece(last: LastCharts, name: str = 'X', **regions: Region) -> Piece:
+    sheet = cut_sheet(LastSpace(last, EMPTY), regions, name)
+    return lay_out(sheet, name=name, source=f'parts.{name}', code=None)
+
+
+def _size(outline: Floats) -> tuple[float, float]:
+    assert outline.min(axis=0).tolist() == [0, 0]
+    width, height = outline.max(axis=0)
+    return float(width), float(height)
+
+
+def _sides(outline: Floats) -> list[float]:
+    """只看轉角（方向改變超過約半度的點），每一邊的長度，照逆時針、從最長的那一邊開始。"""
+    before, after = outline - np.roll(outline, 1, axis=0), np.roll(outline, -1, axis=0) - outline
+    turn = before[:, 0] * after[:, 1] - before[:, 1] * after[:, 0]
+    bend = np.abs(turn) / np.linalg.norm(before, axis=1) / np.linalg.norm(after, axis=1)
+    corners = outline[bend > 0.01]
+    length = np.linalg.norm(np.roll(corners, -1, axis=0) - corners, axis=1)
+    return [float(value) for value in np.roll(length, -int(np.argmax(length)))]
+
+
+# ── 攤平 ──────────────────────────────────────────────────────────────────────
+
+
+def test_part_over_the_fold_unfolds_to_its_flat_shape(paper_last: LastCharts) -> None:
+    piece = _piece(paper_last, lateral=shapely.box(30, 12, 80, 28))
+    assert _size(piece.outline) == pytest.approx((50, 16), abs=2e-3)
+    assert shapely.Polygon(piece.outline).area == pytest.approx(800, abs=0.1)
+    assert piece.surface_area == pytest.approx(800)
+    assert piece.flat_area == pytest.approx(800, rel=1e-6)
+    assert piece.distortion.edge_strain_max < 1e-6
+    assert piece.distortion.flipped == 0
+    assert piece.center_lines == ()
+
+
+def test_part_across_the_center_keeps_the_center_line(paper_last: LastCharts) -> None:
+    """外側伸出 30、內側伸出 10：攤平後寬 40，中線在離一邊 10 的地方，從上到下。"""
+    piece = _piece(paper_last, lateral=shapely.box(0, 12, 30, 28), medial=shapely.box(0, 12, 10, 28))
+    assert _size(piece.outline) == pytest.approx((40, 16), abs=2e-3)
+    (line,) = piece.center_lines
+    assert np.ptp(line[:, 0]) <= 2e-3
+    assert min(line[0, 0], 40 - line[0, 0]) == pytest.approx(10, abs=2e-3)
+    assert sorted((line[0, 1], line[-1, 1])) == pytest.approx([0, 16], abs=2e-3)
+
+
+def test_hole_on_the_center_line_cuts_the_mark_in_two(paper_last: LastCharts) -> None:
+    half = shapely.box(0, 5, 20, 35).difference(shapely.box(0, 15, 6, 25))
+    assert isinstance(half, shapely.Polygon)
+    piece = _piece(paper_last, lateral=half, medial=half)
+    assert len(piece.holes) == 1
+    assert shapely.Polygon(piece.outline).area == pytest.approx(40 * 30, abs=0.1)
+    assert shapely.Polygon(piece.holes[0]).area == pytest.approx(12 * 10, abs=0.1)
+    assert shapely.Polygon(piece.outline).exterior.is_ccw
+    assert not shapely.LinearRing(piece.holes[0]).is_ccw
+    assert sorted(float(np.ptp(line[:, 1])) for line in piece.center_lines) == pytest.approx(
+        [10, 10], abs=2e-3
+    )
+
+
+@pytest.mark.parametrize(('chart', 'mirrored'), [('lateral', False), ('medial', True)])
+def test_outside_of_the_shoe_faces_up(paper_last: LastCharts, chart: str, mirrored: bool) -> None:
+    """不等邊三角形照逆時針數三邊：外側的地圖就是從外面看的樣子，內側的地圖是鏡射的，紙版要翻回來。"""
+    triangle = shapely.Polygon([(12, 12), (38, 12), (12, 28)])
+    regions: dict[str, Region] = {chart: triangle}
+    piece = _piece(paper_last, 'X', **regions)
+    expected = [math.hypot(26, 16), 16, 26]  # 逆時針：斜邊、左邊、下邊
+    if mirrored:
+        expected[1:] = reversed(expected[1:])
+    assert _sides(piece.outline) == pytest.approx(expected, abs=0.02)
+
+
+def test_pieces_are_named_and_ordered(paper_last: LastCharts) -> None:
+    shoe: dict[str, Any] = {
+        'points': {
+            f'p_{i}': {'on': 'lateral', 'at': at} for i, at in enumerate([(12, 12), (38, 12), (20, 28)])
+        },
+        'edges': {
+            f'e_{i}': {
+                'on': 'lateral',
+                'from': f'p_{i}',
+                'to': f'p_{(i + 1) % 3}',
+                'h1': [0, 0],
+                'h2': [0, 0],
+            }
+            for i in range(3)
+        },
+        'inner': {'UR-003': {'thickness': 1, 'reach': 30, 'height': 20}},
+    }
+    loop = [{'edge': f'e_{i}', 'dir': 1} for i in range(3)]
+    shoe['parts'] = {
+        'part_vamp': {'layer': 1, 'boundary': loop, 'code': 'UP-001', 'label': '3'},
+        'part_new': {'layer': 1, 'boundary': loop},  # 匯入的檔：還沒有種類、沒有標號
+        'part_odd': {'layer': 1, 'boundary': loop, 'code': 'UP-002', 'label': '前片'},  # 標號放不進片名
+    }
+    made = pieces(LastSpace(paper_last, shoe))
+    assert [(piece.name, piece.source, piece.code) for piece in made] == [
+        ('NEW', 'parts.part_new', None),
+        ('UP-002-ODD', 'parts.part_odd', 'UP-002'),
+        ('3-UP-001-VAMP', 'parts.part_vamp', 'UP-001'),
+        ('UR-003', 'inner.UR-003', 'UR-003'),
+    ]
+
+
+def test_band_around_the_shoe_cannot_be_laid_flat(paper_last: LastCharts) -> None:
+    shoe: dict[str, Any] = {'points': {}, 'edges': {}, 'parts': {}}
+    loops = []
+    for row, t in enumerate((0.25, 0.75)):
+        front, back = f'p_{row}f', f'p_{row}b'
+        shoe['points'] |= {front: {'on': 'front-center', 't': t}, back: {'on': 'back-center', 't': t}}
+        for side, (start, end) in (('lateral', (front, back)), ('medial', (back, front))):
+            shoe['edges'][f'e_{row}{side}'] = {
+                'on': side,
+                'from': start,
+                'to': end,
+                'h1': [0, 0],
+                'h2': [0, 0],
+            }
+        loops.append([{'edge': f'e_{row}{side}', 'dir': 1} for side in ('lateral', 'medial')])
+    shoe['parts']['part_band'] = {'layer': 1, 'boundary': loops[0], 'holes': [loops[1]]}
+    with pytest.raises(CodedError) as error:
+        part_piece(LastSpace(paper_last, shoe), 'part_band')
+    assert (error.value.code, error.value.at) == ('pattern-wraps-around', 'parts.part_band')
+
+
+# ── DXF ───────────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture(scope='module')
+def two_pieces(paper_last: LastCharts) -> list[Piece]:
+    window = shapely.box(30, 12, 80, 28).difference(shapely.box(55, 15, 65, 25))
+    assert isinstance(window, shapely.Polygon)
+    return [
+        _piece(paper_last, 'WINDOW', lateral=window),
+        _piece(paper_last, 'FRONT', lateral=shapely.box(0, 12, 30, 28), medial=shapely.box(0, 12, 10, 28)),
+    ]
+
+
+def _rings(layout: Any, layer: str) -> list[tuple[Floats, bool]]:
+    found = []
+    for entity in layout:
+        if entity.dxf.layer != layer:
+            continue
+        if entity.dxftype() == 'LWPOLYLINE':
+            found.append((np.array(entity.get_points('xy')), bool(entity.closed)))
+        elif entity.dxftype() == 'POLYLINE':
+            found.append((np.array([tuple(point)[:2] for point in entity.points()]), bool(entity.is_closed)))
+    return found
+
+
+@pytest.mark.parametrize('version', VERSIONS)
+def test_dxf_reads_back_the_same_shapes(two_pieces: list[Piece], version: Version) -> None:
+    data = write_dxf(two_pieces, version, names={'parts.FRONT': '鞋頭片'}, notes=['DEMO ONLY', 'NET PATTERN'])
+    encoding = 'utf-8' if version == 'R2010' else 'cp1252'
+    doc = read(io.StringIO(data.decode(encoding)))
+    assert doc.acad_release == version
+    assert doc.audit().errors == []
+    assert set(LAYERS) <= {layer.dxf.name for layer in doc.layers}
+    if version == 'R2010':
+        assert (doc.header['$INSUNITS'], doc.header['$MEASUREMENT']) == (4, 1)  # 公釐、公制
+
+    sheet = doc.modelspace()
+    ((square, closed),) = _rings(sheet, 'CALIBRATION')
+    assert closed
+    assert np.ptp(square, axis=0).tolist() == [CALIBRATION, CALIBRATION]
+    assert [text.dxf.text for text in sheet.query('TEXT[layer=="NOTE"]')] == ['DEMO ONLY', 'NET PATTERN']
+
+    placed = {insert.dxf.name: insert for insert in sheet.query('INSERT')}
+    assert list(placed) == ['WINDOW', 'FRONT']
+    right = CALIBRATION
+    for piece in two_pieces:
+        block = doc.blocks.get(piece.name)
+        rings = _rings(block, 'CUT')
+        assert all(is_closed for _, is_closed in rings)
+        for (found, _), expected in zip(rings, (piece.outline, *piece.holes), strict=True):
+            assert np.abs(found - expected).max() < 1e-9
+        marks = _rings(block, 'CENTER')
+        assert [is_closed for _, is_closed in marks] == [False] * len(piece.center_lines)
+        assert [text.dxf.text for text in block.query('TEXT[layer=="LABEL"]')] == [piece.name]
+        # 片與片不重疊，也不比例放大
+        insert = placed[piece.name]
+        assert insert.dxf.insert.x >= right
+        assert (insert.dxf.get('xscale', 1), insert.dxf.get('yscale', 1)) == (1, 1)
+        right = insert.dxf.insert.x + float(piece.outline[:, 0].max())
+    (chinese,) = doc.blocks.get('FRONT').query('TEXT[layer=="LABEL_ZH"]')
+    assert decode_dxf_unicode(chinese.dxf.text) == '鞋頭片'
+
+
+def test_same_name_twice_is_rejected(two_pieces: list[Piece]) -> None:
+    """圖塊的名稱重複時，後面那一片會蓋掉前面那一片，少一片也不會有人發現。"""
+    with pytest.raises(CodedError, match='FRONT') as error:
+        write_dxf([*two_pieces, two_pieces[1]], 'R12')
+    assert error.value.code == 'pack-name-repeated'
+
+
+WRITE = """
+import hashlib, sys
+from pathlib import Path
+from shoemaker.last.charts import load
+from shoemaker.pack.dxf import VERSIONS, write_dxf
+from shoemaker.pack.patterns import pieces
+from shoemaker.shoe.space import LastSpace
+inner = {code: {'thickness': 1} for code in ('IN-002', 'UR-001', 'UR-003')}
+space = LastSpace(load(Path(sys.argv[1])), {'points': {}, 'edges': {}, 'parts': {}, 'inner': inner})
+made = pieces(space)
+for version in VERSIONS:
+    print(hashlib.sha256(write_dxf(made, version)).hexdigest())
+"""
+
+
+def test_dxf_is_the_same_bytes_in_another_process() -> None:
+    """同樣的輸入在不同的程序、不同的雜湊種子下寫出逐位元組相同的檔。"""
+    last = repo_root() / 'data' / 'lasts' / 'demo-c'
+    found = set()
+    for seed in ('0', '1', '12345'):
+        done = subprocess.run(
+            [sys.executable, '-c', WRITE, str(last)],
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, 'PYTHONHASHSEED': seed},
+        )
+        assert len(done.stdout.split()) == len(VERSIONS)
+        found.add(done.stdout)
+    assert len(found) == 1
+
+
+def test_curved_pieces_report_their_distortion() -> None:
+    """真的楦面攤平一定有誤差：報告要有數字，而且攤平的面積和外形對得上。"""
+    last = load(repo_root() / 'data' / 'lasts' / 'demo-c')
+    inner = {code: {'thickness': 1} for code in ('IN-002', 'UR-001', 'UR-003')}
+    for piece in pieces(LastSpace(last, {**EMPTY, 'inner': inner})):
+        assert piece.distortion.flipped == 0
+        assert 0 < piece.distortion.edge_strain_max < 0.35
+        assert shapely.Polygon(piece.outline).area == pytest.approx(piece.flat_area, rel=1e-4)
+        assert len(piece.center_lines) == (0 if piece.code == 'IN-002' else 1)

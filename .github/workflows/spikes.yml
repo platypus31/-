@@ -12,6 +12,8 @@ on:
       - 'python/shoemaker/mesh.py'
       - 'python/shoemaker/flatten.py'
       - 'python/shoemaker/last/**'
+      - 'python/shoemaker/shoe/**'
+      - 'python/shoemaker/assemble/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/spikes.yml'
@@ -55,6 +57,14 @@ jobs:
         run: |
           set -o pipefail
           uv run --no-sync python -m spikes.parity.geometry | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 正式模組和實驗程式的對照（設計檔放到鞋楦上、零件的區域）
+        run: |
+          set -o pipefail
+          uv run --no-sync python -m spikes.parity.shoe | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 正式模組和實驗程式的對照（鞋面的零件疊起來、長出厚度）
+        run: |
+          set -o pipefail
+          uv run --no-sync python -m spikes.parity.assemble | tee -a "$GITHUB_STEP_SUMMARY"
       # 浮點數運算在不同機器上可能差在最後一位，所以這一步只記錄結果，不算沒過。
       - name: 示範鞋楦在這台機器上重新產生，是不是逐位元組相同
         continue-on-error: true
