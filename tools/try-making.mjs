@@ -135,8 +135,6 @@ try {
   await page.goto(`${site.origin}/making/index.html`);
   await shot(page, '01-剛開頁');
   await page.locator('#example').click();
-  await until(page, `document.querySelector('#engine-bar').value > 0.05`);
-  await shot(page, '02-載入中');
   await until(page, READY);
   numbers['first_ready_s'] = seconds(since);
   await page.evaluate(`(() => {
@@ -229,9 +227,24 @@ try {
 
   console.log('載入失敗');
   ({ context, page } = await open(mkdtempSync(join(profile, 'broken-'))));
-  await context.route('**/scipy-*', (route) => route.abort());
+  // 從本機送太快，載入的畫面一閃就過；先扣住最大的檔，拍完「載入中」再讓它失敗
+  /** @type {() => void} */
+  let release = () => undefined;
+  const held = new Promise((resolve) => {
+    release = () => {
+      resolve(undefined);
+    };
+  });
+  await context.route('**/scipy-*', async (route) => {
+    await held;
+    await route.abort();
+  });
   const before = problems.length;
   await page.goto(`${site.origin}/making/index.html`);
+  await page.locator('#example').click();
+  await until(page, `document.querySelector('#engine-bar').value > 0.5`);
+  await shot(page, '02-載入中');
+  release();
   await page.locator('#retry').waitFor({ timeout: LONG });
   problems.splice(before); // 檔案被擋下的主控台訊息是這裡故意造成的
   await shot(page, '11-載入失敗');
