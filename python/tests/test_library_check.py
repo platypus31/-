@@ -784,6 +784,58 @@ def test_shape_cases_are_rejected_where_expected(case: dict[str, Any], builtin_c
         assert at == '' or where == at or where.startswith(f'{at}.'), problem
 
 
+SIZES = (
+    'weight',
+    'thickness',
+    'hardness',
+    'density',
+    'stack-heel',
+    'stack-forefoot',
+    'length',
+    'width',
+    'girth',
+)
+"""量出來的大小。這份清單在這裡重寫一次：Schema 把哪一項漏掉了，下面的測試才看得出來。"""
+
+
+def _measured(measure: str, value: float) -> Any:
+    document = _json(valid_path('full'))
+    document['items'][1].setdefault('measured', {})[measure] = {
+        'value': value,
+        'unit': '單位',
+        'basis': 'measured',
+    }
+    return document
+
+
+@pytest.mark.parametrize('measure', SIZES)
+@pytest.mark.parametrize('value', [0, -0.5])
+def test_a_measured_size_must_be_above_zero(
+    measure: str, value: float, builtin_catalog: CatalogFiles
+) -> None:
+    """負的厚度或重量沒有意義，放進來會一路算到重量與 3D，所以讀檔的時候就擋。"""
+    problems = check(_measured(measure, value), valid_path('full').parent, builtin_catalog)
+    assert problems == [f'library.json items.1.measured.{measure}.value：要大於 0，現在是 {value}']
+
+
+@pytest.mark.parametrize('measure', SIZES)
+def test_the_smallest_measured_size_is_accepted(measure: str, builtin_catalog: CatalogFiles) -> None:
+    assert check(_measured(measure, 0.001), valid_path('full').parent, builtin_catalog) == []
+
+
+@pytest.mark.parametrize('value', [0, -4])
+def test_a_measured_drop_may_be_zero_or_negative(value: float, builtin_catalog: CatalogFiles) -> None:
+    """前後落差是兩個厚度相減：平底的是零，前掌比後跟高的是負的。"""
+    assert check(_measured('drop', value), valid_path('full').parent, builtin_catalog) == []
+
+
+def test_every_measure_has_a_rule() -> None:
+    """清單多了一項而沒有決定它能不能是零或負的，這裡會擋。"""
+    schema = _json(repo_root() / 'schema' / 'shoemaker.library.schema.json')
+    measured = schema['properties']['items']['items']['properties']['measured']
+    assert set(measured['properties']) == {*SIZES, 'drop'}
+
+
 # ── 匯出公開的複本
 
 
