@@ -308,13 +308,16 @@ def _flatten_report(pieces: list[Piece]) -> dict[str, Any]:
         'format': 'shoemaker.flatten-report',
         'version': 0,
         'about': '每一片攤平之後變形多少。比值都是攤平後除以原本，1 是沒有變；edge_strain 的 0.01 是 1%。'
-        '只報告，不擋。',
+        '變形只報告，不擋。settled 是攤平有沒有算到座標不再移動；沒有的那一片不會出紙版，'
+        '所以這裡都是 true。last_move_mm 是最後一輪移動最多的點走了多遠。',
         'pieces': [
             {
                 'name': piece.name,
                 'source': piece.source,
                 'surface_area_cm2': round(piece.surface_area / 100, 3),
                 'flat_area_cm2': round(piece.flat_area / 100, 3),
+                'settled': piece.converged,
+                'last_move_mm': round(piece.moved, 6),
                 **{
                     key: round(value, 5) if isinstance(value, float) else value
                     for key, value in asdict(piece.distortion).items()

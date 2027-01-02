@@ -315,9 +315,15 @@ def _line(name: str, document: Mapping[str, Any], surface: Floats) -> DatumLine:
     t = _floats(document, 't', 1, at).reshape(-1)
     if len(ids) < 2 or len(t) != len(ids):
         raise _shape_error(at, '線上至少要兩個頂點，而且每個頂點各有一個比例 t')
-    if t[0] != 0 or t[-1] != 1 or (np.diff(t) < 0).any():
-        raise _shape_error(f'{at} t', '比例要從 0 排到 1，不能往回走')
-    return DatumLine(name, _frozen(ids), _frozen(t), _frozen(surface[ids]))
+    if t[0] != 0 or t[-1] != 1 or (np.diff(t) <= 0).any():
+        raise _shape_error(f'{at} t', '比例要從 0 排到 1，每個頂點都要比前一個大')
+    points = surface[ids]
+    still = np.flatnonzero(np.linalg.norm(np.diff(points, axis=0), axis=1) == 0)
+    if len(still):
+        raise _shape_error(
+            f'{at} vertices[{int(still[0]) + 1}]', '和前一個頂點在同一個位置，線在這裡沒有方向'
+        )
+    return DatumLine(name, _frozen(ids), _frozen(t), _frozen(points))
 
 
 def load(folder: Path) -> LastCharts:

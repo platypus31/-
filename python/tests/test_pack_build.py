@@ -353,6 +353,9 @@ def test_every_output_talks_about_the_same_parts(packed: Path) -> None:
     assert [f'({name}) Tj' in page[2] for name, page in zip(pieces, pages, strict=True)] == [True] * 22
     report = json.loads((packed / 'flatten-report.json').read_bytes())['pieces']
     assert [piece['name'] for piece in report] == pieces
+    # 攤平沒有算到穩定的片不會出紙版，所以報告裡每一片都是穩定的
+    assert all(piece['settled'] for piece in report)
+    assert max(piece['last_move_mm'] for piece in report) < 0.001
     for name in ('net-r12', 'net-r2010'):
         text = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
         assert all(f'\n{piece}\n' in text for piece in pieces)
