@@ -21,6 +21,16 @@ def catalog_dir() -> Path:
     return repo_root() / 'data' / 'catalog'
 
 
+def lasts_dir() -> Path:
+    """專案內建的示範鞋楦；每支一個子資料夾。"""
+    return repo_root() / 'data' / 'lasts'
+
+
+def soles_dir() -> Path:
+    """專案內建的示範鞋底；每個一個子資料夾。"""
+    return repo_root() / 'data' / 'soles'
+
+
 def library_dir() -> Path:
     """專案內建的素材包所在的資料夾；每個素材包一個子資料夾。"""
     return repo_root() / 'data' / 'library'

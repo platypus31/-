@@ -1,0 +1,32 @@
+{
+  "format": "shoemaker.sole",
+  "version": 0,
+  "id": "sole_box",
+  "name": "測試用鞋底（一個長方塊）",
+  "origin": {
+    "kind": "demo",
+    "note": "格式測試用，只是一個長 250、寬 80、厚 10 公釐的長方塊。不是真實的鞋底。"
+  },
+  "fits": {
+    "last": {
+      "id": "last_fixture",
+      "hash": "sha256:2bc5e472eb422eaf811a98f5c23154a59a8c187cb1b12fb576ead5ba4a589e04"
+    },
+    "tolerance": 3
+  },
+  "layers": {
+    "midsole": {
+      "code": "MD-001",
+      "name": "中底",
+      "class": "eva-foam",
+      "density": 0.2,
+      "file": "block.json"
+    }
+  },
+  "files": [
+    {
+      "path": "block.json",
+      "hash": "sha256:5fc8796555830d096bbc832d1bfcf7438658a367ed890307cd5a674bbe24b02e"
+    }
+  ]
+}

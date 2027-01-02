@@ -1,0 +1,230 @@
+{
+  "format": "shoemaker.fixture.sole-shape",
+  "about": "把測試用的鞋底套件改成形狀不合格的樣子：兩種語言都要拒絕，而且指出的位置都在 at 之下（空字串代表不限位置）。base 是套件裡的哪一個檔。",
+  "cases": [
+    {
+      "name": "中繼資料不是物件",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "",
+          "value": []
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "格式名稱是鞋楦的",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/format",
+          "value": "shoemaker.last"
+        }
+      ],
+      "at": "format"
+    },
+    {
+      "name": "代號用了鞋楦的前綴",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/id",
+          "value": "last_box"
+        }
+      ],
+      "at": "id"
+    },
+    {
+      "name": "不認得的來源",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/origin/kind",
+          "value": "purchased"
+        }
+      ],
+      "at": "origin.kind"
+    },
+    {
+      "name": "沒說配哪一支鞋楦",
+      "base": "sole.json",
+      "edit": [
+        {
+          "remove": "/fits"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "容許的距離是零",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/fits/tolerance",
+          "value": 0
+        }
+      ],
+      "at": "fits.tolerance"
+    },
+    {
+      "name": "鞋楦的指紋格式不對",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/fits/last/hash",
+          "value": "md5:0"
+        }
+      ],
+      "at": "fits.last.hash"
+    },
+    {
+      "name": "層的代號有大寫",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/layers/Midsole",
+          "value": {
+            "code": "MD-001",
+            "name": "中底",
+            "class": "eva-foam",
+            "file": "block.json"
+          }
+        }
+      ],
+      "at": "layers"
+    },
+    {
+      "name": "層沒有寫材料類別",
+      "base": "sole.json",
+      "edit": [
+        {
+          "remove": "/layers/midsole/class"
+        }
+      ],
+      "at": "layers.midsole"
+    },
+    {
+      "name": "層的密度是負的",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/layers/midsole/density",
+          "value": -1
+        }
+      ],
+      "at": "layers.midsole.density"
+    },
+    {
+      "name": "網格檔的路徑往上層走",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/layers/midsole/file",
+          "value": "../block.json"
+        }
+      ],
+      "at": "layers.midsole.file"
+    },
+    {
+      "name": "多了算得出來的欄位",
+      "base": "sole.json",
+      "edit": [
+        {
+          "set": "/measures",
+          "value": {
+            "heel": 30
+          }
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "網格少了三角形",
+      "base": "block.json",
+      "edit": [
+        {
+          "remove": "/triangles"
+        }
+      ],
+      "at": ""
+    },
+    {
+      "name": "頂點只有兩個數字",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/points/3",
+          "value": [1, 2]
+        }
+      ],
+      "at": "points.3"
+    },
+    {
+      "name": "頂點的座標是文字",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/points/3/2",
+          "value": "10"
+        }
+      ],
+      "at": "points.3.2"
+    },
+    {
+      "name": "座標大到像是單位弄錯",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/points/0/0",
+          "value": 250000
+        }
+      ],
+      "at": "points.0.0"
+    },
+    {
+      "name": "三角形的編號是小數",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/triangles/0/0",
+          "value": 0.5
+        }
+      ],
+      "at": "triangles.0.0"
+    },
+    {
+      "name": "三角形的編號是負的",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/triangles/0/0",
+          "value": -1
+        }
+      ],
+      "at": "triangles.0.0"
+    },
+    {
+      "name": "三角形有四個角",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/triangles/0",
+          "value": [0, 1, 2, 3]
+        }
+      ],
+      "at": "triangles.0"
+    },
+    {
+      "name": "網格一個三角形都沒有",
+      "base": "block.json",
+      "edit": [
+        {
+          "set": "/triangles",
+          "value": []
+        }
+      ],
+      "at": "triangles"
+    }
+  ]
+}

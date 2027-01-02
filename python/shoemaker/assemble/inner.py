@@ -30,12 +30,22 @@ from scipy.sparse.csgraph import connected_components
 
 from shoemaker.assemble.sheet import Sheet, Solid, cut_sheet, thicken
 from shoemaker.errors import CodedError
+from shoemaker.last.charts import LastCharts
 from shoemaker.mesh import boundary_loops, triangle_keys, vertex_normals
 from shoemaker.shared import constants
 from shoemaker.shoe.regions import Region
 from shoemaker.shoe.space import LastSpace
 
-__all__ = ['INSOLE_BOARD', 'STIFFENERS', 'TUCK', 'Stiffener', 'inner_part', 'inner_sheet', 'supported']
+__all__ = [
+    'INSOLE_BOARD',
+    'STIFFENERS',
+    'TUCK',
+    'Stiffener',
+    'inner_part',
+    'inner_sheet',
+    'last_bottom',
+    'supported',
+]
 
 TUCK = 0.25
 """硬件離楦面多遠（公釐）：硬襯往裡面放，中底布往底下放。"""
@@ -75,7 +85,7 @@ def inner_sheet(space: LastSpace, code: str) -> Sheet:
     if spec is None:
         raise CodedError('inner-missing', at, '設計檔裡沒有這一種夾層的硬件')
     if code == INSOLE_BOARD:
-        return _bottom(space, at)
+        return last_bottom(space.charts, at)
     kind = STIFFENERS.get(code)
     if kind is None:
         known = '、'.join([*STIFFENERS, INSOLE_BOARD])
@@ -129,9 +139,11 @@ def _quarter_ellipses(
     return found
 
 
-def _bottom(space: LastSpace, at: str) -> Sheet:
-    """鞋楦的底面：整支網格扣掉兩張地圖之後，以楦底線為邊的那一塊（另一塊是楦頂面）。"""
-    last = space.charts
+def last_bottom(last: LastCharts, at: str) -> Sheet:
+    """鞋楦的底面：整支網格扣掉兩張地圖之後，以楦底線為邊的那一塊（另一塊是楦頂面）。
+
+    鞋底的外形也要沿著它走，所以不放在中底布裡面。
+    """
     size = len(last.vertices)
     on_charts = np.concatenate(
         [triangle_keys(chart.vertices[chart.triangles], size) for chart in last.charts.values()]
@@ -151,4 +163,12 @@ def _bottom(space: LastSpace, at: str) -> Sheet:
     # 法線只用底面自己的三角形算，理由和楦面地圖的法線一樣（shoemaker.last.charts.with_upper_normals）：
     # 楦底線是一道折角，連側面一起算的話邊上會往外斜，厚度就長歪了
     # 底面沒有地圖，紋理照從上往下看的 x、y 鋪
-    return Sheet(points, vertex_normals(points, triangles), triangles, points[:, :2].copy(), {})
+    flat = points[:, :2].copy()
+    return Sheet(
+        points=points,
+        normals=vertex_normals(points, triangles),
+        triangles=triangles,
+        places={},
+        side=np.full(len(triangles), -1, dtype=np.int64),
+        corner_uv=flat[triangles],
+    )

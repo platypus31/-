@@ -18,15 +18,16 @@ import shapely
 from ezdxf.filemanagement import read
 from ezdxf.lldxf.encoding import decode_dxf_unicode
 
-from shoemaker.assemble.sheet import cut_sheet
+from shoemaker.assemble.sheet import Place, Sheet, cut_sheet
 from shoemaker.errors import CodedError
 from shoemaker.flatten import SETTLED, flatten
-from shoemaker.last.charts import LastCharts, load
-from shoemaker.mesh import Floats
+from shoemaker.last.charts import LastCharts, OutsideChartError, load, refine
+from shoemaker.mesh import Floats, triangle_areas
 from shoemaker.pack import patterns as patterns_module
 from shoemaker.pack.dxf import CALIBRATION, LAYERS, VERSIONS, Version, write_dxf
-from shoemaker.pack.patterns import Piece, lay_out, part_piece, pieces
+from shoemaker.pack.patterns import SHORTEST, Piece, lay_out, part_piece, pieces
 from shoemaker.paths import repo_root
+from shoemaker.shared import constants
 from shoemaker.shoe.regions import Region
 from shoemaker.shoe.space import LastSpace
 
@@ -105,16 +106,81 @@ def test_outside_of_the_shoe_faces_up(paper_last: LastCharts, chart: str, mirror
 
 
 @pytest.mark.parametrize('turn', [-85, -60, -30, 0, 30, 60, 85])
-def test_piece_is_not_turned_upside_down(turn: float) -> None:
+@pytest.mark.parametrize(
+    'wedge',
+    [[(0, 0), (40, 2), (50, 8), (40, 14), (0, 16)], [(50, 0), (50, 16), (10, 14), (0, 8), (10, 2)]],
+    ids=['尖頭朝右', '尖頭朝左'],
+)
+def test_piece_is_not_turned_upside_down(wedge: list[tuple[int, int]], turn: float) -> None:
     """擺正只轉到最近的水平方向，不會多轉半圈：同一片從哪個角度攤出來，擺出來都一樣。
 
-    窄的一頭朝右的梯形，攤平時歪了 85 度以內，擺正後窄的一頭都要還是朝右。
+    攤平時歪了 85 度以內，擺正後尖的一頭還是朝原來那一邊。只有平的那一頭貼著外接長方形，所以不是碰巧對的。
     """
-    wedge = np.array([[0.0, 0.0], [50.0, 4.0], [50.0, 12.0], [0.0, 16.0]])
+    shape = np.array(wedge, dtype=np.float64)
     angle = math.radians(turn)
     spin = np.array([[math.cos(angle), math.sin(angle)], [-math.sin(angle), math.cos(angle)]])
-    turned = wedge @ spin + [7.0, -3.0]
-    assert patterns_module._upright(turned, turned) == pytest.approx(wedge, abs=1e-9)
+    turned = shape @ spin + [7.0, -3.0]
+    assert patterns_module._upright(turned, turned) == pytest.approx(shape, abs=1e-9)
+
+
+def _regular(count: int) -> Floats:
+    around = np.arange(count) * 2 * math.pi / count
+    return 20 * np.column_stack([np.cos(around), np.sin(around)])
+
+
+@pytest.mark.parametrize('turn', [0.0, 0.3, math.pi / 2, 2.5])
+@pytest.mark.parametrize(
+    'shape',
+    [
+        np.array([[0.0, 0], [30, 0], [30, 30], [0, 30]]),  # 正方形：兩個方向一樣長
+        np.array([[0.0, 0], [16, 0], [16, 50], [0, 50]]),  # 直立的長方形：往左轉、往右轉一樣多
+        np.array([[0.0, 0], [40, 0], [20, 30]]),  # 等腰三角形：貼著任何一邊，面積都一樣
+        np.array([[0.0, 0], [40, 0], [20, 20 * math.sqrt(3)]]),
+        _regular(64),
+    ],
+    ids=['正方形', '直立的長方形', '等腰三角形', '正三角形', '圓'],
+)
+def test_symmetric_shapes_always_end_up_the_same_way(shape: Floats, turn: float) -> None:
+    """好幾個方向一樣好的外形：座標差在最後幾位（換一台機器就會），擺出來的方向不能變。"""
+    spin = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
+    outline = shape @ spin
+    expected = patterns_module._upright(outline, outline)
+    size = np.ptp(expected, axis=0)
+    assert size[0] >= size[1] - 1e-9
+    rng = np.random.default_rng(11)
+    for _ in range(50):
+        shaken = outline + rng.normal(0, 1e-11, outline.shape)
+        assert np.abs(patterns_module._upright(shaken, shaken) - expected).max() < 1e-8
+
+
+def test_tiny_steps_are_merged_and_corners_stay() -> None:
+    """捨入後重複的點、短於 0.01 公釐的線段併掉；轉角的點留下，不封閉的線兩頭不動。"""
+    ring = np.array(
+        [[0, 0], [10, 0], [10.00001, 0.00001], [10, 0.006], [10, 5], [4.004, 5], [4, 5], [3.996, 5], [0, 5]]
+    )
+    cleaned = patterns_module._clean(ring, closed=True)
+    step = np.linalg.norm(np.roll(cleaned, -1, axis=0) - cleaned, axis=1)
+    assert step.min() >= SHORTEST
+    for corner in ([0, 0], [10, 0], [10, 5], [0, 5]):
+        assert corner in cleaned.tolist()
+    assert shapely.Polygon(cleaned).area == pytest.approx(50, abs=1e-9)
+    line = np.array([[0, 0], [0, 0.004], [0, 3], [0, 8.995], [0, 9]])
+    assert patterns_module._clean(line, closed=False).tolist() == [[0, 0], [0, 3], [0, 9]]
+
+
+def test_center_mark_does_not_take_a_short_cut() -> None:
+    """中線彎的地方，鞋楦有三個角都在中線上的三角形。它有一條邊跳過中間的頂點，記號不能走那條捷徑。"""
+    points = np.array([[0.0, 0, 0], [2, 10, 0], [0, 20, 0], [0, 30, 0], [-20, 15, 0], [20, 15, 0]])
+    triangles = np.array([[0, 1, 2], [0, 2, 4], [2, 3, 4], [0, 5, 1], [1, 5, 2], [2, 5, 3]], dtype=np.int64)
+    turned = triangle_areas(points[:, :2], triangles) < 0
+    triangles[turned] = triangles[turned][:, ::-1]
+    side = np.array([0, 0, 0, 1, 1, 1])
+    places = {
+        name: Place(ids, points[ids, :2])
+        for name, ids in (('lateral', np.array([0, 1, 2, 3, 4])), ('medial', np.array([0, 1, 2, 3, 5])))
+    }
+    sheet = Sheet(points, np.tile([0.0, 0, 1], (6, 1)), triangles, places, side, points[triangles][:, :, :2])
+    assert list(patterns_module._center_runs(sheet)) == [[0, 1, 2, 3]]
 
 
 def test_pieces_are_named_and_ordered(paper_last: LastCharts) -> None:
@@ -213,6 +279,60 @@ def test_flattening_errors_name_the_piece(paper_last: LastCharts) -> None:
     assert (error.value.code, error.value.at) == ('flatten-not-one-piece', 'parts.twins')
 
 
+# ── 地圖上的點與線換到紙版上 ──────────────────────────────────────────────────
+
+
+def test_chart_points_land_where_the_paper_unfolds(paper_last: LastCharts) -> None:
+    """外側伸出 30、內側伸出 10 的一片：地圖上離中線多遠，紙版上就離中線多遠，兩側各在一邊。"""
+    piece = _piece(paper_last, lateral=shapely.box(0, 12, 30, 28), medial=shapely.box(0, 12, 10, 28))
+    (line,) = piece.center_lines
+    center = line[0, 0]
+    places = np.array([[0.0, 15.0], [4.0, 15.0], [9.0, 25.0]])
+    lateral, medial = (piece.flat.from_chart(side, places) for side in ('lateral', 'medial'))
+    assert lateral[0] == pytest.approx(medial[0], abs=1e-6)  # 中線上的點從哪一張地圖換過來都一樣
+    assert np.abs(lateral[:, 0] - center) == pytest.approx([0, 4, 9], abs=2e-3)
+    assert np.abs(medial[:, 0] - center) == pytest.approx([0, 4, 9], abs=2e-3)
+    assert ((lateral[1:, 0] - center) * (medial[1:, 0] - center) < 0).all()
+    assert lateral[:, 1] == pytest.approx(medial[:, 1], abs=1e-6)
+
+
+@pytest.mark.parametrize('part_id', ['part_vamp', 'part_quarterl', 'part_eyestay', 'part_mudm'])
+def test_edges_of_the_design_make_up_the_outline(runner: LastSpace, part_id: str) -> None:
+    """每一條邊界線換到紙版上都壓在外形（或挖空）上，合起來剛好蓋滿：外形的每一段都說得出是哪一條線。
+
+    容許 0.02 公釐：外形在相鄰兩個頂點之間是直的，加密過的線貼著彎的走。
+    """
+    piece = part_piece(runner, part_id)
+    rings = [shapely.LinearRing(ring) for ring in (piece.outline, *piece.holes)]
+    part = runner.shoe['parts'][part_id]
+    placed = []
+    for loop in (part['boundary'], *part.get('holes', [])):
+        for segment in loop:
+            on = runner.shoe['edges'][segment['edge']]['on']
+            sides = constants().line_charts.get(on, (on,))  # 中線兩側各有一張地圖，用這一片在的那一張
+            chart = next(side for side in sides if side in piece.flat.charts)
+            path = refine(runner.on_map(segment['edge'], chart))
+            line = shapely.LineString(piece.flat.from_chart(chart, path))
+            assert (
+                line.hausdorff_distance(shapely.intersection(line, shapely.union_all(rings).buffer(0.02)))
+                < 1e-9
+            )
+            placed.append(line.buffer(0.02))
+    covered = shapely.union_all(placed)
+    for ring in rings:
+        assert covered.covers(ring)
+
+
+def test_chart_points_off_the_piece_are_rejected(paper_last: LastCharts) -> None:
+    piece = _piece(paper_last, lateral=shapely.box(12, 12, 38, 28))
+    with pytest.raises(OutsideChartError, match='2 公釐') as error:
+        piece.flat.from_chart('lateral', np.array([[20.0, 20.0], [40.0, 20.0]]))
+    assert error.value.indices.tolist() == [1]
+    with pytest.raises(CodedError) as unknown:
+        piece.flat.from_chart('medial', np.array([[20.0, 20.0]]))
+    assert unknown.value.code == 'chart-unknown'
+
+
 # ── DXF ───────────────────────────────────────────────────────────────────────
 
 
@@ -276,6 +396,21 @@ def test_dxf_reads_back_the_same_shapes(two_pieces: list[Piece], version: Versio
     assert decode_dxf_unicode(chinese.dxf.text) == '鞋頭片'
 
 
+@pytest.mark.parametrize('version', VERSIONS)
+def test_dxf_piece_labels_do_not_overlap(two_pieces: list[Piece], version: Version) -> None:
+    """片名與中文名稱各佔一行，都在外形的下面：疊在一起的話兩行都看不清楚。"""
+    data = write_dxf(two_pieces, version, names={piece.source: '鞋頭片' for piece in two_pieces})
+    doc = read(io.StringIO(data.decode('utf-8' if version == 'R2010' else 'cp1252')))
+    for piece in two_pieces:
+        block = doc.blocks.get(piece.name)
+        (name,) = block.query('TEXT[layer=="LABEL"]')
+        (chinese,) = block.query('TEXT[layer=="LABEL_ZH"]')
+        # 位置是基線，字從基線往上長；多留半個字高，給往下伸的筆畫與比英數高的中文字
+        assert name.dxf.insert.y + 1.5 * name.dxf.height <= piece.outline[:, 1].min()
+        assert chinese.dxf.insert.y + 1.5 * chinese.dxf.height <= name.dxf.insert.y
+        assert chinese.dxf.insert.x == name.dxf.insert.x
+
+
 def test_same_name_twice_is_rejected(two_pieces: list[Piece]) -> None:
     """圖塊的名稱重複時，後面那一片會蓋掉前面那一片，少一片也不會有人發現。"""
     with pytest.raises(CodedError, match='FRONT') as error:
@@ -324,3 +459,5 @@ def test_curved_pieces_report_their_distortion() -> None:
         assert 0 < piece.distortion.edge_strain_max < 0.35
         assert shapely.Polygon(piece.outline).area == pytest.approx(piece.flat_area, rel=1e-4)
         assert len(piece.center_lines) == (0 if piece.code == 'IN-002' else 1)
+        for ring in (piece.outline, *piece.holes):
+            assert np.linalg.norm(np.roll(ring, -1, axis=0) - ring, axis=1).min() >= SHORTEST

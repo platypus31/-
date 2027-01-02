@@ -159,6 +159,10 @@ class LastCharts:
     """套件的指紋。設計檔綁定的是不是這一支，比的就是它與 ``last_id``。"""
     template: str
     """通用座標用的外框名稱。"""
+    foot: str
+    """哪一腳：``left`` 或 ``right``。照這支鞋楦做出來的紙版就是這一腳的，另一腳要鏡射。"""
+    size: str
+    """尺碼：尺碼系統與數值中間一個空格，像 ``EU 42``。數值是文字（有半號與寬度的寫法）。"""
     vertices: Floats
     """整支鞋楦的頂點（n×3，公釐）。"""
     triangles: Ints
@@ -315,9 +319,15 @@ def _line(name: str, document: Mapping[str, Any], surface: Floats) -> DatumLine:
     t = _floats(document, 't', 1, at).reshape(-1)
     if len(ids) < 2 or len(t) != len(ids):
         raise _shape_error(at, '線上至少要兩個頂點，而且每個頂點各有一個比例 t')
-    if t[0] != 0 or t[-1] != 1 or (np.diff(t) < 0).any():
-        raise _shape_error(f'{at} t', '比例要從 0 排到 1，不能往回走')
-    return DatumLine(name, _frozen(ids), _frozen(t), _frozen(surface[ids]))
+    if t[0] != 0 or t[-1] != 1 or (np.diff(t) <= 0).any():
+        raise _shape_error(f'{at} t', '比例要從 0 排到 1，每個頂點都要比前一個大')
+    points = surface[ids]
+    still = np.flatnonzero(np.linalg.norm(np.diff(points, axis=0), axis=1) == 0)
+    if len(still):
+        raise _shape_error(
+            f'{at} vertices[{int(still[0]) + 1}]', '和前一個頂點在同一個位置，線在這裡沒有方向'
+        )
+    return DatumLine(name, _frozen(ids), _frozen(t), _frozen(points))
 
 
 def load(folder: Path) -> LastCharts:
@@ -387,6 +397,8 @@ def load(folder: Path) -> LastCharts:
         last_id=metadata['id'],
         fingerprint=fingerprint(folder),
         template=template,
+        foot=metadata['foot'],
+        size=f'{metadata["size"]["system"]} {metadata["size"]["value"]}',
         vertices=_frozen(vertices),
         triangles=_frozen(triangles),
         normals=_frozen(normals),
@@ -684,7 +696,7 @@ def _dot(a: Floats, b: Floats) -> Floats:
     return np.asarray(np.einsum('ij,ij->i', a, b), dtype=np.float64)
 
 
-def _closest_on_triangles(points: Floats, corners: Floats) -> tuple[Floats, Floats]:
+def closest_on_triangles(points: Floats, corners: Floats) -> tuple[Floats, Floats]:
     """每個 3D 點到對應的那個三角形最近的位置：回傳（距離，重心座標）。
 
     先投影到三角形的平面；投影落在三角形外面的，改成三條邊上最近的位置。
@@ -826,7 +838,7 @@ class ChartLookup:
                 reached, near = self._centers.query(asked, k=take)
                 reached = np.asarray(reached, dtype=np.float64).reshape(len(ids), take)
                 near = np.asarray(near, dtype=np.int64).reshape(len(ids), take)
-                gap, pair_weights = _closest_on_triangles(
+                gap, pair_weights = closest_on_triangles(
                     np.repeat(asked, take, axis=0), self._corners[near.reshape(-1)]
                 )
                 gap = gap.reshape(len(ids), take)
