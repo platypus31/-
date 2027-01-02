@@ -13,6 +13,7 @@
 | `s3_flatten_check/` | 驗證三：攤平的誤差報告本身算得對不對？ | 通過 |
 | `s7_side_view/` | 驗證七：能不能直接在側面圖上拖節點、墊照片描線？畫面跟不跟得上？ | 通過 |
 | `s10_realism/` | 驗證十：新架構畫得出一雙像真的鞋嗎？格式表達得了一雙完整的鞋嗎？ | 通過。做了四輪，擁有者看過第四輪的圖，判定對產出滿意 |
+| `s12_core_in_browser/` | 驗證十二：製成核心能不能直接在瀏覽器裡跑？代價多少？ | 做得到，附條件：核心要改三行；採不採用等擁有者決定 |
 
 ## 試看頁（`preview/`）
 
@@ -79,7 +80,15 @@ uv sync --locked --group blender --group spikes
 uv run --no-sync python -m spikes.s10_realism.collect
 ```
 
-每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
+驗證十二也在瀏覽器裡跑，另外要把 Pyodide 的套件包（兩個版本共約 750 MB）下載到版本庫之外，所以不在 CI 裡。下載的指令見 `s12_core_in_browser/README.md`：
+
+```
+uv run python -m spikes.s12_core_in_browser.collect 工作資料夾
+```
+
+它是一份量測：門檻沒過會寫進結果，但跑得完就以 0 結束。
+
+每一項跑完會重寫自己資料夾裡的 `results.json` 與圖，有任何一項沒過就以 1 結束（驗證十二例外，見上）。`npm run check` 之後這一組函式庫會被移除，再跑上面的指令會自動裝回來。
 
 ## 共用的程式（`common/`）
 

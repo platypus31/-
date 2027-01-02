@@ -1,0 +1,2061 @@
+{
+  "limits": {
+    "start_s": 10.0,
+    "piece_s": 3.0,
+    "half_s": 10.0,
+    "slowdown": 5.0,
+    "download_mb": 30.0,
+    "difference_mm": 1e-06,
+    "frame_ms": 100.0
+  },
+  "native": {
+    "cpus": 4,
+    "work": {
+      "versions": {
+        "python": "3.13.18",
+        "platform": "linux",
+        "numpy": "2.6.0",
+        "scipy": "1.18.1",
+        "shapely": "2.2.0",
+        "ezdxf": "1.4.5",
+        "jsonschema": "4.26.0"
+      },
+      "load": {
+        "demo-a": [
+          0.06143,
+          0.05506,
+          0.05508,
+          0.0541,
+          0.05579
+        ],
+        "demo-b": [
+          0.05125,
+          0.05112,
+          0.05071,
+          0.04997,
+          0.0499
+        ],
+        "demo-c": [
+          0.05353,
+          0.05359,
+          0.05442,
+          0.0536,
+          0.05317
+        ]
+      },
+      "flatten": {
+        "demo-a lateral 半面": {
+          "vertices": 4093,
+          "triangles": 7890,
+          "area_cm2": 217.5,
+          "iterations": 164,
+          "converged": true,
+          "seconds": [
+            0.4162,
+            0.4109,
+            0.4169,
+            0.6147,
+            0.4157
+          ],
+          "report_seconds": [
+            0.02773,
+            0.0274,
+            0.02808,
+            0.02772,
+            0.02832
+          ]
+        },
+        "demo-a lateral 一片": {
+          "vertices": 1028,
+          "triangles": 1903,
+          "area_cm2": 67.55,
+          "iterations": 73,
+          "converged": true,
+          "seconds": [
+            0.05472,
+            0.05446,
+            0.05696,
+            0.05409,
+            0.05445
+          ],
+          "report_seconds": [
+            0.006385,
+            0.006071,
+            0.006513,
+            0.006275,
+            0.005995
+          ]
+        },
+        "demo-a medial 半面": {
+          "vertices": 4093,
+          "triangles": 7890,
+          "area_cm2": 206.2,
+          "iterations": 235,
+          "converged": true,
+          "seconds": [
+            0.5715,
+            0.5726,
+            0.574,
+            0.5675,
+            0.5644
+          ],
+          "report_seconds": [
+            0.02764,
+            0.02762,
+            0.02792,
+            0.02908,
+            0.02838
+          ]
+        },
+        "demo-a medial 一片": {
+          "vertices": 1098,
+          "triangles": 2045,
+          "area_cm2": 66.33,
+          "iterations": 64,
+          "converged": true,
+          "seconds": [
+            0.05432,
+            0.05346,
+            0.05303,
+            0.0536,
+            0.05324
+          ],
+          "report_seconds": [
+            0.00674,
+            0.006369,
+            0.006483,
+            0.006644,
+            0.006695
+          ]
+        },
+        "demo-b lateral 半面": {
+          "vertices": 3814,
+          "triangles": 7350,
+          "area_cm2": 175.1,
+          "iterations": 160,
+          "converged": true,
+          "seconds": [
+            0.3794,
+            0.3906,
+            0.3892,
+            0.3867,
+            0.3821
+          ],
+          "report_seconds": [
+            0.02644,
+            0.0257,
+            0.02607,
+            0.02553,
+            0.02564
+          ]
+        },
+        "demo-b lateral 一片": {
+          "vertices": 963,
+          "triangles": 1784,
+          "area_cm2": 60.12,
+          "iterations": 66,
+          "converged": true,
+          "seconds": [
+            0.04914,
+            0.04877,
+            0.04764,
+            0.0476,
+            0.04766
+          ],
+          "report_seconds": [
+            0.00619,
+            0.006015,
+            0.005861,
+            0.005693,
+            0.005667
+          ]
+        },
+        "demo-b medial 半面": {
+          "vertices": 3814,
+          "triangles": 7350,
+          "area_cm2": 167.0,
+          "iterations": 231,
+          "converged": true,
+          "seconds": [
+            0.5202,
+            0.5182,
+            0.5149,
+            0.5244,
+            0.5211
+          ],
+          "report_seconds": [
+            0.02508,
+            0.02555,
+            0.02544,
+            0.0249,
+            0.02509
+          ]
+        },
+        "demo-b medial 一片": {
+          "vertices": 1003,
+          "triangles": 1872,
+          "area_cm2": 58.01,
+          "iterations": 52,
+          "converged": true,
+          "seconds": [
+            0.0416,
+            0.04268,
+            0.04259,
+            0.04284,
+            0.04338
+          ],
+          "report_seconds": [
+            0.006307,
+            0.006066,
+            0.005954,
+            0.005929,
+            0.005992
+          ]
+        },
+        "demo-c lateral 半面": {
+          "vertices": 4155,
+          "triangles": 8010,
+          "area_cm2": 254.3,
+          "iterations": 157,
+          "converged": true,
+          "seconds": [
+            0.415,
+            0.4126,
+            0.4125,
+            0.4112,
+            0.408
+          ],
+          "report_seconds": [
+            0.02853,
+            0.02882,
+            0.02878,
+            0.02909,
+            0.02873
+          ]
+        },
+        "demo-c lateral 一片": {
+          "vertices": 1056,
+          "triangles": 1960,
+          "area_cm2": 82.11,
+          "iterations": 54,
+          "converged": true,
+          "seconds": [
+            0.04519,
+            0.04509,
+            0.04519,
+            0.04559,
+            0.04857
+          ],
+          "report_seconds": [
+            0.006744,
+            0.006777,
+            0.006708,
+            0.006765,
+            0.006589
+          ]
+        },
+        "demo-c medial 半面": {
+          "vertices": 4155,
+          "triangles": 8010,
+          "area_cm2": 242.3,
+          "iterations": 214,
+          "converged": true,
+          "seconds": [
+            0.5411,
+            0.536,
+            0.5412,
+            0.5362,
+            0.5304
+          ],
+          "report_seconds": [
+            0.02825,
+            0.02846,
+            0.02847,
+            0.02862,
+            0.0282
+          ]
+        },
+        "demo-c medial 一片": {
+          "vertices": 1075,
+          "triangles": 2001,
+          "area_cm2": 76.99,
+          "iterations": 60,
+          "converged": true,
+          "seconds": [
+            0.0514,
+            0.05127,
+            0.05165,
+            0.05145,
+            0.05294
+          ],
+          "report_seconds": [
+            0.006741,
+            0.006598,
+            0.006729,
+            0.006586,
+            0.006695
+          ]
+        }
+      },
+      "lookup": {
+        "demo-a lateral": {
+          "points": 10000,
+          "build_seconds": [
+            0.02362
+          ],
+          "seconds": [
+            0.01039,
+            0.00843,
+            0.008456,
+            0.008128,
+            0.008148
+          ]
+        },
+        "demo-a medial": {
+          "points": 10000,
+          "build_seconds": [
+            0.02417
+          ],
+          "seconds": [
+            0.0104,
+            0.008592,
+            0.00838,
+            0.008494,
+            0.00824
+          ]
+        },
+        "demo-b lateral": {
+          "points": 10000,
+          "build_seconds": [
+            0.0217
+          ],
+          "seconds": [
+            0.01219,
+            0.01054,
+            0.01076,
+            0.01091,
+            0.01046
+          ]
+        },
+        "demo-b medial": {
+          "points": 10000,
+          "build_seconds": [
+            0.02224
+          ],
+          "seconds": [
+            0.01231,
+            0.01109,
+            0.01088,
+            0.01079,
+            0.01068
+          ]
+        },
+        "demo-c lateral": {
+          "points": 10000,
+          "build_seconds": [
+            0.02488
+          ],
+          "seconds": [
+            0.01173,
+            0.009114,
+            0.008858,
+            0.008321,
+            0.008323
+          ]
+        },
+        "demo-c medial": {
+          "points": 10000,
+          "build_seconds": [
+            0.02433
+          ],
+          "seconds": [
+            0.009925,
+            0.009118,
+            0.008795,
+            0.008718,
+            0.008887
+          ]
+        }
+      },
+      "polygon": {
+        "seconds": [
+          0.0003672,
+          0.000272,
+          0.0002893,
+          0.0002372,
+          0.0002362
+        ],
+        "area_mm2": 27690.0,
+        "length_mm": 773.2
+      },
+      "dxf": {
+        "seconds": [
+          0.0136,
+          0.01137,
+          0.01103,
+          0.01061,
+          0.01337
+        ],
+        "bytes": 21914,
+        "read_back_max_difference_mm": 0.0
+      }
+    }
+  },
+  "pyodide": {
+    "0.29.5": {
+      "versions": {
+        "python": "3.13.2",
+        "platform": "emscripten",
+        "numpy": "2.2.5",
+        "scipy": "1.14.1",
+        "shapely": "2.0.7",
+        "ezdxf": "1.4.5",
+        "jsonschema": "4.23.0"
+      },
+      "chromium": "159.0.8154.112",
+      "below_pyproject": [
+        "jsonschema 4.23.0（要 4.26 以上）",
+        "numpy 2.2.5（要 2.3 以上）",
+        "scipy 1.14.1（要 1.16 以上）",
+        "shapely 2.0.7（要 2.1 以上）"
+      ],
+      "passed": {
+        "dependencies_load": true,
+        "dependency_versions": false,
+        "geometry_tests_as_is": false,
+        "geometry_tests_patched": true,
+        "cold_start": true,
+        "flatten_time": true,
+        "flatten_slowdown": true,
+        "download": true,
+        "difference": true,
+        "page_stays_responsive": true
+      },
+      "start_first_ms": {
+        "runtime_ms": {
+          "median": 1826.0,
+          "max": 2610.0
+        },
+        "packages_ms": {
+          "median": 2643.0,
+          "max": 3460.0
+        },
+        "project_ms": {
+          "median": 74.4,
+          "max": 113.6
+        },
+        "import_ms": {
+          "median": 3220.0,
+          "max": 3570.0
+        },
+        "total_ms": {
+          "median": 7844.0,
+          "max": 9774.0
+        },
+        "heap_bytes": {
+          "median": 108527616,
+          "max": 108527616
+        },
+        "longest_frame_ms": {
+          "median": 24.8,
+          "max": 37.5
+        }
+      },
+      "start_again_ms": {
+        "runtime_ms": {
+          "median": 1304.0,
+          "max": 1434.0
+        },
+        "packages_ms": {
+          "median": 2740.0,
+          "max": 2992
+        },
+        "project_ms": {
+          "median": 68.7,
+          "max": 83.8
+        },
+        "import_ms": {
+          "median": 3312.0,
+          "max": 3558.0
+        },
+        "total_ms": {
+          "median": 7438.0,
+          "max": 7788.0
+        },
+        "heap_bytes": {
+          "median": 108527616,
+          "max": 108527616
+        },
+        "longest_frame_ms": {
+          "median": 29.3,
+          "max": 32.7
+        }
+      },
+      "seconds": {
+        "browser": {
+          "load_last": 0.1012,
+          "flatten_piece": 0.1127,
+          "flatten_half": 1.24,
+          "lookup_10000_points": 0.0264,
+          "polygon": 0.0012,
+          "dxf_write_and_read": 0.0266
+        },
+        "native_locked_versions": {
+          "load_last": 0.05508,
+          "flatten_piece": 0.05446,
+          "flatten_half": 0.5715,
+          "lookup_10000_points": 0.01088,
+          "polygon": 0.000272,
+          "dxf_write_and_read": 0.01137
+        },
+        "native_same_versions": {
+          "load_last": 0.04454,
+          "flatten_piece": 0.05388,
+          "flatten_half": 0.5498,
+          "lookup_10000_points": 0.01087,
+          "polygon": 0.0003206,
+          "dxf_write_and_read": 0.01151
+        }
+      },
+      "flatten_slowdown": {
+        "half": 2.219,
+        "piece": 2.071,
+        "half_same_versions": 2.255,
+        "piece_same_versions": 2.147
+      },
+      "difference": {
+        "to_native_locked_versions": {
+          "flatten_max_mm": 1.684e-08,
+          "flatten_worst_case": "demo-c medial 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 1.338e-11,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 7.276e-12,
+          "dxf_outline_mm": 0.0
+        },
+        "to_native_same_versions": {
+          "flatten_max_mm": 1.684e-08,
+          "flatten_worst_case": "demo-c medial 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 1.338e-11,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 7.276e-12,
+          "dxf_outline_mm": 0.0
+        },
+        "native_same_to_native_locked": {
+          "flatten_max_mm": 0.0,
+          "flatten_worst_case": "demo-a lateral 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 0.0,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 0.0,
+          "dxf_outline_mm": 0.0
+        }
+      },
+      "longest_frame_ms": 37.5,
+      "heap_mb": {
+        "work": 271.3,
+        "tests": 201.2,
+        "start": 108.5
+      },
+      "download_mb": {
+        "bytes": 35.43,
+        "gzip": 28.34,
+        "brotli": 27.45
+      },
+      "download_files": [
+        {
+          "file": "v029/pyodide.mjs",
+          "bytes": 17616,
+          "gzip": 7064,
+          "brotli": 6355
+        },
+        {
+          "file": "v029/pyodide-lock.json",
+          "bytes": 122027,
+          "gzip": 27112,
+          "brotli": 23039
+        },
+        {
+          "file": "v029/python_stdlib.zip",
+          "bytes": 2424003,
+          "gzip": 2384501,
+          "brotli": 2369083
+        },
+        {
+          "file": "v029/pyodide.asm.wasm",
+          "bytes": 8647684,
+          "gzip": 2866040,
+          "brotli": 2122063
+        },
+        {
+          "file": "v029/pyodide.asm.js",
+          "bytes": 1074322,
+          "gzip": 222210,
+          "brotli": 181055
+        },
+        {
+          "file": "v029/numpy-2.2.5-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+          "bytes": 2823762,
+          "gzip": 2792101,
+          "brotli": 2784170
+        },
+        {
+          "file": "v029/scipy-1.14.1-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+          "bytes": 16426457,
+          "gzip": 16217163,
+          "brotli": 16161153
+        },
+        {
+          "file": "v029/shapely-2.0.7-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+          "bytes": 832503,
+          "gzip": 828625,
+          "brotli": 825649
+        },
+        {
+          "file": "v029/jsonschema-4.23.0-py3-none-any.whl",
+          "bytes": 54538,
+          "gzip": 52074,
+          "brotli": 51505
+        },
+        {
+          "file": "v029/attrs-25.2.0-py3-none-any.whl",
+          "bytes": 64016,
+          "gzip": 61363,
+          "brotli": 60836
+        },
+        {
+          "file": "v029/six-1.17.0-py2.py3-none-any.whl",
+          "bytes": 11050,
+          "gzip": 10638,
+          "brotli": 10559
+        },
+        {
+          "file": "v029/pyrsistent-0.20.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+          "bytes": 58222,
+          "gzip": 56494,
+          "brotli": 55925
+        },
+        {
+          "file": "v029/referencing-0.36.2-py3-none-any.whl",
+          "bytes": 16916,
+          "gzip": 15873,
+          "brotli": 15715
+        },
+        {
+          "file": "v029/rpds_py-0.30.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+          "bytes": 137858,
+          "gzip": 137356,
+          "brotli": 137199
+        },
+        {
+          "file": "v029/typing_extensions-4.15.0-py3-none-any.whl",
+          "bytes": 44613,
+          "gzip": 44219,
+          "brotli": 44090
+        },
+        {
+          "file": "v029/jsonschema_specifications-2024.10.1-py3-none-any.whl",
+          "bytes": 17487,
+          "gzip": 13466,
+          "brotli": 13170
+        },
+        {
+          "file": "v029/fonttools-4.56.0-py3-none-any.whl",
+          "bytes": 1089800,
+          "gzip": 1063970,
+          "brotli": 1055157
+        },
+        {
+          "file": "v029/pyparsing-3.2.1-py3-none-any.whl",
+          "bytes": 107717,
+          "gzip": 106781,
+          "brotli": 106359
+        },
+        {
+          "file": "wheels/ezdxf-1.4.5-py3-none-any.whl",
+          "bytes": 1333303,
+          "gzip": 1306338,
+          "brotli": 1295244
+        }
+      ],
+      "core_zip_bytes": 128756,
+      "tests_as_is": {
+        "geometry_passed": 94,
+        "geometry_unexpected": [
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-a]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-a]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-a]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-a]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-a]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-a]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-a]",
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-b]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-b]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-b]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-b]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-b]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-b]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-b]",
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-c]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-c]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-c]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-c]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-c]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-c]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-c]",
+          "test_last_charts.py::test_loaded_arrays_cannot_be_written_to",
+          "test_last_charts.py::test_normals_are_unit_length_everywhere",
+          "test_last_charts.py::test_point_on_a_shared_edge_goes_to_the_lowest_numbered_triangle",
+          "test_last_charts.py::test_point_on_a_vertex_goes_to_the_lowest_numbered_triangle",
+          "test_last_charts.py::test_answer_does_not_depend_on_what_else_is_in_the_batch",
+          "test_last_charts.py::test_points_outside_the_chart_are_reported_not_extrapolated",
+          "test_last_charts.py::test_error_names_exactly_the_points_that_are_outside",
+          "test_last_charts.py::test_nearest_boundary_position_matches_a_plain_search",
+          "test_last_charts.py::test_points_barely_outside_are_put_back_on_the_edge",
+          "test_last_charts.py::test_point_far_from_the_surface_reports_its_distance",
+          "test_last_charts.py::test_ten_thousand_points_take_milliseconds",
+          "test_last_charts.py::test_line_point_walks_the_line_by_its_own_parameter",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[-0.01]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[1.01]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[nan]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[inf]",
+          "test_last_charts.py::test_line_of_the_other_side_is_not_on_this_chart",
+          "test_last_charts.py::test_refine_keeps_the_original_points_and_fills_in_between",
+          "test_last_charts.py::test_locator_rules_on_a_square",
+          "test_last_charts.py::test_locator_matches_a_plain_search_on_an_uneven_mesh",
+          "test_last_charts.py::test_locator_with_no_points_returns_nothing",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points0]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points1]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points2]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points3]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points4]",
+          "test_last_charts.py::test_tiny_last_chart_positions_are_exact",
+          "test_last_charts.py::test_tiny_last_outside_points_land_on_the_nearest_edge",
+          "test_last_charts.py::test_tiny_last_3d_points_find_their_place",
+          "test_last_charts.py::test_values_must_match_the_chart"
+        ],
+        "reasons": [
+          "OSError: [Errno 138] emscripten does not support processes.",
+          "TypeError: Cannot cast array data from dtype('int64') to dtype('int32') according to the rule 'safe'"
+        ],
+        "others_passed": 769
+      },
+      "tests_patched": {
+        "exit_code": 1,
+        "seconds": 26.3,
+        "others": {
+          "passed": 769,
+          "not_passed": [
+            {
+              "test": "test_import_contract.py::test_core_with_allowed_imports_passes",
+              "outcome": "failed",
+              "seconds": 0.0038,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[import bpy\n]",
+              "outcome": "failed",
+              "seconds": 0.0046,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from bpy import types\n]",
+              "outcome": "failed",
+              "seconds": 0.0034,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[import bmesh\n]",
+              "outcome": "failed",
+              "seconds": 0.0034,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from mathutils import Vector\n]",
+              "outcome": "failed",
+              "seconds": 0.0034,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[def lazy():\n    import bpy\n    return bpy\n]",
+              "outcome": "failed",
+              "seconds": 0.0036,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from shoemaker_blender import scene\n]",
+              "outcome": "failed",
+              "seconds": 0.0037,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[import spikes\n]",
+              "outcome": "failed",
+              "seconds": 0.0035,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[from spikes.common.mesh import weld\n]",
+              "outcome": "failed",
+              "seconds": 0.0035,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[import spikes.common.flatten as flatten\n]",
+              "outcome": "failed",
+              "seconds": 0.0037,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[from spikes.s10_realism import assemble\n]",
+              "outcome": "failed",
+              "seconds": 0.0036,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[def lazy():\n    from spikes.common import charts\n    return charts\n]",
+              "outcome": "failed",
+              "seconds": 0.0035,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            }
+          ]
+        },
+        "geometry": {
+          "passed": 145,
+          "not_passed": [
+            {
+              "test": "test_flatten.py::test_same_input_gives_the_same_bytes_in_another_process",
+              "outcome": "failed",
+              "seconds": 0.0033,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_last_charts.py::test_lookups_give_the_same_bytes_in_another_process",
+              "outcome": "failed",
+              "seconds": 0.0013,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            }
+          ]
+        }
+      },
+      "downloaded_again_on_second_visit": [],
+      "page_errors": [],
+      "work": {
+        "versions": {
+          "python": "3.13.2",
+          "platform": "emscripten",
+          "numpy": "2.2.5",
+          "scipy": "1.14.1",
+          "shapely": "2.0.7",
+          "ezdxf": "1.4.5",
+          "jsonschema": "4.23.0"
+        },
+        "load": {
+          "demo-a": [
+            0.1668,
+            0.1034,
+            0.1012,
+            0.101,
+            0.1002
+          ],
+          "demo-b": [
+            0.0986,
+            0.0948,
+            0.0922,
+            0.0933,
+            0.0913
+          ],
+          "demo-c": [
+            0.0988,
+            0.0981,
+            0.0995,
+            0.0975,
+            0.1001
+          ]
+        },
+        "flatten": {
+          "demo-a lateral 半面": {
+            "vertices": 4093,
+            "triangles": 7890,
+            "area_cm2": 217.5,
+            "iterations": 164,
+            "converged": true,
+            "seconds": [
+              1.278,
+              0.9328,
+              0.9065,
+              0.8893,
+              0.8889
+            ],
+            "report_seconds": [
+              0.0821,
+              0.0631,
+              0.0386,
+              0.0386,
+              0.0393
+            ]
+          },
+          "demo-a lateral 一片": {
+            "vertices": 1028,
+            "triangles": 1903,
+            "area_cm2": 67.55,
+            "iterations": 73,
+            "converged": true,
+            "seconds": [
+              0.113,
+              0.1106,
+              0.1134,
+              0.1124,
+              0.1127
+            ],
+            "report_seconds": [
+              0.0087,
+              0.0086,
+              0.0083,
+              0.0082,
+              0.008
+            ]
+          },
+          "demo-a medial 半面": {
+            "vertices": 4093,
+            "triangles": 7890,
+            "area_cm2": 206.2,
+            "iterations": 235,
+            "converged": true,
+            "seconds": [
+              1.247,
+              1.254,
+              1.23,
+              1.218,
+              1.24
+            ],
+            "report_seconds": [
+              0.0386,
+              0.038,
+              0.0376,
+              0.0384,
+              0.0374
+            ]
+          },
+          "demo-a medial 一片": {
+            "vertices": 1098,
+            "triangles": 2045,
+            "area_cm2": 66.33,
+            "iterations": 64,
+            "converged": true,
+            "seconds": [
+              0.1106,
+              0.1118,
+              0.1065,
+              0.1086,
+              0.1088
+            ],
+            "report_seconds": [
+              0.0088,
+              0.0086,
+              0.009,
+              0.009,
+              0.0089
+            ]
+          },
+          "demo-b lateral 半面": {
+            "vertices": 3814,
+            "triangles": 7350,
+            "area_cm2": 175.1,
+            "iterations": 160,
+            "converged": true,
+            "seconds": [
+              0.8271,
+              0.8074,
+              0.8035,
+              0.8345,
+              0.8136
+            ],
+            "report_seconds": [
+              0.0366,
+              0.035,
+              0.0348,
+              0.0351,
+              0.0345
+            ]
+          },
+          "demo-b lateral 一片": {
+            "vertices": 963,
+            "triangles": 1784,
+            "area_cm2": 60.12,
+            "iterations": 66,
+            "converged": true,
+            "seconds": [
+              0.0974,
+              0.0994,
+              0.0978,
+              0.1004,
+              0.0983
+            ],
+            "report_seconds": [
+              0.0081,
+              0.0083,
+              0.0079,
+              0.0081,
+              0.0078
+            ]
+          },
+          "demo-b medial 半面": {
+            "vertices": 3814,
+            "triangles": 7350,
+            "area_cm2": 167.0,
+            "iterations": 231,
+            "converged": true,
+            "seconds": [
+              1.146,
+              1.19,
+              1.182,
+              1.154,
+              1.154
+            ],
+            "report_seconds": [
+              0.0353,
+              0.0349,
+              0.0351,
+              0.035,
+              0.036
+            ]
+          },
+          "demo-b medial 一片": {
+            "vertices": 1003,
+            "triangles": 1872,
+            "area_cm2": 58.01,
+            "iterations": 52,
+            "converged": true,
+            "seconds": [
+              0.0897,
+              0.0884,
+              0.0876,
+              0.0888,
+              0.0874
+            ],
+            "report_seconds": [
+              0.0086,
+              0.0086,
+              0.0085,
+              0.0085,
+              0.0081
+            ]
+          },
+          "demo-c lateral 半面": {
+            "vertices": 4155,
+            "triangles": 8010,
+            "area_cm2": 254.3,
+            "iterations": 157,
+            "converged": true,
+            "seconds": [
+              0.8596,
+              0.8737,
+              0.8477,
+              0.851,
+              0.8259
+            ],
+            "report_seconds": [
+              0.038,
+              0.0374,
+              0.0376,
+              0.0379,
+              0.0383
+            ]
+          },
+          "demo-c lateral 一片": {
+            "vertices": 1056,
+            "triangles": 1960,
+            "area_cm2": 82.11,
+            "iterations": 54,
+            "converged": true,
+            "seconds": [
+              0.0866,
+              0.0915,
+              0.0925,
+              0.0918,
+              0.0909
+            ],
+            "report_seconds": [
+              0.0089,
+              0.0087,
+              0.009,
+              0.0086,
+              0.0089
+            ]
+          },
+          "demo-c medial 半面": {
+            "vertices": 4155,
+            "triangles": 8010,
+            "area_cm2": 242.3,
+            "iterations": 214,
+            "converged": true,
+            "seconds": [
+              1.116,
+              1.122,
+              1.128,
+              1.136,
+              1.134
+            ],
+            "report_seconds": [
+              0.0369,
+              0.0381,
+              0.0364,
+              0.039,
+              0.0389
+            ]
+          },
+          "demo-c medial 一片": {
+            "vertices": 1075,
+            "triangles": 2001,
+            "area_cm2": 76.99,
+            "iterations": 60,
+            "converged": true,
+            "seconds": [
+              0.1009,
+              0.1003,
+              0.103,
+              0.1,
+              0.099
+            ],
+            "report_seconds": [
+              0.0086,
+              0.0088,
+              0.0089,
+              0.0091,
+              0.009
+            ]
+          }
+        },
+        "lookup": {
+          "demo-a lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.042
+            ],
+            "seconds": [
+              0.022,
+              0.0234,
+              0.0271,
+              0.0201,
+              0.0204
+            ]
+          },
+          "demo-a medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0362
+            ],
+            "seconds": [
+              0.0209,
+              0.0205,
+              0.0209,
+              0.02,
+              0.0197
+            ]
+          },
+          "demo-b lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.0342
+            ],
+            "seconds": [
+              0.0274,
+              0.0262,
+              0.0254,
+              0.0257,
+              0.0257
+            ]
+          },
+          "demo-b medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0346
+            ],
+            "seconds": [
+              0.0278,
+              0.0256,
+              0.0255,
+              0.0264,
+              0.0267
+            ]
+          },
+          "demo-c lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.0367
+            ],
+            "seconds": [
+              0.0212,
+              0.0195,
+              0.0194,
+              0.0198,
+              0.019
+            ]
+          },
+          "demo-c medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0364
+            ],
+            "seconds": [
+              0.022,
+              0.02,
+              0.0201,
+              0.0188,
+              0.0195
+            ]
+          }
+        },
+        "polygon": {
+          "seconds": [
+            0.0084,
+            0.0012,
+            0.0019,
+            0.0011,
+            0.001
+          ],
+          "area_mm2": 27690.0,
+          "length_mm": 773.2
+        },
+        "dxf": {
+          "seconds": [
+            0.0325,
+            0.0295,
+            0.0258,
+            0.0266,
+            0.0265
+          ],
+          "bytes": 21914,
+          "read_back_max_difference_mm": 0
+        }
+      }
+    },
+    "314.0.8": {
+      "versions": {
+        "python": "3.14.2",
+        "platform": "emscripten",
+        "numpy": "2.4.6",
+        "scipy": "1.18.0",
+        "shapely": "2.1.2",
+        "ezdxf": "1.4.5",
+        "jsonschema": "4.26.0"
+      },
+      "chromium": "159.0.8154.112",
+      "below_pyproject": [],
+      "passed": {
+        "dependencies_load": true,
+        "dependency_versions": true,
+        "geometry_tests_as_is": false,
+        "geometry_tests_patched": true,
+        "cold_start": true,
+        "flatten_time": true,
+        "flatten_slowdown": true,
+        "download": true,
+        "difference": true,
+        "page_stays_responsive": true
+      },
+      "start_first_ms": {
+        "runtime_ms": {
+          "median": 1997.0,
+          "max": 2790.0
+        },
+        "packages_ms": {
+          "median": 1945.0,
+          "max": 2347.0
+        },
+        "project_ms": {
+          "median": 64.3,
+          "max": 70.6
+        },
+        "import_ms": {
+          "median": 3684.0,
+          "max": 4066.0
+        },
+        "total_ms": {
+          "median": 7681,
+          "max": 9210.0
+        },
+        "heap_bytes": {
+          "median": 113115136,
+          "max": 113115136
+        },
+        "longest_frame_ms": {
+          "median": 27.2,
+          "max": 33.8
+        }
+      },
+      "start_again_ms": {
+        "runtime_ms": {
+          "median": 1480.0,
+          "max": 1754.0
+        },
+        "packages_ms": {
+          "median": 1893.0,
+          "max": 2261.0
+        },
+        "project_ms": {
+          "median": 63,
+          "max": 65.4
+        },
+        "import_ms": {
+          "median": 3560.0,
+          "max": 3829
+        },
+        "total_ms": {
+          "median": 7134.0,
+          "max": 7925.0
+        },
+        "heap_bytes": {
+          "median": 113115136,
+          "max": 113115136
+        },
+        "longest_frame_ms": {
+          "median": 23.9,
+          "max": 32
+        }
+      },
+      "seconds": {
+        "browser": {
+          "load_last": 0.1062,
+          "flatten_piece": 0.1091,
+          "flatten_half": 1.141,
+          "lookup_10000_points": 0.0247,
+          "polygon": 0.0011,
+          "dxf_write_and_read": 0.0213
+        },
+        "native_locked_versions": {
+          "load_last": 0.05508,
+          "flatten_piece": 0.05446,
+          "flatten_half": 0.5715,
+          "lookup_10000_points": 0.01088,
+          "polygon": 0.000272,
+          "dxf_write_and_read": 0.01137
+        },
+        "native_same_versions": {
+          "load_last": 0.05534,
+          "flatten_piece": 0.0554,
+          "flatten_half": 0.5671,
+          "lookup_10000_points": 0.01095,
+          "polygon": 0.0002936,
+          "dxf_write_and_read": 0.01081
+        }
+      },
+      "flatten_slowdown": {
+        "half": 2.068,
+        "piece": 2.003,
+        "half_same_versions": 2.107,
+        "piece_same_versions": 1.969
+      },
+      "difference": {
+        "to_native_locked_versions": {
+          "flatten_max_mm": 1.684e-08,
+          "flatten_worst_case": "demo-c medial 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 1.338e-11,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 7.276e-12,
+          "dxf_outline_mm": 0.0
+        },
+        "to_native_same_versions": {
+          "flatten_max_mm": 1.684e-08,
+          "flatten_worst_case": "demo-c medial 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 1.338e-11,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 7.276e-12,
+          "dxf_outline_mm": 0.0
+        },
+        "native_same_to_native_locked": {
+          "flatten_max_mm": 0.0,
+          "flatten_worst_case": "demo-a lateral 半面",
+          "iterations_equal": true,
+          "edge_ratio_max": 0.0,
+          "lookup_max_mm": 0.0,
+          "polygon_area_mm2": 0.0,
+          "dxf_outline_mm": 0.0
+        }
+      },
+      "longest_frame_ms": 33.8,
+      "heap_mb": {
+        "work": 286.2,
+        "tests": 195.6,
+        "start": 113.1
+      },
+      "download_mb": {
+        "bytes": 34.5,
+        "gzip": 27.04,
+        "brotli": 26.03
+      },
+      "download_files": [
+        {
+          "file": "v314/pyodide.mjs",
+          "bytes": 17758,
+          "gzip": 7119,
+          "brotli": 6389
+        },
+        {
+          "file": "v314/pyodide-lock.json",
+          "bytes": 119077,
+          "gzip": 25492,
+          "brotli": 21689
+        },
+        {
+          "file": "v314/python_stdlib.zip",
+          "bytes": 2545550,
+          "gzip": 2503691,
+          "brotli": 2487047
+        },
+        {
+          "file": "v314/pyodide.asm.wasm",
+          "bytes": 9597892,
+          "gzip": 3593128,
+          "brotli": 2739076
+        },
+        {
+          "file": "v314/pyodide.asm.mjs",
+          "bytes": 1250259,
+          "gzip": 261215,
+          "brotli": 207278
+        },
+        {
+          "file": "v314/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+          "bytes": 2960568,
+          "gzip": 2925379,
+          "brotli": 2913946
+        },
+        {
+          "file": "v314/scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+          "bytes": 14029750,
+          "gzip": 13819820,
+          "brotli": 13776475
+        },
+        {
+          "file": "v314/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+          "bytes": 851981,
+          "gzip": 848206,
+          "brotli": 845391
+        },
+        {
+          "file": "v314/jsonschema-4.26.0-py3-none-any.whl",
+          "bytes": 55406,
+          "gzip": 52821,
+          "brotli": 52249
+        },
+        {
+          "file": "v314/attrs-26.1.0-py3-none-any.whl",
+          "bytes": 67548,
+          "gzip": 64898,
+          "brotli": 64373
+        },
+        {
+          "file": "v314/six-1.17.0-py2.py3-none-any.whl",
+          "bytes": 11050,
+          "gzip": 10638,
+          "brotli": 10559
+        },
+        {
+          "file": "v314/pyrsistent-0.20.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+          "bytes": 58223,
+          "gzip": 56496,
+          "brotli": 55932
+        },
+        {
+          "file": "v314/referencing-0.37.0-py3-none-any.whl",
+          "bytes": 16903,
+          "gzip": 15861,
+          "brotli": 15701
+        },
+        {
+          "file": "v314/rpds_py-0.30.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+          "bytes": 115722,
+          "gzip": 115102,
+          "brotli": 114875
+        },
+        {
+          "file": "v314/typing_extensions-4.15.0-py3-none-any.whl",
+          "bytes": 44613,
+          "gzip": 44219,
+          "brotli": 44090
+        },
+        {
+          "file": "v314/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+          "bytes": 17467,
+          "gzip": 13449,
+          "brotli": 13160
+        },
+        {
+          "file": "v314/fonttools-4.62.1-py3-none-any.whl",
+          "bytes": 1152647,
+          "gzip": 1124374,
+          "brotli": 1114652
+        },
+        {
+          "file": "v314/pyparsing-3.3.2-py3-none-any.whl",
+          "bytes": 122781,
+          "gzip": 121151,
+          "brotli": 120589
+        },
+        {
+          "file": "wheels/ezdxf-1.4.5-py3-none-any.whl",
+          "bytes": 1333303,
+          "gzip": 1306338,
+          "brotli": 1295244
+        }
+      ],
+      "core_zip_bytes": 128756,
+      "tests_as_is": {
+        "geometry_passed": 94,
+        "geometry_unexpected": [
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-a]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-a]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-a]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-a]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-a]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-a]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-a]",
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-b]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-b]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-b]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-b]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-b]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-b]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-b]",
+          "test_last_charts.py::test_load_reads_the_package_it_was_given[demo-c]",
+          "test_last_charts.py::test_loaded_surface_is_closed_and_faces_outward[demo-c]",
+          "test_last_charts.py::test_chart_arrays_line_up_with_the_surface[demo-c]",
+          "test_last_charts.py::test_chart_to_3d_and_back[demo-c]",
+          "test_last_charts.py::test_chart_to_shared_coordinates_and_back[demo-c]",
+          "test_last_charts.py::test_vertices_map_to_themselves[demo-c]",
+          "test_last_charts.py::test_center_lines_are_the_same_place_on_both_charts[demo-c]",
+          "test_last_charts.py::test_loaded_arrays_cannot_be_written_to",
+          "test_last_charts.py::test_normals_are_unit_length_everywhere",
+          "test_last_charts.py::test_point_on_a_shared_edge_goes_to_the_lowest_numbered_triangle",
+          "test_last_charts.py::test_point_on_a_vertex_goes_to_the_lowest_numbered_triangle",
+          "test_last_charts.py::test_answer_does_not_depend_on_what_else_is_in_the_batch",
+          "test_last_charts.py::test_points_outside_the_chart_are_reported_not_extrapolated",
+          "test_last_charts.py::test_error_names_exactly_the_points_that_are_outside",
+          "test_last_charts.py::test_nearest_boundary_position_matches_a_plain_search",
+          "test_last_charts.py::test_points_barely_outside_are_put_back_on_the_edge",
+          "test_last_charts.py::test_point_far_from_the_surface_reports_its_distance",
+          "test_last_charts.py::test_ten_thousand_points_take_milliseconds",
+          "test_last_charts.py::test_line_point_walks_the_line_by_its_own_parameter",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[-0.01]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[1.01]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[nan]",
+          "test_last_charts.py::test_line_parameter_outside_the_line_is_rejected[inf]",
+          "test_last_charts.py::test_line_of_the_other_side_is_not_on_this_chart",
+          "test_last_charts.py::test_refine_keeps_the_original_points_and_fills_in_between",
+          "test_last_charts.py::test_locator_rules_on_a_square",
+          "test_last_charts.py::test_locator_matches_a_plain_search_on_an_uneven_mesh",
+          "test_last_charts.py::test_locator_with_no_points_returns_nothing",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points0]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points1]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points2]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points3]",
+          "test_last_charts.py::test_locator_rejects_points_it_cannot_use[points4]",
+          "test_last_charts.py::test_tiny_last_chart_positions_are_exact",
+          "test_last_charts.py::test_tiny_last_outside_points_land_on_the_nearest_edge",
+          "test_last_charts.py::test_tiny_last_3d_points_find_their_place",
+          "test_last_charts.py::test_values_must_match_the_chart"
+        ],
+        "reasons": [
+          "OSError: [Errno 138] emscripten does not support processes.",
+          "TypeError: Cannot cast array data from dtype('int64') to dtype('int32') according to the rule 'safe'"
+        ],
+        "others_passed": 769
+      },
+      "tests_patched": {
+        "exit_code": 1,
+        "seconds": 24.17,
+        "others": {
+          "passed": 769,
+          "not_passed": [
+            {
+              "test": "test_import_contract.py::test_core_with_allowed_imports_passes",
+              "outcome": "failed",
+              "seconds": 0.0037,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[import bpy\n]",
+              "outcome": "failed",
+              "seconds": 0.0031,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from bpy import types\n]",
+              "outcome": "failed",
+              "seconds": 0.0033,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[import bmesh\n]",
+              "outcome": "failed",
+              "seconds": 0.0033,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from mathutils import Vector\n]",
+              "outcome": "failed",
+              "seconds": 0.0032,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[def lazy():\n    import bpy\n    return bpy\n]",
+              "outcome": "failed",
+              "seconds": 0.0036,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_blender_is_rejected[from shoemaker_blender import scene\n]",
+              "outcome": "failed",
+              "seconds": 0.0033,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[import spikes\n]",
+              "outcome": "failed",
+              "seconds": 0.0031,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[from spikes.common.mesh import weld\n]",
+              "outcome": "failed",
+              "seconds": 0.0032,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[import spikes.common.flatten as flatten\n]",
+              "outcome": "failed",
+              "seconds": 0.003,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[from spikes.s10_realism import assemble\n]",
+              "outcome": "failed",
+              "seconds": 0.0032,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_import_contract.py::test_core_importing_spikes_is_rejected[def lazy():\n    from spikes.common import charts\n    return charts\n]",
+              "outcome": "failed",
+              "seconds": 0.0035,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            }
+          ]
+        },
+        "geometry": {
+          "passed": 145,
+          "not_passed": [
+            {
+              "test": "test_flatten.py::test_same_input_gives_the_same_bytes_in_another_process",
+              "outcome": "failed",
+              "seconds": 0.0012,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            },
+            {
+              "test": "test_last_charts.py::test_lookups_give_the_same_bytes_in_another_process",
+              "outcome": "failed",
+              "seconds": 0.0011,
+              "reason": "OSError: [Errno 138] emscripten does not support processes."
+            }
+          ]
+        }
+      },
+      "downloaded_again_on_second_visit": [],
+      "page_errors": [],
+      "work": {
+        "versions": {
+          "python": "3.14.2",
+          "platform": "emscripten",
+          "numpy": "2.4.6",
+          "scipy": "1.18.0",
+          "shapely": "2.1.2",
+          "ezdxf": "1.4.5",
+          "jsonschema": "4.26.0"
+        },
+        "load": {
+          "demo-a": [
+            0.1541,
+            0.1,
+            0.1044,
+            0.0999,
+            0.1044
+          ],
+          "demo-b": [
+            0.0959,
+            0.099,
+            0.1004,
+            0.104,
+            0.0989
+          ],
+          "demo-c": [
+            0.1062,
+            0.1079,
+            0.1055,
+            0.1098,
+            0.1032
+          ]
+        },
+        "flatten": {
+          "demo-a lateral 半面": {
+            "vertices": 4093,
+            "triangles": 7890,
+            "area_cm2": 217.5,
+            "iterations": 164,
+            "converged": true,
+            "seconds": [
+              0.9386,
+              0.8403,
+              0.8652,
+              0.8413,
+              0.8607
+            ],
+            "report_seconds": [
+              0.0591,
+              0.0431,
+              0.0363,
+              0.035,
+              0.0356
+            ]
+          },
+          "demo-a lateral 一片": {
+            "vertices": 1028,
+            "triangles": 1903,
+            "area_cm2": 67.55,
+            "iterations": 73,
+            "converged": true,
+            "seconds": [
+              0.111,
+              0.1091,
+              0.1083,
+              0.1069,
+              0.1111
+            ],
+            "report_seconds": [
+              0.0081,
+              0.0078,
+              0.0077,
+              0.0073,
+              0.0074
+            ]
+          },
+          "demo-a medial 半面": {
+            "vertices": 4093,
+            "triangles": 7890,
+            "area_cm2": 206.2,
+            "iterations": 235,
+            "converged": true,
+            "seconds": [
+              1.149,
+              1.141,
+              1.097,
+              1.111,
+              1.149
+            ],
+            "report_seconds": [
+              0.0334,
+              0.0327,
+              0.0356,
+              0.0325,
+              0.0325
+            ]
+          },
+          "demo-a medial 一片": {
+            "vertices": 1098,
+            "triangles": 2045,
+            "area_cm2": 66.33,
+            "iterations": 64,
+            "converged": true,
+            "seconds": [
+              0.1009,
+              0.1018,
+              0.1034,
+              0.1079,
+              0.106
+            ],
+            "report_seconds": [
+              0.008,
+              0.0079,
+              0.0081,
+              0.0076,
+              0.0081
+            ]
+          },
+          "demo-b lateral 半面": {
+            "vertices": 3814,
+            "triangles": 7350,
+            "area_cm2": 175.1,
+            "iterations": 160,
+            "converged": true,
+            "seconds": [
+              0.7451,
+              0.7392,
+              0.7332,
+              0.7221,
+              0.7424
+            ],
+            "report_seconds": [
+              0.0307,
+              0.0313,
+              0.0298,
+              0.0301,
+              0.0291
+            ]
+          },
+          "demo-b lateral 一片": {
+            "vertices": 963,
+            "triangles": 1784,
+            "area_cm2": 60.12,
+            "iterations": 66,
+            "converged": true,
+            "seconds": [
+              0.0902,
+              0.09,
+              0.0886,
+              0.0965,
+              0.0923
+            ],
+            "report_seconds": [
+              0.0071,
+              0.0074,
+              0.0068,
+              0.0073,
+              0.0073
+            ]
+          },
+          "demo-b medial 半面": {
+            "vertices": 3814,
+            "triangles": 7350,
+            "area_cm2": 167.0,
+            "iterations": 231,
+            "converged": true,
+            "seconds": [
+              1.014,
+              1.018,
+              1.023,
+              1.102,
+              1.036
+            ],
+            "report_seconds": [
+              0.0313,
+              0.0306,
+              0.0343,
+              0.0337,
+              0.0337
+            ]
+          },
+          "demo-b medial 一片": {
+            "vertices": 1003,
+            "triangles": 1872,
+            "area_cm2": 58.01,
+            "iterations": 52,
+            "converged": true,
+            "seconds": [
+              0.08,
+              0.0768,
+              0.0791,
+              0.0798,
+              0.0776
+            ],
+            "report_seconds": [
+              0.0074,
+              0.0071,
+              0.0076,
+              0.0076,
+              0.0072
+            ]
+          },
+          "demo-c lateral 半面": {
+            "vertices": 4155,
+            "triangles": 8010,
+            "area_cm2": 254.3,
+            "iterations": 157,
+            "converged": true,
+            "seconds": [
+              0.8091,
+              0.8078,
+              0.7981,
+              0.8111,
+              0.803
+            ],
+            "report_seconds": [
+              0.0372,
+              0.0348,
+              0.0348,
+              0.037,
+              0.0381
+            ]
+          },
+          "demo-c lateral 一片": {
+            "vertices": 1056,
+            "triangles": 1960,
+            "area_cm2": 82.11,
+            "iterations": 54,
+            "converged": true,
+            "seconds": [
+              0.0886,
+              0.0858,
+              0.0869,
+              0.0863,
+              0.0833
+            ],
+            "report_seconds": [
+              0.0083,
+              0.0083,
+              0.0081,
+              0.0086,
+              0.0085
+            ]
+          },
+          "demo-c medial 半面": {
+            "vertices": 4155,
+            "triangles": 8010,
+            "area_cm2": 242.3,
+            "iterations": 214,
+            "converged": true,
+            "seconds": [
+              1.072,
+              1.05,
+              1.044,
+              1.018,
+              1.043
+            ],
+            "report_seconds": [
+              0.0328,
+              0.0334,
+              0.0338,
+              0.038,
+              0.0376
+            ]
+          },
+          "demo-c medial 一片": {
+            "vertices": 1075,
+            "triangles": 2001,
+            "area_cm2": 76.99,
+            "iterations": 60,
+            "converged": true,
+            "seconds": [
+              0.0941,
+              0.094,
+              0.0912,
+              0.0935,
+              0.0924
+            ],
+            "report_seconds": [
+              0.0081,
+              0.0079,
+              0.008,
+              0.0086,
+              0.0079
+            ]
+          }
+        },
+        "lookup": {
+          "demo-a lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.0439
+            ],
+            "seconds": [
+              0.0195,
+              0.018,
+              0.017,
+              0.0166,
+              0.0169
+            ]
+          },
+          "demo-a medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0423
+            ],
+            "seconds": [
+              0.0194,
+              0.0187,
+              0.0186,
+              0.0186,
+              0.019
+            ]
+          },
+          "demo-b lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.0374
+            ],
+            "seconds": [
+              0.0246,
+              0.0232,
+              0.0234,
+              0.0224,
+              0.0222
+            ]
+          },
+          "demo-b medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0372
+            ],
+            "seconds": [
+              0.025,
+              0.0247,
+              0.0249,
+              0.0239,
+              0.0236
+            ]
+          },
+          "demo-c lateral": {
+            "points": 10000,
+            "build_seconds": [
+              0.041
+            ],
+            "seconds": [
+              0.02,
+              0.0178,
+              0.0181,
+              0.0179,
+              0.0184
+            ]
+          },
+          "demo-c medial": {
+            "points": 10000,
+            "build_seconds": [
+              0.0438
+            ],
+            "seconds": [
+              0.0219,
+              0.0203,
+              0.0203,
+              0.0206,
+              0.0198
+            ]
+          }
+        },
+        "polygon": {
+          "seconds": [
+            0.007,
+            0.0011,
+            0.0019,
+            0.0009,
+            0.0011
+          ],
+          "area_mm2": 27690.0,
+          "length_mm": 773.2
+        },
+        "dxf": {
+          "seconds": [
+            0.0267,
+            0.0219,
+            0.0207,
+            0.0213,
+            0.0209
+          ],
+          "bytes": 21914,
+          "read_back_max_difference_mm": 0
+        }
+      }
+    }
+  }
+}
