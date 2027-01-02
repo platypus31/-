@@ -146,6 +146,7 @@ EOF
 | 開頭 | 哪個檔 |
 |---|---|
 | `part-…` | `python/shoemaker/shoe/regions.py`；`part-thickness-missing` 在 `python/shoemaker/assemble/stack.py` |
+| `detail-…` | `python/shoemaker/shoe/details.py` |
 | `point-…`、`edge-…`、`line-…` | `python/shoemaker/shoe/space.py` |
 | `sheet-…`；`inner-…`、`last-bottom-missing` | `python/shoemaker/assemble/sheet.py`；`python/shoemaker/assemble/inner.py` |
 | `flatten-…`；`mesh-…` | `python/shoemaker/flatten.py`；`python/shoemaker/mesh.py` |
