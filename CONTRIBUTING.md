@@ -26,7 +26,7 @@ npm run check -- --list        # 看每一組有哪些檢查、各自是什麼�
 | 組 | 檢查什麼 |
 |---|---|
 | `new` | 新架構的 TypeScript：排版、程式碼檢查（含依賴方向）、型別、測試、格式定義沒有漂移 |
-| `python` | 製成核心：程式碼檢查、排版、型別、核心不載入 Blender、測試、目錄資料 |
+| `python` | 製成核心：程式碼檢查、排版、型別、核心的匯入規則（不載入 Blender、不引用 `spikes/`）、測試、目錄資料 |
 | `legacy` | 舊版程式沒被弄壞：程式碼檢查、排版、測試、資料檢查，以及還能打包 |
 | `site` | 打包要部署的網站（只有設計師試看頁），確認它完整、不引用外部網址、沒有混進舊版的東西，並掃過品牌名 |
 | `smoke` | 用瀏覽器實際操作打包好的舊版程式。要指名才跑，要先跑過 `legacy`（它會把舊版打包出來），而且要先安裝：`pip install playwright && python -m playwright install chromium` |
@@ -78,7 +78,12 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 - 套件之間用套件名稱引用（`@shoemaker/geom`），不用相對路徑伸進別的套件。
 - 任何程式都不引用 `legacy/`。
 
-Python 這一邊只有一條：`python/shoemaker/` 不載入 `bpy` 或其他 Blender 模組（`uv run lint-imports` 檢查）。
+Python 這一邊有兩條，都寫在 `pyproject.toml` 的 `[tool.importlinter]`，由 `uv run lint-imports` 檢查：
+
+- `python/shoemaker/` 不載入 `bpy` 或其他 Blender 模組。
+- `python/shoemaker/` 不引用 `spikes/`。實驗裡的做法要用，就改寫成正式的程式（補上型別、說明與測試），不是引用過來。
+
+核心可以用的函式庫寫在 `pyproject.toml` 的 `dependencies`：`numpy`、`scipy`、`shapely`、`ezdxf` 與 `jsonschema`（原因在決策紀錄 0027）。畫圖用的 `matplotlib` 只有 `spikes/` 能用；核心要再多依賴一個函式庫，先加一頁決策紀錄。
 
 ### 核心套件的規矩
 

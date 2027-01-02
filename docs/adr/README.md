@@ -68,3 +68,4 @@
 | [0024](0024-structure-rules-and-weight-estimates.md) | 結構規則只提醒、重量只估算，不做力學模擬 | 採用 |
 | [0025](0025-site-is-the-preview-page-only.md) | 上架的網站只有設計師試看頁，舊版程式不上架 | 採用 |
 | [0026](0026-shoe-file-v1.md) | 設計檔凍結為第 1 版：製鞋的資訊進設計檔，之後的變更都走升級 | 採用 |
+| [0027](0027-core-numeric-dependencies.md) | 製成核心依賴數值與幾何函式庫；正式程式不引用技術驗證 | 採用 |
