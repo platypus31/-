@@ -1,6 +1,8 @@
-// 3D 檢視：讀成品包的 shoe.glb，可以旋轉、縮放，零件可以一個一個藏起來。
-// 只負責畫：形狀、位置、顏色都照檔案，不在這裡算。
+// 3D 檢視：讀成品包的 shoe.glb，可以旋轉、縮放，零件可以一個一個藏起來，也可以拆開來看。
+// 只負責畫：形狀、位置、顏色都照檔案，不在這裡算。拆開時每個零件往哪裡搬、搬多遠也是檔案裡的（名稱是
+// explode 的那一段動畫，製成核心算的），這裡只是把它停在使用者拉到的地方。
 import {
+  AnimationMixer,
   Box3,
   Color,
   DirectionalLight,
@@ -29,12 +31,18 @@ const VIEWS = {
 /** 視角（度）。窄一點比較像拍產品照，邊緣不會變形 */
 const FIELD_OF_VIEW = 24;
 const ZOOM_STEP = 1.25;
+/** 檔案裡拆解圖那一段動畫的名稱（製成核心的 pack/glb.py 寫的） */
+const EXPLODE = 'explode';
+/** 動畫播到最後一刻會繞回開頭，所以最多停在這個比例：差的不到萬分之一，看不出來 */
+const NEARLY_ALL = 0.9999;
 
 /**
  * @typedef {object} Viewer
  * @property {(source: string, shown: boolean) => void} show 顯示或隱藏一個零件（設計檔裡的代號）
  * @property {(view: string) => void} look 換一邊看
  * @property {(closer: boolean) => void} zoom
+ * @property {boolean} explodes 檔案裡有沒有拆解圖
+ * @property {(amount: number) => void} explode 拆開多少：0 是組好的，1 是完全拆開
  * @property {() => void} dispose
  */
 
@@ -46,7 +54,7 @@ const ZOOM_STEP = 1.25;
 export async function openViewer(box, glb) {
   const renderer = new WebGLRenderer({ antialias: true });
   try {
-    const { scene: shoe } = await new GLTFLoader().parseAsync(glb.buffer, '');
+    const { scene: shoe, animations } = await new GLTFLoader().parseAsync(glb.buffer, '');
     /** @type {Map<string, import('three').Object3D>} */
     const parts = new Map();
     shoe.traverse((node) => {
@@ -64,13 +72,30 @@ export async function openViewer(box, glb) {
     camera.add(key);
     scene.add(camera);
 
-    const bounds = new Box3().setFromObject(shoe);
-    const middle = bounds.getCenter(new Vector3());
-    const radius = bounds.getSize(new Vector3()).length() / 2;
+    /** 現在這個樣子的中心，與包得住它的球的半徑 */
+    const measure = () => {
+      const bounds = new Box3().setFromObject(shoe);
+      return { middle: bounds.getCenter(new Vector3()), radius: bounds.getSize(new Vector3()).length() / 2 };
+    };
+    const together = measure();
+    // 拆解圖：把那一段動畫停在某個時刻。先量完全拆開時有多大，拉開的時候鏡頭才知道要退多遠
+    const clip = animations.find((each) => each.name === EXPLODE);
+    const mixer = clip ? new AnimationMixer(shoe) : null;
+    if (mixer && clip) mixer.clipAction(clip).play();
+    /** @param {number} amount */
+    const pose = (amount) => {
+      mixer?.setTime(Math.min(Math.max(amount, 0), NEARLY_ALL) * (clip?.duration ?? 0));
+      shoe.updateMatrixWorld(true);
+    };
+    pose(1);
+    const apart = measure();
+    pose(0);
+    const middle = together.middle.clone();
+    let radius = together.radius;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.minDistance = radius * 0.5;
-    controls.maxDistance = radius * 12;
+    controls.minDistance = together.radius * 0.5;
+    controls.maxDistance = apart.radius * 12;
     // 沒有在動就不畫，不讓筆電的風扇一直轉
     let waiting = 0;
     const draw = () => {
@@ -119,6 +144,22 @@ export async function openViewer(box, glb) {
         draw();
       },
       look,
+      explodes: mixer !== null,
+      explode: (amount) => {
+        pose(amount);
+        // 鏡頭照原本的方向，跟著變大的範圍退後（或靠回來），整個拆開的樣子才留在畫面裡
+        const before = radius;
+        radius = together.radius + (apart.radius - together.radius) * amount;
+        middle.lerpVectors(together.middle, apart.middle, amount);
+        const away = camera.position
+          .clone()
+          .sub(controls.target)
+          .multiplyScalar(radius / before);
+        controls.target.copy(middle);
+        camera.position.copy(middle).add(away);
+        controls.update();
+        draw();
+      },
       zoom: (closer) => {
         const away = camera.position.clone().sub(controls.target);
         const length = away.length() * (closer ? 1 / ZOOM_STEP : ZOOM_STEP);
@@ -131,6 +172,7 @@ export async function openViewer(box, glb) {
         resized.disconnect();
         cancelAnimationFrame(waiting);
         controls.dispose();
+        mixer?.stopAllAction();
         renderer.domElement.remove();
         renderer.dispose();
       },

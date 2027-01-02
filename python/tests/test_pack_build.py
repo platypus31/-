@@ -25,6 +25,7 @@ from fontTools.cffLib import CFFFontSet
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
+from shoemaker.assemble.explode import SOLE_STEP, STEP
 from shoemaker.assemble.inner import inner_sheet
 from shoemaker.assemble.sheet import cut_sheet, thicken
 from shoemaker.catalog import CatalogFiles
@@ -44,7 +45,7 @@ from shoemaker.pack.bom import (
     write_csv,
 )
 from shoemaker.pack.build import FACE_UP, PDF_NOTES, SIDES, STAMPS, build_pack, names_by_side
-from shoemaker.pack.glb import Body, write_glb
+from shoemaker.pack.glb import EXPLODE, Body, write_glb
 from shoemaker.pack.lettering import MISSING, Lettering
 from shoemaker.pack.patterns import Piece, lay_out, pieces
 from shoemaker.pack.pdf import PAPERS, RULER, SMALLEST, paper_for, write_pdf
@@ -357,6 +358,45 @@ def test_glb_stands_the_right_way_up_in_metres() -> None:
 # ── 零件表 ────────────────────────────────────────────────────────────────────
 
 
+def _pulls(document: dict[str, Any], binary: bytes) -> dict[int, list[float]]:
+    """拆解圖的動畫裡，每個節點最後搬到哪裡。順便確認它是格式規定的樣子。"""
+    (animation,) = document['animations']
+    assert animation['name'] == EXPLODE
+    found = {}
+    for channel in animation['channels']:
+        sampler = animation['samplers'][channel['sampler']]
+        assert channel['target']['path'] == 'translation'
+        assert sampler['interpolation'] == 'LINEAR'
+        clock = document['accessors'][sampler['input']]
+        assert (clock['min'], clock['max']) == ([0.0], [1.0])  # 格式規定時間要寫上下限
+        assert _array(document, binary, sampler['input']).ravel().tolist() == [0, 1]
+        start, end = _array(document, binary, sampler['output']).tolist()
+        assert start == [0, 0, 0]
+        for accessor in (sampler['input'], sampler['output']):
+            # 動畫的資料不是頂點也不是索引，格式規定不能標成給顯示卡的
+            assert 'target' not in document['bufferViews'][document['accessors'][accessor]['bufferView']]
+        assert channel['target']['node'] not in found
+        found[channel['target']['node']] = end
+    return found
+
+
+def test_glb_carries_the_exploded_view_as_an_animation() -> None:
+    points = np.array([[0.0, 0, 0], [10, 0, 0], [0, 10, 0]])
+    triangle = np.array([[0, 1, 2]])
+    still = [Body(name, 'g', None, {}, points, triangle) for name in 'ABC']
+    moved = [still[0], replace(still[1], pull=(1.5, -2.0, 3.0)), replace(still[2], pull=(0.0, 0.0, -24.0))]
+    document, binary = _glb(write_glb(moved))
+    # 節點的編號：0 是整隻鞋，零件從 1 開始。不動的那一個沒有軌道
+    assert _pulls(document, binary) == {2: [1.5, -2.0, 3.0], 3: [0.0, 0.0, -24.0]}
+    assert [document['nodes'][node]['name'] for node in (2, 3)] == ['B', 'C']
+    # 組好的樣子不受影響：節點本身沒有位移，形狀的資料和沒有拆解圖的檔一模一樣
+    plain, plain_binary = _glb(write_glb(still))
+    assert 'animations' not in plain
+    assert document['nodes'] == plain['nodes']
+    assert document['meshes'] == plain['meshes']
+    assert binary[: len(plain_binary)] == plain_binary
+
+
 def test_unknown_weight_stays_empty_instead_of_zero() -> None:
     rows = [
         Row('part', '1', 'parts.a', None, 'a', volume_cm3=10.0, grams=2.5),
@@ -552,6 +592,49 @@ def test_same_named_parts_are_told_apart_by_side() -> None:
         'parts.e': '飾片（外側）',
     }
     assert names_by_side({'parts.a': '擋泥片', 'parts.b': '擋泥片'}, {}) == {}
+
+
+def test_exploded_view_pulls_the_shoe_apart_by_layer(packed: Path) -> None:
+    rows = {row['source']: row for row in json.loads((packed / 'bom.json').read_bytes())['rows']}
+    document, binary = _glb((packed / '3d' / 'shoe.glb').read_bytes())
+    pulls = {
+        document['nodes'][node]['extras']['source']: pull for node, pull in _pulls(document, binary).items()
+    }
+    kinds = {source: rows[source]['kind'] for source in pulls}
+    solid = {source for source, row in rows.items() if row['volume_cm3'] is not None}
+    # 鞋面的零件與鞋底的每一層都拉開；夾層的硬件留在原位，才看得出夾在哪裡
+    assert set(pulls) == {source for source in solid if rows[source]['kind'] != 'inner'}
+    assert {source for source in solid if rows[source]['kind'] == 'inner'}
+    for source, (x, y, z) in pulls.items():
+        if kinds[source] == 'sole':
+            assert (x, y) == (0, 0)
+            assert z < 0
+            assert z / SOLE_STEP == round(z / SOLE_STEP)
+        else:
+            # 沿著一個軸、不往下，距離是整數層
+            assert sorted(map(abs, (x, y, z)))[:2] == [0, 0]
+            assert z >= 0
+            far = max(map(abs, (x, y, z)))
+            assert far > 0
+            assert far / STEP == round(far / STEP)
+    drops = sorted(pull[2] for source, pull in pulls.items() if kinds[source] == 'sole')
+    assert drops == [-SOLE_STEP * number for number in range(len(drops), 0, -1)]  # 每一層各在一格
+    # 左右成對的零件（名稱分了內外側的）往相反的方向拉一樣遠
+    sides: dict[str, dict[str, list[float]]] = {}
+    for source, pull in pulls.items():
+        name = rows[source]['name']
+        for side in SIDES.values():
+            if name.endswith(f'（{side}）'):
+                sides.setdefault(name.removesuffix(f'（{side}）'), {})[side] = pull
+    assert len(sides) >= 4
+    for pair in sides.values():
+        (ax, ay, az), (bx, by, bz) = pair.values()
+        assert (ax, az) == (bx, bz) == (0, 0)
+        assert ay == -by != 0
+    # 往上疊的那一串：鞋面前片在最底下，鞋舌、鞋舌標、鞋眼片一層比一層高
+    heights = [pulls[f'parts.part_{name}'][2] for name in ('vamp', 'tongue', 'label', 'eyestay')]
+    assert heights == sorted(heights)
+    assert len(set(heights)) == 4
 
 
 def test_paired_parts_carry_their_side_in_every_output(packed: Path) -> None:

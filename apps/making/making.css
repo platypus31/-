@@ -334,6 +334,21 @@ button:hover:not(:disabled),
   font-size: 15px;
 }
 
+.apart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.apart[hidden] {
+  display: none;
+}
+
+.apart input {
+  width: min(32vw, 180px);
+}
+
 .canvas {
   position: relative;
   height: min(62vh, 560px);

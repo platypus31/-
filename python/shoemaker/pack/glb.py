@@ -7,6 +7,10 @@
 法線讓布料看起來是平滑的：一片布的外面、裡面、側邊各算各的，轉角才是利的。沒有給分面的實體（鞋底）不寫法線，
 軟體會照格式的規定把每個三角形畫成平的。
 
+**拆解圖是檔案裡的一段動畫**，名稱是 ``explode``，長 1 秒：第 0 秒是組好的樣子，第 1 秒每個零件搬到拆開的位置
+（``Body.pull``），中間是直線走過去。用的是格式本來就有的動畫，所以一般的 3D 軟體都能播、能停在中間；
+沒有任何零件要搬動時不寫這一段。搬多少是製成核心算的（``shoemaker.assemble.explode``），看的軟體只負責播。
+
 自己寫檔，不用函式庫：同樣的輸入要得到逐位元組相同的檔，而且要的只是這個格式的一小部分。
 """
 
@@ -19,10 +23,13 @@ import numpy as np
 
 from shoemaker.mesh import Floats, Ints, vertex_normals
 
-__all__ = ['DEFAULT_COLOR', 'Body', 'write_glb']
+__all__ = ['DEFAULT_COLOR', 'EXPLODE', 'Body', 'write_glb']
 
 DEFAULT_COLOR = '#b8b8b8'
 """配色方案沒有指定顏色的零件用這個灰。"""
+
+EXPLODE = 'explode'
+"""拆解圖那一段動畫的名稱。看的程式用這個名稱找。"""
 
 FLOAT, UNSIGNED_INT = 5126, 5125
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
@@ -43,6 +50,8 @@ class Body:
     triangles: Ints
     faces: Ints | None = None
     """每個三角形在哪一面；同一面的才互相平滑。"""
+    pull: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    """拆解圖上整個搬動多少（公釐，和 ``points`` 同一個座標）。都是 0 就是不動。"""
 
 
 def write_glb(bodies: Sequence[Body]) -> bytes:
@@ -56,6 +65,7 @@ def write_glb(bodies: Sequence[Body]) -> bytes:
         materials.append(_material(body))
         groups.setdefault(body.group, []).append(len(nodes))
         nodes.append({'name': body.name, 'mesh': index, 'extras': body.extras})
+    moved = [(1 + index, body.pull) for index, body in enumerate(bodies) if any(body.pull)]
     tops = []
     for group, children in groups.items():
         tops.append(len(nodes))
@@ -69,6 +79,7 @@ def write_glb(bodies: Sequence[Body]) -> bytes:
         'nodes': nodes,
         'meshes': meshes,
         'materials': materials,
+        **({'animations': [writer.explode(moved)]} if moved else {}),
         'accessors': writer.accessors,
         'bufferViews': writer.views,
         'buffers': [{'byteLength': len(writer.data)}],
@@ -95,6 +106,23 @@ class _Writer:
             attributes['NORMAL'] = self._array(normals)
         return {'attributes': attributes, 'indices': self._indices(triangles)}
 
+    def explode(self, moved: Sequence[tuple[int, tuple[float, float, float]]]) -> dict[str, Any]:
+        """拆解圖的動畫。``moved`` 是要搬動的節點與各自搬多少；時間兩格（0 與 1 秒）大家共用一份。"""
+        times = np.array([0.0, 1.0], dtype='<f4')
+        clock = self._put(times.tobytes(), None, FLOAT, 2, 'SCALAR', {'min': [0.0], 'max': [1.0]})
+        samplers, channels = [], []
+        for node, pull in moved:
+            stops = np.array([(0.0, 0.0, 0.0), pull], dtype='<f4')
+            samplers.append(
+                {
+                    'input': clock,
+                    'output': self._put(stops.tobytes(), None, FLOAT, 2, 'VEC3', {}),
+                    'interpolation': 'LINEAR',
+                }
+            )
+            channels.append({'sampler': len(samplers) - 1, 'target': {'node': node, 'path': 'translation'}})
+        return {'name': EXPLODE, 'samplers': samplers, 'channels': channels}
+
     def _array(self, values: Floats, *, bounds: bool = False) -> int:
         stored = values.astype('<f4')
         extra = {'min': stored.min(axis=0).tolist(), 'max': stored.max(axis=0).tolist()} if bounds else {}
@@ -105,11 +133,11 @@ class _Writer:
         return self._put(stored.tobytes(), ELEMENT_ARRAY_BUFFER, UNSIGNED_INT, len(stored), 'SCALAR', {})
 
     def _put(
-        self, data: bytes, target: int, component: int, count: int, kind: str, extra: dict[str, Any]
+        self, data: bytes, target: int | None, component: int, count: int, kind: str, extra: dict[str, Any]
     ) -> int:
-        self.views.append(
-            {'buffer': 0, 'byteOffset': len(self.data), 'byteLength': len(data), 'target': target}
-        )
+        """``target`` 是頂點或索引才有；動畫的資料不是給顯示卡的，格式規定不寫。"""
+        view = {'buffer': 0, 'byteOffset': len(self.data), 'byteLength': len(data)}
+        self.views.append(view if target is None else {**view, 'target': target})
         self.data += data  # 每一項都是四個位元組的倍數，所以一直是對齊的
         self.accessors.append(
             {
