@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>製成初稿：從設計檔算出紙版、零件表與 3D</title>
+    <link rel="stylesheet" href="making.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three-0.188.0/three.module.js",
+          "three/addons/": "./vendor/three-0.188.0/"
+        }
+      }
+    </script>
+    <script type="module" src="src/page.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到內容</a>
+
+    <header class="top wrap">
+      <p class="eyebrow">製鞋設計工具 · 製成初稿 · <a href="../index.html">回到試看頁</a></p>
+      <h1>把設計檔算成成品包的初稿</h1>
+      <p class="lead">
+        選一份設計檔，這台電腦的瀏覽器會算出 1:1 紙版、零件表和可以旋轉的
+        3D。設計還在來回溝通的時候，先有一份初稿可以一起看。
+      </p>
+      <div class="notice">
+        <p>
+          <strong>這是流程示範的初稿，不可直接打樣。</strong
+          >紙版是淨版，沒有縫份、搭接量與結幫的加量，也沒有扣掉底下各片的厚度；鞋楦與鞋底是程式產生的示範外形。
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section aria-labelledby="open-title">
+        <h2 id="open-title"><span class="num">1</span>選一份設計檔</h2>
+        <div class="open" id="open">
+          <button type="button" class="primary" id="example">開範例：公路慢跑鞋</button>
+          <label class="file"
+            >選自己的設計檔（.shoe.json）<input type="file" id="file" accept=".json,application/json"
+          /></label>
+        </div>
+        <p class="small">設計檔只在這台電腦的瀏覽器裡讀，不會上傳到任何地方。也可以把檔案拖到這一頁。</p>
+
+        <div class="status" id="engine" role="status">
+          <p class="status-line fallback" id="engine-text">
+            這一頁的程式沒有跑起來。請用網址開這一頁（直接點兩下檔案不行），並確認瀏覽器是新的版本、沒有關掉
+            JavaScript。
+          </p>
+          <progress id="engine-bar" max="1" value="0" aria-label="執行環境的載入進度" hidden></progress>
+          <button type="button" id="retry" hidden>再試一次</button>
+        </div>
+        <div class="status" id="job" role="status" hidden>
+          <p class="status-line" id="job-text"></p>
+          <progress id="job-bar" max="1" aria-label="計算的進度" hidden></progress>
+        </div>
+      </section>
+
+      <section id="trouble" aria-labelledby="trouble-title" tabindex="-1" hidden>
+        <h2 id="trouble-title"></h2>
+        <p id="trouble-hint"></p>
+        <ul class="findings" id="trouble-list"></ul>
+      </section>
+
+      <div id="result" hidden>
+        <section aria-labelledby="solid-title">
+          <h2 id="solid-title" tabindex="-1"><span class="num">2</span>3D 初稿</h2>
+          <p id="made"></p>
+          <div class="solid">
+            <figure class="stage">
+              <div class="stage-bar" role="group" aria-label="從哪一邊看">
+                <button type="button" data-view="lateral">外側</button>
+                <button type="button" data-view="medial">內側</button>
+                <button type="button" data-view="top">上方</button>
+                <button type="button" data-view="bottom">底面</button>
+                <button type="button" data-view="heel">後跟</button>
+                <button type="button" data-zoom="in" aria-label="放大">＋</button>
+                <button type="button" data-zoom="out" aria-label="縮小">－</button>
+              </div>
+              <div class="canvas" id="canvas">
+                <p class="stamp">初稿・流程示範，不可直接打樣</p>
+              </div>
+              <figcaption>
+                按住拖曳可以旋轉，滾輪或兩指可以縮放，按住右鍵拖曳可以平移。顏色是近似色；車線、沖孔、鞋帶還沒有做成
+                3D。
+              </figcaption>
+            </figure>
+            <div class="parts">
+              <div class="parts-bar">
+                <h3>零件</h3>
+                <button type="button" id="show-all">全部顯示</button>
+                <button type="button" id="hide-all">全部隱藏</button>
+              </div>
+              <div id="parts"></div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="findings-title">
+          <h2 id="findings-title"><span class="num">3</span>要注意的事</h2>
+          <p id="findings-note"></p>
+          <ul class="findings" id="findings"></ul>
+        </section>
+
+        <section aria-labelledby="bom-title">
+          <h2 id="bom-title"><span class="num">4</span>零件表</h2>
+          <p id="weight"></p>
+          <div class="table" tabindex="0" role="region" aria-labelledby="bom-title">
+            <table id="bom">
+              <caption>
+                初稿：一隻腳的量。面積是淨版，沒有縫份與損耗；重量是體積乘密度的估算。
+              </caption>
+            </table>
+          </div>
+          <details>
+            <summary id="details-title"></summary>
+            <div class="table">
+              <table id="details"></table>
+            </div>
+          </details>
+        </section>
+
+        <section aria-labelledby="files-title">
+          <h2 id="files-title"><span class="num">5</span>紙版與下載</h2>
+          <p>
+            <strong>紙版是淨版的初稿，不能直接拿去裁。</strong>列印時選「實際大小」，先量頁面上兩條尺是不是
+            100 公釐。
+          </p>
+          <div class="send-buttons">
+            <a class="button primary" id="pdf-open" target="_blank" rel="noopener">開啟紙版 PDF</a>
+            <a class="button" id="pdf-save">下載紙版 PDF</a>
+            <a class="button" id="zip-save">下載整包（zip）</a>
+          </div>
+          <details>
+            <summary>整包裡面有什麼</summary>
+            <ul class="files" id="files"></ul>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        計算用的是這個專案的製成核心，在瀏覽器裡執行，不連到其他網站。執行環境是 Pyodide（MPL-2.0），3D 檢視用
+        three.js（MIT）；其他套件的授權在各自的檔案裡。
+      </p>
+    </footer>
+  </body>
+</html>

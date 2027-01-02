@@ -80,5 +80,10 @@ export default tseslint.config(
     files: ['spikes/preview/**/*.js'],
     languageOptions: { globals: globals.browser },
   },
+  {
+    // 製成初稿那一頁在瀏覽器執行，包括它的背景執行緒
+    files: ['apps/making/src/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
   { files: ['**/*.js', '**/*.mjs'], extends: [tseslint.configs.disableTypeChecked] },
 );
