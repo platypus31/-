@@ -70,4 +70,4 @@
 | [0026](0026-shoe-file-v1.md) | 設計檔凍結為第 1 版：製鞋的資訊進設計檔，之後的變更都走升級 | 採用 |
 | [0027](0027-saving-in-the-browser.md) | 瀏覽器裡的存檔：檔案是正本，自動存檔只用來救回 | 提議 |
 | [0028](0028-core-numeric-dependencies.md) | 製成核心依賴數值與幾何函式庫；正式程式不引用技術驗證 | 採用 |
-| [0029](0029-where-the-making-core-runs.md) | 製成核心在瀏覽器裡跑；Blender 算圖維持另外執行（技術驗證十二的結果） | 提議 |
+| [0029](0029-where-the-making-core-runs.md) | 製成核心在瀏覽器裡跑；Blender 算圖維持另外執行（技術驗證十二的結果） | 採用 |

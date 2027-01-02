@@ -156,7 +156,7 @@ TypeError: Cannot cast array data from dtype('int64') to dtype('int32') accordin
 | 專案要多維護什麼 | 32 位元也要過的測試；跟著 Pyodide 換版 | 一套服務 | 安裝程式，以及網頁和它之間的溝通 |
 | Blender 算圖 | **不行** | 可以 | 可以 |
 
-**建議選 (a)**，用 314 那條版本線（四個函式庫都達到專案的要求），Blender 算圖維持另外執行。**要不要選由擁有者決定**，見 `docs/adr/0029-where-the-making-core-runs.md`（狀態是「提議」）。
+**建議選 (a)**，用 314 那條版本線（四個函式庫都達到專案的要求），Blender 算圖維持另外執行。**要不要選由擁有者決定**，見 `docs/adr/0029-where-the-making-core-runs.md`。（2027-01-02 補記：擁有者已採用；下面第 1 點的三行已經在正式的核心改好。）
 
 選 (a) 的話，階段 1a 要做的事：
 
