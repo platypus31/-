@@ -43,7 +43,7 @@
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +59,7 @@ from shoemaker.mesh import (
     closed_problems,
     signed_volume,
     triangle_areas,
+    triangle_keys,
     vertex_normals,
 )
 from shoemaker.shared import constants
@@ -83,6 +84,7 @@ __all__ = [
     'line_point',
     'load',
     'refine',
+    'with_upper_normals',
 ]
 
 SURFACE_FILE = 'surface.json'
@@ -127,7 +129,8 @@ class Chart:
     points: Floats
     """每個頂點的 3D 位置（n×3，公釐）。"""
     normals: Floats
-    """每個頂點朝鞋楦外面的單位法線（n×3）。算的時候連楦底與楦頂面的三角形一起算，邊界上才不會歪。"""
+    """每個頂點朝鞋楦外面的單位法線（n×3），只用鞋面的三角形算（``with_upper_normals``）。
+    零件的厚度沿著它長出去。"""
     uv: Floats
     """每個頂點在地圖上的位置（n×2，公釐）。"""
     shared: Floats
@@ -161,7 +164,8 @@ class LastCharts:
     triangles: Ints
     """整支鞋楦的三角形，一律朝外（從外面看是逆時針）。"""
     normals: Floats
-    """每個頂點朝外的單位法線。"""
+    """整支鞋楦每個頂點朝外的單位法線，楦底與楦頂面的三角形也算在內。楦底線與統口是折角，
+    那裡的法線是兩面的平均，不能拿來長鞋面零件的厚度；零件用 ``Chart.normals``。"""
     charts: Mapping[str, Chart]
     lines: Mapping[str, DatumLine]
     landmarks: Mapping[str, int]
@@ -237,7 +241,8 @@ def _surface(folder: Path) -> tuple[Floats, Ints, Floats]:
     return vertices, triangles, vertex_normals(vertices, triangles)
 
 
-def _chart(name: str, document: Mapping[str, Any], surface: Floats, normals: Floats) -> Chart:
+def _chart(name: str, document: Mapping[str, Any], surface: Floats) -> Chart:
+    """讀一張地圖。法線先留空：跨過中線的頂點要兩張地圖都讀進來才算得出來。"""
     at = f'{CHARTS_FILE} charts.{name}'
     ids = _indices(document, 'vertices', 1, len(surface), at).reshape(-1)
     if len(np.unique(ids)) != len(ids):
@@ -264,10 +269,44 @@ def _chart(name: str, document: Mapping[str, Any], surface: Floats, normals: Flo
         _frozen(ids),
         _frozen(triangles),
         _frozen(surface[ids]),
-        _frozen(normals[ids]),
+        np.zeros((len(ids), 3)),
         _frozen(uv),
         _frozen(shared),
     )
+
+
+def with_upper_normals(charts: Mapping[str, Chart], vertices: Floats, triangles: Ints) -> dict[str, Chart]:
+    """替每張地圖填上法線：只用兩張地圖（鞋面）的三角形算。
+
+    ``vertices`` 與 ``triangles`` 是整支鞋楦的網格，三角形要已經朝外。
+
+    - **楦底與楦頂面的三角形不算。** 楦底線與統口是接近直角的折角；把另一面也平均進來的話，邊上的法線會往
+      那一面倒約五十度，碰到楦底線的零件厚度就長歪，還會伸到楦底下面。
+    - **兩張地圖的三角形一起算。** 中線上的頂點兩側都有鞋面；各算各的會有兩個方向，零件在中線上就會裂開。
+
+    地圖的三角形要都是鞋楦網格的三角形，每個頂點都要用到；不是的話法線沒有意義，丟 ``last-data-shape``。
+    """
+    size = len(vertices)
+    surface = triangle_keys(triangles, size)
+    mine = {name: triangle_keys(chart.vertices[chart.triangles], size) for name, chart in charts.items()}
+    for name, keys in mine.items():
+        foreign = np.flatnonzero(~np.isin(keys, surface))
+        if len(foreign):
+            raise _shape_error(
+                f'{CHARTS_FILE} charts.{name} triangles[{int(foreign[0])}]',
+                f'這個三角形不是鞋楦網格裡的三角形（共 {len(foreign)} 個）',
+            )
+        unused = np.setdiff1d(np.arange(len(charts[name].vertices)), charts[name].triangles)
+        if len(unused):
+            raise _shape_error(
+                f'{CHARTS_FILE} charts.{name} vertices[{int(unused[0])}]',
+                f'這個頂點沒被地圖的任何三角形用到（共 {len(unused)} 個）',
+            )
+    upper = triangles[np.isin(surface, np.concatenate(list(mine.values())))]
+    used, packed = np.unique(upper, return_inverse=True)
+    normals = np.zeros((size, 3))
+    normals[used] = vertex_normals(vertices[used], packed.reshape(-1, 3).astype(np.int64))
+    return {name: replace(chart, normals=_frozen(normals[chart.vertices])) for name, chart in charts.items()}
 
 
 def _line(name: str, document: Mapping[str, Any], surface: Floats) -> DatumLine:
@@ -288,7 +327,7 @@ def load(folder: Path) -> LastCharts:
     是同一個檢查）；有問題就不往下讀，因為指紋不對的地圖上畫的線會落在錯的地方。
 
     讀進來之後另外確認：鞋楦的網格封閉（三角形朝裡面的話整支翻成朝外）；共用的固定值裡列的每張地圖、
-    每條基準線都在；基準線上的頂點都是相鄰地圖的頂點。任何一項不對都丟 ``CodedError``，
+    每條基準線都在；基準線上的頂點都是相鄰地圖的頂點；地圖的三角形都是鞋楦網格的三角形。任何一項不對都丟 ``CodedError``，
     位置寫到是哪個檔的哪個欄位。
     """
     if not (folder / METADATA).is_file():
@@ -322,7 +361,8 @@ def load(folder: Path) -> LastCharts:
     for name in shared.charts:
         if not isinstance(chart_documents.get(name), dict):
             raise _shape_error(f'{CHARTS_FILE} charts', f'少了 {name} 這張地圖')
-        charts[name] = _chart(name, chart_documents[name], vertices, normals)
+        charts[name] = _chart(name, chart_documents[name], vertices)
+    charts = with_upper_normals(charts, vertices, triangles)
 
     line_documents = _field(document, 'lines', dict, CHARTS_FILE)
     lines: dict[str, DatumLine] = {}

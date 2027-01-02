@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from shoemaker.catalog import CatalogFiles, read_files
-from shoemaker.last.charts import Chart, DatumLine, LastCharts
+from shoemaker.last.charts import Chart, DatumLine, LastCharts, with_upper_normals
 from shoemaker.mesh import closed_problems, signed_volume, vertex_normals
 from shoemaker.paths import catalog_dir
 
@@ -68,8 +68,8 @@ def paper_last() -> LastCharts:
     - 左邊是前中線、右邊是後中線。比例 t 是 0、0.5、1 的地方高度是 0、10、40，
       中間照比例：t 刻意不等於長度的比例。
     - 下緣是兩條楦底線，t = x ÷ 100。
-    - x 在 10 到 40、y 在 10 到 30 之間，四周的三角形都在同一個平面上，法線就是 (∓0.6, 0, ±0.8) 那一個方向：
-      那一塊長出來的厚度也算得出精確的體積。
+    - x 在 10 到 40 之間（上下都到底），四周的鞋面三角形都在同一個平面上，法線就是 (∓0.6, 0, ±0.8)
+      那一個方向：那一塊長出來的厚度也算得出精確的體積，碰到楦底線與統口的零件也一樣。
     - 內側的地圖是鏡射的（在地圖上逆時針的三角形，從外面看是順時針），和真的鞋楦套件一樣。
     """
     columns, rows = len(PAPER_X), len(PAPER_Y)
@@ -121,10 +121,14 @@ def paper_last() -> LastCharts:
         vertices=vertices,
         triangles=whole,
         normals=normals,
-        charts={
-            name: Chart(name, mine, triangles, vertices[mine], normals[mine], flat, flat / 100)
-            for name, mine in ids.items()
-        },
+        charts=with_upper_normals(
+            {
+                name: Chart(name, mine, triangles, vertices[mine], normals[mine], flat, flat / 100)
+                for name, mine in ids.items()
+            },
+            vertices,
+            whole,
+        ),
         lines={
             name: DatumLine(name, mine, np.array(t, dtype=np.float64), vertices[mine])
             for name, (mine, t) in lines.items()

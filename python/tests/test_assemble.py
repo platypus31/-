@@ -1,6 +1,6 @@
 """零件疊起來、長出厚度。
 
-在「紙盒鞋楦」（``conftest.paper_last``）上測：x 在 10 到 40、y 在 10 到 30 的那一塊是平的，
+在「紙盒鞋楦」（``conftest.paper_last``）上測：x 在 10 到 40 的那一塊（上下都到底）是平的，
 放在裡面的零件體積就是面積乘厚度，疊在上面的高度也都手算得出來。
 """
 
@@ -68,6 +68,20 @@ def test_flat_part_has_exact_volume(paper_last: LastCharts, chart: str) -> None:
     side = 1 if chart == 'lateral' else -1
     away = solid.points @ [-0.6, 0, 0.8 * side]
     assert away == pytest.approx(np.repeat([1.5, 0.0], len(solid.points) // 2), abs=1e-9)
+
+
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+@pytest.mark.parametrize('box', [(12, 0, 38, 10), (12, 30, 38, 40), (12, 0, 38, 40)])
+def test_part_reaching_the_feather_line_or_the_top_has_exact_volume(
+    paper_last: LastCharts, chart: str, box: Box
+) -> None:
+    """碰到楦底線（y = 0）或統口（y = 40）的零件，邊上的厚度和中間一樣，也不伸到楦底下面。"""
+    x0, y0, x1, y1 = box
+    solid = _stack(paper_last, (chart, box, 1.5)).part('part_1')
+    assert _is_sound(solid)
+    assert solid.volume() == pytest.approx((x1 - x0) * (y1 - y0) * 1.5)
+    assert solid.points[:, 1].min() == pytest.approx(y0, abs=1e-9)
+    assert solid.points[:, 1].max() == pytest.approx(y1, abs=1e-9)
 
 
 def test_part_over_the_fold_and_the_center_line_is_one_piece(paper_last: LastCharts) -> None:
