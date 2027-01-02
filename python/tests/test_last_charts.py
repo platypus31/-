@@ -801,6 +801,17 @@ def test_values_must_match_the_chart(tiny: LastCharts) -> None:
     assert _code(error) == 'chart-values-shape'
 
 
+def test_foot_and_size_come_from_the_package(tmp_path: Path, tiny: LastCharts) -> None:
+    """照鞋楦做出來的紙版是哪一腳的，寫在鞋楦套件裡；成品包印在紙版上的就是這裡讀到的。"""
+    assert (tiny.foot, tiny.size) == ('right', 'EU 42')  # _write_package 借用示範鞋楦的 last.json
+    folder = _write_package(tmp_path / 'other', _tiny_files())
+    metadata = _metadata(folder)
+    metadata |= {'foot': 'left', 'size': {'system': 'UK', 'value': '8.5'}}
+    (folder / 'last.json').write_text(json.dumps(metadata, ensure_ascii=False), encoding='utf-8')
+    other = load(folder)
+    assert (other.foot, other.size) == ('left', 'UK 8.5')
+
+
 def test_extra_lines_are_loaded_too(tmp_path: Path) -> None:
     files = _tiny_files()
     files['charts.json']['lines']['top-lateral'] = {'vertices': [4, 5, 6], 't': [0.0, 0.4, 1.0]}
@@ -908,6 +919,16 @@ BROKEN: dict[str, tuple[Callable[[Package], object], str, str]] = {
         lambda f: f['charts.json']['lines']['feather-medial'].__setitem__('t', [0.0, 0.7, 0.6]),
         'last-data-shape',
         'lines.feather-medial t',
+    ),
+    '基準線的比例重複': (
+        lambda f: f['charts.json']['lines']['feather-medial'].__setitem__('t', [0.0, 1.0, 1.0]),
+        'last-data-shape',
+        'lines.feather-medial t',
+    ),
+    '基準線的頂點重複': (
+        lambda f: f['charts.json']['lines']['back-center'].update(vertices=[0, 0, 4], t=[0.0, 0.5, 1.0]),
+        'last-data-shape',
+        'lines.back-center vertices[1]',
     ),
     '基準線只有一個點': (
         lambda f: f['charts.json']['lines']['back-center'].update(vertices=[0], t=[0.0]),

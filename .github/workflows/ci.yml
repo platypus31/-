@@ -16,6 +16,28 @@ permissions:
 # 每一項檢查的內容寫在 tools/check.mjs，這裡只負責準備環境與分工。
 # 本機用 npm run check 跑的是同一份清單。
 jobs:
+  # 只是把判斷寫在摘要裡，不會讓檢查失敗。規則在 docs/adr/0036-who-may-merge.md
+  classify:
+    name: 這個 PR 算不算小改動
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 要看得到合併目標，才知道這個 PR 改了什麼
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # 用合併目標那一邊的工具來判斷，PR 自己改規則不算數；那一邊還沒有這支工具時才用 PR 裡的
+      - name: 判斷
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          tool="$RUNNER_TEMP/pr-class.mjs"
+          git show "origin/$BASE_REF:tools/pr-class.mjs" > "$tool" 2>/dev/null || cp tools/pr-class.mjs "$tool"
+          node "$tool" "origin/$BASE_REF"
+
   new:
     name: 新架構（TypeScript）
     runs-on: ubuntu-latest

@@ -6,8 +6,9 @@
 import argparse
 import datetime
 import json
+import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -223,12 +224,38 @@ def _pack(
     if not made.files:
         print(f'{path.name}：有錯誤，沒有做出成品包')
         return 1
-    for name, content in made.files.items():
-        target = out / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
+    _write_all(out, made.files)
     print(f'{path.name}：成品包在 {out}，{len(made.files)} 個檔。先看裡面的 README.txt')
     return 0
+
+
+PARTIAL = '.partial'
+"""寫到一半的成品包暫放的資料夾（在輸出資料夾裡面）。"""
+
+
+def _write_all(out: Path, files: Mapping[str, bytes]) -> None:
+    """每個檔都寫成功，成品包才出現在 ``out``。
+
+    先寫到 ``out`` 裡面的暫存資料夾，全部寫完再搬出來（同一個磁碟上搬動不用再寫一次內容）。
+    寫到一半失敗（磁碟滿了、沒有權限）就把暫存資料夾刪掉：少幾個檔、或有一個檔被截斷的成品包
+    看起來像完整的，比沒有更糟（決策紀錄 0032）。
+    """
+    created = not out.exists()
+    staging = out / PARTIAL
+    try:
+        staging.mkdir(parents=True)
+        for name, content in files.items():
+            target = staging / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        for child in sorted(staging.iterdir()):
+            child.replace(out / child.name)
+        staging.rmdir()
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        if created and out.is_dir() and not any(out.iterdir()):
+            out.rmdir()
+        raise
 
 
 def _date(text: str) -> str:

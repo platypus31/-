@@ -1,0 +1,4787 @@
+{
+ "spike": "s11_drawing_import",
+ "design": "spikes/s10_realism/runner.shoe.json",
+ "last": "data/lasts/demo-c",
+ "settings": "spikes/s11_drawing_import/settings.default.json",
+ "classes": {
+  "facing": "畫面 1 mm 對楦面不超過 1.5 mm",
+  "oblique": "1.5 到 3 mm",
+  "unfaithful": "超過 3 mm（含貼著中線的線）"
+ },
+ "passed": true,
+ "verdict": {
+  "on_template_position": {
+   "what": "甲（範本上的圖）",
+   "standard": "正對視圖的區域，線離原位不超過 0.5 mm",
+   "verdict": "pass",
+   "numbers": {
+    "imported_to_original": {
+     "facing": {
+      "count": 4688,
+      "median": 0.000843,
+      "p95": 0.0268,
+      "max": 0.0585
+     },
+     "oblique": {
+      "count": 974,
+      "median": 0.00529,
+      "p95": 0.0322,
+      "max": 0.0736
+     },
+     "unfaithful": {
+      "count": 974,
+      "median": 0.0088,
+      "p95": 0.179,
+      "max": 0.665
+     }
+    },
+    "original_to_imported": {
+     "facing": {
+      "count": 4403,
+      "median": 0.00176,
+      "p95": 0.0299,
+      "max": 0.0799
+     },
+     "oblique": {
+      "count": 899,
+      "median": 0.00678,
+      "p95": 0.0334,
+      "max": 0.0682
+     },
+     "unfaithful": {
+      "count": 983,
+      "median": 0.00902,
+      "p95": 0.16,
+      "max": 0.696
+     }
+    }
+   },
+   "note": "兩個方向都量：匯入的線到原來的線、原來的線到匯入的線（後者量得出少了一段）"
+  },
+  "free_scale_position": {
+   "what": "乙（自動對位的舊圖）",
+   "standard": "正對視圖的區域，中位數不超過 2 mm、九成五不超過 5 mm",
+   "verdict": "conditional",
+   "numbers": {
+    "imported_to_original": {
+     "facing": {
+      "count": 4817,
+      "median": 0.531,
+      "p95": 3.03,
+      "max": 3.86
+     },
+     "oblique": {
+      "count": 971,
+      "median": 0.623,
+      "p95": 3.6,
+      "max": 4
+     },
+     "unfaithful": {
+      "count": 1074,
+      "median": 0.59,
+      "p95": 3.83,
+      "max": 9.05
+     }
+    },
+    "by_side": {
+     "lateral": {
+      "count": 2278,
+      "median": 0.505,
+      "p95": 3.3,
+      "max": 3.86
+     },
+     "medial": {
+      "count": 2539,
+      "median": 0.56,
+      "p95": 2.74,
+      "max": 3.17
+     }
+    },
+    "node_error_in_view_mm": {
+     "lateral": {
+      "count": 309,
+      "median": 2.65,
+      "p95": 4.02,
+      "max": 4.31
+     },
+     "medial": {
+      "count": 325,
+      "median": 1.62,
+      "p95": 3.61,
+      "max": 4.05
+     },
+     "top": {
+      "count": 373,
+      "median": 1.54,
+      "p95": 3.18,
+      "max": 3.42
+     },
+     "back": {
+      "count": 81,
+      "median": 6.08,
+      "p95": 10.6,
+      "max": 10.8
+     }
+    },
+    "sweep": [
+     {
+      "bend_mm": 0,
+      "trust_mm": 3,
+      "facing": {
+       "count": 4720,
+       "median": 0.00663,
+       "p95": 0.0541,
+       "max": 0.543
+      },
+      "oblique": {
+       "count": 995,
+       "median": 0.0114,
+       "p95": 0.128,
+       "max": 0.669
+      },
+      "unfaithful": {
+       "count": 1024,
+       "median": 0.0592,
+       "p95": 2.55,
+       "max": 8.01
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 0.0205,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 0.00288,
+        "p95": 0.0257,
+        "max": 0.0968
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.0164,
+        "p95": 0.0293,
+        "max": 0.0943
+       },
+       "top": {
+        "count": 373,
+        "median": 0.574,
+        "p95": 1.14,
+        "max": 1.42
+       },
+       "back": {
+        "count": 94,
+        "median": 4.56,
+        "p95": 8.33,
+        "max": 9.13
+       }
+      }
+     },
+     {
+      "bend_mm": 0,
+      "trust_mm": 8,
+      "facing": {
+       "count": 4730,
+       "median": 0.00686,
+       "p95": 0.104,
+       "max": 0.562
+      },
+      "oblique": {
+       "count": 1001,
+       "median": 0.0112,
+       "p95": 0.206,
+       "max": 0.538
+      },
+      "unfaithful": {
+       "count": 1020,
+       "median": 0.0544,
+       "p95": 2.53,
+       "max": 8.01
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 0.02,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 0.00322,
+        "p95": 0.0229,
+        "max": 0.754
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.016,
+        "p95": 0.0293,
+        "max": 0.772
+       },
+       "top": {
+        "count": 373,
+        "median": 0.608,
+        "p95": 1.25,
+        "max": 7.6
+       },
+       "back": {
+        "count": 94,
+        "median": 4.27,
+        "p95": 7.54,
+        "max": 8.88
+       }
+      }
+     },
+     {
+      "bend_mm": 0,
+      "trust_mm": 12,
+      "facing": {
+       "count": 4733,
+       "median": 0.0069,
+       "p95": 0.127,
+       "max": 1.1
+      },
+      "oblique": {
+       "count": 1001,
+       "median": 0.0113,
+       "p95": 0.288,
+       "max": 1.13
+      },
+      "unfaithful": {
+       "count": 1036,
+       "median": 0.0715,
+       "p95": 2.72,
+       "max": 8.01
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 0.02,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 0.00322,
+        "p95": 0.0229,
+        "max": 0.992
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.016,
+        "p95": 0.0293,
+        "max": 1.01
+       },
+       "top": {
+        "count": 373,
+        "median": 0.609,
+        "p95": 1.28,
+        "max": 12.9
+       },
+       "back": {
+        "count": 94,
+        "median": 4.75,
+        "p95": 8.26,
+        "max": 11.1
+       }
+      }
+     },
+     {
+      "bend_mm": 1,
+      "trust_mm": 3,
+      "facing": {
+       "count": 4764,
+       "median": 0.214,
+       "p95": 1.46,
+       "max": 1.87
+      },
+      "oblique": {
+       "count": 974,
+       "median": 0.284,
+       "p95": 1.71,
+       "max": 1.88
+      },
+      "unfaithful": {
+       "count": 1040,
+       "median": 0.296,
+       "p95": 3.09,
+       "max": 8.31
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 1.9,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 1.14,
+        "p95": 1.89,
+        "max": 1.92
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.776,
+        "p95": 1.39,
+        "max": 1.49
+       },
+       "top": {
+        "count": 373,
+        "median": 0.838,
+        "p95": 1.63,
+        "max": 1.71
+       },
+       "back": {
+        "count": 94,
+        "median": 6.35,
+        "p95": 12,
+        "max": 13.1
+       }
+      }
+     },
+     {
+      "bend_mm": 1,
+      "trust_mm": 8,
+      "facing": {
+       "count": 4764,
+       "median": 0.19,
+       "p95": 1.45,
+       "max": 1.87
+      },
+      "oblique": {
+       "count": 979,
+       "median": 0.289,
+       "p95": 1.71,
+       "max": 1.88
+      },
+      "unfaithful": {
+       "count": 1040,
+       "median": 0.266,
+       "p95": 3.22,
+       "max": 8.31
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 1.9,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 1.21,
+        "p95": 1.89,
+        "max": 2.21
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.418,
+        "p95": 1.02,
+        "max": 1.44
+       },
+       "top": {
+        "count": 373,
+        "median": 0.843,
+        "p95": 1.63,
+        "max": 1.7
+       },
+       "back": {
+        "count": 94,
+        "median": 6.29,
+        "p95": 11.4,
+        "max": 12.8
+       }
+      }
+     },
+     {
+      "bend_mm": 1,
+      "trust_mm": 12,
+      "facing": {
+       "count": 4766,
+       "median": 0.191,
+       "p95": 1.49,
+       "max": 2.25
+      },
+      "oblique": {
+       "count": 978,
+       "median": 0.28,
+       "p95": 1.78,
+       "max": 2.56
+      },
+      "unfaithful": {
+       "count": 1042,
+       "median": 0.29,
+       "p95": 3.33,
+       "max": 8.31
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 1.9,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 1.21,
+        "p95": 1.9,
+        "max": 2.44
+       },
+       "medial": {
+        "count": 325,
+        "median": 0.42,
+        "p95": 0.995,
+        "max": 1.44
+       },
+       "top": {
+        "count": 373,
+        "median": 0.842,
+        "p95": 1.63,
+        "max": 1.7
+       },
+       "back": {
+        "count": 94,
+        "median": 6.54,
+        "p95": 11.7,
+        "max": 13.5
+       }
+      }
+     },
+     {
+      "bend_mm": 2,
+      "trust_mm": 3,
+      "facing": {
+       "count": 4972,
+       "median": 1.26,
+       "p95": 6.75,
+       "max": 10.1
+      },
+      "oblique": {
+       "count": 941,
+       "median": 1.77,
+       "p95": 12.4,
+       "max": 13.6
+      },
+      "unfaithful": {
+       "count": 1022,
+       "median": 0.949,
+       "p95": 7.18,
+       "max": 11.6
+      },
+      "parts_imported": 20,
+      "parts_matched": 18,
+      "crossing_closed": 8,
+      "stitch_rows_matched": 16,
+      "eyelets": 12,
+      "eyelet_offset_p95": 8.97,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 3.02,
+        "p95": 4.32,
+        "max": 4.7
+       },
+       "medial": {
+        "count": 325,
+        "median": 3.33,
+        "p95": 6.23,
+        "max": 6.57
+       },
+       "top": {
+        "count": 373,
+        "median": 1.61,
+        "p95": 3.2,
+        "max": 3.69
+       },
+       "back": {
+        "count": 81,
+        "median": 6.14,
+        "p95": 11.5,
+        "max": 11.7
+       }
+      }
+     },
+     {
+      "bend_mm": 2,
+      "trust_mm": 8,
+      "facing": {
+       "count": 4817,
+       "median": 0.531,
+       "p95": 3.03,
+       "max": 3.86
+      },
+      "oblique": {
+       "count": 971,
+       "median": 0.623,
+       "p95": 3.6,
+       "max": 4
+      },
+      "unfaithful": {
+       "count": 1074,
+       "median": 0.59,
+       "p95": 3.83,
+       "max": 9.05
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 3.99,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 2.65,
+        "p95": 4.02,
+        "max": 4.31
+       },
+       "medial": {
+        "count": 325,
+        "median": 1.62,
+        "p95": 3.61,
+        "max": 4.05
+       },
+       "top": {
+        "count": 373,
+        "median": 1.54,
+        "p95": 3.18,
+        "max": 3.42
+       },
+       "back": {
+        "count": 81,
+        "median": 6.08,
+        "p95": 10.6,
+        "max": 10.8
+       }
+      }
+     },
+     {
+      "bend_mm": 2,
+      "trust_mm": 12,
+      "facing": {
+       "count": 4824,
+       "median": 0.569,
+       "p95": 3.17,
+       "max": 7.44
+      },
+      "oblique": {
+       "count": 980,
+       "median": 0.668,
+       "p95": 3.69,
+       "max": 8.39
+      },
+      "unfaithful": {
+       "count": 1082,
+       "median": 0.604,
+       "p95": 4.29,
+       "max": 9.05
+      },
+      "parts_imported": 19,
+      "parts_matched": 19,
+      "crossing_closed": 9,
+      "stitch_rows_matched": 17,
+      "eyelets": 12,
+      "eyelet_offset_p95": 3.97,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 2.64,
+        "p95": 4,
+        "max": 4.4
+       },
+       "medial": {
+        "count": 325,
+        "median": 1.36,
+        "p95": 3.04,
+        "max": 3.72
+       },
+       "top": {
+        "count": 373,
+        "median": 1.54,
+        "p95": 3.18,
+        "max": 3.42
+       },
+       "back": {
+        "count": 81,
+        "median": 6.35,
+        "p95": 10.7,
+        "max": 12.2
+       }
+      }
+     },
+     {
+      "bend_mm": 4,
+      "trust_mm": 3,
+      "facing": {
+       "count": 4693,
+       "median": 2.68,
+       "p95": 8.53,
+       "max": 12.8
+      },
+      "oblique": {
+       "count": 799,
+       "median": 3.71,
+       "p95": 11.2,
+       "max": 16.8
+      },
+      "unfaithful": {
+       "count": 1171,
+       "median": 3.28,
+       "p95": 35.7,
+       "max": 48.6
+      },
+      "parts_imported": 21,
+      "parts_matched": 17,
+      "crossing_closed": 7,
+      "stitch_rows_matched": 16,
+      "eyelets": 12,
+      "eyelet_offset_p95": 13.1,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 6.07,
+        "p95": 8.73,
+        "max": 9.03
+       },
+       "medial": {
+        "count": 325,
+        "median": 8.17,
+        "p95": 13.3,
+        "max": 16.4
+       },
+       "top": {
+        "count": 373,
+        "median": 5.28,
+        "p95": 7.98,
+        "max": 8.66
+       },
+       "back": {
+        "count": 81,
+        "median": 11.4,
+        "p95": 20.3,
+        "max": 22.5
+       }
+      }
+     },
+     {
+      "bend_mm": 4,
+      "trust_mm": 8,
+      "facing": {
+       "count": 4374,
+       "median": 1.59,
+       "p95": 8.96,
+       "max": 16.2
+      },
+      "oblique": {
+       "count": 796,
+       "median": 2.73,
+       "p95": 8.85,
+       "max": 12.9
+      },
+      "unfaithful": {
+       "count": 1015,
+       "median": 1.73,
+       "p95": 8.95,
+       "max": 12.2
+      },
+      "parts_imported": 21,
+      "parts_matched": 16,
+      "crossing_closed": 6,
+      "stitch_rows_matched": 14,
+      "eyelets": 12,
+      "eyelet_offset_p95": 9.78,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 5.56,
+        "p95": 8.46,
+        "max": 9.73
+       },
+       "medial": {
+        "count": 325,
+        "median": 5.43,
+        "p95": 12.4,
+        "max": 16.2
+       },
+       "top": {
+        "count": 373,
+        "median": 4.67,
+        "p95": 7.68,
+        "max": 8.04
+       },
+       "back": {
+        "count": 81,
+        "median": 8.76,
+        "p95": 15,
+        "max": 15.6
+       }
+      }
+     },
+     {
+      "bend_mm": 4,
+      "trust_mm": 12,
+      "facing": {
+       "count": 4244,
+       "median": 1.04,
+       "p95": 6.3,
+       "max": 10.9
+      },
+      "oblique": {
+       "count": 922,
+       "median": 2.69,
+       "p95": 7.52,
+       "max": 12
+      },
+      "unfaithful": {
+       "count": 1016,
+       "median": 1.79,
+       "p95": 7.63,
+       "max": 11.7
+      },
+      "parts_imported": 20,
+      "parts_matched": 17,
+      "crossing_closed": 7,
+      "stitch_rows_matched": 15,
+      "eyelets": 12,
+      "eyelet_offset_p95": 8.02,
+      "has_errors": false,
+      "view_error_mm": {
+       "lateral": {
+        "count": 309,
+        "median": 5.36,
+        "p95": 8.06,
+        "max": 8.85
+       },
+       "medial": {
+        "count": 325,
+        "median": 5.27,
+        "p95": 11.1,
+        "max": 15.9
+       },
+       "top": {
+        "count": 373,
+        "median": 4.52,
+        "p95": 7.68,
+        "max": 8.04
+       },
+       "back": {
+        "count": 81,
+        "median": 8.68,
+        "p95": 15,
+        "max": 15.3
+       }
+      }
+     }
+    ]
+   },
+   "note": "照原標準的數字在 imported_to_original（線到線的距離）。條件有三個：圖只差比例、旋轉與 2 公釐以內的平滑彎曲；「相信輪廓的距離」用 8 公釐（照這張測試圖調出來的），彎到 4 公釐或用原來的 3 公釐就過不了，數字在 sweep；線到線的距離量不到「沿著線滑動」，節點本身在視圖上偏多少另外列在 node_error_in_view_mm，那個數字的中位數在外側圖超過 2 公釐"
+  },
+  "parts": {
+   "what": "零件",
+   "standard": "數量、名稱、疊合順序、顏色全部還原；跨中線的零件封口；設計檔沒有「錯誤」等級的診斷",
+   "verdict": "pass",
+   "numbers": {
+    "on_template": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": [],
+     "has_errors": false,
+     "diagnostics": {}
+    },
+    "free_scale": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": [],
+     "has_errors": false,
+     "diagnostics": {}
+    },
+    "three_views": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": [],
+     "has_errors": false,
+     "diagnostics": {}
+    },
+    "visible_only": {
+     "expected": 19,
+     "imported": 25,
+     "matched": 15,
+     "codes": 15,
+     "colors": 15,
+     "orderPairs": 83,
+     "orderKept": 83,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": [],
+     "has_errors": false,
+     "diagnostics": {}
+    }
+   },
+   "note": "丁（只畫看得到的）不在這一項裡：下層零件被切成好幾塊，數量本來就還原不了，見 visible_only_area"
+  },
+  "details": {
+   "what": "細節",
+   "standard": "車線的道數與離邊距離（差 0.3 mm 內）、鞋眼的個數還原",
+   "verdict": "conditional",
+   "numbers": {
+    "on_template": {
+     "stitch_rows": "17/17（匯入 17 道）",
+     "inset_worst_mm": 0.154,
+     "eyelets": "12/12",
+     "eyelet_offset_mm": {
+      "count": 12,
+      "median": 0.000188,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "eyelet_row_drift_mm": 0.548,
+     "details_written": 19
+    },
+    "free_scale": {
+     "stitch_rows": "17/17（匯入 19 道）",
+     "inset_worst_mm": 0.471,
+     "eyelets": "12/12",
+     "eyelet_offset_mm": {
+      "count": 12,
+      "median": 2.11,
+      "p95": 3.99,
+      "max": 3.99
+     },
+     "eyelet_row_drift_mm": 0.421,
+     "details_written": 21
+    },
+    "three_views": {
+     "stitch_rows": "17/17（匯入 17 道）",
+     "inset_worst_mm": 0.237,
+     "eyelets": "12/12",
+     "eyelet_offset_mm": {
+      "count": 12,
+      "median": 0.000189,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "eyelet_row_drift_mm": 1.84,
+     "details_written": 19
+    },
+    "visible_only": {
+     "stitch_rows": "14/17（匯入 21 道）",
+     "inset_worst_mm": 0.971,
+     "eyelets": "12/12",
+     "eyelet_offset_mm": {
+      "count": 12,
+      "median": 0.000188,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "eyelet_row_drift_mm": 0.548,
+     "details_written": 23
+    }
+   },
+   "note": "甲全部還原。乙的道數與離邊距離會差（線跟著圖一起變形）；丙鏡射過去的那一側離邊距離剛好在 0.3 mm 邊上"
+  },
+  "unfaithful_zones": {
+   "what": "不準的地方",
+   "standard": "報告標出所有超過 3 倍的區域",
+   "verdict": "pass",
+   "numbers": {
+    "coverage": {
+     "on-template": {
+      "flagged": 974,
+      "covered": 974,
+      "share": 1
+     },
+     "free-scale": {
+      "flagged": 1074,
+      "covered": 1074,
+      "share": 1
+     },
+     "three-views": {
+      "flagged": 999,
+      "covered": 999,
+      "share": 1
+     },
+     "visible-only": {
+      "flagged": 865,
+      "covered": 865,
+      "share": 1
+     }
+    },
+    "original_coverage": {
+     "on-template": {
+      "flagged": 983,
+      "covered": 983,
+      "share": 1
+     },
+     "free-scale": {
+      "flagged": 983,
+      "covered": 980,
+      "share": 0.997
+     },
+     "three-views": {
+      "flagged": 983,
+      "covered": 982,
+      "share": 0.999
+     },
+     "visible-only": {
+      "flagged": 983,
+      "covered": 849,
+      "share": 0.864
+     }
+    },
+    "share_of_line_length": {
+     "on-template": 0.146,
+     "free-scale": 0.149,
+     "three-views": 0.149,
+     "visible-only": 0.122
+    }
+   },
+   "note": "coverage：匯入的線上每一個超過 3 倍的取樣點都在報告標的區段裡（報告與量測用同一個取樣函式，這一項查的是沒有漏標）。original_coverage：原來的設計裡真的超過 3 倍的位置，報告標到幾成（算到 2 到 4 公釐之內）；乙少的是位置對偏的，丁少的是被蓋住、圖上沒畫的線"
+  },
+  "three_views": {
+   "what": "丙（三面圖）",
+   "standard": "內側鏡射之後零件封口；列出和甲的差距",
+   "verdict": "pass",
+   "numbers": {
+    "crossing_closed": "9/9",
+    "mirrored_pieces": 14,
+    "medial_vs_original": {
+     "three_views": {
+      "count": 2424,
+      "median": 0.161,
+      "p95": 2.34,
+      "max": 5.53
+     },
+     "on_template": {
+      "count": 2475,
+      "median": 0.000774,
+      "p95": 0.0249,
+      "max": 0.0545
+     }
+    },
+    "lateral_vs_original": {
+     "three_views": {
+      "count": 2213,
+      "median": 0.000906,
+      "p95": 0.0284,
+      "max": 0.0585
+     },
+     "on_template": {
+      "count": 2213,
+      "median": 0.000906,
+      "p95": 0.0284,
+      "max": 0.0585
+     }
+    },
+    "original_to_imported": {
+     "facing": {
+      "count": 4403,
+      "median": 0.00994,
+      "p95": 1.75,
+      "max": 6.75
+     },
+     "oblique": {
+      "count": 899,
+      "median": 0.0185,
+      "p95": 2.19,
+      "max": 3.17
+     },
+     "unfaithful": {
+      "count": 983,
+      "median": 0.0195,
+      "p95": 1.4,
+      "max": 2.39
+     }
+    },
+    "worst_parts": [
+     {
+      "part": "part_sidem",
+      "count": 374,
+      "median": 1.06,
+      "p95": 4.12,
+      "max": 5.53
+     },
+     {
+      "part": "part_eyestay",
+      "count": 219,
+      "median": 0.545,
+      "p95": 3.88,
+      "max": 4.05
+     },
+     {
+      "part": "part_wingm",
+      "count": 185,
+      "median": 0.296,
+      "p95": 2.08,
+      "max": 2.22
+     }
+    ]
+   },
+   "note": "內側的差距不是匯入的誤差，是這雙鞋內外本來就不對稱的量"
+  },
+  "visible_only_area": {
+   "what": "丁（只畫看得到的）",
+   "standard": "如實量出下層零件少了多少面積",
+   "verdict": "conditional",
+   "numbers": {
+    "area_whole_mm2": 74647,
+    "area_imported_mm2": 42467,
+    "lost_share": 0.431,
+    "parts_with_loss": 12,
+    "parts_imported": 25,
+    "parts_expected": 19,
+    "by_part": [
+     {
+      "part": "part_quarterl",
+      "side": "lateral",
+      "imported": 3779.1,
+      "whole": 13243,
+      "visible": 3790.5,
+      "lost_share": 0.715
+     },
+     {
+      "part": "part_quarterm",
+      "side": "medial",
+      "imported": 3533.6,
+      "whole": 12441,
+      "visible": 3536.1,
+      "lost_share": 0.716
+     },
+     {
+      "part": "part_vamp",
+      "side": "lateral",
+      "imported": 2985.2,
+      "whole": 7641.1,
+      "visible": 2987.1,
+      "lost_share": 0.609
+     },
+     {
+      "part": "part_vamp",
+      "side": "medial",
+      "imported": 2928.6,
+      "whole": 7264.2,
+      "visible": 2931.2,
+      "lost_share": 0.597
+     },
+     {
+      "part": "part_collar",
+      "side": "lateral",
+      "imported": 1831.9,
+      "whole": 1940,
+      "visible": 1832.7,
+      "lost_share": 0.0557
+     },
+     {
+      "part": "part_collar",
+      "side": "medial",
+      "imported": 1815.9,
+      "whole": 1926.2,
+      "visible": 1818.7,
+      "lost_share": 0.0573
+     },
+     {
+      "part": "part_tongue",
+      "side": "lateral",
+      "imported": 820.45,
+      "whole": 964.37,
+      "visible": 828.23,
+      "lost_share": 0.149
+     },
+     {
+      "part": "part_tongue",
+      "side": "medial",
+      "imported": 814.6,
+      "whole": 955.95,
+      "visible": 818.48,
+      "lost_share": 0.148
+     },
+     {
+      "part": "part_wingl",
+      "side": "lateral",
+      "imported": 2532.6,
+      "whole": 3543.4,
+      "visible": 2533.8,
+      "lost_share": 0.285
+     },
+     {
+      "part": "part_wingm",
+      "side": "medial",
+      "imported": 2126.2,
+      "whole": 3154.3,
+      "visible": 2127.7,
+      "lost_share": 0.326
+     },
+     {
+      "part": "part_bumper",
+      "side": "lateral",
+      "imported": 1223.3,
+      "whole": 1223.3,
+      "visible": 1223.3,
+      "lost_share": 0
+     },
+     {
+      "part": "part_bumper",
+      "side": "medial",
+      "imported": 1251.4,
+      "whole": 1251.5,
+      "visible": 1251.5,
+      "lost_share": 0.0000799
+     },
+     {
+      "part": "part_label",
+      "side": "lateral",
+      "imported": 136.12,
+      "whole": 136.14,
+      "visible": 136.14,
+      "lost_share": 0.000147
+     },
+     {
+      "part": "part_label",
+      "side": "medial",
+      "imported": 137.54,
+      "whole": 137.86,
+      "visible": 137.47,
+      "lost_share": 0.00232
+     },
+     {
+      "part": "part_mudl",
+      "side": "lateral",
+      "imported": 1227.4,
+      "whole": 1948.4,
+      "visible": 1226,
+      "lost_share": 0.37
+     },
+     {
+      "part": "part_mudm",
+      "side": "medial",
+      "imported": 1236.1,
+      "whole": 1932.2,
+      "visible": 1236.5,
+      "lost_share": 0.36
+     },
+     {
+      "part": "part_counter",
+      "side": "lateral",
+      "imported": 2117.2,
+      "whole": 2378.4,
+      "visible": 2119.8,
+      "lost_share": 0.11
+     },
+     {
+      "part": "part_counter",
+      "side": "medial",
+      "imported": 2096,
+      "whole": 2355.9,
+      "visible": 2097.3,
+      "lost_share": 0.11
+     },
+     {
+      "part": "part_sidel",
+      "side": "lateral",
+      "imported": 3127.6,
+      "whole": 3288.7,
+      "visible": 3127.4,
+      "lost_share": 0.049
+     },
+     {
+      "part": "part_sidem",
+      "side": "medial",
+      "imported": 2646,
+      "whole": 2817.5,
+      "visible": 2646,
+      "lost_share": 0.0609
+     },
+     {
+      "part": "part_eyestay",
+      "side": "lateral",
+      "imported": 1644.2,
+      "whole": 1641.3,
+      "visible": 1641.3,
+      "lost_share": -0.00177
+     },
+     {
+      "part": "part_eyestay",
+      "side": "medial",
+      "imported": 1657.8,
+      "whole": 1657,
+      "visible": 1657,
+      "lost_share": -0.000483
+     },
+     {
+      "part": "part_reflectl",
+      "side": "lateral",
+      "imported": 139,
+      "whole": 139,
+      "visible": 139,
+      "lost_share": 0
+     },
+     {
+      "part": "part_reflectm",
+      "side": "medial",
+      "imported": 138.99,
+      "whole": 139,
+      "visible": 139,
+      "lost_share": 0.0000719
+     },
+     {
+      "part": "part_strip",
+      "side": "lateral",
+      "imported": 118.6,
+      "whole": 119.55,
+      "visible": 119.55,
+      "lost_share": 0.00795
+     },
+     {
+      "part": "part_strip",
+      "side": "medial",
+      "imported": 118.62,
+      "whole": 119.57,
+      "visible": 119.57,
+      "lost_share": 0.00795
+     },
+     {
+      "part": "part_tab",
+      "side": "lateral",
+      "imported": 141.54,
+      "whole": 144.18,
+      "visible": 144.18,
+      "lost_share": 0.0183
+     },
+     {
+      "part": "part_tab",
+      "side": "medial",
+      "imported": 141.71,
+      "whole": 144.35,
+      "visible": 144.35,
+      "lost_share": 0.0183
+     }
+    ],
+    "position": {
+     "facing": {
+      "count": 4639,
+      "median": 0.0106,
+      "p95": 0.0574,
+      "max": 1.05
+     },
+     "oblique": {
+      "count": 1025,
+      "median": 0.0143,
+      "p95": 0.0667,
+      "max": 0.698
+     },
+     "unfaithful": {
+      "count": 865,
+      "median": 0.0288,
+      "p95": 0.184,
+      "max": 0.678
+     }
+    }
+   },
+   "note": "量得出來，位置也準；但少掉的面積補不回來，這種畫法只夠看 3D 外觀，出不了紙版"
+  },
+  "time": {
+   "what": "時間",
+   "standard": "一張圖匯入不超過 10 秒",
+   "verdict": "pass",
+   "numbers": {
+    "total_ms": {
+     "on-template": 1450,
+     "free-scale": 1780,
+     "three-views": 1380,
+     "visible-only": 1200
+    },
+    "read_ms": {
+     "on-template": 7.23,
+     "free-scale": 5.53,
+     "three-views": 4.23,
+     "visible-only": 5.19
+    },
+    "stages_ms": {
+     "on-template": {
+      "interpret": 2.44,
+      "register": 9.18,
+      "place": 1170,
+      "emit": 76
+     },
+     "free-scale": {
+      "interpret": 1.89,
+      "register": 171,
+      "place": 1260,
+      "emit": 106
+     },
+     "three-views": {
+      "interpret": 1.65,
+      "register": 4.43,
+      "place": 1250,
+      "emit": 67.5
+     },
+     "visible-only": {
+      "interpret": 1.91,
+      "register": 4.91,
+      "place": 919,
+      "emit": 72.7
+     }
+    }
+   },
+   "note": "讀檔到產出設計檔與報告，不含第一次載入鞋楦（約 1 秒，一支鞋楦只載一次）"
+  }
+ },
+ "variants": {
+  "on-template": {
+   "label": "甲 畫在範本上",
+   "file": "out/drawings/on-template.svg",
+   "source": {
+    "format": "svg",
+    "generator": null,
+    "units": "檔案沒有寫實體單位：照一英寸 72 個單位換算"
+   },
+   "views": [
+    {
+     "view": "lateral",
+     "layer": "外側",
+     "method": "marks",
+     "notes": [],
+     "parts": 14,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "medial",
+     "layer": "內側",
+     "method": "marks",
+     "notes": [],
+     "parts": 14,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "top",
+     "layer": "俯視",
+     "method": "marks",
+     "notes": [],
+     "parts": 16,
+     "lines": 0,
+     "eyelets": 12
+    },
+    {
+     "view": "back",
+     "layer": "後視",
+     "method": "marks",
+     "notes": [],
+     "parts": 10,
+     "lines": 0,
+     "eyelets": 0
+    },
+    {
+     "view": "bottom",
+     "layer": "底面",
+     "method": "none",
+     "notes": [],
+     "parts": 0,
+     "lines": 0,
+     "eyelets": 0
+    }
+   ],
+   "measure": {
+    "error": {
+     "facing": {
+      "count": 4688,
+      "median": 0.000843,
+      "p95": 0.0268,
+      "max": 0.0585
+     },
+     "oblique": {
+      "count": 974,
+      "median": 0.00529,
+      "p95": 0.0322,
+      "max": 0.0736
+     },
+     "unfaithful": {
+      "count": 974,
+      "median": 0.0088,
+      "p95": 0.179,
+      "max": 0.665
+     }
+    },
+    "missing": {
+     "facing": {
+      "count": 4403,
+      "median": 0.00176,
+      "p95": 0.0299,
+      "max": 0.0799
+     },
+     "oblique": {
+      "count": 899,
+      "median": 0.00678,
+      "p95": 0.0334,
+      "max": 0.0682
+     },
+     "unfaithful": {
+      "count": 983,
+      "median": 0.00902,
+      "p95": 0.16,
+      "max": 0.696
+     }
+    },
+    "facingBySide": {
+     "lateral": {
+      "count": 2213,
+      "median": 0.000906,
+      "p95": 0.0284,
+      "max": 0.0585
+     },
+     "medial": {
+      "count": 2475,
+      "median": 0.000774,
+      "p95": 0.0249,
+      "max": 0.0545
+     }
+    },
+    "parts": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": []
+    },
+    "stitching": {
+     "expected": 17,
+     "imported": 17,
+     "matched": 17,
+     "insetWorst": 0.154,
+     "unmatched": [],
+     "extra": []
+    },
+    "eyelets": {
+     "expected": 12,
+     "imported": 12,
+     "offset": {
+      "count": 12,
+      "median": 0.000188,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "drift": 0.548
+    },
+    "areas": [
+     {
+      "part": "part_quarterl",
+      "side": "lateral",
+      "imported": 13243,
+      "whole": 13243,
+      "visible": 3790.5
+     },
+     {
+      "part": "part_quarterm",
+      "side": "medial",
+      "imported": 12440,
+      "whole": 12441,
+      "visible": 3536.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "lateral",
+      "imported": 7644.6,
+      "whole": 7641.1,
+      "visible": 2987.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "medial",
+      "imported": 7265,
+      "whole": 7264.2,
+      "visible": 2931.2
+     },
+     {
+      "part": "part_collar",
+      "side": "lateral",
+      "imported": 1939.7,
+      "whole": 1940,
+      "visible": 1832.7
+     },
+     {
+      "part": "part_collar",
+      "side": "medial",
+      "imported": 1925.9,
+      "whole": 1926.2,
+      "visible": 1818.7
+     },
+     {
+      "part": "part_tongue",
+      "side": "lateral",
+      "imported": 960.98,
+      "whole": 964.37,
+      "visible": 828.23
+     },
+     {
+      "part": "part_tongue",
+      "side": "medial",
+      "imported": 954.99,
+      "whole": 955.95,
+      "visible": 818.48
+     },
+     {
+      "part": "part_wingl",
+      "side": "lateral",
+      "imported": 3543.2,
+      "whole": 3543.4,
+      "visible": 2533.8
+     },
+     {
+      "part": "part_wingm",
+      "side": "medial",
+      "imported": 3154.3,
+      "whole": 3154.3,
+      "visible": 2127.7
+     },
+     {
+      "part": "part_bumper",
+      "side": "lateral",
+      "imported": 1223.3,
+      "whole": 1223.3,
+      "visible": 1223.3
+     },
+     {
+      "part": "part_bumper",
+      "side": "medial",
+      "imported": 1251.4,
+      "whole": 1251.5,
+      "visible": 1251.5
+     },
+     {
+      "part": "part_label",
+      "side": "lateral",
+      "imported": 136.12,
+      "whole": 136.14,
+      "visible": 136.14
+     },
+     {
+      "part": "part_label",
+      "side": "medial",
+      "imported": 137.82,
+      "whole": 137.86,
+      "visible": 137.47
+     },
+     {
+      "part": "part_mudl",
+      "side": "lateral",
+      "imported": 1948.4,
+      "whole": 1948.4,
+      "visible": 1226
+     },
+     {
+      "part": "part_mudm",
+      "side": "medial",
+      "imported": 1932.1,
+      "whole": 1932.2,
+      "visible": 1236.5
+     },
+     {
+      "part": "part_counter",
+      "side": "lateral",
+      "imported": 2378.4,
+      "whole": 2378.4,
+      "visible": 2119.8
+     },
+     {
+      "part": "part_counter",
+      "side": "medial",
+      "imported": 2355.9,
+      "whole": 2355.9,
+      "visible": 2097.3
+     },
+     {
+      "part": "part_sidel",
+      "side": "lateral",
+      "imported": 3288.8,
+      "whole": 3288.7,
+      "visible": 3127.4
+     },
+     {
+      "part": "part_sidem",
+      "side": "medial",
+      "imported": 2817.7,
+      "whole": 2817.5,
+      "visible": 2646
+     },
+     {
+      "part": "part_eyestay",
+      "side": "lateral",
+      "imported": 1644.2,
+      "whole": 1641.3,
+      "visible": 1641.3
+     },
+     {
+      "part": "part_eyestay",
+      "side": "medial",
+      "imported": 1657.8,
+      "whole": 1657,
+      "visible": 1657
+     },
+     {
+      "part": "part_reflectl",
+      "side": "lateral",
+      "imported": 139,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_reflectm",
+      "side": "medial",
+      "imported": 138.99,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_strip",
+      "side": "lateral",
+      "imported": 118.6,
+      "whole": 119.55,
+      "visible": 119.55
+     },
+     {
+      "part": "part_strip",
+      "side": "medial",
+      "imported": 118.62,
+      "whole": 119.57,
+      "visible": 119.57
+     },
+     {
+      "part": "part_tab",
+      "side": "lateral",
+      "imported": 141.54,
+      "whole": 144.18,
+      "visible": 144.18
+     },
+     {
+      "part": "part_tab",
+      "side": "medial",
+      "imported": 141.71,
+      "whole": 144.35,
+      "visible": 144.35
+     }
+    ],
+    "worst_parts_facing": [
+     {
+      "part": "part_sidel",
+      "count": 360,
+      "median": 0.00309,
+      "p95": 0.0324,
+      "max": 0.0585
+     },
+     {
+      "part": "part_wingl",
+      "count": 174,
+      "median": 0.0013,
+      "p95": 0.0302,
+      "max": 0.0557
+     },
+     {
+      "part": "part_collar",
+      "count": 608,
+      "median": 0.00448,
+      "p95": 0.0299,
+      "max": 0.0545
+     }
+    ],
+    "unfaithful_share": 0.147
+   },
+   "samples": {
+    "facing": 4688,
+    "oblique": 974,
+    "unfaithful": 974
+   },
+   "recognised": 19,
+   "counts": {
+    "points": 387,
+    "edges": 399,
+    "shared": 92,
+    "parts": 19,
+    "details": 19
+   },
+   "operations": [
+    {
+     "op": "batch",
+     "steps": 437
+    }
+   ],
+   "rejections": 0,
+   "diagnostics": {},
+   "notes": {
+    "unhandled:text": 5,
+    "sole-skipped": 2,
+    "view-skipped": 1,
+    "not-joined": 2
+   },
+   "unfaithful": {
+    "share": 0.146,
+    "length_mm": 804,
+    "zones": 69
+   },
+   "fit_error_mm": {
+    "median": 0.00192,
+    "p95": 0.0415,
+    "max": 0.424
+   }
+  },
+  "free-scale": {
+   "label": "乙 自由比例的舊圖",
+   "file": "out/drawings/free-scale.svg",
+   "source": {
+    "format": "svg",
+    "generator": "vector drawing application, SVG Export Plug-In",
+    "units": "檔案沒有寫實體單位：照一英寸 72 個單位換算"
+   },
+   "views": [
+    {
+     "view": "lateral",
+     "layer": "Lateral",
+     "method": "outline:contour",
+     "notes": [
+      "外緣有 531 個點貼在鞋楦的輪廓上，平均離 0.30 公釐"
+     ],
+     "parts": 14,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "medial",
+     "layer": "Medial",
+     "method": "outline:contour",
+     "notes": [
+      "外緣有 467 個點貼在鞋楦的輪廓上，平均離 0.69 公釐"
+     ],
+     "parts": 14,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "top",
+     "layer": "Top",
+     "method": "outline:contour",
+     "notes": [
+      "外緣有 571 個點貼在鞋楦的輪廓上，平均離 0.42 公釐"
+     ],
+     "parts": 16,
+     "lines": 0,
+     "eyelets": 12
+    },
+    {
+     "view": "back",
+     "layer": "Back",
+     "method": "outline:contour",
+     "notes": [
+      "外緣有 194 個點貼在鞋楦的輪廓上，平均離 0.56 公釐"
+     ],
+     "parts": 10,
+     "lines": 0,
+     "eyelets": 0
+    },
+    {
+     "view": "bottom",
+     "layer": "Bottom",
+     "method": "none",
+     "notes": [],
+     "parts": 0,
+     "lines": 0,
+     "eyelets": 0
+    }
+   ],
+   "measure": {
+    "error": {
+     "facing": {
+      "count": 4817,
+      "median": 0.531,
+      "p95": 3.03,
+      "max": 3.86
+     },
+     "oblique": {
+      "count": 971,
+      "median": 0.623,
+      "p95": 3.6,
+      "max": 4
+     },
+     "unfaithful": {
+      "count": 1074,
+      "median": 0.59,
+      "p95": 3.83,
+      "max": 9.05
+     }
+    },
+    "missing": {
+     "facing": {
+      "count": 4403,
+      "median": 0.462,
+      "p95": 3.05,
+      "max": 3.86
+     },
+     "oblique": {
+      "count": 899,
+      "median": 0.602,
+      "p95": 3.66,
+      "max": 4.04
+     },
+     "unfaithful": {
+      "count": 983,
+      "median": 0.555,
+      "p95": 3.76,
+      "max": 9.11
+     }
+    },
+    "facingBySide": {
+     "lateral": {
+      "count": 2278,
+      "median": 0.505,
+      "p95": 3.3,
+      "max": 3.86
+     },
+     "medial": {
+      "count": 2539,
+      "median": 0.56,
+      "p95": 2.74,
+      "max": 3.17
+     }
+    },
+    "parts": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": []
+    },
+    "stitching": {
+     "expected": 17,
+     "imported": 19,
+     "matched": 17,
+     "insetWorst": 0.471,
+     "unmatched": [],
+     "extra": [
+      "part_counter 離邊 16.27",
+      "part_tab 離邊 0.73"
+     ]
+    },
+    "eyelets": {
+     "expected": 12,
+     "imported": 12,
+     "offset": {
+      "count": 12,
+      "median": 2.11,
+      "p95": 3.99,
+      "max": 3.99
+     },
+     "drift": 0.421
+    },
+    "areas": [
+     {
+      "part": "part_quarterl",
+      "side": "lateral",
+      "imported": 13276,
+      "whole": 13243,
+      "visible": 3790.5
+     },
+     {
+      "part": "part_quarterm",
+      "side": "medial",
+      "imported": 12056,
+      "whole": 12441,
+      "visible": 3536.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "lateral",
+      "imported": 7391.8,
+      "whole": 7641.1,
+      "visible": 2987.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "medial",
+      "imported": 7395.1,
+      "whole": 7264.2,
+      "visible": 2931.2
+     },
+     {
+      "part": "part_collar",
+      "side": "lateral",
+      "imported": 1917.9,
+      "whole": 1940,
+      "visible": 1832.7
+     },
+     {
+      "part": "part_collar",
+      "side": "medial",
+      "imported": 1787.1,
+      "whole": 1926.2,
+      "visible": 1818.7
+     },
+     {
+      "part": "part_tongue",
+      "side": "lateral",
+      "imported": 917.91,
+      "whole": 964.37,
+      "visible": 828.23
+     },
+     {
+      "part": "part_tongue",
+      "side": "medial",
+      "imported": 941.39,
+      "whole": 955.95,
+      "visible": 818.48
+     },
+     {
+      "part": "part_wingl",
+      "side": "lateral",
+      "imported": 3430.1,
+      "whole": 3543.4,
+      "visible": 2533.8
+     },
+     {
+      "part": "part_wingm",
+      "side": "medial",
+      "imported": 3219.2,
+      "whole": 3154.3,
+      "visible": 2127.7
+     },
+     {
+      "part": "part_bumper",
+      "side": "lateral",
+      "imported": 1209.7,
+      "whole": 1223.3,
+      "visible": 1223.3
+     },
+     {
+      "part": "part_bumper",
+      "side": "medial",
+      "imported": 1273.5,
+      "whole": 1251.5,
+      "visible": 1251.5
+     },
+     {
+      "part": "part_label",
+      "side": "lateral",
+      "imported": 149.52,
+      "whole": 136.14,
+      "visible": 136.14
+     },
+     {
+      "part": "part_label",
+      "side": "medial",
+      "imported": 133.32,
+      "whole": 137.86,
+      "visible": 137.47
+     },
+     {
+      "part": "part_mudl",
+      "side": "lateral",
+      "imported": 1889.4,
+      "whole": 1948.4,
+      "visible": 1226
+     },
+     {
+      "part": "part_mudm",
+      "side": "medial",
+      "imported": 1921.2,
+      "whole": 1932.2,
+      "visible": 1236.5
+     },
+     {
+      "part": "part_counter",
+      "side": "lateral",
+      "imported": 2455.5,
+      "whole": 2378.4,
+      "visible": 2119.8
+     },
+     {
+      "part": "part_counter",
+      "side": "medial",
+      "imported": 2232.5,
+      "whole": 2355.9,
+      "visible": 2097.3
+     },
+     {
+      "part": "part_sidel",
+      "side": "lateral",
+      "imported": 3252.5,
+      "whole": 3288.7,
+      "visible": 3127.4
+     },
+     {
+      "part": "part_sidem",
+      "side": "medial",
+      "imported": 2828.4,
+      "whole": 2817.5,
+      "visible": 2646
+     },
+     {
+      "part": "part_eyestay",
+      "side": "lateral",
+      "imported": 1643.4,
+      "whole": 1641.3,
+      "visible": 1641.3
+     },
+     {
+      "part": "part_eyestay",
+      "side": "medial",
+      "imported": 1687.2,
+      "whole": 1657,
+      "visible": 1657
+     },
+     {
+      "part": "part_reflectl",
+      "side": "lateral",
+      "imported": 144.16,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_reflectm",
+      "side": "medial",
+      "imported": 131.3,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_strip",
+      "side": "lateral",
+      "imported": 145.84,
+      "whole": 119.55,
+      "visible": 119.55
+     },
+     {
+      "part": "part_strip",
+      "side": "medial",
+      "imported": 80.002,
+      "whole": 119.57,
+      "visible": 119.57
+     },
+     {
+      "part": "part_tab",
+      "side": "lateral",
+      "imported": 133.73,
+      "whole": 144.18,
+      "visible": 144.18
+     },
+     {
+      "part": "part_tab",
+      "side": "medial",
+      "imported": 139.57,
+      "whole": 144.35,
+      "visible": 144.35
+     }
+    ],
+    "worst_parts_facing": [
+     {
+      "part": "part_sidel",
+      "count": 360,
+      "median": 1.83,
+      "p95": 3.6,
+      "max": 3.86
+     },
+     {
+      "part": "part_wingl",
+      "count": 166,
+      "median": 1.1,
+      "p95": 3.48,
+      "max": 3.54
+     },
+     {
+      "part": "part_quarterl",
+      "count": 392,
+      "median": 0.532,
+      "p95": 3.27,
+      "max": 3.72
+     }
+    ],
+    "unfaithful_share": 0.157
+   },
+   "samples": {
+    "facing": 4817,
+    "oblique": 971,
+    "unfaithful": 1074
+   },
+   "recognised": 19,
+   "counts": {
+    "points": 395,
+    "edges": 410,
+    "shared": 85,
+    "parts": 19,
+    "details": 21
+   },
+   "operations": [
+    {
+     "op": "batch",
+     "steps": 448
+    }
+   ],
+   "rejections": 0,
+   "diagnostics": {},
+   "notes": {
+    "unhandled:gradient": 2,
+    "sole-skipped": 2,
+    "view-skipped": 1,
+    "part-dropped": 2,
+    "placed-from-view": 1,
+    "not-joined": 2,
+    "eyelet-view-mismatch": 1
+   },
+   "unfaithful": {
+    "share": 0.149,
+    "length_mm": 828,
+    "zones": 74
+   },
+   "fit_error_mm": {
+    "median": 0.00348,
+    "p95": 0.244,
+    "max": 1.09
+   }
+  },
+  "three-views": {
+   "label": "丙 三面圖",
+   "file": "out/drawings/three-views.svg",
+   "source": {
+    "format": "svg",
+    "generator": null,
+    "units": "檔案沒有寫實體單位：照一英寸 72 個單位換算"
+   },
+   "views": [
+    {
+     "view": "lateral",
+     "layer": "外側",
+     "method": "marks",
+     "notes": [],
+     "parts": 14,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "top",
+     "layer": "俯視",
+     "method": "marks",
+     "notes": [],
+     "parts": 16,
+     "lines": 0,
+     "eyelets": 12
+    },
+    {
+     "view": "back",
+     "layer": "後視",
+     "method": "marks",
+     "notes": [],
+     "parts": 10,
+     "lines": 0,
+     "eyelets": 0
+    }
+   ],
+   "measure": {
+    "error": {
+     "facing": {
+      "count": 4637,
+      "median": 0.00859,
+      "p95": 1.67,
+      "max": 5.53
+     },
+     "oblique": {
+      "count": 957,
+      "median": 0.0152,
+      "p95": 1.98,
+      "max": 3.24
+     },
+     "unfaithful": {
+      "count": 999,
+      "median": 0.0225,
+      "p95": 1.42,
+      "max": 2.81
+     }
+    },
+    "missing": {
+     "facing": {
+      "count": 4403,
+      "median": 0.00994,
+      "p95": 1.75,
+      "max": 6.75
+     },
+     "oblique": {
+      "count": 899,
+      "median": 0.0185,
+      "p95": 2.19,
+      "max": 3.17
+     },
+     "unfaithful": {
+      "count": 983,
+      "median": 0.0195,
+      "p95": 1.4,
+      "max": 2.39
+     }
+    },
+    "facingBySide": {
+     "lateral": {
+      "count": 2213,
+      "median": 0.000906,
+      "p95": 0.0284,
+      "max": 0.0585
+     },
+     "medial": {
+      "count": 2424,
+      "median": 0.161,
+      "p95": 2.34,
+      "max": 5.53
+     }
+    },
+    "parts": {
+     "expected": 19,
+     "imported": 19,
+     "matched": 19,
+     "codes": 19,
+     "colors": 19,
+     "orderPairs": 127,
+     "orderKept": 127,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": []
+    },
+    "stitching": {
+     "expected": 17,
+     "imported": 17,
+     "matched": 17,
+     "insetWorst": 0.237,
+     "unmatched": [],
+     "extra": []
+    },
+    "eyelets": {
+     "expected": 12,
+     "imported": 12,
+     "offset": {
+      "count": 12,
+      "median": 0.000189,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "drift": 1.84
+    },
+    "areas": [
+     {
+      "part": "part_quarterl",
+      "side": "lateral",
+      "imported": 13243,
+      "whole": 13243,
+      "visible": 3790.5
+     },
+     {
+      "part": "part_quarterm",
+      "side": "medial",
+      "imported": 12488,
+      "whole": 12441,
+      "visible": 3536.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "lateral",
+      "imported": 7644.6,
+      "whole": 7641.1,
+      "visible": 2987.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "medial",
+      "imported": 7269.9,
+      "whole": 7264.2,
+      "visible": 2931.2
+     },
+     {
+      "part": "part_collar",
+      "side": "lateral",
+      "imported": 1939.7,
+      "whole": 1940,
+      "visible": 1832.7
+     },
+     {
+      "part": "part_collar",
+      "side": "medial",
+      "imported": 1927.8,
+      "whole": 1926.2,
+      "visible": 1818.7
+     },
+     {
+      "part": "part_tongue",
+      "side": "lateral",
+      "imported": 960.98,
+      "whole": 964.37,
+      "visible": 828.23
+     },
+     {
+      "part": "part_tongue",
+      "side": "medial",
+      "imported": 878.58,
+      "whole": 955.95,
+      "visible": 818.48
+     },
+     {
+      "part": "part_wingl",
+      "side": "lateral",
+      "imported": 3543.2,
+      "whole": 3543.4,
+      "visible": 2533.8
+     },
+     {
+      "part": "part_wingm",
+      "side": "medial",
+      "imported": 3202,
+      "whole": 3154.3,
+      "visible": 2127.7
+     },
+     {
+      "part": "part_bumper",
+      "side": "lateral",
+      "imported": 1223.3,
+      "whole": 1223.3,
+      "visible": 1223.3
+     },
+     {
+      "part": "part_bumper",
+      "side": "medial",
+      "imported": 1246,
+      "whole": 1251.5,
+      "visible": 1251.5
+     },
+     {
+      "part": "part_label",
+      "side": "lateral",
+      "imported": 136.12,
+      "whole": 136.14,
+      "visible": 136.14
+     },
+     {
+      "part": "part_label",
+      "side": "medial",
+      "imported": 138.93,
+      "whole": 137.86,
+      "visible": 137.47
+     },
+     {
+      "part": "part_mudl",
+      "side": "lateral",
+      "imported": 1948.4,
+      "whole": 1948.4,
+      "visible": 1226
+     },
+     {
+      "part": "part_mudm",
+      "side": "medial",
+      "imported": 1815.6,
+      "whole": 1932.2,
+      "visible": 1236.5
+     },
+     {
+      "part": "part_counter",
+      "side": "lateral",
+      "imported": 2378.4,
+      "whole": 2378.4,
+      "visible": 2119.8
+     },
+     {
+      "part": "part_counter",
+      "side": "medial",
+      "imported": 2369.7,
+      "whole": 2355.9,
+      "visible": 2097.3
+     },
+     {
+      "part": "part_sidel",
+      "side": "lateral",
+      "imported": 3288.8,
+      "whole": 3288.7,
+      "visible": 3127.4
+     },
+     {
+      "part": "part_sidem",
+      "side": "medial",
+      "imported": 2919.5,
+      "whole": 2817.5,
+      "visible": 2646
+     },
+     {
+      "part": "part_eyestay",
+      "side": "lateral",
+      "imported": 1644.2,
+      "whole": 1641.3,
+      "visible": 1641.3
+     },
+     {
+      "part": "part_eyestay",
+      "side": "medial",
+      "imported": 1440.8,
+      "whole": 1657,
+      "visible": 1657
+     },
+     {
+      "part": "part_reflectl",
+      "side": "lateral",
+      "imported": 139,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_reflectm",
+      "side": "medial",
+      "imported": 138.56,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_strip",
+      "side": "lateral",
+      "imported": 118.6,
+      "whole": 119.55,
+      "visible": 119.55
+     },
+     {
+      "part": "part_strip",
+      "side": "medial",
+      "imported": 118.37,
+      "whole": 119.57,
+      "visible": 119.57
+     },
+     {
+      "part": "part_tab",
+      "side": "lateral",
+      "imported": 141.54,
+      "whole": 144.18,
+      "visible": 144.18
+     },
+     {
+      "part": "part_tab",
+      "side": "medial",
+      "imported": 141.5,
+      "whole": 144.35,
+      "visible": 144.35
+     }
+    ],
+    "worst_parts_facing": [
+     {
+      "part": "part_sidem",
+      "count": 374,
+      "median": 1.06,
+      "p95": 4.12,
+      "max": 5.53
+     },
+     {
+      "part": "part_eyestay",
+      "count": 219,
+      "median": 0.545,
+      "p95": 3.88,
+      "max": 4.05
+     },
+     {
+      "part": "part_wingm",
+      "count": 185,
+      "median": 0.296,
+      "p95": 2.08,
+      "max": 2.22
+     }
+    ],
+    "unfaithful_share": 0.152
+   },
+   "samples": {
+    "facing": 4637,
+    "oblique": 957,
+    "unfaithful": 999
+   },
+   "recognised": 19,
+   "counts": {
+    "points": 379,
+    "edges": 391,
+    "shared": 85,
+    "parts": 19,
+    "details": 19
+   },
+   "operations": [
+    {
+     "op": "batch",
+     "steps": 429
+    }
+   ],
+   "rejections": 0,
+   "diagnostics": {},
+   "notes": {
+    "unhandled:text": 3,
+    "sole-skipped": 1,
+    "mirrored": 1,
+    "not-joined": 2
+   },
+   "unfaithful": {
+    "share": 0.149,
+    "length_mm": 821,
+    "zones": 61
+   },
+   "fit_error_mm": {
+    "median": 0.00252,
+    "p95": 0.0415,
+    "max": 0.449
+   }
+  },
+  "visible-only": {
+   "label": "丁 只畫看得到的部分",
+   "file": "out/drawings/visible-only.svg",
+   "source": {
+    "format": "svg",
+    "generator": null,
+    "units": "檔案沒有寫實體單位：照一英寸 72 個單位換算"
+   },
+   "views": [
+    {
+     "view": "lateral",
+     "layer": "外側",
+     "method": "marks",
+     "notes": [],
+     "parts": 17,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "medial",
+     "layer": "內側",
+     "method": "marks",
+     "notes": [],
+     "parts": 18,
+     "lines": 18,
+     "eyelets": 6
+    },
+    {
+     "view": "top",
+     "layer": "俯視",
+     "method": "marks",
+     "notes": [],
+     "parts": 20,
+     "lines": 0,
+     "eyelets": 12
+    },
+    {
+     "view": "back",
+     "layer": "後視",
+     "method": "marks",
+     "notes": [],
+     "parts": 11,
+     "lines": 0,
+     "eyelets": 0
+    },
+    {
+     "view": "bottom",
+     "layer": "底面",
+     "method": "none",
+     "notes": [],
+     "parts": 0,
+     "lines": 0,
+     "eyelets": 0
+    }
+   ],
+   "measure": {
+    "error": {
+     "facing": {
+      "count": 4639,
+      "median": 0.0106,
+      "p95": 0.0574,
+      "max": 1.05
+     },
+     "oblique": {
+      "count": 1025,
+      "median": 0.0143,
+      "p95": 0.0667,
+      "max": 0.698
+     },
+     "unfaithful": {
+      "count": 865,
+      "median": 0.0288,
+      "p95": 0.184,
+      "max": 0.678
+     }
+    },
+    "missing": {
+     "facing": {
+      "count": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+     },
+     "oblique": {
+      "count": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+     },
+     "unfaithful": {
+      "count": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+     }
+    },
+    "facingBySide": {
+     "lateral": {
+      "count": 2232,
+      "median": 0.0112,
+      "p95": 0.0629,
+      "max": 1.05
+     },
+     "medial": {
+      "count": 2407,
+      "median": 0.0103,
+      "p95": 0.0541,
+      "max": 0.423
+     }
+    },
+    "parts": {
+     "expected": 19,
+     "imported": 25,
+     "matched": 15,
+     "codes": 15,
+     "colors": 15,
+     "orderPairs": 83,
+     "orderKept": 83,
+     "crossing": 9,
+     "crossingClosed": 9,
+     "unmatched": [],
+     "extra": []
+    },
+    "stitching": {
+     "expected": 17,
+     "imported": 21,
+     "matched": 14,
+     "insetWorst": 0.971,
+     "unmatched": [
+      "part_wingm 離邊 8.6",
+      "part_counter 離邊 8.5",
+      "part_counter 離邊 15.5"
+     ],
+     "extra": [
+      "part_mudl 離邊 0.91",
+      "part_counter 離邊 0.59",
+      "part_counter 離邊 3.07",
+      "part_counter 離邊 5.65",
+      "part_counter 離邊 6.72",
+      "part_wingm 離邊 5.33",
+      "part_mudm 離邊 0.88"
+     ]
+    },
+    "eyelets": {
+     "expected": 12,
+     "imported": 12,
+     "offset": {
+      "count": 12,
+      "median": 0.000188,
+      "p95": 0.000704,
+      "max": 0.000704
+     },
+     "drift": 0.548
+    },
+    "areas": [
+     {
+      "part": "part_quarterl",
+      "side": "lateral",
+      "imported": 3779.1,
+      "whole": 13243,
+      "visible": 3790.5
+     },
+     {
+      "part": "part_quarterm",
+      "side": "medial",
+      "imported": 3533.6,
+      "whole": 12441,
+      "visible": 3536.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "lateral",
+      "imported": 2985.2,
+      "whole": 7641.1,
+      "visible": 2987.1
+     },
+     {
+      "part": "part_vamp",
+      "side": "medial",
+      "imported": 2928.6,
+      "whole": 7264.2,
+      "visible": 2931.2
+     },
+     {
+      "part": "part_collar",
+      "side": "lateral",
+      "imported": 1831.9,
+      "whole": 1940,
+      "visible": 1832.7
+     },
+     {
+      "part": "part_collar",
+      "side": "medial",
+      "imported": 1815.9,
+      "whole": 1926.2,
+      "visible": 1818.7
+     },
+     {
+      "part": "part_tongue",
+      "side": "lateral",
+      "imported": 820.45,
+      "whole": 964.37,
+      "visible": 828.23
+     },
+     {
+      "part": "part_tongue",
+      "side": "medial",
+      "imported": 814.6,
+      "whole": 955.95,
+      "visible": 818.48
+     },
+     {
+      "part": "part_wingl",
+      "side": "lateral",
+      "imported": 2532.6,
+      "whole": 3543.4,
+      "visible": 2533.8
+     },
+     {
+      "part": "part_wingm",
+      "side": "medial",
+      "imported": 2126.2,
+      "whole": 3154.3,
+      "visible": 2127.7
+     },
+     {
+      "part": "part_bumper",
+      "side": "lateral",
+      "imported": 1223.3,
+      "whole": 1223.3,
+      "visible": 1223.3
+     },
+     {
+      "part": "part_bumper",
+      "side": "medial",
+      "imported": 1251.4,
+      "whole": 1251.5,
+      "visible": 1251.5
+     },
+     {
+      "part": "part_label",
+      "side": "lateral",
+      "imported": 136.12,
+      "whole": 136.14,
+      "visible": 136.14
+     },
+     {
+      "part": "part_label",
+      "side": "medial",
+      "imported": 137.54,
+      "whole": 137.86,
+      "visible": 137.47
+     },
+     {
+      "part": "part_mudl",
+      "side": "lateral",
+      "imported": 1227.4,
+      "whole": 1948.4,
+      "visible": 1226
+     },
+     {
+      "part": "part_mudm",
+      "side": "medial",
+      "imported": 1236.1,
+      "whole": 1932.2,
+      "visible": 1236.5
+     },
+     {
+      "part": "part_counter",
+      "side": "lateral",
+      "imported": 2117.2,
+      "whole": 2378.4,
+      "visible": 2119.8
+     },
+     {
+      "part": "part_counter",
+      "side": "medial",
+      "imported": 2096,
+      "whole": 2355.9,
+      "visible": 2097.3
+     },
+     {
+      "part": "part_sidel",
+      "side": "lateral",
+      "imported": 3127.6,
+      "whole": 3288.7,
+      "visible": 3127.4
+     },
+     {
+      "part": "part_sidem",
+      "side": "medial",
+      "imported": 2646,
+      "whole": 2817.5,
+      "visible": 2646
+     },
+     {
+      "part": "part_eyestay",
+      "side": "lateral",
+      "imported": 1644.2,
+      "whole": 1641.3,
+      "visible": 1641.3
+     },
+     {
+      "part": "part_eyestay",
+      "side": "medial",
+      "imported": 1657.8,
+      "whole": 1657,
+      "visible": 1657
+     },
+     {
+      "part": "part_reflectl",
+      "side": "lateral",
+      "imported": 139,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_reflectm",
+      "side": "medial",
+      "imported": 138.99,
+      "whole": 139,
+      "visible": 139
+     },
+     {
+      "part": "part_strip",
+      "side": "lateral",
+      "imported": 118.6,
+      "whole": 119.55,
+      "visible": 119.55
+     },
+     {
+      "part": "part_strip",
+      "side": "medial",
+      "imported": 118.62,
+      "whole": 119.57,
+      "visible": 119.57
+     },
+     {
+      "part": "part_tab",
+      "side": "lateral",
+      "imported": 141.54,
+      "whole": 144.18,
+      "visible": 144.18
+     },
+     {
+      "part": "part_tab",
+      "side": "medial",
+      "imported": 141.71,
+      "whole": 144.35,
+      "visible": 144.35
+     }
+    ],
+    "worst_parts_facing": [
+     {
+      "part": "part_counter",
+      "count": 394,
+      "median": 0.00711,
+      "p95": 0.124,
+      "max": 0.572
+     },
+     {
+      "part": "part_collar",
+      "count": 554,
+      "median": 0.0205,
+      "p95": 0.0833,
+      "max": 0.423
+     },
+     {
+      "part": "part_tongue",
+      "count": 137,
+      "median": 0.0148,
+      "p95": 0.0613,
+      "max": 0.354
+     }
+    ],
+    "unfaithful_share": 0.132
+   },
+   "samples": {
+    "facing": 4639,
+    "oblique": 1025,
+    "unfaithful": 865
+   },
+   "recognised": 25,
+   "counts": {
+    "points": 294,
+    "edges": 354,
+    "shared": 34,
+    "parts": 25,
+    "details": 23
+   },
+   "operations": [
+    {
+     "op": "batch",
+     "steps": 404
+    }
+   ],
+   "rejections": 0,
+   "diagnostics": {},
+   "notes": {
+    "unhandled:text": 5,
+    "sole-skipped": 2,
+    "view-skipped": 1,
+    "not-joined": 1
+   },
+   "unfaithful": {
+    "share": 0.122,
+    "length_mm": 651,
+    "zones": 68
+   },
+   "fit_error_mm": {
+    "median": 0.00724,
+    "p95": 0.0905,
+    "max": 0.615
+   }
+  }
+ },
+ "registration": [
+  {
+   "method": "marks（範本的對位記號）",
+   "drawing": "on-template.svg",
+   "facing": {
+    "count": 4688,
+    "median": 0.000843,
+    "p95": 0.0268,
+    "max": 0.0585
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.00529,
+    "p95": 0.0322,
+    "max": 0.0736
+   },
+   "unfaithful": {
+    "count": 974,
+    "median": 0.0088,
+    "p95": 0.179,
+    "max": 0.665
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000704
+  },
+  {
+   "method": "points（設定裡給兩組對應點）",
+   "drawing": "on-template.svg",
+   "facing": {
+    "count": 4694,
+    "median": 0.000987,
+    "p95": 0.0286,
+    "max": 0.131
+   },
+   "oblique": {
+    "count": 977,
+    "median": 0.00557,
+    "p95": 0.038,
+    "max": 0.302
+   },
+   "unfaithful": {
+    "count": 1018,
+    "median": 0.0162,
+    "p95": 1.95,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000708
+  },
+  {
+   "method": "outline: two-point + scale + contour（把甲當成沒有記號的圖）",
+   "drawing": "on-template.svg",
+   "facing": {
+    "count": 4730,
+    "median": 0.00547,
+    "p95": 0.106,
+    "max": 0.556
+   },
+   "oblique": {
+    "count": 1003,
+    "median": 0.00975,
+    "p95": 0.201,
+    "max": 0.532
+   },
+   "unfaithful": {
+    "count": 1025,
+    "median": 0.0616,
+    "p95": 2.78,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.0208
+  },
+  {
+   "method": "outline: two-point",
+   "drawing": "free-scale.svg",
+   "facing": {
+    "count": 4498,
+    "median": 1.63,
+    "p95": 8.52,
+    "max": 15.6
+   },
+   "oblique": {
+    "count": 718,
+    "median": 4.31,
+    "p95": 30,
+    "max": 36.4
+   },
+   "unfaithful": {
+    "count": 435,
+    "median": 2.45,
+    "p95": 37.2,
+    "max": 44.7
+   },
+   "parts_imported": 22,
+   "parts_matched": 15,
+   "crossing_closed": 5,
+   "stitch_rows_matched": 11,
+   "eyelets": 12,
+   "eyelet_offset_p95": 14.9,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 5.61,
+     "p95": 11.9,
+     "max": 12.9
+    },
+    "medial": {
+     "count": 325,
+     "median": 5.51,
+     "p95": 11.5,
+     "max": 12.4
+    },
+    "top": {
+     "count": 373,
+     "median": 3.48,
+     "p95": 6.25,
+     "max": 6.76
+    },
+    "back": {
+     "count": 81,
+     "median": 12.7,
+     "p95": 17.5,
+     "max": 18.3
+    }
+   }
+  },
+  {
+   "method": "outline: two-point + affine",
+   "drawing": "free-scale.svg",
+   "facing": {
+    "count": 4846,
+    "median": 1.34,
+    "p95": 6.49,
+    "max": 10.6
+   },
+   "oblique": {
+    "count": 905,
+    "median": 2.49,
+    "p95": 9.71,
+    "max": 11.9
+   },
+   "unfaithful": {
+    "count": 1001,
+    "median": 1.28,
+    "p95": 6.37,
+    "max": 11.9
+   },
+   "parts_imported": 20,
+   "parts_matched": 18,
+   "crossing_closed": 8,
+   "stitch_rows_matched": 16,
+   "eyelets": 12,
+   "eyelet_offset_p95": 7.52,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.98,
+     "p95": 5.24,
+     "max": 5.3
+    },
+    "medial": {
+     "count": 325,
+     "median": 4.1,
+     "p95": 6.59,
+     "max": 7.63
+    },
+    "top": {
+     "count": 373,
+     "median": 2.09,
+     "p95": 3.41,
+     "max": 3.48
+    },
+    "back": {
+     "count": 81,
+     "median": 4.4,
+     "p95": 8.89,
+     "max": 9.13
+    }
+   }
+  },
+  {
+   "method": "outline: two-point + scale",
+   "drawing": "free-scale.svg",
+   "facing": {
+    "count": 4910,
+    "median": 1.23,
+    "p95": 6.68,
+    "max": 10.3
+   },
+   "oblique": {
+    "count": 961,
+    "median": 1.77,
+    "p95": 12.7,
+    "max": 13.8
+   },
+   "unfaithful": {
+    "count": 888,
+    "median": 1.19,
+    "p95": 6.8,
+    "max": 12.1
+   },
+   "parts_imported": 19,
+   "parts_matched": 18,
+   "crossing_closed": 8,
+   "stitch_rows_matched": 16,
+   "eyelets": 12,
+   "eyelet_offset_p95": 9.24,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.82,
+     "p95": 4.21,
+     "max": 4.56
+    },
+    "medial": {
+     "count": 325,
+     "median": 2.51,
+     "p95": 5.63,
+     "max": 5.77
+    },
+    "top": {
+     "count": 373,
+     "median": 1.84,
+     "p95": 3.43,
+     "max": 3.51
+    },
+    "back": {
+     "count": 81,
+     "median": 6.31,
+     "p95": 11.2,
+     "max": 11.3
+    }
+   }
+  },
+  {
+   "method": "outline: two-point + affine + contour",
+   "drawing": "free-scale.svg",
+   "facing": {
+    "count": 4854,
+    "median": 0.521,
+    "p95": 3.83,
+    "max": 5.6
+   },
+   "oblique": {
+    "count": 969,
+    "median": 1.14,
+    "p95": 4.21,
+    "max": 4.96
+   },
+   "unfaithful": {
+    "count": 1112,
+    "median": 0.881,
+    "p95": 4.5,
+    "max": 9.45
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 5.21,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.96,
+     "p95": 5.22,
+     "max": 5.3
+    },
+    "medial": {
+     "count": 325,
+     "median": 2.53,
+     "p95": 5.6,
+     "max": 6.53
+    },
+    "top": {
+     "count": 373,
+     "median": 1.75,
+     "p95": 3.29,
+     "max": 3.53
+    },
+    "back": {
+     "count": 81,
+     "median": 4.36,
+     "p95": 7.87,
+     "max": 9.05
+    }
+   }
+  },
+  {
+   "method": "outline: two-point + scale + contour",
+   "drawing": "free-scale.svg",
+   "facing": {
+    "count": 4817,
+    "median": 0.531,
+    "p95": 3.03,
+    "max": 3.86
+   },
+   "oblique": {
+    "count": 971,
+    "median": 0.623,
+    "p95": 3.6,
+    "max": 4
+   },
+   "unfaithful": {
+    "count": 1074,
+    "median": 0.59,
+    "p95": 3.83,
+    "max": 9.05
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 3.99,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.65,
+     "p95": 4.02,
+     "max": 4.31
+    },
+    "medial": {
+     "count": 325,
+     "median": 1.62,
+     "p95": 3.61,
+     "max": 4.05
+    },
+    "top": {
+     "count": 373,
+     "median": 1.54,
+     "p95": 3.18,
+     "max": 3.42
+    },
+    "back": {
+     "count": 81,
+     "median": 6.08,
+     "p95": 10.6,
+     "max": 10.8
+    }
+   }
+  }
+ ],
+ "bend_and_trust": [
+  {
+   "bend_mm": 0,
+   "trust_mm": 3,
+   "facing": {
+    "count": 4720,
+    "median": 0.00663,
+    "p95": 0.0541,
+    "max": 0.543
+   },
+   "oblique": {
+    "count": 995,
+    "median": 0.0114,
+    "p95": 0.128,
+    "max": 0.669
+   },
+   "unfaithful": {
+    "count": 1024,
+    "median": 0.0592,
+    "p95": 2.55,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.0205,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 0.00288,
+     "p95": 0.0257,
+     "max": 0.0968
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.0164,
+     "p95": 0.0293,
+     "max": 0.0943
+    },
+    "top": {
+     "count": 373,
+     "median": 0.574,
+     "p95": 1.14,
+     "max": 1.42
+    },
+    "back": {
+     "count": 94,
+     "median": 4.56,
+     "p95": 8.33,
+     "max": 9.13
+    }
+   }
+  },
+  {
+   "bend_mm": 0,
+   "trust_mm": 8,
+   "facing": {
+    "count": 4730,
+    "median": 0.00686,
+    "p95": 0.104,
+    "max": 0.562
+   },
+   "oblique": {
+    "count": 1001,
+    "median": 0.0112,
+    "p95": 0.206,
+    "max": 0.538
+   },
+   "unfaithful": {
+    "count": 1020,
+    "median": 0.0544,
+    "p95": 2.53,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.02,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 0.00322,
+     "p95": 0.0229,
+     "max": 0.754
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.016,
+     "p95": 0.0293,
+     "max": 0.772
+    },
+    "top": {
+     "count": 373,
+     "median": 0.608,
+     "p95": 1.25,
+     "max": 7.6
+    },
+    "back": {
+     "count": 94,
+     "median": 4.27,
+     "p95": 7.54,
+     "max": 8.88
+    }
+   }
+  },
+  {
+   "bend_mm": 0,
+   "trust_mm": 12,
+   "facing": {
+    "count": 4733,
+    "median": 0.0069,
+    "p95": 0.127,
+    "max": 1.1
+   },
+   "oblique": {
+    "count": 1001,
+    "median": 0.0113,
+    "p95": 0.288,
+    "max": 1.13
+   },
+   "unfaithful": {
+    "count": 1036,
+    "median": 0.0715,
+    "p95": 2.72,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.02,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 0.00322,
+     "p95": 0.0229,
+     "max": 0.992
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.016,
+     "p95": 0.0293,
+     "max": 1.01
+    },
+    "top": {
+     "count": 373,
+     "median": 0.609,
+     "p95": 1.28,
+     "max": 12.9
+    },
+    "back": {
+     "count": 94,
+     "median": 4.75,
+     "p95": 8.26,
+     "max": 11.1
+    }
+   }
+  },
+  {
+   "bend_mm": 1,
+   "trust_mm": 3,
+   "facing": {
+    "count": 4764,
+    "median": 0.214,
+    "p95": 1.46,
+    "max": 1.87
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.284,
+    "p95": 1.71,
+    "max": 1.88
+   },
+   "unfaithful": {
+    "count": 1040,
+    "median": 0.296,
+    "p95": 3.09,
+    "max": 8.31
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 1.9,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 1.14,
+     "p95": 1.89,
+     "max": 1.92
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.776,
+     "p95": 1.39,
+     "max": 1.49
+    },
+    "top": {
+     "count": 373,
+     "median": 0.838,
+     "p95": 1.63,
+     "max": 1.71
+    },
+    "back": {
+     "count": 94,
+     "median": 6.35,
+     "p95": 12,
+     "max": 13.1
+    }
+   }
+  },
+  {
+   "bend_mm": 1,
+   "trust_mm": 8,
+   "facing": {
+    "count": 4764,
+    "median": 0.19,
+    "p95": 1.45,
+    "max": 1.87
+   },
+   "oblique": {
+    "count": 979,
+    "median": 0.289,
+    "p95": 1.71,
+    "max": 1.88
+   },
+   "unfaithful": {
+    "count": 1040,
+    "median": 0.266,
+    "p95": 3.22,
+    "max": 8.31
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 1.9,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 1.21,
+     "p95": 1.89,
+     "max": 2.21
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.418,
+     "p95": 1.02,
+     "max": 1.44
+    },
+    "top": {
+     "count": 373,
+     "median": 0.843,
+     "p95": 1.63,
+     "max": 1.7
+    },
+    "back": {
+     "count": 94,
+     "median": 6.29,
+     "p95": 11.4,
+     "max": 12.8
+    }
+   }
+  },
+  {
+   "bend_mm": 1,
+   "trust_mm": 12,
+   "facing": {
+    "count": 4766,
+    "median": 0.191,
+    "p95": 1.49,
+    "max": 2.25
+   },
+   "oblique": {
+    "count": 978,
+    "median": 0.28,
+    "p95": 1.78,
+    "max": 2.56
+   },
+   "unfaithful": {
+    "count": 1042,
+    "median": 0.29,
+    "p95": 3.33,
+    "max": 8.31
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 1.9,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 1.21,
+     "p95": 1.9,
+     "max": 2.44
+    },
+    "medial": {
+     "count": 325,
+     "median": 0.42,
+     "p95": 0.995,
+     "max": 1.44
+    },
+    "top": {
+     "count": 373,
+     "median": 0.842,
+     "p95": 1.63,
+     "max": 1.7
+    },
+    "back": {
+     "count": 94,
+     "median": 6.54,
+     "p95": 11.7,
+     "max": 13.5
+    }
+   }
+  },
+  {
+   "bend_mm": 2,
+   "trust_mm": 3,
+   "facing": {
+    "count": 4972,
+    "median": 1.26,
+    "p95": 6.75,
+    "max": 10.1
+   },
+   "oblique": {
+    "count": 941,
+    "median": 1.77,
+    "p95": 12.4,
+    "max": 13.6
+   },
+   "unfaithful": {
+    "count": 1022,
+    "median": 0.949,
+    "p95": 7.18,
+    "max": 11.6
+   },
+   "parts_imported": 20,
+   "parts_matched": 18,
+   "crossing_closed": 8,
+   "stitch_rows_matched": 16,
+   "eyelets": 12,
+   "eyelet_offset_p95": 8.97,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 3.02,
+     "p95": 4.32,
+     "max": 4.7
+    },
+    "medial": {
+     "count": 325,
+     "median": 3.33,
+     "p95": 6.23,
+     "max": 6.57
+    },
+    "top": {
+     "count": 373,
+     "median": 1.61,
+     "p95": 3.2,
+     "max": 3.69
+    },
+    "back": {
+     "count": 81,
+     "median": 6.14,
+     "p95": 11.5,
+     "max": 11.7
+    }
+   }
+  },
+  {
+   "bend_mm": 2,
+   "trust_mm": 8,
+   "facing": {
+    "count": 4817,
+    "median": 0.531,
+    "p95": 3.03,
+    "max": 3.86
+   },
+   "oblique": {
+    "count": 971,
+    "median": 0.623,
+    "p95": 3.6,
+    "max": 4
+   },
+   "unfaithful": {
+    "count": 1074,
+    "median": 0.59,
+    "p95": 3.83,
+    "max": 9.05
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 3.99,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.65,
+     "p95": 4.02,
+     "max": 4.31
+    },
+    "medial": {
+     "count": 325,
+     "median": 1.62,
+     "p95": 3.61,
+     "max": 4.05
+    },
+    "top": {
+     "count": 373,
+     "median": 1.54,
+     "p95": 3.18,
+     "max": 3.42
+    },
+    "back": {
+     "count": 81,
+     "median": 6.08,
+     "p95": 10.6,
+     "max": 10.8
+    }
+   }
+  },
+  {
+   "bend_mm": 2,
+   "trust_mm": 12,
+   "facing": {
+    "count": 4824,
+    "median": 0.569,
+    "p95": 3.17,
+    "max": 7.44
+   },
+   "oblique": {
+    "count": 980,
+    "median": 0.668,
+    "p95": 3.69,
+    "max": 8.39
+   },
+   "unfaithful": {
+    "count": 1082,
+    "median": 0.604,
+    "p95": 4.29,
+    "max": 9.05
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 3.97,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 2.64,
+     "p95": 4,
+     "max": 4.4
+    },
+    "medial": {
+     "count": 325,
+     "median": 1.36,
+     "p95": 3.04,
+     "max": 3.72
+    },
+    "top": {
+     "count": 373,
+     "median": 1.54,
+     "p95": 3.18,
+     "max": 3.42
+    },
+    "back": {
+     "count": 81,
+     "median": 6.35,
+     "p95": 10.7,
+     "max": 12.2
+    }
+   }
+  },
+  {
+   "bend_mm": 4,
+   "trust_mm": 3,
+   "facing": {
+    "count": 4693,
+    "median": 2.68,
+    "p95": 8.53,
+    "max": 12.8
+   },
+   "oblique": {
+    "count": 799,
+    "median": 3.71,
+    "p95": 11.2,
+    "max": 16.8
+   },
+   "unfaithful": {
+    "count": 1171,
+    "median": 3.28,
+    "p95": 35.7,
+    "max": 48.6
+   },
+   "parts_imported": 21,
+   "parts_matched": 17,
+   "crossing_closed": 7,
+   "stitch_rows_matched": 16,
+   "eyelets": 12,
+   "eyelet_offset_p95": 13.1,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 6.07,
+     "p95": 8.73,
+     "max": 9.03
+    },
+    "medial": {
+     "count": 325,
+     "median": 8.17,
+     "p95": 13.3,
+     "max": 16.4
+    },
+    "top": {
+     "count": 373,
+     "median": 5.28,
+     "p95": 7.98,
+     "max": 8.66
+    },
+    "back": {
+     "count": 81,
+     "median": 11.4,
+     "p95": 20.3,
+     "max": 22.5
+    }
+   }
+  },
+  {
+   "bend_mm": 4,
+   "trust_mm": 8,
+   "facing": {
+    "count": 4374,
+    "median": 1.59,
+    "p95": 8.96,
+    "max": 16.2
+   },
+   "oblique": {
+    "count": 796,
+    "median": 2.73,
+    "p95": 8.85,
+    "max": 12.9
+   },
+   "unfaithful": {
+    "count": 1015,
+    "median": 1.73,
+    "p95": 8.95,
+    "max": 12.2
+   },
+   "parts_imported": 21,
+   "parts_matched": 16,
+   "crossing_closed": 6,
+   "stitch_rows_matched": 14,
+   "eyelets": 12,
+   "eyelet_offset_p95": 9.78,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 5.56,
+     "p95": 8.46,
+     "max": 9.73
+    },
+    "medial": {
+     "count": 325,
+     "median": 5.43,
+     "p95": 12.4,
+     "max": 16.2
+    },
+    "top": {
+     "count": 373,
+     "median": 4.67,
+     "p95": 7.68,
+     "max": 8.04
+    },
+    "back": {
+     "count": 81,
+     "median": 8.76,
+     "p95": 15,
+     "max": 15.6
+    }
+   }
+  },
+  {
+   "bend_mm": 4,
+   "trust_mm": 12,
+   "facing": {
+    "count": 4244,
+    "median": 1.04,
+    "p95": 6.3,
+    "max": 10.9
+   },
+   "oblique": {
+    "count": 922,
+    "median": 2.69,
+    "p95": 7.52,
+    "max": 12
+   },
+   "unfaithful": {
+    "count": 1016,
+    "median": 1.79,
+    "p95": 7.63,
+    "max": 11.7
+   },
+   "parts_imported": 20,
+   "parts_matched": 17,
+   "crossing_closed": 7,
+   "stitch_rows_matched": 15,
+   "eyelets": 12,
+   "eyelet_offset_p95": 8.02,
+   "has_errors": false,
+   "view_error_mm": {
+    "lateral": {
+     "count": 309,
+     "median": 5.36,
+     "p95": 8.06,
+     "max": 8.85
+    },
+    "medial": {
+     "count": 325,
+     "median": 5.27,
+     "p95": 11.1,
+     "max": 15.9
+    },
+    "top": {
+     "count": 373,
+     "median": 4.52,
+     "p95": 7.68,
+     "max": 8.04
+    },
+    "back": {
+     "count": 81,
+     "median": 8.68,
+     "p95": 15,
+     "max": 15.3
+    }
+   }
+  }
+ ],
+ "multi_view": {
+  "how_to_read": {
+   "side_only": "只用兩張側面圖",
+   "with_top_and_back": "預設：俯視與後視用來判斷零件在中線上蓋住哪一段、修正貼著中線那一段的兩端、補上側面圖畫不出來的零件",
+   "with_replacement": "再加上：側面圖不準的地方（超過 3 倍）換成俯視或後視上同名零件最近的線",
+   "grid_mm": "每個控制點對到幾公釐的格子上（0 是原樣），模擬畫得沒那麼準、各個視圖不完全一致的圖"
+  },
+  "on_template_by_drawing_precision": [
+   {
+    "grid_mm": 0,
+    "mode": "side_only",
+    "facing": {
+     "count": 4687,
+     "median": 0.000834,
+     "p95": 0.0268,
+     "max": 0.0585
+    },
+    "oblique": {
+     "count": 975,
+     "median": 0.00534,
+     "p95": 0.0381,
+     "max": 0.102
+    },
+    "unfaithful": {
+     "count": 966,
+     "median": 0.00935,
+     "p95": 0.743,
+     "max": 1.89
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.000704,
+    "inset_worst_mm": 0.615
+   },
+   {
+    "grid_mm": 0,
+    "mode": "with_top_and_back",
+    "facing": {
+     "count": 4688,
+     "median": 0.000843,
+     "p95": 0.0268,
+     "max": 0.0585
+    },
+    "oblique": {
+     "count": 974,
+     "median": 0.00529,
+     "p95": 0.0322,
+     "max": 0.0736
+    },
+    "unfaithful": {
+     "count": 974,
+     "median": 0.0088,
+     "p95": 0.179,
+     "max": 0.665
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.000704,
+    "inset_worst_mm": 0.154
+   },
+   {
+    "grid_mm": 0,
+    "mode": "with_replacement",
+    "facing": {
+     "count": 4687,
+     "median": 0.000843,
+     "p95": 0.0268,
+     "max": 0.0585
+    },
+    "oblique": {
+     "count": 969,
+     "median": 0.00504,
+     "p95": 0.0351,
+     "max": 0.0736
+    },
+    "unfaithful": {
+     "count": 966,
+     "median": 0.0114,
+     "p95": 0.188,
+     "max": 0.636
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.000704,
+    "inset_worst_mm": 0.104
+   },
+   {
+    "grid_mm": 0.25,
+    "mode": "side_only",
+    "facing": {
+     "count": 4780,
+     "median": 0.0276,
+     "p95": 0.116,
+     "max": 0.209
+    },
+    "oblique": {
+     "count": 1003,
+     "median": 0.0485,
+     "p95": 0.222,
+     "max": 0.442
+    },
+    "unfaithful": {
+     "count": 966,
+     "median": 0.092,
+     "p95": 0.677,
+     "max": 3.49
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.264,
+    "inset_worst_mm": 0.722
+   },
+   {
+    "grid_mm": 0.25,
+    "mode": "with_top_and_back",
+    "facing": {
+     "count": 4780,
+     "median": 0.0276,
+     "p95": 0.116,
+     "max": 0.209
+    },
+    "oblique": {
+     "count": 1000,
+     "median": 0.0456,
+     "p95": 0.222,
+     "max": 0.442
+    },
+    "unfaithful": {
+     "count": 975,
+     "median": 0.0865,
+     "p95": 0.544,
+     "max": 1.01
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.264,
+    "inset_worst_mm": 0.619
+   },
+   {
+    "grid_mm": 0.25,
+    "mode": "with_replacement",
+    "facing": {
+     "count": 4780,
+     "median": 0.0276,
+     "p95": 0.116,
+     "max": 0.209
+    },
+    "oblique": {
+     "count": 999,
+     "median": 0.0459,
+     "p95": 0.22,
+     "max": 0.442
+    },
+    "unfaithful": {
+     "count": 967,
+     "median": 0.041,
+     "p95": 0.245,
+     "max": 0.641
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.264,
+    "inset_worst_mm": 0.538
+   },
+   {
+    "grid_mm": 0.5,
+    "mode": "side_only",
+    "facing": {
+     "count": 4920,
+     "median": 0.0545,
+     "p95": 0.244,
+     "max": 0.461
+    },
+    "oblique": {
+     "count": 998,
+     "median": 0.123,
+     "p95": 0.371,
+     "max": 0.65
+    },
+    "unfaithful": {
+     "count": 999,
+     "median": 0.137,
+     "p95": 1.11,
+     "max": 3.58
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.602,
+    "inset_worst_mm": 0.739
+   },
+   {
+    "grid_mm": 0.5,
+    "mode": "with_top_and_back",
+    "facing": {
+     "count": 4921,
+     "median": 0.0541,
+     "p95": 0.246,
+     "max": 0.461
+    },
+    "oblique": {
+     "count": 998,
+     "median": 0.121,
+     "p95": 0.371,
+     "max": 0.65
+    },
+    "unfaithful": {
+     "count": 1012,
+     "median": 0.12,
+     "p95": 0.906,
+     "max": 1.44
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.602,
+    "inset_worst_mm": 0.764
+   },
+   {
+    "grid_mm": 0.5,
+    "mode": "with_replacement",
+    "facing": {
+     "count": 4921,
+     "median": 0.054,
+     "p95": 0.246,
+     "max": 0.461
+    },
+    "oblique": {
+     "count": 1012,
+     "median": 0.123,
+     "p95": 0.361,
+     "max": 0.65
+    },
+    "unfaithful": {
+     "count": 984,
+     "median": 0.0536,
+     "p95": 0.274,
+     "max": 0.577
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 0.602,
+    "inset_worst_mm": 0.64
+   },
+   {
+    "grid_mm": 1,
+    "mode": "side_only",
+    "facing": {
+     "count": 5161,
+     "median": 0.142,
+     "p95": 0.47,
+     "max": 10.5
+    },
+    "oblique": {
+     "count": 1127,
+     "median": 0.298,
+     "p95": 0.85,
+     "max": 10.7
+    },
+    "unfaithful": {
+     "count": 1288,
+     "median": 0.614,
+     "p95": 5.34,
+     "max": 10
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 16,
+    "eyelets": 12,
+    "eyelet_offset_p95": 1.5,
+    "inset_worst_mm": 0.383
+   },
+   {
+    "grid_mm": 1,
+    "mode": "with_top_and_back",
+    "facing": {
+     "count": 5162,
+     "median": 0.14,
+     "p95": 0.47,
+     "max": 10.5
+    },
+    "oblique": {
+     "count": 1124,
+     "median": 0.298,
+     "p95": 0.85,
+     "max": 10.7
+    },
+    "unfaithful": {
+     "count": 1317,
+     "median": 0.64,
+     "p95": 5.3,
+     "max": 10
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 16,
+    "eyelets": 12,
+    "eyelet_offset_p95": 1.5,
+    "inset_worst_mm": 0.383
+   },
+   {
+    "grid_mm": 1,
+    "mode": "with_replacement",
+    "facing": {
+     "count": 5267,
+     "median": 0.148,
+     "p95": 0.552,
+     "max": 9.95
+    },
+    "oblique": {
+     "count": 1204,
+     "median": 0.298,
+     "p95": 7.97,
+     "max": 11.1
+    },
+    "unfaithful": {
+     "count": 1233,
+     "median": 0.259,
+     "p95": 4.72,
+     "max": 10
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 16,
+    "eyelets": 12,
+    "eyelet_offset_p95": 1.5,
+    "inset_worst_mm": 0.383
+   }
+  ],
+  "free_scale": {
+   "side_only": {
+    "facing": {
+     "count": 4829,
+     "median": 0.54,
+     "p95": 3.08,
+     "max": 7.79
+    },
+    "oblique": {
+     "count": 963,
+     "median": 0.626,
+     "p95": 3.6,
+     "max": 4.02
+    },
+    "unfaithful": {
+     "count": 980,
+     "median": 0.556,
+     "p95": 5,
+     "max": 9.74
+    },
+    "parts_imported": 18,
+    "parts_matched": 18,
+    "crossing_closed": 8,
+    "stitch_rows_matched": 16,
+    "eyelets": 12,
+    "eyelet_offset_p95": 3.99
+   },
+   "with_top_and_back": {
+    "facing": {
+     "count": 4817,
+     "median": 0.531,
+     "p95": 3.03,
+     "max": 3.86
+    },
+    "oblique": {
+     "count": 971,
+     "median": 0.623,
+     "p95": 3.6,
+     "max": 4
+    },
+    "unfaithful": {
+     "count": 1074,
+     "median": 0.59,
+     "p95": 3.83,
+     "max": 9.05
+    },
+    "parts_imported": 19,
+    "parts_matched": 19,
+    "crossing_closed": 9,
+    "stitch_rows_matched": 17,
+    "eyelets": 12,
+    "eyelet_offset_p95": 3.99
+   }
+  },
+  "stats": {
+   "on-template": {
+    "samples": 7574,
+    "unfaithful": 575,
+    "replaced": 32,
+    "joined": 9,
+    "mirrored": 0
+   },
+   "free-scale": {
+    "samples": 7474,
+    "unfaithful": 542,
+    "replaced": 20,
+    "joined": 8,
+    "mirrored": 0
+   },
+   "three-views": {
+    "samples": 3667,
+    "unfaithful": 301,
+    "replaced": 16,
+    "joined": 9,
+    "mirrored": 14
+   },
+   "visible-only": {
+    "samples": 5966,
+    "unfaithful": 600,
+    "replaced": 40,
+    "joined": 10,
+    "mirrored": 0
+   }
+  }
+ },
+ "snap_to_datum_lines": [
+  {
+   "drawing": "原樣",
+   "snap_exact_mm": 0.15,
+   "facing": {
+    "count": 4688,
+    "median": 0.000843,
+    "p95": 0.0268,
+    "max": 0.0585
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.00515,
+    "p95": 0.0306,
+    "max": 0.0736
+   },
+   "unfaithful": {
+    "count": 994,
+    "median": 0.00673,
+    "p95": 0.0813,
+    "max": 0.512
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000704,
+   "inset_worst_mm": 0.0148
+  },
+  {
+   "drawing": "原樣",
+   "snap_exact_mm": 0.3,
+   "facing": {
+    "count": 4688,
+    "median": 0.000843,
+    "p95": 0.0268,
+    "max": 0.0585
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.00529,
+    "p95": 0.0322,
+    "max": 0.0736
+   },
+   "unfaithful": {
+    "count": 974,
+    "median": 0.0088,
+    "p95": 0.179,
+    "max": 0.665
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000704,
+   "inset_worst_mm": 0.154
+  },
+  {
+   "drawing": "原樣",
+   "snap_exact_mm": 0.5,
+   "facing": {
+    "count": 4688,
+    "median": 0.000843,
+    "p95": 0.0268,
+    "max": 0.0585
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.00529,
+    "p95": 0.0322,
+    "max": 0.0736
+   },
+   "unfaithful": {
+    "count": 997,
+    "median": 0.0112,
+    "p95": 0.365,
+    "max": 1.06
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000704,
+   "inset_worst_mm": 0.154
+  },
+  {
+   "drawing": "控制點對到 0.5 公釐的格子",
+   "snap_exact_mm": 0.15,
+   "facing": {
+    "count": 4686,
+    "median": 0.077,
+    "p95": 0.255,
+    "max": 0.461
+   },
+   "oblique": {
+    "count": 924,
+    "median": 0.123,
+    "p95": 0.373,
+    "max": 0.65
+   },
+   "unfaithful": {
+    "count": 1163,
+    "median": 0.254,
+    "p95": 9.35,
+    "max": 10.8
+   },
+   "parts_imported": 21,
+   "parts_matched": 17,
+   "crossing_closed": 7,
+   "stitch_rows_matched": 11,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.602,
+   "inset_worst_mm": 0.764
+  },
+  {
+   "drawing": "控制點對到 0.5 公釐的格子",
+   "snap_exact_mm": 0.3,
+   "facing": {
+    "count": 4921,
+    "median": 0.0541,
+    "p95": 0.246,
+    "max": 0.461
+   },
+   "oblique": {
+    "count": 998,
+    "median": 0.121,
+    "p95": 0.371,
+    "max": 0.65
+   },
+   "unfaithful": {
+    "count": 1012,
+    "median": 0.12,
+    "p95": 0.906,
+    "max": 1.44
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.602,
+   "inset_worst_mm": 0.764
+  },
+  {
+   "drawing": "控制點對到 0.5 公釐的格子",
+   "snap_exact_mm": 0.5,
+   "facing": {
+    "count": 4920,
+    "median": 0.0519,
+    "p95": 0.244,
+    "max": 0.461
+   },
+   "oblique": {
+    "count": 1005,
+    "median": 0.122,
+    "p95": 0.369,
+    "max": 0.65
+   },
+   "unfaithful": {
+    "count": 1013,
+    "median": 0.0945,
+    "p95": 3.85,
+    "max": 8.01
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.602,
+   "inset_worst_mm": 0.64
+  }
+ ],
+ "second_source": {
+  "source": {
+   "svg": {
+    "format": "svg",
+    "generator": null,
+    "units": "檔案沒有寫實體單位：照一英寸 72 個單位換算"
+   },
+   "json": {
+    "format": "outline-json",
+    "generator": null,
+    "units": "檔案寫明單位是 pt"
+   }
+  },
+  "stage1": {
+   "svg": {
+    "shapes": 182,
+    "points": 8092
+   },
+   "json": {
+    "shapes": 182,
+    "points": 8092
+   }
+  },
+  "same_structure": true,
+  "point_difference_max_mm": 0,
+  "json": {
+   "facing": {
+    "count": 4688,
+    "median": 0.000843,
+    "p95": 0.0268,
+    "max": 0.0585
+   },
+   "oblique": {
+    "count": 974,
+    "median": 0.00529,
+    "p95": 0.0322,
+    "max": 0.0736
+   },
+   "unfaithful": {
+    "count": 974,
+    "median": 0.0088,
+    "p95": 0.179,
+    "max": 0.665
+   },
+   "parts_imported": 19,
+   "parts_matched": 19,
+   "crossing_closed": 9,
+   "stitch_rows_matched": 17,
+   "eyelets": 12,
+   "eyelet_offset_p95": 0.000567
+  },
+  "code_changed_after_stage_1": false
+ },
+ "python_check": {
+  "on-template": {
+   "passed": true,
+   "output": "on-template.shoe.json：錯誤 0 個、警告 0 個"
+  },
+  "free-scale": {
+   "passed": true,
+   "output": "free-scale.shoe.json：錯誤 0 個、警告 0 個"
+  },
+  "three-views": {
+   "passed": true,
+   "output": "three-views.shoe.json：錯誤 0 個、警告 0 個"
+  },
+  "visible-only": {
+   "passed": true,
+   "output": "visible-only.shoe.json：錯誤 0 個、警告 0 個"
+  }
+ },
+ "names": {
+  "with_alias": {
+   "codes": 19,
+   "unmatched": []
+  },
+  "without_alias": {
+   "codes": 17,
+   "unmatched": [
+    "/外側/鞋面/前掌側飾片",
+    "/內側/鞋面/前掌側飾片",
+    "/俯視/鞋面/前掌側飾片",
+    "/俯視/鞋面/前掌側飾片"
+   ]
+  }
+ },
+ "svg_reader": {
+  "checks": [
+   {
+    "name": "相對與絕對的指令畫出同一個形狀",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "S 指令的第一個控制點是上一段的鏡射",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "Q 與 T 換成三次貝茲",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "圓弧換成三次貝茲，端點都在圓上",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "數字黏在一起的寫法（1.5.5-2,3e1）",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "變形依序套用（先寫的在外層）",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "顏色的三種寫法",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "圖層名稱的解碼（兩種轉存方式）",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "樣式的三種寫法（class、style、屬性）讀出來一樣",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "寬高有單位、另有 viewBox 時照比例換成公釐",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "外部實體、外部連結、內嵌影像不解析，列在「沒處理的東西」",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "name": "超過大小上限的檔不讀",
+    "passed": true,
+    "detail": ""
+   }
+  ],
+  "unhandled": {
+   "on-template": {
+    "text": 5
+   },
+   "free-scale": {
+    "gradient": 2
+   },
+   "three-views": {
+    "text": 3
+   },
+   "visible-only": {
+    "text": 5
+   }
+  }
+ }
+}

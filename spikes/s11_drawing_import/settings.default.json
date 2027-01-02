@@ -1,0 +1,43 @@
+{
+  "format": "shoemaker.spike.import-settings",
+  "views": {
+    "lateral": { "layers": ["外側", "外側圖", "Lateral", "Lateral view"] },
+    "medial": { "layers": ["內側", "內側圖", "Medial", "Medial view"] },
+    "top": { "layers": ["俯視", "俯視圖", "Top", "Top view"] },
+    "back": { "layers": ["後視", "後視圖", "Back", "Back view"], "reach": 120 },
+    "bottom": { "layers": ["底面", "底視圖", "Bottom", "Bottom view"] }
+  },
+  "roles": {
+    "upper": ["鞋面", "Upper", "Upper parts"],
+    "sole": ["鞋底", "Sole"],
+    "stitching": ["車線", "Stitching", "Stitch lines"],
+    "eyelets": ["鞋眼", "Eyelets"],
+    "template": ["範本", "Template"],
+    "marks": ["對位記號", "Register marks"]
+  },
+  "parts": {
+    "minArea": 2,
+    "aliases": { "前掌側飾片": "UP-008" }
+  },
+  "stitching": { "solid": "emboss-line", "rowGap": 0.8, "minLength": 4, "zigzagDash": [0.8, 1.25] },
+  "eyelets": { "minRadius": 0.5, "maxRadius": 4, "maxAspect": 1.4, "mergeWithin": 5, "edgeWithin": 12 },
+  "registration": {
+    "order": ["marks", "points", "outline"],
+    "marks": {
+      "names": { "a": ["記號 A", "Mark A"], "b": ["記號 B", "Mark B"], "c": ["記號 C", "Mark C"] },
+      "side": 12,
+      "below": 38,
+      "above": 10
+    },
+    "points": {},
+    "outline": { "steps": ["two-point", "scale", "contour"], "trust": 8 }
+  },
+  "placement": { "snap": 0.8, "snapExact": 0.3, "snapShared": 3, "join": 16, "samples": 16, "weld": 0.05 },
+  "mirror": {
+    "rename": [
+      ["外側", "內側"],
+      ["Lateral", "Medial"]
+    ]
+  },
+  "multiView": { "enabled": true, "replace": false, "stretch": 3, "within": 12 }
+}
