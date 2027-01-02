@@ -83,7 +83,7 @@ Python 這一邊有兩條，都寫在 `pyproject.toml` 的 `[tool.importlinter]`
 - `python/shoemaker/` 不載入 `bpy` 或其他 Blender 模組。
 - `python/shoemaker/` 不引用 `spikes/`。實驗裡的做法要用，就改寫成正式的程式（補上型別、說明與測試），不是引用過來。
 
-核心可以用的函式庫寫在 `pyproject.toml` 的 `dependencies`：`numpy`、`scipy`、`shapely`、`ezdxf` 與 `jsonschema`（原因在決策紀錄 0027）。畫圖用的 `matplotlib` 只有 `spikes/` 能用；核心要再多依賴一個函式庫，先加一頁決策紀錄。
+核心可以用的函式庫寫在 `pyproject.toml` 的 `dependencies`：`numpy`、`scipy`、`shapely`、`ezdxf` 與 `jsonschema`（原因在決策紀錄 0028）。畫圖用的 `matplotlib` 只有 `spikes/` 能用；核心要再多依賴一個函式庫，先加一頁決策紀錄。
 
 ### 核心套件的規矩
 
