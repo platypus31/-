@@ -51,6 +51,7 @@ __all__ = [
     'Place',
     'Sheet',
     'Solid',
+    'Textured',
     'Tiles',
     'cut_sheet',
     'cut_together',
@@ -104,8 +105,6 @@ class Sheet:
     """鞋楦在那裡朝外的單位法線。"""
     triangles: Ints
     """從外面看是逆時針。"""
-    uv: Floats
-    """每個頂點在地圖上的位置（中線上的頂點取先列出的那張地圖）。"""
     places: Mapping[str, Place]
     """每張地圖上有哪些頂點。"""
     side: Ints
@@ -132,6 +131,18 @@ class Sheet:
 
 
 @dataclass(frozen=True, slots=True)
+class Textured:
+    """一塊實體，中線上的頂點拆開之後的樣子。三角形的個數與順序和 ``Solid`` 一樣。"""
+
+    points: Floats
+    triangles: Ints
+    uv: Floats
+    """每個頂點的紋理座標（n×2，公釐）。"""
+    vertex: Ints
+    """每個頂點是 ``Solid`` 的第幾個。"""
+
+
+@dataclass(frozen=True, slots=True)
 class Solid:
     """一塊有厚度的實體。它是封閉的，體積才有意義。"""
 
@@ -139,8 +150,12 @@ class Solid:
     triangles: Ints
     faces: Ints
     """每個三角形在哪一面：``OUTSIDE``、``INSIDE``、``EDGE``。"""
-    uv: Floats
-    """每個頂點在地圖上的位置（公釐），布料的紋理照這個座標鋪。"""
+    corner_uv: Floats
+    """每個三角形的三個角在地圖上的位置（m×3×2，公釐），布料的紋理照這個座標鋪。
+
+    座標跟著三角形的角走，不跟著頂點走：中線上的頂點兩側共用（網格才封閉、體積才有意義），
+    在兩張地圖上的座標卻差好幾公釐。要一個頂點一組座標的用 ``textured``。
+    """
 
     def volume(self) -> float:
         """體積（立方公釐）。"""
@@ -149,6 +164,23 @@ class Solid:
     def outer_area(self) -> float:
         """朝外那一面的面積（平方公釐）。"""
         return float(triangle_areas(self.points, self.triangles[self.faces == OUTSIDE]).sum())
+
+    def textured(self) -> Textured:
+        """一個頂點一組紋理座標的網格，給 3D 檔與算圖用：座標不只一組的頂點（中線上的）拆成幾份。
+
+        紋理座標只從這裡取。拆開之後網格在中線上不再相連，不能拿來算體積；頂點的順序固定。
+        """
+        vertex = self.triangles.reshape(-1)
+        uv = self.corner_uv.reshape(-1, 2)
+        # 同一個頂點在同一張地圖上的座標是同一個數字，所以直接比相等
+        corners, copy = np.unique(np.column_stack([vertex, uv]), axis=0, return_inverse=True)
+        original = corners[:, 0].astype(np.int64)
+        return Textured(
+            points=self.points[original],
+            triangles=copy.reshape(-1, 3).astype(np.int64),
+            uv=corners[:, 1:],
+            vertex=original,
+        )
 
 
 # ── 切 ────────────────────────────────────────────────────────────────────────
@@ -471,7 +503,6 @@ def _joined(space: LastSpace, flats: Mapping[str, Floats], at: str) -> Sheet:
         corners[name] = (flat if outward > 0 else flat[:, ::-1]).reshape(-1, 2)
     points = np.vstack([space.lookup[name].to_3d_many(uv) for name, uv in corners.items()])
     normals = np.vstack([space.lookup[name].normals_many(uv) for name, uv in corners.items()])
-    every_uv = np.vstack(list(corners.values()))
     soup = np.arange(len(points), dtype=np.int64).reshape(-1, 3)
     vertices, _, remap = weld(points, soup, WELD)
     _, first_copy = np.unique(remap, return_index=True)
@@ -503,7 +534,6 @@ def _joined(space: LastSpace, flats: Mapping[str, Floats], at: str) -> Sheet:
         points=vertices[used],
         normals=normals[first_copy],
         triangles=triangles,
-        uv=every_uv[first_copy],
         places=places,
         side=side,
         corner_uv=on_chart[side[:, None], triangles],
@@ -613,6 +643,14 @@ def thicken(sheet: Sheet, low: Floats, high: Floats, at: str) -> Solid:
     count = len(sheet.points)
     faces = [sheet.triangles, sheet.triangles[:, ::-1] + count]
     kinds = [np.full(len(sheet.triangles), OUTSIDE), np.full(len(sheet.triangles), INSIDE)]
+    corner_uv = [sheet.corner_uv, sheet.corner_uv[:, ::-1]]
+    # 側邊的紋理座標跟著它貼著的那個三角形：每條有方向的邊，起點與終點在那張地圖上的位置
+    start = sheet.triangles.reshape(-1)
+    end = np.roll(sheet.triangles, -1, axis=1).reshape(-1)
+    from_uv = sheet.corner_uv.reshape(-1, 2)
+    to_uv = np.roll(sheet.corner_uv, -1, axis=1).reshape(-1, 2)
+    edges = start * count + end
+    order = np.argsort(edges, kind='stable')
     for loop in boundary_loops(sheet.triangles):
         ring = np.array(loop, dtype=np.int64)
         following = np.roll(ring, -1)
@@ -622,6 +660,11 @@ def thicken(sheet: Sheet, low: Floats, high: Floats, at: str) -> Solid:
                 np.stack([ring, following + count, following], axis=1),
             ]
         )
+        own = order[np.searchsorted(edges[order], ring * count + following)]
+        here, there = from_uv[own], to_uv[own]
+        corner_uv.append(
+            np.concatenate([np.stack([here, here, there], axis=1), np.stack([here, there, there], axis=1)])
+        )
         faces.append(rim)
         kinds.append(np.full(len(rim), EDGE))
     outer = sheet.points + sheet.normals * high[:, None]
@@ -630,5 +673,5 @@ def thicken(sheet: Sheet, low: Floats, high: Floats, at: str) -> Solid:
         points=np.vstack([outer, inner]),
         triangles=np.vstack(faces),
         faces=np.concatenate(kinds).astype(np.int64),
-        uv=np.vstack([sheet.uv, sheet.uv]),
+        corner_uv=np.concatenate(corner_uv),
     )

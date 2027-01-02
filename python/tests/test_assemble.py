@@ -210,6 +210,51 @@ def test_sheets_on_curved_lasts_are_whole(name: str) -> None:
     assert _is_sound(thicken(sheet, flat, flat + 1.2, 'x'))
 
 
+def _stretch(points: Floats, uv: Floats) -> Floats:
+    """每個三角形的每條邊，在紋理上的長度是實際長度的幾倍。``points``、``uv`` 都是每個角一份。"""
+    real = np.linalg.norm(points - np.roll(points, -1, axis=1), axis=2)
+    flat = np.linalg.norm(uv - np.roll(uv, -1, axis=1), axis=2)
+    return np.asarray(flat[real > 0.01] / real[real > 0.01], dtype=np.float64)
+
+
+def test_texture_is_not_torn_at_the_center_line(runner: LastSpace) -> None:
+    """跨過前中線的鞋頭片：每個三角形的紋理座標都來自同一張地圖，長度和實際差不多。
+
+    兩張地圖的前中線差 7 到 10 公釐；三角形的一個角用了另一張地圖的座標，那裡的布料就被拉開好幾倍。
+    """
+    assembly = Assembly(runner, dict.fromkeys(runner.shoe['parts'], 1.2))
+    solid, sheet = assembly.part('part_vamp'), assembly.sheet('part_vamp')
+    skin = solid.faces != EDGE
+    base = np.tile(sheet.points, (2, 1))  # 在楦面上量，不含厚度往外撐開的部分
+    ratio = _stretch(base[solid.triangles[skin]], solid.corner_uv[skin])
+    assert ratio.min() > 0.5
+    assert ratio.max() < 1.6
+
+    split = solid.textured()
+    # 拆開只是多了頂點：每個角的位置與座標都沒有變
+    assert np.array_equal(split.points[split.triangles], solid.points[solid.triangles])
+    assert np.array_equal(split.uv[split.triangles], solid.corner_uv)
+    assert np.array_equal(split.vertex[split.triangles], solid.triangles)
+    # 多出來的剛好是中線上的頂點，裡外兩層各一份；原本的實體仍然封閉
+    lateral, medial = sheet.places.values()
+    shared = np.intersect1d(lateral.ids, medial.ids)
+    assert len(shared) > 20
+    assert len(split.points) == len(solid.points) + 2 * len(shared)
+    assert _is_sound(solid)
+
+
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+def test_texture_is_the_position_on_the_chart(paper_last: LastCharts, chart: str) -> None:
+    """不跨過中線的一片：不用拆頂點，每個頂點的紋理座標就是它在地圖上的位置，裡外與側邊都一樣。"""
+    solid = _stack(paper_last, (chart, (12, 12, 38, 28), 1.5)).part('part_1')
+    split = solid.textured()
+    assert len(split.points) == len(solid.points)
+    base = split.points - np.where(np.arange(len(solid.points)) < len(solid.points) // 2, 1.5, 0.0)[
+        split.vertex, None
+    ] * [-0.6, 0, 0.8 if chart == 'lateral' else -0.8]
+    assert split.uv == pytest.approx(np.column_stack([base[:, 0] / 0.8, base[:, 1]]), abs=1e-9)
+
+
 # ── 疊起來 ────────────────────────────────────────────────────────────────────
 
 

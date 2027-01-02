@@ -156,7 +156,6 @@ def _bottom(space: LastSpace, at: str) -> Sheet:
         points=points,
         normals=vertex_normals(points, triangles),
         triangles=triangles,
-        uv=flat,
         places={},
         side=np.full(len(triangles), -1, dtype=np.int64),
         corner_uv=flat[triangles],
