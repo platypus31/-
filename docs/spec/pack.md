@@ -31,9 +31,17 @@ uv run shoemaker pack data/examples/runner.shoe.json --out out/runner
 | `bom.csv`、`bom.json` | 零件表，兩個檔內容相同 |
 | `flatten-report.json` | 每一片攤平之後變形多少。只報告，不擋 |
 | `findings.json` | 製成時看到的問題，以及替設計補上的暫定值（`assumptions`） |
-| `manifest.json` | 用的是哪一份設計、鞋楦、鞋底、目錄、程式版本，以及其他每個檔的指紋 |
+| `manifest.json` | 用的是哪一份設計、鞋楦、鞋底、目錄、程式版本，紙版是哪一腳、哪一面朝上（`patterns`），以及其他每個檔的指紋 |
 
 片名是 `標號-目錄編號-零件代號`（例如 `9-UP-011-COUNTER`），在 DXF、PDF、3D、零件表裡都一樣，用它對照。
+
+## 哪一腳、哪一面朝上
+
+紙版離開成品包之後（印出來、匯進版房的軟體），只剩印在上面的字說得出它是哪一腳的；裁錯腳或裁反面，整片材料就報廢。所以這兩件事每個地方都寫：
+
+- **哪一腳**照鞋楦套件的 `foot`。PDF 每一頁的標題、DXF 的 `NOTE` 圖層都印 `RIGHT FOOT` 或 `LEFT FOOT` 與尺碼（例如 `RIGHT FOOT, EU 42`），`README.txt` 用中文寫，`manifest.json` 的 `patterns.foot`、`patterns.size` 給程式讀。尺碼是鞋楦套件裡的文字；印不出來的（不是英數）不印在紙版上，其他地方照寫。
+- **朝上的是離開鞋楦的那一面**（`patterns.face_up` 是 `away-from-last`）。鞋面的零件就是鞋子的外面；夾層的硬襯是朝外的那一面；**中底板在鞋楦底下，朝上的是貼大底的那一面，不是腳踩的那一面。** 攤平與擺正只旋轉、平移，不鏡射，所以每一片都一樣。
+- **另一腳**把每一片翻面（鏡射）。成品包只做鞋楦的那一腳，不另外出另一腳的紙版。
 
 ## 紙版是淨版
 

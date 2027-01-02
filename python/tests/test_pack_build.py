@@ -20,12 +20,15 @@ import numpy as np
 import pytest
 import shapely
 
+from shoemaker.assemble.inner import inner_sheet
 from shoemaker.assemble.sheet import cut_sheet, thicken
+from shoemaker.catalog import CatalogFiles
 from shoemaker.cli import main
 from shoemaker.errors import CodedError
 from shoemaker.last import content_hash
 from shoemaker.last.charts import LastCharts
-from shoemaker.mesh import Floats, signed_volume
+from shoemaker.last.charts import load as load_last
+from shoemaker.mesh import Floats, signed_volume, triangle_areas
 from shoemaker.pack.bom import (
     DETAIL_SAID_ANOTHER_WAY,
     DETAIL_UNSAID,
@@ -35,10 +38,13 @@ from shoemaker.pack.bom import (
     weigh,
     write_csv,
 )
+from shoemaker.pack.build import FACE_UP, STAMPS, build_pack
 from shoemaker.pack.glb import Body, write_glb
-from shoemaker.pack.patterns import Piece, lay_out
+from shoemaker.pack.patterns import Piece, lay_out, pieces
 from shoemaker.pack.pdf import PAPERS, RULER, paper_for, write_pdf
 from shoemaker.paths import repo_root
+from shoemaker.shoe import read_shoe
+from shoemaker.shoe.regions import part_regions
 from shoemaker.shoe.space import LastSpace
 
 RUNNER = repo_root() / 'data' / 'examples' / 'runner.shoe.json'
@@ -384,6 +390,75 @@ def test_pack_says_what_it_is_not(packed: Path) -> None:
     }
     assert all(finding['code'] in text for finding in findings['findings'])
     assert '成本' not in (packed / 'bom.csv').read_text('utf-8-sig')
+
+
+def test_pack_says_which_foot_and_which_face_is_up(packed: Path) -> None:
+    """紙版離開成品包之後，只剩印在上面的字說得出它是哪一腳、哪一面朝上：裁錯腳或裁反面，整片材料就報廢。"""
+    manifest = json.loads((packed / 'manifest.json').read_bytes())
+    assert manifest['patterns'] == {'foot': 'right', 'size': 'EU 42', 'face_up': FACE_UP}
+    assert FACE_UP == 'away-from-last'
+    assert sum('FACE UP' in stamp and 'MIRROR' in stamp for stamp in STAMPS) == 1
+    text = (packed / 'README.txt').read_text('utf-8-sig')
+    assert '這一包是右腳（EU 42）' in text
+    assert '左腳把每一片翻面（鏡射）再用' in text
+    pages = _pdf_pages((packed / 'patterns' / 'net.pdf').read_bytes())
+    assert len(pages) == 22
+    for _, _, page in pages:
+        assert 'RIGHT FOOT, EU 42' in page
+        assert all(f'({stamp}) Tj' in page for stamp in STAMPS)
+    for name in ('net-r12', 'net-r2010'):
+        drawing = (packed / 'patterns' / f'{name}.dxf').read_text('latin-1')
+        assert 'RIGHT FOOT, EU 42' in drawing
+        assert all(stamp in drawing for stamp in STAMPS)
+
+
+def _built(builtin_catalog: CatalogFiles, **changes: Any) -> dict[str, bytes]:
+    shoe = dict(read_shoe(RUNNER))
+    last = replace(load_last(repo_root() / 'data' / 'lasts' / 'demo-c'), **changes)
+    made = build_pack(shoe, last, builtin_catalog, source=RUNNER.read_bytes(), source_name=RUNNER.name)
+    assert made.files
+    return dict(made.files)
+
+
+def test_a_left_last_makes_a_left_pack(builtin_catalog: CatalogFiles) -> None:
+    files = _built(builtin_catalog, foot='left')
+    assert json.loads(files['manifest.json'])['patterns']['foot'] == 'left'
+    text = files['README.txt'].decode('utf-8-sig')
+    assert '這一包是左腳' in text
+    assert '右腳把每一片翻面' in text
+    pages = _pdf_pages(files['patterns/net.pdf'])
+    assert all('LEFT FOOT, EU 42' in page and 'RIGHT FOOT' not in page for _, _, page in pages)
+
+
+def test_a_size_that_cannot_be_printed_stays_off_the_patterns(builtin_catalog: CatalogFiles) -> None:
+    """尺碼是鞋楦套件裡的自由文字。PDF 與舊版 DXF 印不出中文：不能因為尺碼寫了全形字，整包就做不出來。"""
+    files = _built(builtin_catalog, size='JP 二六')
+    pages = _pdf_pages(files['patterns/net.pdf'])
+    assert all('RIGHT FOOT' in page and 'RIGHT FOOT,' not in page for _, _, page in pages)
+    assert '這一包是右腳（JP 二六）' in files['README.txt'].decode('utf-8-sig')
+    assert json.loads(files['manifest.json'])['patterns']['size'] == 'JP 二六'
+
+
+def test_every_pattern_shows_the_side_away_from_the_last() -> None:
+    """紙版上印的是「朝上的是離開鞋楦的那一面」。鞋面的零件與夾層都要成立，中底板尤其容易想反：
+    它在鞋楦的底下，離開鞋楦的那一面朝地，所以紙版朝上的是貼大底的那一面。"""
+    shoe = read_shoe(RUNNER)
+    space = LastSpace(load_last(repo_root() / 'data' / 'lasts' / 'demo-c'), shoe)
+    sheets = {f'parts.{part}': cut_sheet(space, part_regions(space, part), part) for part in shoe['parts']}
+    sheets |= {f'inner.{code}': inner_sheet(space, code) for code in shoe['inner']}
+    made = {piece.source: piece for piece in pieces(space)}
+    assert set(made) == set(sheets)
+    assert {'inner.IN-002', 'parts.part_vamp'} <= set(made)
+    for source, sheet in sheets.items():
+        corners = sheet.points[sheet.triangles]
+        facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        # 立體的那一片：三角形的正面朝離開鞋楦的方向
+        assert ((facing * sheet.normals[sheet.triangles[:, 0]]).sum(axis=1) > 0).all(), source
+        # 紙版上同樣的三角形還是逆時針：攤平與擺正都沒有把它翻面
+        flat = made[source].flat
+        assert np.array_equal(flat.triangles, sheet.triangles), source
+        assert (triangle_areas(flat.positions, flat.triangles) > 0).all(), source
+    assert sheets['inner.IN-002'].normals.mean(axis=0)[2] < -0.9
 
 
 def test_same_input_gives_the_same_bytes_in_another_process(packed: Path, tmp_path: Path) -> None:

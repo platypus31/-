@@ -159,6 +159,10 @@ class LastCharts:
     """套件的指紋。設計檔綁定的是不是這一支，比的就是它與 ``last_id``。"""
     template: str
     """通用座標用的外框名稱。"""
+    foot: str
+    """哪一腳：``left`` 或 ``right``。照這支鞋楦做出來的紙版就是這一腳的，另一腳要鏡射。"""
+    size: str
+    """尺碼：尺碼系統與數值中間一個空格，像 ``EU 42``。數值是文字（有半號與寬度的寫法）。"""
     vertices: Floats
     """整支鞋楦的頂點（n×3，公釐）。"""
     triangles: Ints
@@ -393,6 +397,8 @@ def load(folder: Path) -> LastCharts:
         last_id=metadata['id'],
         fingerprint=fingerprint(folder),
         template=template,
+        foot=metadata['foot'],
+        size=f'{metadata["size"]["system"]} {metadata["size"]["value"]}',
         vertices=_frozen(vertices),
         triangles=_frozen(triangles),
         normals=_frozen(normals),
