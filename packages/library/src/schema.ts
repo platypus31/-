@@ -37,6 +37,11 @@ export const MEASURES = [
   'width',
   'girth',
 ] as const;
+/**
+ * 可以是零或負數的量測項目。只有前後落差：前掌比後跟高的鞋，落差是負的。
+ * 其餘的都是量出來的大小（重量、厚度、硬度、密度、長寬圍、前後掌的厚度），要大於零。
+ */
+export const SIGNED_MEASURES = ['drop'] as const satisfies readonly (typeof MEASURES)[number][];
 /** 數字是怎麼來的：實際量的、估的，還是規格上寫的。 */
 export const MEASURE_BASES = ['measured', 'estimated', 'nominal'] as const;
 /** 做到哪裡：`idea` 只有文字、還沒有形狀；`draft` 有內容但還沒確認；`reviewed` 確認過。 */
@@ -55,11 +60,29 @@ const relativePath = pattern(
 
 const nameSchema = z.strictObject({ zh: text, en: text.optional() });
 
-const measurementSchema = z.strictObject({
-  value: z.number(),
-  unit: text,
-  basis: z.enum(MEASURE_BASES),
-});
+function measurement(value: z.ZodNumber) {
+  return z.strictObject({ value, unit: text, basis: z.enum(MEASURE_BASES) });
+}
+/**
+ * 量出來的大小要大於零。負的厚度或重量沒有意義，放進來的話會一路算到重量與 3D 去，
+ * 所以在讀檔的時候就擋，不等到用的時候。
+ */
+const sizeSchema = measurement(z.number().positive()).optional();
+/** `SIGNED_MEASURES` 裡的項目：可以是零或負的。 */
+const signedSchema = measurement(z.number()).optional();
+/** 每一個量測項目各自的規則。少列或多列一個項目，型別檢查會擋。 */
+const measuredSchema = z.strictObject({
+  weight: sizeSchema,
+  thickness: sizeSchema,
+  hardness: sizeSchema,
+  density: sizeSchema,
+  'stack-heel': sizeSchema,
+  'stack-forefoot': sizeSchema,
+  drop: signedSchema,
+  length: sizeSchema,
+  width: sizeSchema,
+  girth: sizeSchema,
+} satisfies Record<(typeof MEASURES)[number], z.ZodType>);
 
 /** 卡片表頭：每一筆素材都有的欄位。 */
 export const libraryItemSchema = z.strictObject({
@@ -87,7 +110,7 @@ export const libraryItemSchema = z.strictObject({
   /** 材料類別；沒有就留空。 */
   materials: z.array(slug),
   process: text.optional(),
-  measured: z.partialRecord(z.enum(MEASURES), measurementSchema).optional(),
+  measured: measuredSchema.optional(),
   /** 這筆素材自己的版本，從 1 開始；內容改了就加一。 */
   version: z.int().min(1),
   status: z.enum(ITEM_STATUSES),

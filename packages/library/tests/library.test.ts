@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import {
   LIBRARY_FORMAT,
   MEASURES,
+  SIGNED_MEASURES,
   itemsAt,
   itemsFor,
   itemsOfTier,
@@ -26,6 +27,17 @@ function issuesOf(run: () => unknown): readonly string[] {
     throw error;
   }
   return [];
+}
+
+interface MeasuredSchema {
+  readonly properties: Readonly<Record<string, { readonly properties: { readonly value: unknown } }>>;
+  readonly additionalProperties: unknown;
+}
+
+/** 產生出來的 JSON Schema 裡，素材的 `measured` 那一段。 */
+function measuredSchema(schema: unknown): MeasuredSchema {
+  const root = schema as { properties: { items: { items: { properties: { measured: MeasuredSchema } } } } };
+  return root.properties.items.items.properties.measured;
 }
 
 function ids(items: readonly LibraryItem[]): readonly string[] {
@@ -106,6 +118,33 @@ describe('形狀不合格的素材包（兩種語言共用的案例）', () => {
       parseLibraryPack(applyEdits(validJson('full'), [{ set: '/items/2/style/years/0', value: '26' }])),
     );
     expect(issues).toEqual(['items.2.style.years.0：年份要寫成四位數字，例如 2026']);
+  });
+});
+
+describe('量到的數字', () => {
+  const measuredAs = (measure: string, value: number): unknown =>
+    applyEdits(validJson('full'), [
+      { set: `/items/1/measured/${measure}`, value: { value, unit: '單位', basis: 'measured' } },
+    ]);
+
+  test('清單裡每一項都有規則：大小要大於零，只有前後落差可以是零或負的', () => {
+    expect([...SIGNED_MEASURES]).toEqual(['drop']);
+    for (const measure of MEASURES) {
+      const signed = (SIGNED_MEASURES as readonly string[]).includes(measure);
+      for (const value of [0, -0.5]) {
+        const issues = issuesOf(() => parseLibraryPack(measuredAs(measure, value)));
+        const what = `${measure} 是 ${String(value)}`;
+        if (signed) expect(issues, what).toEqual([]);
+        else {
+          expect(issues.length, what).toBe(1);
+          expect(issues[0]?.startsWith(`items.1.measured.${measure}.value：`), what).toBe(true);
+        }
+      }
+      expect(
+        issuesOf(() => parseLibraryPack(measuredAs(measure, 0.001))),
+        measure,
+      ).toEqual([]);
+    }
   });
 });
 
@@ -201,6 +240,17 @@ describe('給 Python 端用的 JSON Schema', () => {
   test('以格式名稱為鍵，量測項目只收清單裡的', () => {
     const schemas = libraryJsonSchemas();
     expect(Object.keys(schemas)).toEqual([LIBRARY_FORMAT]);
-    expect(JSON.stringify(schemas[LIBRARY_FORMAT])).toContain(JSON.stringify([...MEASURES]));
+    const measured = measuredSchema(schemas[LIBRARY_FORMAT]);
+    expect(Object.keys(measured.properties)).toEqual([...MEASURES]);
+    expect(measured.additionalProperties).toBe(false);
+  });
+
+  test('量出來的大小在 Schema 裡也要大於零，只有前後落差不限', () => {
+    const { properties } = measuredSchema(libraryJsonSchemas()[LIBRARY_FORMAT]);
+    for (const measure of MEASURES) {
+      const value = properties[measure]?.properties.value;
+      const signed = (SIGNED_MEASURES as readonly string[]).includes(measure);
+      expect(value, measure).toEqual(signed ? { type: 'number' } : { type: 'number', exclusiveMinimum: 0 });
+    }
   });
 });

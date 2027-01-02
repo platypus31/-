@@ -90,7 +90,7 @@
 | `size` | 否 | `{ "system": "EU" \| "US" \| "UK" \| "JP" \| "Mondopoint", "value": 數字, "width"?: 文字, "side"?: "left" \| "right" }` | 有尺碼的東西（鞋楦、大底、鞋墊）要記是哪一個尺碼做的 |
 | `materials` | 是，可以是空的 | 材料類別（目錄 `material-classes.json` 的代號） | 材料卡用它說自己是哪一類；其他卡用它說通常用什麼材料 |
 | `process` | 否 | 做法，文字 | 例如「硫化」「沿條車縫」 |
-| `measured` | 否 | 量到的數字。鍵只能是 `weight`、`thickness`、`hardness`、`density`、`stack-heel`、`stack-forefoot`、`drop`、`length`、`width`、`girth`；值是 `{ "value": 數字, "unit": 文字, "basis": "measured" \| "estimated" \| "nominal" }` | 鍵是固定的清單，同一種量才會用同一個名字。`basis` 分清楚是實際量的、估的，還是規格上寫的，估的數字才不會被當成量的 |
+| `measured` | 否 | 量到的數字。鍵只能是 `weight`、`thickness`、`hardness`、`density`、`stack-heel`、`stack-forefoot`、`drop`、`length`、`width`、`girth`；值是 `{ "value": 數字, "unit": 文字, "basis": "measured" \| "estimated" \| "nominal" }`。`value` 要大於零；只有 `drop`（前後落差）可以是零或負的 | 鍵是固定的清單，同一種量才會用同一個名字。`basis` 分清楚是實際量的、估的，還是規格上寫的，估的數字才不會被當成量的。量出來的大小不會是零或負的，寫成那樣一定是打錯，而它會一路算到重量與 3D 去，所以讀檔時就擋；前後落差是兩個厚度相減，前掌比後跟高的鞋是負的。上限沒有訂：合理的範圍要等版師確認過暫定的數字 |
 
 ### 做到哪裡、內容在哪裡、從哪裡來
 
