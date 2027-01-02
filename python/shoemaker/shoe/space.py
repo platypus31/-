@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import shapely
 
 from shoemaker.errors import CodedError
 from shoemaker.geom.bezier import flatten as flatten_cubic
@@ -39,7 +40,7 @@ from shoemaker.last.charts import (
     line_point,
     refine,
 )
-from shoemaker.mesh import Floats
+from shoemaker.mesh import Floats, boundary_loops
 from shoemaker.shared import constants
 from shoemaker.shoe.check import is_on_chart, line_parameter
 
@@ -89,6 +90,15 @@ class LastSpace:
                 f'鞋楦 {charts.last_id}',
                 f'少了設計檔會用到的地圖或基準線：{"、".join(missing)}',
             )
+        # 每張地圖的外圍。地圖是連在一起、沒有洞的一片，所以只有一圈
+        self._outlines: dict[str, shapely.Polygon] = {}
+        for name, chart in charts.charts.items():
+            loops = boundary_loops(chart.triangles)
+            if len(loops) != 1:
+                raise CodedError(
+                    'last-data-shape', f'{name} 的地圖', f'地圖要是沒有洞的一片，這張有 {len(loops)} 圈邊界'
+                )
+            self._outlines[name] = shapely.Polygon(chart.uv[loops[0]])
         # 每條基準線在它旁邊的地圖上是邊界上的一串點
         self._line_uv: dict[tuple[str, str], Floats] = {}
         # 順著比例變大的方向走，地圖的裡面在左手邊（True）還是右手邊
@@ -141,6 +151,11 @@ class LastSpace:
     def _check_chart(self, chart: str, at: str) -> None:
         if chart not in self.lookup:
             raise CodedError('chart-unknown', at, f'沒有叫 {chart} 的地圖')
+
+    def outline(self, chart: str) -> shapely.Polygon:
+        """一張地圖的外圍，圍成一個多邊形。"""
+        self._check_chart(chart, 'charts')
+        return self._outlines[chart]
 
     # ── 基準線 ──
 

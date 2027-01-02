@@ -123,16 +123,10 @@ def _quarter_ellipses(
         # 用中心到前緣、中心到頂端這兩個方向當軸（不一定垂直），橢圓就剛好通過那兩個點。
         # 整圈都畫，再切到只剩地圖裡面的：中線與楦底線彎出去的地方才補得滿
         oval = middle + np.outer(np.cos(angle), to_front) + np.outer(np.sin(angle), to_top)
-        inside = shapely.Polygon(oval).intersection(_outline(space, chart))
+        inside = shapely.Polygon(oval).intersection(space.outline(chart))
         # 地圖的邊彎進來時可能切出零星的小塊，硬襯是最大的那一塊
         found[chart] = max(shapely.get_parts(inside), key=lambda piece: piece.area)
     return found
-
-
-def _outline(space: LastSpace, chart: str) -> shapely.Polygon:
-    data = space.charts.charts[chart]
-    (loop,) = boundary_loops(data.triangles)
-    return shapely.Polygon(data.uv[loop])
 
 
 def _bottom(space: LastSpace, at: str) -> Sheet:

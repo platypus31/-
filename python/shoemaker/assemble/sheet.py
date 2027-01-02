@@ -14,7 +14,7 @@
 
 | 代號 | 意思 |
 |---|---|
-| ``sheet-off-chart`` | 範圍有一部分超出楦面地圖 |
+| ``sheet-off-chart`` | 範圍有一處超出楦面地圖，超過設計檔座標的精度 |
 | ``sheet-split`` | 沿著別的零件的邊切開之後，面積和原來的不一樣 |
 | ``sheet-broken`` | 網格接不起來：只在一個點相接，或中間有裂縫 |
 | ``sheet-thickness`` | 厚度不是正數 |
@@ -134,22 +134,38 @@ def cut_sheet(
         if name not in regions:
             continue
         chart, region = space.charts.charts[name], regions[name]
+        _check_on_chart(space, name, region, at)
         pieces = _split(region, (along or {}).get(name, ()), at)
-        flat = np.vstack([_flat_triangles(chart, piece) for piece in pieces])
-        covered = float(np.abs(_doubled(flat)).sum() / 2)
-        # 切出來的比原來的少，就是有一塊在地圖外面。容許整圈邊都差一個座標精度
-        missing = region.area - covered
-        if missing > ON_CHART * region.length:
-            raise CodedError(
-                'sheet-off-chart', at, f'有 {missing:.3g} 平方公釐超出 {name} 的地圖（不在鞋楦的鞋面上）'
-            )
-        flats[name] = flat
+        flats[name] = np.vstack([_flat_triangles(chart, piece) for piece in pieces])
     if not flats:
         raise CodedError('sheet-broken', at, '沒有任何範圍')
     flats = _share_center_points(space, flats)
     for _ in range(rounds):
         flats = {name: _quarter(flat) for name, flat in flats.items()}
     return _joined(space, flats, at)
+
+
+def _check_on_chart(space: LastSpace, name: str, region: Region, at: str) -> None:
+    """範圍不能超出地圖：切的時候只會留下地圖裡面的部分，超出去的會不見。
+
+    看的是超出**多遠**，不是多大一塊：又窄又深的一塊面積很小，但零件的外形就是少了那一塊。
+    容許的是設計檔座標的捨入（``ON_CHART``），和 ``LastSpace.off_chart`` 同一個數字。
+    """
+    beyond = region.difference(space.outline(name))
+    # 邊和楦底線重合的零件，相減的結果會留下寬度在 1e-12 上下的碎片；它們的距離一樣量得到，會過門檻
+    corners = shapely.get_coordinates(beyond.segmentize(1.0))
+    if len(corners) == 0:
+        return
+    distance = np.asarray(shapely.distance(space.outline(name), shapely.points(corners)))
+    worst = int(np.argmax(distance))
+    if distance[worst] > ON_CHART:
+        where = '、'.join(f'{value:.2f}' for value in corners[worst])
+        raise CodedError(
+            'sheet-off-chart',
+            at,
+            f'有 {beyond.area:.3g} 平方公釐超出 {name} 的地圖（不在鞋楦的鞋面上），'
+            f'最遠的在（{where}），超出 {distance[worst]:.3g} 公釐',
+        )
 
 
 def _split(region: Region, shapes: Sequence[Region], at: str) -> list[shapely.Polygon]:

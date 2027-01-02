@@ -231,6 +231,26 @@ def test_region_off_the_chart_is_rejected(paper_last: LastCharts) -> None:
     assert (error.value.code, error.value.at) == ('sheet-off-chart', 'parts.part_1')
 
 
+@pytest.mark.parametrize('chart', ['lateral', 'medial'])
+@pytest.mark.parametrize(('deep', 'wide'), [(0.5, 0.4), (0.2, 1.0), (0.01, 20.0), (0.002, 0.5)])
+def test_small_bump_off_the_chart_is_rejected(
+    paper_last: LastCharts, chart: str, deep: float, wide: float
+) -> None:
+    """往楦底線外面凸一小塊：面積再小，外形就是少了那一塊，不能悄悄切掉。"""
+    bump = shapely.box(12, 0, 88, 28).union(shapely.box(40, -deep, 40 + wide, 1))
+    assert isinstance(bump, shapely.Polygon)
+    with pytest.raises(CodedError, match=f'{deep:g} 公釐') as error:
+        cut_sheet(LastSpace(paper_last, EMPTY), {chart: bump}, 'parts.part_x')
+    assert (error.value.code, error.value.at) == ('sheet-off-chart', 'parts.part_x')
+
+
+def test_rounding_off_the_chart_is_allowed(paper_last: LastCharts) -> None:
+    """設計檔的座標存到千分之一公釐，捨入造成的那一點點超出不算錯。"""
+    region = shapely.box(12, -0.0009, 38, 28)
+    sheet = cut_sheet(LastSpace(paper_last, EMPTY), {'lateral': region}, 'x')
+    assert sheet.area() == pytest.approx(26 * 28)
+
+
 def test_pieces_touching_at_one_corner_are_rejected(paper_last: LastCharts) -> None:
     corner = shapely.MultiPolygon([shapely.box(12, 12, 20, 20), shapely.box(20, 20, 28, 28)])
     with pytest.raises(CodedError) as error:

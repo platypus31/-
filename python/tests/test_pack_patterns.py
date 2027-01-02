@@ -192,6 +192,14 @@ def test_piece_that_does_not_settle_is_rejected(runner: LastSpace, monkeypatch: 
     assert (error.value.code, error.value.at) == ('pattern-unsettled', 'parts.part_collar')
 
 
+def test_flattening_errors_name_the_piece(paper_last: LastCharts) -> None:
+    """一個零件畫成不相連的兩塊：攤平的模組說「網格分成兩片」，要補上是哪一個零件。"""
+    apart = shapely.MultiPolygon([shapely.box(12, 12, 18, 18), shapely.box(25, 12, 30, 18)])
+    with pytest.raises(CodedError, match='不相連的 2 片') as error:
+        _piece(paper_last, 'twins', lateral=apart)
+    assert (error.value.code, error.value.at) == ('flatten-not-one-piece', 'parts.twins')
+
+
 # ── DXF ───────────────────────────────────────────────────────────────────────
 
 
