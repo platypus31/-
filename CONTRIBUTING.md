@@ -84,7 +84,7 @@ uv run ruff check --fix # Python 程式碼檢查裡可以自動修的
 1. 先看 GitHub 上有沒有對應的 issue。有就留言說你要做（能指派就指派給自己），沒有就先開一則。這樣別人（與別的 AI 助手）才知道這件事有人在做。
 2. 從 `main` 開一個分支，名稱是「誰/在做什麼」，例如 `claude/adr-index`、`codex/fix-flatten-report`。不要直接推到 `main`，也不要推到別人的分支。
 3. 改完先跑 `npm run check`。
-4. 發 PR，先開成草稿。說明改了什麼、怎麼確認的；畫面有變就附截圖。PR 的範本在 `.github/pull_request_template.md`。說明裡寫「修正 #編號」，合併時那則 issue 會自動關掉。
+4. 發 PR，先開成草稿。說明改了什麼、怎麼確認的；畫面有變就附截圖。PR 的範本在 `.github/pull_request_template.md`。說明裡寫 `Fixes #編號`，合併時那則 issue 會自動關掉。GitHub 只認英文的關鍵字（`Fixes`、`Closes`、`Resolves`），寫「修正 #編號」不會關：那樣寫的話，合併後要自己去關。
 5. 合併照下面的「誰可以合併」。CI 的檢查沒過不要合併。
 6. 一個 PR 只做一件事。重構和新功能分開，審查的人才看得出行為有沒有變。
 7. 做了會影響後續很多程式的決定時，在 `docs/adr/` 加一頁決策紀錄（格式見 `docs/adr/README.md`）。
