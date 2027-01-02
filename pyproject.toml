@@ -54,10 +54,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["python/shoemaker"]
+# 兩個套件：製成核心，與載入 Blender 的那一層（核心不引用它；它只讀成品包的檔）
+packages = ["python/shoemaker", "blender/shoemaker_blender"]
 
 [tool.pytest.ini_options]
-testpaths = ["python/tests"]
+testpaths = ["python/tests", "blender/tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 # 測試案例用中文命名，輸出時照原樣顯示
 disable_test_id_escaping_and_forfeit_all_rights_to_community_support = true
@@ -65,8 +66,8 @@ xfail_strict = true
 
 [tool.ruff]
 line-length = 110
-# 讓 import 排序知道 shoemaker 是專案自己的套件
-src = ["python"]
+# 讓 import 排序知道 shoemaker、shoemaker_blender 是專案自己的套件
+src = ["python", "blender"]
 target-version = "py313"
 # 舊版的腳本已凍結，維持原樣
 extend-exclude = ["legacy"]
@@ -96,6 +97,9 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "python/shoemaker/cli.py" = ["T20"]
+"blender/shoemaker_blender/cli.py" = ["T20"]
+# 這個檔要先確認 Blender 的模組在不在（不在就整個跳過），才能載入用到它的東西
+"blender/tests/test_scene.py" = ["E402"]
 "tools/*.py" = ["T20"]
 "fixtures/**/*.py" = ["T20"]
 # 技術驗證是實驗程式：把結果印出來；數學式照論文的符號命名
@@ -104,12 +108,18 @@ ignore = [
 [tool.mypy]
 strict = true
 python_version = "3.13"
-mypy_path = "python"
-files = ["python/shoemaker", "python/tests", "tools", "fixtures"]
+mypy_path = "python:blender"
+files = ["python/shoemaker", "python/tests", "blender", "tools", "fixtures"]
 
 # fontTools 沒有附型別標註，也沒有另外的型別套件；只有 pack/lettering.py 用它，拿到的值在那裡標上型別
 [[tool.mypy.overrides]]
 module = ["fontTools.*"]
+ignore_missing_imports = true
+
+# Blender 的模組沒有型別標註，平常的環境也沒有裝它（uv sync --group blender 才有）。
+# 只有 blender/shoemaker_blender/scene.py 載入它，拿到的值都當成「任何型別」。
+[[tool.mypy.overrides]]
+module = ["bpy", "bpy.*", "bpy_extras.*", "mathutils"]
 ignore_missing_imports = true
 
 [tool.importlinter]

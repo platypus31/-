@@ -177,9 +177,24 @@ uv run python -m cProfile -s cumtime -m shoemaker pack data/examples/runner.shoe
 
 量的時候機器要閒：同時有別的檢查在跑，數字會大幅變動。先看 `uptime` 的負載，改之前與改之後在同一台機器各量幾次再比。`cProfile` 本身會拖慢程式，只用來看時間花在哪個函式。
 
+## 算圖（Blender 那一層）
+
+要先安裝 Blender 的 Python 模組，平常的環境沒有：
+
+```bash
+uv sync --locked --group blender
+uv run --no-sync python -m shoemaker_blender out/runner --out out/runner-render --samples 8 --size 800x500   # 試看用的低畫質
+uv run --no-sync pytest -q blender/tests -k 要跑的測試名稱
+```
+
+- 圖不對先看 `render.json`：`parts` 是每個零件套了哪一種質感，`notes` 是它不認得的東西。
+- 形狀或顏色不對不是這一層的事：它們來自成品包的 `3d/shoe.glb`，回頭看成品包。
+- 想知道相機、光、材質實際怎麼設的，打開輸出的 `shoe.blend`。
+- 代號（`pack-file-changed` 這些）的意思在 `docs/spec/render.md`。
+
 ## 已知的坑
 
-- **完整檢查會移除選用的套件組。** `npm run check` 的 Python 那一組先跑 `uv sync --locked`，把環境還原成只有預設的套件，所以之後跑 `spikes/` 會說找不到 `matplotlib`。先 `uv sync --locked --group spikes`，再用 `uv run --no-sync` 執行（`--no-sync` 是不讓 uv 再動環境）。
+- **完整檢查會移除選用的套件組。** `npm run check` 的 Python 那一組先跑 `uv sync --locked`，把環境還原成只有預設的套件，所以之後跑 `spikes/` 會說找不到 `matplotlib`，跑算圖會說載入不了 Blender 的模組（要 `--group blender`）。先 `uv sync --locked --group spikes`，再用 `uv run --no-sync` 執行（`--no-sync` 是不讓 uv 再動環境）。
 - **產生出來的檔不能手改。** 手改的會被檢查擋下，或下次產生時被蓋掉。改來源，再重新產生：
 
 | 檔案 | 怎麼重新產生 |

@@ -68,6 +68,35 @@ jobs:
       - run: python -m pip install 'uv>=0.11'
       - run: node tools/check.mjs python
 
+  # 擬真的算圖只有裝了 Blender 的機器做得出來（決策紀錄 0029）。Blender 的 Python 模組沒有畫面、沒有顯示卡
+  # 也能跑。這裡不設安裝快取：技術驗證一量過，還原快取要 5 秒，省下的安裝時間只有 3 秒。
+  blender:
+    name: Blender 那一層（無畫面）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install 'uv>=0.11'
+      - run: node tools/check.mjs blender
+      # 測試裡的圖很小，只確認算得出來。這裡另外算一份看得清楚的，放在這次執行的附件裡給人看
+      - name: 算範例鞋的圖
+        run: |
+          uv run --group blender shoemaker pack data/examples/runner.shoe.json --out "$RUNNER_TEMP/pack"
+          uv run --group blender python -m shoemaker_blender "$RUNNER_TEMP/pack" --out "$RUNNER_TEMP/render" --size 1200x750 --samples 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-renders
+          path: |
+            ${{ runner.temp }}/render/renders/
+            ${{ runner.temp }}/render/render.json
+          if-no-files-found: error
+
   # 網頁在瀏覽器裡跑的是同一份核心（決策紀錄 0029、0035）。Pyodide 在 Node 裡就能跑，這裡不需要瀏覽器。
   browser:
     name: 製成核心（瀏覽器的 Python）

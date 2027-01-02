@@ -111,9 +111,10 @@ npm run check      # 跑完所有檢查
 | `tools/` | 專案工具：一鍵檢查、產生 Schema、依賴方向的規則、品牌名掃描、組出並檢查要上架的網站 |
 | `docs/` | 架構、路線圖、格式規格（`spec/`）、決策紀錄（`adr/`）、字典原文 |
 | `AGENTS.md` | 給接手的開發者與 AI 助手的入口：從哪裡讀起、不能踩的線 |
+| `blender/` | 要 Blender 才做得到的事：吃成品包，吐出算圖與 Blender 檔（`docs/spec/render.md`） |
 | `legacy/` | 舊版程式，整個搬進來凍結。不上架 |
 
-之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/draw/`、`blender/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
+之後會陸續加上：`apps/design/`（設計工作區）、`apps/cli/`（指令列工具）、`packages/draw/`。每個資料夾負責什麼見 `docs/ARCHITECTURE.md`。
 
 ## 素材規則
 
