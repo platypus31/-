@@ -21,6 +21,7 @@ import {
 import { readOutline } from './outline';
 import { importDrawing, type ImportResult } from './pipeline';
 import { overlay, report, type ImportReport } from './report';
+import { edgeSamples, partEdges } from './sample';
 import { DEFAULT_SETTINGS, withSettings, type ImportSettings, type OutlineStep } from './settings';
 import { decodeName, parseColor, parsePath, parseTransform, readSvg } from './svg';
 import { at, need, quantile, round } from './util';
@@ -104,13 +105,14 @@ function brief(measured: Measured) {
   };
 }
 
-/** 匯入報告標出來的不準區域，有沒有蓋住量測找到的每一個「超過 3 倍」的位置。 */
-function zoneCoverage(entry: Run): { flagged: number; covered: number; share: number } {
+const ZONE_CELL = 2;
+
+/** 匯入報告標出來的不準區段占到的格子（每格 2 公釐，連旁邊一圈）。 */
+function zoneCells(entry: Run): Set<string> {
   const cells = new Set<string>();
-  const size = 2;
   for (const zone of entry.report.unfaithful.zones) {
     for (const point of zone.points) {
-      const base = point.map((value) => Math.floor(value / size));
+      const base = point.map((value) => Math.floor(value / ZONE_CELL));
       for (let i = -1; i <= 1; i++) {
         for (let j = -1; j <= 1; j++) {
           for (let k = -1; k <= 1; k++)
@@ -119,11 +121,70 @@ function zoneCoverage(entry: Run): { flagged: number; covered: number; share: nu
       }
     }
   }
+  return cells;
+}
+
+/** 匯入的線上每一個「超過 3 倍」的取樣點，是不是都在匯入報告標的區段裡。 */
+function zoneCoverage(entry: Run): { flagged: number; covered: number; share: number } {
+  const cells = zoneCells(entry);
   const points = entry.measured.zones.points;
   const covered = points.filter((point) =>
-    cells.has(point.map((value) => String(Math.floor(value / size))).join('/')),
+    cells.has(point.map((value) => String(Math.floor(value / ZONE_CELL))).join('/')),
   ).length;
   return { flagged: points.length, covered, share: round(points.length > 0 ? covered / points.length : 1) };
+}
+
+/** 原來的設計裡真的不準的位置（超過 3 倍），匯入報告標到幾成。報告的區段算到 2 到 4 公釐之內。 */
+function truthCoverage(entry: Run): { flagged: number; covered: number; share: number } {
+  const cells = zoneCells(entry);
+  let flagged = 0;
+  let covered = 0;
+  for (const id of Object.keys(truthShoe.parts)) {
+    for (const edge of partEdges(truthShoe, id)) {
+      for (const sample of edgeSamples(last, truthShoe, edge).samples) {
+        if (sample.stretch <= entry.result.settings.multiView.stretch) continue;
+        flagged++;
+        if (cells.has(sample.xyz.map((value) => String(Math.floor(value / ZONE_CELL))).join('/'))) covered++;
+      }
+    }
+  }
+  return { flagged, covered, share: round(flagged > 0 ? covered / flagged : 1) };
+}
+
+/**
+ * 對位之後，圖上每個節點離它該在的位置多遠（視圖上的公釐），一個視圖一組。
+ * 標準答案是甲：同一個節點（同一個視圖的第幾個零件的第幾個節點）用範本記號對出來的位置。
+ */
+function viewErrors(entry: Run, exact: Run): Record<string, Spread | null> {
+  const found: Record<string, Spread | null> = {};
+  for (const { drawn, mapping } of entry.result.views) {
+    const other = exact.result.views.find((view) => view.drawn.view === drawn.view);
+    if (other?.drawn.parts.length !== drawn.parts.length) {
+      found[drawn.view] = null;
+      continue;
+    }
+    const distances: number[] = [];
+    drawn.parts.forEach((part, index) => {
+      const same = at(other.drawn.parts, index);
+      if (same.outer.segments.length !== part.outer.segments.length) return;
+      part.outer.segments.forEach((segment, k) => {
+        const here = mapping.toView(segment[0]);
+        const there = other.mapping.toView(at(same.outer.segments, k)[0]);
+        distances.push(Math.hypot(here[0] - there[0], here[1] - there[1]));
+      });
+    });
+    found[drawn.view] = spread(distances);
+  }
+  return found;
+}
+
+function spread(values: readonly number[]): Spread {
+  return {
+    count: values.length,
+    median: round(quantile(values, 0.5)),
+    p95: round(quantile(values, 0.95)),
+    max: round(Math.max(0, ...values)),
+  };
 }
 
 /** 模擬手畫的精度：每個控制點對到一個格子上。用來看「側面圖不準的地方換成俯視圖的位置」有沒有用。 */
@@ -327,7 +388,10 @@ const STEP_SETS: readonly (readonly OutlineStep[])[] = [
 const registration: Record<string, unknown>[] = STEP_SETS.map((steps) => ({
   method: `outline: ${steps.join(' + ')}`,
   drawing: free.file,
-  ...brief(run(free, withSettings({ registration: { outline: { steps } } })).measured),
+  ...(() => {
+    const entry = run(free, withSettings({ registration: { outline: { steps } } }));
+    return { ...brief(entry.measured), view_error_mm: viewErrors(entry, get('on-template')) };
+  })(),
 }));
 // 人工給兩組對應點：拿甲的圖，用記號解出來的對應挑兩個點當成「人工點的」
 {
@@ -371,6 +435,7 @@ for (const [bend, file] of [
       trust_mm: trust,
       ...brief(entry.measured),
       has_errors: entry.result.hasErrors,
+      view_error_mm: viewErrors(entry, get('on-template')),
     });
   }
 }
@@ -380,30 +445,34 @@ console.log('彎曲幅度掃完了');
 const single = withSettings({ multiView: { enabled: false } });
 const swapping = withSettings({ multiView: { replace: true } });
 const rough = (drawing: Drawing) => roughen(drawing, 0.5);
+/** 每個控制點對到幾公釐的格子上（0 是原樣），模擬畫得沒那麼準的圖。各個視圖各自偏各自的。 */
+const GRIDS = [0, 0.25, 0.5, 1];
+const MODES = [
+  ['side_only', single],
+  ['with_top_and_back', DEFAULT_SETTINGS],
+  ['with_replacement', swapping],
+] as const;
+const precision: Record<string, unknown>[] = [];
+for (const grid of GRIDS) {
+  for (const [mode, settings] of MODES) {
+    const entry = run(template, settings, grid > 0 ? (drawing) => roughen(drawing, grid) : undefined);
+    precision.push({
+      grid_mm: grid,
+      mode,
+      ...brief(entry.measured),
+      inset_worst_mm: entry.measured.stitching.insetWorst,
+    });
+  }
+}
 const views = {
   how_to_read: {
     side_only: '只用兩張側面圖',
     with_top_and_back:
       '預設：俯視與後視用來判斷零件在中線上蓋住哪一段、修正貼著中線那一段的兩端、補上側面圖畫不出來的零件',
     with_replacement: '再加上：側面圖不準的地方（超過 3 倍）換成俯視或後視上同名零件最近的線',
+    grid_mm: '每個控制點對到幾公釐的格子上（0 是原樣），模擬畫得沒那麼準、各個視圖不完全一致的圖',
   },
-  on_template: {
-    side_only: brief(run(template, single).measured),
-    with_top_and_back: brief(get('on-template').measured),
-    with_replacement: brief(run(template, swapping).measured),
-  },
-  on_template_drawn_to_half_mm: {
-    note: '每個控制點對到 0.5 公釐的格子上（最多偏 0.35 公釐），模擬手畫的精度；「離基準線多近算在線上」用 0.5 公釐',
-    side_only: brief(
-      run(template, withSettings({ placement: { snapExact: 0.5 }, multiView: { enabled: false } }), rough)
-        .measured,
-    ),
-    with_top_and_back: brief(run(template, withSettings({ placement: { snapExact: 0.5 } }), rough).measured),
-    with_replacement: brief(
-      run(template, withSettings({ placement: { snapExact: 0.5 }, multiView: { replace: true } }), rough)
-        .measured,
-    ),
-  },
+  on_template_by_drawing_precision: precision,
   free_scale: {
     side_only: brief(run(free, single).measured),
     with_top_and_back: brief(get('free-scale').measured),
@@ -598,8 +667,13 @@ const criteria: Record<string, Criterion> = {
           ? 'pass'
           : 'conditional'
         : 'fail',
-    numbers: { imported_to_original: b.measured.error, by_side: b.measured.facingBySide, sweep },
-    note: '照原標準的數字在 imported_to_original。條件：圖只差比例、旋轉與 2 公釐以內的平滑彎曲，而且「相信輪廓的距離」用 8 公釐（照這張測試圖調出來的）；彎到 4 公釐或用原來的 3 公釐就過不了，數字在 sweep',
+    numbers: {
+      imported_to_original: b.measured.error,
+      by_side: b.measured.facingBySide,
+      node_error_in_view_mm: viewErrors(b, a),
+      sweep,
+    },
+    note: '照原標準的數字在 imported_to_original（線到線的距離）。條件有三個：圖只差比例、旋轉與 2 公釐以內的平滑彎曲；「相信輪廓的距離」用 8 公釐（照這張測試圖調出來的），彎到 4 公釐或用原來的 3 公釐就過不了，數字在 sweep；線到線的距離量不到「沿著線滑動」，節點本身在視圖上偏多少另外列在 node_error_in_view_mm，那個數字的中位數在外側圖超過 2 公釐',
   },
   parts: {
     what: '零件',
@@ -631,11 +705,14 @@ const criteria: Record<string, Criterion> = {
     verdict: Object.values(coverage).every((entry) => entry.share >= 0.999) ? 'pass' : 'fail',
     numbers: {
       coverage,
+      original_coverage: Object.fromEntries(
+        VARIANTS.map((variant) => [variant.key, truthCoverage(get(variant.key))]),
+      ),
       share_of_line_length: Object.fromEntries(
         VARIANTS.map((variant) => [variant.key, get(variant.key).report.unfaithful.share]),
       ),
     },
-    note: '量測那一邊獨立找出超過 3 倍的取樣點，看它們是不是都落在報告標的區段上',
+    note: 'coverage：匯入的線上每一個超過 3 倍的取樣點都在報告標的區段裡（報告與量測用同一個取樣函式，這一項查的是沒有漏標）。original_coverage：原來的設計裡真的超過 3 倍的位置，報告標到幾成（算到 2 到 4 公釐之內）；乙少的是位置對偏的，丁少的是被蓋住、圖上沒畫的線',
   },
   three_views: {
     what: '丙（三面圖）',
